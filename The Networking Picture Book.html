@@ -1,0 +1,694 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Networking Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + Cisco IOS config leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<!-- reusable router / switch / pc symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="rtr"><ellipse cx="0" cy="8" rx="30" ry="10" class="k fc"/><rect x="-30" y="-8" width="60" height="16" class="fc"/><path d="M-30 -8 V8 M30 -8 V8" class="k nf"/><ellipse cx="0" cy="-8" rx="30" ry="10" class="k fc"/><path d="M-14 -8 h28 M0 -14 v12" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="sw"><rect x="-34" y="-14" width="68" height="28" rx="3" class="k fg"/><path d="M-20 -4 h40 M20 -4 l-6 -4 M-20 4 h40 M-20 4 l6 4" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="pc"><rect x="-16" y="-14" width="32" height="22" rx="2" class="k fp"/><path d="M-8 14 h16 M0 8 v6" class="k nf"/></g>
+    <g id="srv"><rect x="-14" y="-22" width="28" height="44" rx="2" class="k fv"/><path d="M-8 -12 h16 M-8 -4 h16 M-8 4 h16" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="fw"><rect x="-26" y="-18" width="52" height="36" rx="2" class="k fr"/><path d="M-26 -6 h52 M-26 6 h52 M-10 -18 v12 M10 -6 v12 M-10 6 v12" class="nf" style="stroke:var(--leaf);stroke-width:1.6"/></g>
+    <g id="cloud"><path d="M-40 10 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A small office network: internet cloud, firewall, router, core switch, and PCs and servers in colored VLANs">
+      <use href="#cloud" x="240" y="44"/><text x="240" y="44" text-anchor="middle" class="lbl">Internet</text>
+      <path d="M240 66 V92" class="k nf flow"/>
+      <use href="#fw" x="240" y="112"/>
+      <path d="M240 130 V160" class="k nf"/>
+      <use href="#rtr" x="240" y="172"/><text x="282" y="176" class="sm">R1 · NAT · OSPF</text>
+      <path d="M240 190 V226" class="k nf"/>
+      <use href="#sw" x="240" y="240"/><text x="282" y="244" class="sm">SW1 · VLANs</text>
+      <path d="M210 254 L80 300 M228 254 L180 300 M252 254 L300 300 M270 254 L400 300" class="k nf"/>
+      <rect x="40" y="290" width="180" height="70" rx="8" class="nf k lm dash"/>
+      <rect x="260" y="290" width="180" height="70" rx="8" class="nf k lv dash"/>
+      <use href="#pc" x="80" y="320"/><use href="#pc" x="180" y="320"/>
+      <use href="#pc" x="300" y="320"/><use href="#srv" x="400" y="322"/>
+      <text x="130" y="354" text-anchor="middle" class="sm">VLAN 10 · Staff</text>
+      <text x="350" y="354" text-anchor="middle" class="sm">VLAN 20 · Servers</text>
+    </svg>
+    <div class="caption">PLATE 0 — The network you'll have built by the last page.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with configs</div>
+    <h1>How Networks Work, and How to Configure One</h1>
+    <p class="lede">Eleven spreads. Each one has a picture, the theory, and the Cisco IOS commands you'd type into a real router or switch, or into Packet Tracer.</p>
+    <div class="say"><b>Say it like a pro</b><p>"It's a collapsed-core design: VLANs on an access switch, 802.1Q trunk to a router-on-a-stick, OSPF to the edge, PAT out to the ISP, and ACLs locking down the server VLAN."</p></div>
+    <p>Every word in that sentence gets its own page. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 OSI -->
+<section class="spread" id="osi" data-name="Layers">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Encapsulation as nested envelopes: data inside a TCP segment inside an IP packet inside an Ethernet frame, beside the seven OSI layers">
+      <g>
+        <rect x="20" y="20" width="150" height="40" rx="4" class="k s2"/><text x="32" y="45" class="lbl">7 Application</text>
+        <rect x="20" y="64" width="150" height="40" rx="4" class="k s2"/><text x="32" y="89" class="lbl">6 Presentation</text>
+        <rect x="20" y="108" width="150" height="40" rx="4" class="k s2"/><text x="32" y="133" class="lbl">5 Session</text>
+        <rect x="20" y="152" width="150" height="40" rx="4" class="k fm"/><text x="32" y="177" class="lbl">4 Transport</text>
+        <rect x="20" y="196" width="150" height="40" rx="4" class="k fc"/><text x="32" y="221" class="lbl on">3 Network</text>
+        <rect x="20" y="240" width="150" height="40" rx="4" class="k fg"/><text x="32" y="265" class="lbl on">2 Data Link</text>
+        <rect x="20" y="284" width="150" height="40" rx="4" class="k fv"/><text x="32" y="309" class="lbl on">1 Physical</text>
+      </g>
+      <text x="96" y="350" text-anchor="middle" class="sm">"All People Seem To Need Data Processing"</text>
+      <rect x="200" y="60" width="264" height="230" rx="6" class="k fg"/>
+      <text x="212" y="80" class="sm on">FRAME · MAC src/dst · FCS</text>
+      <rect x="218" y="90" width="228" height="180" rx="6" class="k fc"/>
+      <text x="230" y="110" class="sm on">PACKET · IP src/dst · TTL</text>
+      <rect x="236" y="120" width="192" height="130" rx="6" class="k fm"/>
+      <text x="248" y="140" class="sm" style="fill:var(--ink)">SEGMENT · ports 51000→443</text>
+      <rect x="254" y="150" width="156" height="80" rx="6" class="k fp"/>
+      <text x="332" y="186" text-anchor="middle" class="lbl">DATA</text>
+      <text x="332" y="204" text-anchor="middle" class="sm">GET /index.html</text>
+      <text x="332" y="316" text-anchor="middle" class="sm">each layer wraps the one above</text>
+    </svg>
+    <div class="caption">PLATE 1 — Envelopes inside envelopes. Routers read the blue one, switches the green one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The layers</div>
+    <h2>OSI and TCP/IP: who reads which label</h2>
+    <p>Sending data means wrapping it in headers, one layer at a time (encapsulation). Each device only opens the envelope it cares about.</p>
+    <div class="tbl"><table>
+      <tr><th>Layer</th><th>Unit</th><th>Address</th><th>Device</th><th>Examples</th></tr>
+      <tr><td>7 App</td><td>data</td><td>URL</td><td>host</td><td>HTTP, DNS, SSH</td></tr>
+      <tr><td>4 Transport</td><td>segment</td><td>port</td><td>firewall</td><td>TCP, UDP</td></tr>
+      <tr><td>3 Network</td><td>packet</td><td>IP</td><td>router</td><td>IPv4, IPv6, ICMP</td></tr>
+      <tr><td>2 Data link</td><td>frame</td><td>MAC</td><td>switch</td><td>Ethernet, 802.1Q</td></tr>
+      <tr><td>1 Physical</td><td>bits</td><td>none</td><td>cable, hub</td><td>Cat6, fiber, Wi-Fi radio</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>TCP</dt><dd>reliable, ordered; 3-way handshake SYN → SYN-ACK → ACK</dd>
+      <dt>UDP</dt><dd>fire and forget; DNS, VoIP, streaming</dd>
+      <dt>ports</dt><dd>22 SSH · 53 DNS · 67/68 DHCP · 80 HTTP · 443 HTTPS · 3389 RDP</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"That's a layer-2 problem: the IP config is fine, but the port's in the wrong VLAN."</p></div>
+  </div>
+</section>
+
+<!-- 2 IP / SUBNETTING -->
+<section class="spread" id="subnet" data-name="IP &amp; Subnetting">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An IP address shown as a street address: the network part is the street, the host part is the house number; a /24 split into four /26 blocks">
+      <text x="240" y="36" text-anchor="middle" class="lbl">192.168.10.77 /24</text>
+      <rect x="40" y="50" width="300" height="40" rx="4" class="k fc"/><text x="190" y="75" text-anchor="middle" class="lbl on">NETWORK · 192.168.10</text>
+      <rect x="340" y="50" width="100" height="40" rx="4" class="k fm"/><text x="390" y="75" text-anchor="middle" class="lbl">HOST · 77</text>
+      <text x="190" y="108" text-anchor="middle" class="sm">the street (24 bits)</text>
+      <text x="390" y="108" text-anchor="middle" class="sm">the house (8 bits)</text>
+      <text x="240" y="150" text-anchor="middle" class="lbl">Cut the /24 into four /26 blocks</text>
+      <g>
+        <rect x="30" y="166" width="100" height="120" rx="4" class="k s2"/><text x="80" y="190" text-anchor="middle" class="lbl">.0/26</text><text x="80" y="210" text-anchor="middle" class="sm">hosts .1–.62</text><text x="80" y="226" text-anchor="middle" class="sm">bcast .63</text><text x="80" y="262" text-anchor="middle" class="sm">Staff</text>
+        <rect x="135" y="166" width="100" height="120" rx="4" class="k s1"/><text x="185" y="190" text-anchor="middle" class="lbl">.64/26</text><text x="185" y="210" text-anchor="middle" class="sm">.65–.126</text><text x="185" y="226" text-anchor="middle" class="sm">bcast .127</text><text x="185" y="262" text-anchor="middle" class="sm">Servers</text>
+        <rect x="240" y="166" width="100" height="120" rx="4" class="k s3"/><text x="290" y="190" text-anchor="middle" class="lbl">.128/26</text><text x="290" y="210" text-anchor="middle" class="sm">.129–.190</text><text x="290" y="226" text-anchor="middle" class="sm">bcast .191</text><text x="290" y="262" text-anchor="middle" class="sm">Guest</text>
+        <rect x="345" y="166" width="100" height="120" rx="4" class="k fp"/><text x="395" y="190" text-anchor="middle" class="lbl">.192/26</text><text x="395" y="210" text-anchor="middle" class="sm">.193–.254</text><text x="395" y="226" text-anchor="middle" class="sm">bcast .255</text><text x="395" y="262" text-anchor="middle" class="sm">spare</text>
+      </g>
+      <text x="240" y="320" text-anchor="middle" class="sm">mask 255.255.255.192 · block size 64 · 62 usable each</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">usable = 2^(host bits) − 2</text>
+    </svg>
+    <div class="caption">PLATE 2 — The mask decides where the street ends and the house number begins.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · IP addressing &amp; subnetting</div>
+    <h2>Addresses, masks, and the magic number</h2>
+    <p>An IPv4 address is 32 bits. The prefix (<code>/24</code>) says how many bits name the network. Hosts on the same network talk directly; anything else goes to the <b>default gateway</b>.</p>
+    <div class="tbl"><table>
+      <tr><th>Prefix</th><th>Mask</th><th>Block</th><th>Usable</th></tr>
+      <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td></tr>
+      <tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+      <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+      <tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+      <tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td></tr>
+      <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2 (router links)</td></tr>
+    </table></div>
+    <h3>Subnet in your head</h3>
+    <ol>
+      <li>Block size = 256 − the interesting mask octet (256 − 192 = 64).</li>
+      <li>Subnets start at multiples of the block: .0, .64, .128, .192.</li>
+      <li>First usable = network + 1. Broadcast = next network − 1.</li>
+    </ol>
+    <dl class="terms">
+      <dt>private</dt><dd><code>10.0.0.0/8</code> · <code>172.16.0.0/12</code> · <code>192.168.0.0/16</code></dd>
+      <dt>IPv6</dt><dd>128 bits, e.g. <code>2001:db8:10::1/64</code>; no NAT needed</dd>
+      <dt>APIPA</dt><dd><code>169.254.x.x</code> = DHCP failed</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 3 SWITCHING & VLANs -->
+<section class="spread" id="vlans" data-name="Switching &amp; VLANs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One physical switch split into colored VLANs, like one building with separate locked floors; a MAC address table maps ports to MAC addresses">
+      <rect x="40" y="40" width="400" height="80" rx="6" class="k fg"/>
+      <g>
+        <rect x="60" y="74" width="30" height="24" class="k fm"/><rect x="100" y="74" width="30" height="24" class="k fm"/><rect x="140" y="74" width="30" height="24" class="k fm"/>
+        <rect x="200" y="74" width="30" height="24" class="k fv"/><rect x="240" y="74" width="30" height="24" class="k fv"/>
+        <rect x="300" y="74" width="30" height="24" class="k s1"/><rect x="340" y="74" width="30" height="24" class="k s1"/>
+        <rect x="396" y="74" width="30" height="24" class="k fc"/>
+      </g>
+      <text x="60" y="62" class="lbl on">SW1</text><text x="411" y="62" text-anchor="middle" class="sm on">G0/1 trunk</text>
+      <text x="75" y="91" text-anchor="middle" class="sm" style="fill:var(--ink)">1</text><text x="115" y="91" text-anchor="middle" class="sm" style="fill:var(--ink)">2</text><text x="155" y="91" text-anchor="middle" class="sm" style="fill:var(--ink)">3</text>
+      <path d="M75 98 V170 M115 98 V170 M155 98 V170" class="k nf lm"/>
+      <path d="M215 98 V170 M255 98 V170" class="k nf lv"/>
+      <path d="M315 98 V170 M355 98 V170" class="k nf lc"/>
+      <use href="#pc" x="75" y="190"/><use href="#pc" x="115" y="190"/><use href="#pc" x="155" y="190"/>
+      <use href="#srv" x="215" y="194"/><use href="#srv" x="255" y="194"/>
+      <use href="#pc" x="315" y="190"/><use href="#pc" x="355" y="190"/>
+      <text x="115" y="230" text-anchor="middle" class="sm">VLAN 10 Staff</text>
+      <text x="235" y="230" text-anchor="middle" class="sm">VLAN 20 Srv</text>
+      <text x="335" y="230" text-anchor="middle" class="sm">VLAN 30 Guest</text>
+      <rect x="60" y="258" width="360" height="100" rx="4" class="k fp"/>
+      <text x="74" y="278" class="lbl">MAC address table</text>
+      <text x="74" y="300" class="sm">VLAN  MAC              PORT</text>
+      <text x="74" y="318" class="sm">10    0050.7966.6801   Fa0/1</text>
+      <text x="74" y="336" class="sm">20    0060.2f4a.1102   Fa0/11</text>
+      <text x="74" y="352" class="sm">learned from source MACs</text>
+    </svg>
+    <div class="caption">PLATE 3 — One box, several separate networks. VLANs can't see each other without a router.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Switching &amp; VLANs (layer 2)</div>
+    <h2>Carving one switch into private rooms</h2>
+    <p>A switch learns which MAC lives on which port and forwards frames only there. A <b>VLAN</b> is a separate broadcast domain on the same hardware: one subnet per VLAN.</p>
+    <div class="cfg"><span class="t">SW1 · create VLANs and assign access ports</span>
+<pre><span class="p">Switch&gt;</span> enable
+<span class="p">Switch#</span> configure terminal
+<span class="p">Switch(config)#</span> hostname SW1
+<span class="p">SW1(config)#</span> vlan 10
+<span class="p">SW1(config-vlan)#</span> name STAFF
+<span class="p">SW1(config-vlan)#</span> vlan 20
+<span class="p">SW1(config-vlan)#</span> name SERVERS
+<span class="p">SW1(config-vlan)#</span> vlan 30
+<span class="p">SW1(config-vlan)#</span> name GUEST
+<span class="p">SW1(config-vlan)#</span> exit
+<span class="p">SW1(config)#</span> interface range fa0/1 - 10
+<span class="p">SW1(config-if-range)#</span> switchport mode access
+<span class="p">SW1(config-if-range)#</span> switchport access vlan 10
+<span class="p">SW1(config-if-range)#</span> spanning-tree portfast
+<span class="p">SW1(config-if-range)#</span> interface range fa0/11 - 15
+<span class="p">SW1(config-if-range)#</span> switchport mode access
+<span class="p">SW1(config-if-range)#</span> switchport access vlan 20
+<span class="p">SW1(config-if-range)#</span> end
+<span class="p">SW1#</span> show vlan brief
+<span class="p">SW1#</span> show mac address-table</pre></div>
+    <dl class="terms">
+      <dt>STP</dt><dd>Spanning Tree blocks redundant links so frames don't loop forever</dd>
+      <dt>PortFast</dt><dd>skip STP wait on ports with end devices only</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 4 TRUNKING + ROAS -->
+<section class="spread" id="trunk" data-name="Trunks &amp; Inter-VLAN">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Router on a stick: one cable between switch and router carries several VLANs, each frame tagged with its VLAN number; the router has a subinterface per VLAN acting as each gateway">
+      <use href="#rtr" x="240" y="56"/><text x="284" y="52" class="lbl">R1</text>
+      <text x="284" y="68" class="sm">G0/0.10 → 192.168.10.1</text>
+      <text x="284" y="82" class="sm">G0/0.20 → 192.168.20.1</text>
+      <text x="284" y="96" class="sm">G0/0.30 → 192.168.30.1</text>
+      <path d="M228 74 V250" class="k nf lm" style="stroke-width:5"/>
+      <path d="M240 74 V250" class="k nf lv" style="stroke-width:5"/>
+      <path d="M252 74 V250" class="k nf lc" style="stroke-width:5"/>
+      <rect x="150" y="140" width="56" height="26" rx="3" class="k fm"/><text x="178" y="158" text-anchor="middle" class="sm" style="fill:var(--ink)">tag 10</text>
+      <rect x="274" y="180" width="56" height="26" rx="3" class="k fv"/><text x="302" y="198" text-anchor="middle" class="sm on">tag 20</text>
+      <text x="100" y="210" class="sm">802.1Q trunk</text><text x="100" y="224" class="sm">one cable,</text><text x="100" y="238" class="sm">many VLANs</text>
+      <use href="#sw" x="240" y="264"/><text x="284" y="268" class="sm">SW1 G0/1</text>
+      <path d="M210 278 L110 330 M240 278 V330 M270 278 L370 330" class="k nf"/>
+      <use href="#pc" x="110" y="346"/><use href="#srv" x="240" y="350"/><use href="#pc" x="370" y="346"/>
+      <text x="70" y="374" class="sm">.10.11 gw .10.1</text><text x="330" y="374" class="sm">.30.11 gw .30.1</text>
+    </svg>
+    <div class="caption">PLATE 4 — The "router on a stick": tags on the wire, one gateway per VLAN.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Trunking &amp; inter-VLAN routing</div>
+    <h2>One cable, many VLANs, and a router to join them</h2>
+    <p>A <b>trunk</b> carries every VLAN, stamping each frame with an 802.1Q tag. To let VLANs talk, a router gets one <b>subinterface</b> per VLAN, which becomes that VLAN's default gateway.</p>
+    <div class="cfg"><span class="t">SW1 · uplink to router</span>
+<pre><span class="p">SW1(config)#</span> interface g0/1
+<span class="p">SW1(config-if)#</span> switchport mode trunk
+<span class="p">SW1(config-if)#</span> switchport trunk allowed vlan 10,20,30,99
+<span class="p">SW1(config-if)#</span> switchport trunk native vlan 99
+<span class="p">SW1#</span> show interfaces trunk</pre></div>
+    <div class="cfg"><span class="t">R1 · router-on-a-stick</span>
+<pre><span class="p">R1(config)#</span> interface g0/0
+<span class="p">R1(config-if)#</span> no shutdown
+<span class="p">R1(config-if)#</span> interface g0/0.10
+<span class="p">R1(config-subif)#</span> encapsulation dot1Q 10
+<span class="p">R1(config-subif)#</span> ip address 192.168.10.1 255.255.255.0
+<span class="p">R1(config-subif)#</span> interface g0/0.20
+<span class="p">R1(config-subif)#</span> encapsulation dot1Q 20
+<span class="p">R1(config-subif)#</span> ip address 192.168.20.1 255.255.255.0
+<span class="p">R1(config-subif)#</span> interface g0/0.30
+<span class="p">R1(config-subif)#</span> encapsulation dot1Q 30
+<span class="p">R1(config-subif)#</span> ip address 192.168.30.1 255.255.255.0</pre></div>
+    <div class="cfg"><span class="t">Alternative · layer-3 switch (SVIs)</span>
+<pre><span class="p">MLS(config)#</span> ip routing
+<span class="p">MLS(config)#</span> interface vlan 10
+<span class="p">MLS(config-if)#</span> ip address 192.168.10.1 255.255.255.0</pre></div>
+  </div>
+</section>
+
+<!-- 5 ROUTING -->
+<section class="spread" id="routing" data-name="Routing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three routers in a triangle exchanging OSPF hello messages like signposts; a routing table lists destination networks and next hops">
+      <use href="#rtr" x="100" y="80"/><text x="100" y="54" text-anchor="middle" class="lbl">R1</text>
+      <use href="#rtr" x="380" y="80"/><text x="380" y="54" text-anchor="middle" class="lbl">R2</text>
+      <use href="#rtr" x="240" y="220"/><text x="240" y="262" text-anchor="middle" class="lbl">R3</text>
+      <path d="M132 80 H348" class="k nf flow"/><text x="240" y="72" text-anchor="middle" class="sm">10.0.0.0/30</text>
+      <path d="M118 96 L210 206" class="k nf flow"/><text x="120" y="160" class="sm">10.0.0.4/30</text>
+      <path d="M362 96 L270 206" class="k nf flow"/><text x="320" y="160" class="sm">10.0.0.8/30</text>
+      <rect x="190" y="110" width="100" height="30" rx="15" class="k s2"/><text x="240" y="130" text-anchor="middle" class="sm" style="fill:var(--ink)">OSPF hello</text>
+      <text x="40" y="120" class="sm">LAN 192.168.10.0/24</text>
+      <text x="350" y="120" class="sm">LAN 172.16.0.0/24</text>
+      <rect x="40" y="280" width="400" height="90" rx="4" class="k fp"/>
+      <text x="54" y="300" class="lbl">R1# show ip route</text>
+      <text x="54" y="320" class="sm">C   192.168.10.0/24 directly connected, G0/0</text>
+      <text x="54" y="336" class="sm">O   172.16.0.0/24 [110/2] via 10.0.0.2, G0/1</text>
+      <text x="54" y="352" class="sm">S*  0.0.0.0/0 [1/0] via 203.0.113.1</text>
+    </svg>
+    <div class="caption">PLATE 5 — Routers swap maps so each one knows the next hop to anywhere.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Routing (layer 3)</div>
+    <h2>Getting packets between networks</h2>
+    <p>A router looks up the destination IP in its <b>routing table</b>, picks the most specific match (longest prefix), and forwards to the next hop. Routes come from three places: connected, static, or a dynamic protocol.</p>
+    <div class="cfg"><span class="t">Static + default route</span>
+<pre><span class="p">R1(config)#</span> ip route 172.16.0.0 255.255.255.0 10.0.0.2
+<span class="p">R1(config)#</span> ip route 0.0.0.0 0.0.0.0 203.0.113.1  <span class="c">! to ISP</span></pre></div>
+    <div class="cfg"><span class="t">OSPF single area</span>
+<pre><span class="p">R1(config)#</span> router ospf 1
+<span class="p">R1(config-router)#</span> router-id 1.1.1.1
+<span class="p">R1(config-router)#</span> network 192.168.10.0 0.0.0.255 area 0
+<span class="p">R1(config-router)#</span> network 10.0.0.0 0.0.0.3 area 0
+<span class="p">R1(config-router)#</span> passive-interface g0/0
+<span class="p">R1(config-router)#</span> default-information originate
+<span class="p">R1#</span> show ip ospf neighbor
+<span class="p">R1#</span> show ip route ospf</pre></div>
+    <dl class="terms">
+      <dt>AD</dt><dd>trust ranking: connected 0 · static 1 · eBGP 20 · EIGRP 90 · OSPF 110 · RIP 120</dd>
+      <dt>wildcard</dt><dd>inverse mask: /24 → <code>0.0.0.255</code>, /30 → <code>0.0.0.3</code></dd>
+      <dt>BGP</dt><dd>the internet's routing protocol, between ISPs and big orgs</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 6 SERVICES -->
+<section class="spread" id="services" data-name="DHCP, DNS &amp; NAT">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three helpers: DHCP hands out address badges using the DORA exchange, DNS is a phone book turning names into IPs, and NAT is a receptionist swapping private addresses for one public one">
+      <text x="20" y="30" class="lbl">DHCP · DORA</text>
+      <use href="#pc" x="50" y="70"/><use href="#rtr" x="200" y="70"/>
+      <g class="sm"><text x="80" y="54" class="sm">D iscover →</text><text x="80" y="70" class="sm">← O ffer</text><text x="80" y="86" class="sm">R equest →</text><text x="80" y="102" class="sm">← A ck .10.11</text></g>
+      <text x="270" y="30" class="lbl">DNS · phone book</text>
+      <rect x="270" y="44" width="190" height="70" rx="4" class="k s2"/>
+      <text x="282" y="66" class="sm">www.shop.com  A  93.184.216.34</text>
+      <text x="282" y="84" class="sm">mail.shop.com MX 10 mx1</text>
+      <text x="282" y="102" class="sm">port 53 · UDP</text>
+      <text x="20" y="160" class="lbl">NAT / PAT · one public IP for everyone</text>
+      <use href="#pc" x="50" y="210"/><use href="#pc" x="50" y="260"/><use href="#pc" x="50" y="310"/>
+      <text x="74" y="214" class="sm">.10.11:51000</text><text x="74" y="264" class="sm">.10.12:51000</text><text x="74" y="314" class="sm">.10.13:49222</text>
+      <path d="M150 210 L230 260 M150 260 H230 M150 310 L230 260" class="k nf flow"/>
+      <use href="#rtr" x="260" y="260"/><text x="260" y="292" text-anchor="middle" class="sm">inside → outside</text>
+      <path d="M292 260 H340" class="k nf flow"/>
+      <use href="#cloud" x="400" y="262"/>
+      <text x="400" y="320" text-anchor="middle" class="sm">203.0.113.5:1024</text>
+      <text x="400" y="334" text-anchor="middle" class="sm">203.0.113.5:1025</text>
+      <text x="400" y="348" text-anchor="middle" class="sm">203.0.113.5:1026</text>
+    </svg>
+    <div class="caption">PLATE 6 — The badge desk, the phone book, and the receptionist.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Network services</div>
+    <h2>DHCP hands out addresses, DNS names them, NAT shares one public IP</h2>
+    <div class="cfg"><span class="t">R1 · DHCP pool for VLAN 10</span>
+<pre><span class="p">R1(config)#</span> ip dhcp excluded-address 192.168.10.1 192.168.10.10
+<span class="p">R1(config)#</span> ip dhcp pool STAFF
+<span class="p">R1(dhcp-config)#</span> network 192.168.10.0 255.255.255.0
+<span class="p">R1(dhcp-config)#</span> default-router 192.168.10.1
+<span class="p">R1(dhcp-config)#</span> dns-server 192.168.20.10
+<span class="p">R1#</span> show ip dhcp binding</pre></div>
+    <div class="cfg"><span class="t">DHCP server on another subnet? relay it</span>
+<pre><span class="p">R1(config)#</span> interface g0/0.30
+<span class="p">R1(config-subif)#</span> ip helper-address 192.168.20.10</pre></div>
+    <div class="cfg"><span class="t">R1 · PAT (NAT overload) to the internet</span>
+<pre><span class="p">R1(config)#</span> access-list 1 permit 192.168.0.0 0.0.255.255
+<span class="p">R1(config)#</span> interface g0/0.10
+<span class="p">R1(config-subif)#</span> ip nat inside       <span class="c">! repeat on .20 .30</span>
+<span class="p">R1(config)#</span> interface g0/1
+<span class="p">R1(config-if)#</span> ip address 203.0.113.5 255.255.255.252
+<span class="p">R1(config-if)#</span> ip nat outside
+<span class="p">R1(config)#</span> ip nat inside source list 1 interface g0/1 overload
+<span class="p">R1(config)#</span> ip nat inside source static tcp 192.168.20.10 443 interface g0/1 443
+<span class="p">R1#</span> show ip nat translations</pre></div>
+    <p>DNS itself usually runs on a server (Windows DNS, BIND, Pi-hole). In Packet Tracer: Server → Services → DNS, add an A record.</p>
+  </div>
+</section>
+
+<!-- 7 SECURITY -->
+<section class="spread" id="security" data-name="Security &amp; ACLs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A bouncer at a door checking a list from top to bottom; the first matching rule decides, and an invisible deny-all is at the bottom; plus port security locking a switch port to one MAC">
+      <rect x="250" y="30" width="210" height="190" rx="4" class="k fp"/>
+      <text x="264" y="52" class="lbl">ACL 110 · top → bottom</text>
+      <rect x="262" y="62" width="186" height="26" rx="3" class="k s3"/><text x="270" y="80" class="sm" style="fill:var(--ink)">10 permit tcp 10.0/24 → srv 443</text>
+      <rect x="262" y="94" width="186" height="26" rx="3" class="k s3"/><text x="270" y="112" class="sm" style="fill:var(--ink)">20 permit udp any → srv 53</text>
+      <rect x="262" y="126" width="186" height="26" rx="3" class="k s2"/><text x="270" y="144" class="sm" style="fill:var(--ink)">30 deny ip 30.0/24 → srv</text>
+      <rect x="262" y="158" width="186" height="26" rx="3" class="k s1"/><text x="270" y="176" class="sm" style="fill:var(--ink)">40 permit ip any any</text>
+      <text x="270" y="208" class="sm" style="fill:var(--coral)">(implicit deny any)</text>
+      <circle cx="140" cy="80" r="22" class="k fi"/><rect x="104" y="104" width="72" height="90" rx="10" class="k fi"/>
+      <rect x="122" y="70" width="36" height="8" rx="2" class="fp"/>
+      <path d="M176 130 L250 110" class="k nf dash"/>
+      <use href="#pc" x="40" y="150"/><text x="40" y="180" text-anchor="middle" class="sm">guest</text>
+      <path d="M58 150 h40" class="k nf lr" style="stroke-width:3"/><path d="M82 140 l16 20 M98 140 l-16 20" class="k nf lr" style="stroke-width:3"/>
+      <use href="#sw" x="140" y="300"/>
+      <rect x="110" y="292" width="16" height="14" class="k fm"/>
+      <path d="M118 270 a8 8 0 0 1 16 0 v8 h-16z" class="k nf"/>
+      <text x="200" y="296" class="sm">port-security: max 1 MAC,</text>
+      <text x="200" y="312" class="sm">sticky, violation shutdown</text>
+      <text x="200" y="340" class="sm">SSH only · no telnet · AAA</text>
+    </svg>
+    <div class="caption">PLATE 7 — First match wins, and anything not on the list is turned away.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Security &amp; ACLs</div>
+    <h2>Deciding who gets through</h2>
+    <p>An <b>ACL</b> is an ordered list of permit/deny rules checked top-down; the first match wins and there's an invisible <code>deny any</code> at the end. Standard ACLs match source only (place near the destination). Extended ACLs match source, destination, protocol and port (place near the source).</p>
+    <div class="cfg"><span class="t">R1 · protect the server VLAN</span>
+<pre><span class="p">R1(config)#</span> ip access-list extended TO-SERVERS
+<span class="p">R1(config-ext-nacl)#</span> permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 443
+<span class="p">R1(config-ext-nacl)#</span> permit udp any host 192.168.20.10 eq 53
+<span class="p">R1(config-ext-nacl)#</span> deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+<span class="p">R1(config-ext-nacl)#</span> permit ip any any
+<span class="p">R1(config)#</span> interface g0/0.20
+<span class="p">R1(config-subif)#</span> ip access-group TO-SERVERS out</pre></div>
+    <div class="cfg"><span class="t">Device hardening · SSH instead of telnet</span>
+<pre><span class="p">R1(config)#</span> enable secret Str0ng!Secret
+<span class="p">R1(config)#</span> service password-encryption
+<span class="p">R1(config)#</span> ip domain-name corp.local
+<span class="p">R1(config)#</span> crypto key generate rsa modulus 2048
+<span class="p">R1(config)#</span> username admin privilege 15 secret Adm1n!Pass
+<span class="p">R1(config)#</span> line vty 0 4
+<span class="p">R1(config-line)#</span> transport input ssh
+<span class="p">R1(config-line)#</span> login local
+<span class="p">R1(config)#</span> banner motd #Authorized access only#</pre></div>
+    <div class="cfg"><span class="t">SW1 · port security + shut unused ports</span>
+<pre><span class="p">SW1(config)#</span> interface fa0/1
+<span class="p">SW1(config-if)#</span> switchport port-security
+<span class="p">SW1(config-if)#</span> switchport port-security maximum 1
+<span class="p">SW1(config-if)#</span> switchport port-security mac-address sticky
+<span class="p">SW1(config-if)#</span> switchport port-security violation shutdown
+<span class="p">SW1(config)#</span> interface range fa0/20 - 24
+<span class="p">SW1(config-if-range)#</span> switchport access vlan 999
+<span class="p">SW1(config-if-range)#</span> shutdown</pre></div>
+    <p>The passwords here are examples; use your own.</p>
+  </div>
+</section>
+
+<!-- 8 WIRELESS + REDUNDANCY -->
+<section class="spread" id="wireless" data-name="Wireless &amp; Redundancy">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Access points broadcasting SSIDs mapped to VLANs; two routers sharing a virtual gateway IP with HSRP; two switch links bundled into an EtherChannel">
+      <rect x="40" y="40" width="80" height="24" rx="12" class="k fp"/><text x="80" y="57" text-anchor="middle" class="sm" style="fill:var(--ink)">AP1</text>
+      <path d="M60 36 a24 24 0 0 1 40 0 M50 28 a36 36 0 0 1 60 0 M40 20 a48 48 0 0 1 80 0" class="k nf lc"/>
+      <text x="140" y="44" class="sm">SSID CORP  → VLAN 10 · WPA3-Ent</text>
+      <text x="140" y="60" class="sm">SSID GUEST → VLAN 30 · WPA2-PSK</text>
+      <text x="140" y="76" class="sm">ch 1 / 6 / 11 (2.4 GHz) to avoid overlap</text>
+      <text x="20" y="130" class="lbl">HSRP · two routers, one gateway</text>
+      <use href="#rtr" x="120" y="180"/><text x="120" y="216" text-anchor="middle" class="sm">R1 active .2</text>
+      <use href="#rtr" x="300" y="180"/><text x="300" y="216" text-anchor="middle" class="sm">R2 standby .3</text>
+      <rect x="170" y="150" width="80" height="26" rx="13" class="k fm"/><text x="210" y="168" text-anchor="middle" class="sm" style="fill:var(--ink)">VIP .10.1</text>
+      <path d="M150 180 H270" class="k nf dash"/>
+      <text x="20" y="270" class="lbl">EtherChannel · two cables act as one</text>
+      <use href="#sw" x="100" y="320"/><use href="#sw" x="340" y="320"/>
+      <path d="M134 312 H306" class="k nf flow" style="stroke-width:3"/>
+      <path d="M134 328 H306" class="k nf flow" style="stroke-width:3"/>
+      <ellipse cx="220" cy="320" rx="20" ry="20" class="k nf"/>
+      <text x="220" y="356" text-anchor="middle" class="sm">Po1 · LACP · 2 Gbps</text>
+    </svg>
+    <div class="caption">PLATE 8 — No single cable or box should be able to take the office down.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Wireless &amp; redundancy</div>
+    <h2>Air, backups, and no single point of failure</h2>
+    <p>Each <b>SSID</b> maps to a VLAN, so Wi-Fi users land in the same subnets as wired ones. Big sites use a <b>WLC</b> (wireless LAN controller) to manage many lightweight APs.</p>
+    <div class="cfg"><span class="t">SW1 · port to an AP carrying several SSIDs</span>
+<pre><span class="p">SW1(config)#</span> interface fa0/24
+<span class="p">SW1(config-if)#</span> switchport mode trunk
+<span class="p">SW1(config-if)#</span> switchport trunk allowed vlan 10,30</pre></div>
+    <div class="cfg"><span class="t">R1 · HSRP gateway failover (R2 mirrors with priority 100)</span>
+<pre><span class="p">R1(config)#</span> interface g0/0.10
+<span class="p">R1(config-subif)#</span> ip address 192.168.10.2 255.255.255.0
+<span class="p">R1(config-subif)#</span> standby 10 ip 192.168.10.1
+<span class="p">R1(config-subif)#</span> standby 10 priority 110
+<span class="p">R1(config-subif)#</span> standby 10 preempt
+<span class="p">R1#</span> show standby brief</pre></div>
+    <div class="cfg"><span class="t">SW1 · EtherChannel with LACP</span>
+<pre><span class="p">SW1(config)#</span> interface range g0/1 - 2
+<span class="p">SW1(config-if-range)#</span> channel-group 1 mode active
+<span class="p">SW1(config)#</span> interface port-channel 1
+<span class="p">SW1(config-if)#</span> switchport mode trunk
+<span class="p">SW1#</span> show etherchannel summary</pre></div>
+  </div>
+</section>
+
+<!-- 9 TROUBLESHOOTING -->
+<section class="spread" id="troubleshoot" data-name="Troubleshooting">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A detective climbing a ladder from layer 1 to layer 7, checking cable, VLAN, IP, route and service in order">
+      <path d="M140 360 V30 M260 360 V30" class="k nf" style="stroke-width:4"/>
+      <g>
+        <path d="M140 320 H260" class="k nf"/><rect x="280" y="306" width="180" height="28" rx="4" class="k fv"/><text x="290" y="325" class="sm on">L1 lights? cable? up/up?</text>
+        <path d="M140 260 H260" class="k nf"/><rect x="280" y="246" width="180" height="28" rx="4" class="k fg"/><text x="290" y="265" class="sm on">L2 right VLAN? trunk?</text>
+        <path d="M140 200 H260" class="k nf"/><rect x="280" y="186" width="180" height="28" rx="4" class="k fc"/><text x="290" y="205" class="sm on">L3 IP, mask, gateway?</text>
+        <path d="M140 140 H260" class="k nf"/><rect x="280" y="126" width="180" height="28" rx="4" class="k s1"/><text x="290" y="145" class="sm" style="fill:var(--ink)">routes both ways? ACL?</text>
+        <path d="M140 80 H260" class="k nf"/><rect x="280" y="66" width="180" height="28" rx="4" class="k fm"/><text x="290" y="85" class="sm" style="fill:var(--ink)">L7 DNS? service running?</text>
+      </g>
+      <circle cx="200" cy="300" r="16" class="k fm"/><rect x="186" y="318" width="28" height="36" rx="6" class="k fm"/>
+      <circle cx="80" cy="120" r="26" class="k nf" style="stroke-width:4"/><path d="M98 140 l30 30" class="k nf" style="stroke-width:6"/>
+      <text x="20" y="200" class="sm">ping 192.168.10.1</text>
+      <text x="20" y="216" class="sm">tracert 8.8.8.8</text>
+      <text x="20" y="232" class="sm">nslookup shop.com</text>
+      <text x="200" y="24" text-anchor="middle" class="lbl">climb from the bottom</text>
+    </svg>
+    <div class="caption">PLATE 9 — Bottom-up, one rung at a time. Most faults live on rungs 1–3.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Troubleshooting</div>
+    <h2>Find the broken rung</h2>
+    <ol>
+      <li><b>Physical.</b> Link lights, right cable, interface not <code>administratively down</code>.</li>
+      <li><b>Data link.</b> Port in the right VLAN, trunk allows that VLAN, no err-disabled port.</li>
+      <li><b>Network.</b> Host IP, mask, gateway correct; ping the gateway first.</li>
+      <li><b>Routing.</b> Route to the destination <i>and</i> a route back. Check ACLs and NAT.</li>
+      <li><b>Application.</b> DNS resolves? Service listening on its port?</li>
+    </ol>
+    <div class="cfg"><span class="t">The commands you'll use every day</span>
+<pre><span class="p">R1#</span> show ip interface brief       <span class="c">! up/up? IPs right?</span>
+<span class="p">R1#</span> show running-config
+<span class="p">R1#</span> show ip route
+<span class="p">R1#</span> show access-lists              <span class="c">! hit counters</span>
+<span class="p">R1#</span> show cdp neighbors              <span class="c">! who's plugged in</span>
+<span class="p">SW1#</span> show interfaces status
+<span class="p">SW1#</span> show port-security interface fa0/1
+<span class="p">R1#</span> ping 192.168.20.10 source g0/0.10
+<span class="p">R1#</span> traceroute 8.8.8.8
+<span class="p">R1#</span> copy running-config startup-config   <span class="c">! SAVE!</span>
+
+<span class="p">C:\&gt;</span> ipconfig /all
+<span class="p">C:\&gt;</span> ipconfig /release &amp;&amp; ipconfig /renew
+<span class="p">C:\&gt;</span> arp -a</pre></div>
+    <div class="table"><dl class="terms">
+      <dt>up/down</dt><dd>layer-1/2 issue: cable, speed/duplex, or encapsulation mismatch</dd>
+      <dt>admin down</dt><dd>you forgot <code>no shutdown</code></dd>
+      <dt>169.254.x.x</dt><dd>host got no DHCP: check VLAN, pool, helper-address</dd>
+    </dl></div>
+  </div>
+</section>
+
+<!-- 10 ALL TOGETHER -->
+<section class="spread" id="together" data-name="All Together">
+  <div class="plate">
+    <svg viewBox="0 0 480 400" role="img" aria-label="A packet's trip from a staff PC to a website: ARP for the gateway, tagged frame across the trunk, router checks ACL, NAT translates, then out to the internet, and the reply returns the same way">
+      <use href="#pc" x="50" y="350"/><text x="50" y="384" text-anchor="middle" class="sm">PC .10.11</text>
+      <use href="#sw" x="150" y="300"/>
+      <use href="#rtr" x="240" y="220"/>
+      <use href="#fw" x="330" y="140"/>
+      <use href="#cloud" x="420" y="66"/><text x="420" y="66" text-anchor="middle" class="sm" style="fill:var(--ink)">shop.com</text>
+      <path d="M66 340 L118 312" class="k nf flow"/>
+      <path d="M170 286 L214 236" class="k nf flow"/>
+      <path d="M266 206 L304 160" class="k nf flow"/>
+      <path d="M356 124 L390 92" class="k nf flow"/>
+      <g>
+        <circle cx="74" cy="306" r="11" class="k fm"/><text x="74" y="310" text-anchor="middle" class="sm" style="fill:var(--ink)">1</text>
+        <circle cx="168" cy="250" r="11" class="k fm"/><text x="168" y="254" text-anchor="middle" class="sm" style="fill:var(--ink)">2</text>
+        <circle cx="262" cy="170" r="11" class="k fm"/><text x="262" y="174" text-anchor="middle" class="sm" style="fill:var(--ink)">3</text>
+        <circle cx="352" cy="92" r="11" class="k fm"/><text x="352" y="96" text-anchor="middle" class="sm" style="fill:var(--ink)">4</text>
+      </g>
+      <rect x="14" y="14" width="250" height="130" rx="4" class="k fp"/>
+      <text x="26" y="36" class="sm">1 DNS → IP; ARP for gateway MAC</text>
+      <text x="26" y="56" class="sm">2 SW1 tags frame VLAN 10 on trunk</text>
+      <text x="26" y="76" class="sm">3 R1: route lookup, ACL, NAT</text>
+      <text x="26" y="96" class="sm">   192.168.10.11 → 203.0.113.5</text>
+      <text x="26" y="116" class="sm">4 firewall allows 443 out</text>
+      <text x="26" y="136" class="sm">reply: reverse NAT → back to PC</text>
+    </svg>
+    <div class="caption">PLATE 10 — One web request touches every chapter in this book.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 10 · How it all comes together</div>
+    <h2>Build the cover network in Packet Tracer</h2>
+    <ol>
+      <li><b>Plan</b> the IP scheme: 192.168.10.0/24 Staff, .20 Servers, .30 Guest, 99 native, /30 to the ISP.</li>
+      <li><b>Cable</b> PCs → SW1 Fa0/x, SW1 G0/1 → R1 G0/0, R1 G0/1 → ISP.</li>
+      <li><b>Switch</b>: VLANs, access ports, trunk (Chapters 3–4).</li>
+      <li><b>Router</b>: subinterfaces, DHCP pools, default route or OSPF (4–6).</li>
+      <li><b>Edge</b>: PAT out, static NAT for the web server (6).</li>
+      <li><b>Lock down</b>: SSH, ACLs, port security, unused ports shut (7).</li>
+      <li><b>Test</b>: <code>ipconfig</code> on PCs, ping gateway, ping across VLANs, ping the ISP (9).</li>
+      <li><b>Save</b> on every device: <code>copy run start</code>. Document it.</li>
+    </ol>
+    <div class="cfg"><span class="t">Addressing plan</span>
+    <div class="tbl"><table>
+      <tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Gateway</th><th>DHCP range</th></tr>
+      <tr><td>10</td><td>STAFF</td><td>192.168.10.0/24</td><td>.1</td><td>.11–.254</td></tr>
+      <tr><td>20</td><td>SERVERS</td><td>192.168.20.0/24</td><td>.1</td><td>static</td></tr>
+      <tr><td>30</td><td>GUEST</td><td>192.168.30.0/24</td><td>.1</td><td>.11–.254</td></tr>
+      <tr><td>99</td><td>NATIVE</td><td>no IP</td><td>none</td><td>none</td></tr>
+      <tr><td>none</td><td>WAN</td><td>203.0.113.4/30</td><td>.6 ISP</td><td>none</td></tr>
+    </table></div></div>
+    <div class="say"><b>The cheat sentence</b><p>"Switches sort by MAC inside VLANs, trunks carry the tags, routers move packets between subnets, DHCP and DNS make it automatic, NAT gets you online, ACLs keep it safe, and <code>show</code> commands tell you what broke."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

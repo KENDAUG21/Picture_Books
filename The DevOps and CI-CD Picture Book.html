@@ -1,0 +1,619 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The DevOps and CI-CD Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The DevOps infinity loop: plan, code, build, test on the left; release, deploy, operate, monitor on the right, feeding back into planning">
+      <path d="M240 190 C240 90 90 90 90 190 C90 290 240 290 240 190 C240 90 390 90 390 190 C390 290 240 290 240 190" class="k nf" style="stroke-width:4"/>
+      <g class="sm">
+        <rect x="70" y="86" width="70" height="30" rx="6" class="k fc"/><text x="105" y="106" text-anchor="middle" class="sm on" style="fill:var(--leaf)">plan</text>
+        <rect x="150" y="76" width="70" height="30" rx="6" class="k fc"/><text x="185" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">code</text>
+        <rect x="150" y="274" width="70" height="30" rx="6" class="k fg"/><text x="185" y="294" text-anchor="middle" class="sm on" style="fill:var(--leaf)">build</text>
+        <rect x="70" y="264" width="70" height="30" rx="6" class="k fg"/><text x="105" y="284" text-anchor="middle" class="sm on" style="fill:var(--leaf)">test</text>
+        <rect x="260" y="76" width="70" height="30" rx="6" class="k fm"/><text x="295" y="96" text-anchor="middle" class="sm">release</text>
+        <rect x="340" y="86" width="70" height="30" rx="6" class="k fm"/><text x="375" y="106" text-anchor="middle" class="sm">deploy</text>
+        <rect x="340" y="264" width="70" height="30" rx="6" class="k fv"/><text x="375" y="284" text-anchor="middle" class="sm on" style="fill:var(--leaf)">operate</text>
+        <rect x="260" y="274" width="70" height="30" rx="6" class="k fv"/><text x="295" y="294" text-anchor="middle" class="sm on" style="fill:var(--leaf)">monitor</text>
+      </g>
+      <text x="240" y="196" text-anchor="middle" class="lbl">DevOps</text>
+      <text x="240" y="340" text-anchor="middle" class="sm">shorten the loop · automate the boring parts · learn from production</text>
+    </svg>
+    <div class="caption">PLATE 0 — Build, ship, watch, learn, repeat. The faster and safer the loop, the better the product.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with pipelines</div>
+    <h1>DevOps and CI/CD</h1>
+    <p class="lede">Nine spreads on getting code from a laptop to production safely and often: pipelines, testing, releases, infrastructure as code, configuration, GitOps and monitoring.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Every merge triggers a pipeline that tests, builds an immutable artifact, and promotes it through environments with automated checks and a rollback."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 CULTURE & METRICS -->
+<section class="spread" id="culture" data-name="Why DevOps">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The wall between development and operations torn down; the four DORA metrics: deployment frequency, lead time, change failure rate, time to restore">
+      <rect x="20" y="40" width="130" height="80" rx="8" class="k fc"/><text x="85" y="86" text-anchor="middle" class="lbl on">Dev</text>
+      <rect x="330" y="40" width="130" height="80" rx="8" class="k fg"/><text x="395" y="86" text-anchor="middle" class="lbl on">Ops</text>
+      <path d="M150 80 H330" class="k nf flow" style="stroke-width:4"/><text x="240" y="72" text-anchor="middle" class="sm">shared ownership · "you build it, you run it"</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">The four DORA metrics: speed and stability</text>
+      <rect x="34" y="186" width="200" height="60" rx="6" class="k fc"/><text x="134" y="212" text-anchor="middle" class="lbl on">Deploy frequency</text><text x="134" y="232" text-anchor="middle" class="sm on" style="fill:var(--leaf)">how often you ship</text>
+      <rect x="246" y="186" width="200" height="60" rx="6" class="k fg"/><text x="346" y="212" text-anchor="middle" class="lbl on">Lead time</text><text x="346" y="232" text-anchor="middle" class="sm on" style="fill:var(--leaf)">commit → production</text>
+      <rect x="34" y="254" width="200" height="60" rx="6" class="k fr"/><text x="134" y="280" text-anchor="middle" class="lbl on">Change failure rate</text><text x="134" y="300" text-anchor="middle" class="sm on" style="fill:var(--leaf)">deploys that cause trouble</text>
+      <rect x="246" y="254" width="200" height="60" rx="6" class="k fv"/><text x="346" y="280" text-anchor="middle" class="lbl on">Time to restore</text><text x="346" y="300" text-anchor="middle" class="sm on" style="fill:var(--leaf)">how fast you recover</text>
+      <text x="34" y="334" class="sm">elite teams do all four well: small changes ship faster and break less</text>
+    </svg>
+    <div class="caption">PLATE 1 — Speed and stability aren't opposites. Small, frequent releases improve both.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The idea</div>
+    <h2>Culture first, tools second</h2>
+    <ul>
+      <li><b>Shared ownership:</b> the team that builds a service helps run it.</li>
+      <li><b>Automate repeatable work:</b> builds, tests, deploys, provisioning.</li>
+      <li><b>Small batches:</b> many tiny changes are easier to review, test and roll back than one giant release.</li>
+      <li><b>Fast feedback:</b> tests in minutes, alerts in seconds.</li>
+      <li><b>Blameless learning:</b> fix systems, not people.</li>
+    </ul>
+    <dl class="terms">
+      <dt>CI</dt><dd>continuous integration: merge often, build and test every change automatically</dd>
+      <dt>CD</dt><dd>continuous delivery (always releasable) / deployment (every green change goes live)</dd>
+      <dt>IaC</dt><dd>infrastructure described in version-controlled code</dd>
+      <dt>SRE</dt><dd>reliability treated as an engineering discipline, with error budgets</dd>
+      <dt>toil</dt><dd>manual, repetitive work that should be automated</dd>
+    </dl>
+<pre><span class="c"># a quick personal measure: lead time of the last 10 commits on main</span>
+<span class="p">$</span> git log main -10 --format='%h %ad %s' --date=short
+<span class="p">$</span> gh run list --limit 10                 <span class="c"># recent pipeline runs: how often green? how long?</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"We track deploy frequency, lead time, change failure rate and time to restore, and we aim to shrink batch size."</p></div>
+  </div>
+</section>
+
+<!-- 2 CI PIPELINE -->
+<section class="spread" id="ci" data-name="CI Pipelines">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A CI pipeline: push triggers checkout, install with cache, lint, unit tests, build, security scan, then publish an artifact; parallel jobs shown; failing fast">
+      <rect x="14" y="40" width="70" height="40" rx="6" class="k fi"/><text x="49" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">push / PR</text>
+      <path d="M84 60 H100" class="k nf flow"/>
+      <rect x="100" y="40" width="80" height="40" rx="6" class="k fc"/><text x="140" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">install+cache</text>
+      <path d="M180 60 H200 M200 60 V46 H220 M200 60 H220 M200 60 V74 H220" class="k nf flow"/>
+      <rect x="220" y="30" width="80" height="26" rx="4" class="k fg"/><text x="260" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">lint</text>
+      <rect x="220" y="60" width="80" height="26" rx="4" class="k fg"/><text x="260" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">unit tests</text>
+      <rect x="220" y="90" width="80" height="26" rx="4" class="k fg"/><text x="260" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SAST/deps</text>
+      <path d="M300 43 H320 M300 73 H320 M300 103 H320 M320 43 V73 V103 M320 73 H334" class="k nf"/>
+      <rect x="334" y="54" width="66" height="40" rx="6" class="k fm"/><text x="367" y="78" text-anchor="middle" class="sm">build</text>
+      <path d="M400 74 H414" class="k nf flow"/>
+      <rect x="414" y="54" width="56" height="40" rx="6" class="k fv"/><text x="442" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">artifact</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">Good pipelines are…</text>
+      <text x="34" y="186" class="sm">fast (under ~10 min): cache dependencies, run jobs in parallel, test only what changed</text>
+      <text x="34" y="206" class="sm">deterministic: pinned versions, lockfiles, no "works on my machine"</text>
+      <text x="34" y="226" class="sm">fail-fast: cheap checks (lint, types) before slow ones</text>
+      <text x="34" y="246" class="sm">the same on your laptop and in CI (containers, make/just scripts)</text>
+      <text x="34" y="276" class="lbl">Build once, deploy many</text>
+      <text x="34" y="300" class="sm">the artifact tested is the exact artifact promoted: never rebuild per environment</text>
+      <text x="34" y="324" class="sm">config differs by environment · the code and image do not</text>
+    </svg>
+    <div class="caption">PLATE 2 — Every change runs the same gauntlet before anyone trusts it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Continuous integration</div>
+    <h2>A pipeline in GitHub Actions</h2>
+<pre># .github/workflows/ci.yml
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { node: [20, 22] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --coverage
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm audit --audit-level=high
+      - uses: gitleaks/gitleaks-action@v2</pre>
+    <dl class="terms">
+      <dt>runner</dt><dd>the machine that executes jobs (hosted or self-hosted)</dd>
+      <dt>matrix</dt><dd>run the same job across versions or platforms</dd>
+      <dt>secrets</dt><dd>stored encrypted in the CI system; pin third-party actions to a commit SHA</dd>
+      <dt>other tools</dt><dd>GitLab CI · Jenkins · CircleCI · Azure Pipelines · Buildkite</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Cached, parallel, least-privilege pipelines that fail fast and produce one immutable artifact."</p></div>
+  </div>
+</section>
+
+<!-- 3 TESTING STRATEGY -->
+<section class="spread" id="qa" data-name="Quality Gates">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A test pyramid with quality gates: unit, integration, end-to-end, plus linting, security scanning and performance checks as gates before deployment; flaky tests warning">
+      <path d="M240 30 L330 120 H150 Z" class="k fr"/><text x="240" y="100" text-anchor="middle" class="sm on" style="fill:var(--leaf)">E2E · few</text>
+      <path d="M150 120 H330 L400 190 H80 Z" class="k fm"/><text x="240" y="168" text-anchor="middle" class="sm">integration · some</text>
+      <path d="M80 190 H400 L460 260 H20 Z" class="k fg"/><text x="240" y="238" text-anchor="middle" class="sm on" style="fill:var(--leaf)">unit · many, fast</text>
+      <rect x="20" y="276" width="440" height="66" rx="6" class="k fpa"/>
+      <text x="34" y="300" class="lbl">Gates before production</text>
+      <text x="34" y="322" class="sm">tests ✔ · coverage floor ✔ · lint/types ✔ · dependency + secret scan ✔ · image scan ✔</text>
+    </svg>
+    <div class="caption">PLATE 3 — Cheap checks first. Expensive checks only for what survives.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Quality gates</div>
+    <h2>Automated confidence</h2>
+    <ul>
+      <li><b>Branch protection:</b> require PRs, a review, and passing checks before merge to main.</li>
+      <li><b>Test in layers:</b> many fast unit tests, fewer integration tests against real services (containers), a few end-to-end flows.</li>
+      <li><b>Kill flaky tests:</b> a test that sometimes fails teaches people to ignore red builds.</li>
+      <li><b>Shift security left:</b> dependency, secret, SAST and container scans in the pipeline.</li>
+      <li><b>Pre-merge environments:</b> a preview deployment per pull request.</li>
+    </ul>
+<pre># integration tests against a real database in CI
+services:
+  postgres:
+    image: postgres:16
+    env: { POSTGRES_PASSWORD: test }
+    ports: ["5432:5432"]
+    options: &gt;-
+      --health-cmd "pg_isready" --health-interval 5s --health-retries 10</pre>
+<pre><span class="p">$</span> trivy image myapp:1.0 --severity HIGH,CRITICAL --exit-code 1   <span class="c"># fail the build on serious CVEs</span>
+<span class="p">$</span> trivy fs . ; gitleaks detect ; semgrep --config auto .
+<span class="p">$</span> pre-commit install                      <span class="c"># run checks before each commit, locally</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Protected main, layered tests against real services, and security scans as required checks."</p></div>
+  </div>
+</section>
+
+<!-- 4 CD & RELEASE STRATEGIES -->
+<section class="spread" id="cd" data-name="Deploy Strategies">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Deployment strategies: rolling update replaces instances gradually; blue-green switches traffic between two full environments; canary sends a small percentage of traffic to the new version first">
+      <text x="20" y="26" class="lbl">Blue-green</text>
+      <rect x="20" y="36" width="100" height="40" rx="6" class="k fc"/><text x="70" y="61" text-anchor="middle" class="sm on" style="fill:var(--leaf)">blue v1 (live)</text>
+      <rect x="140" y="36" width="100" height="40" rx="6" class="k fg dash" style="fill:none"/><text x="190" y="61" text-anchor="middle" class="sm">green v2</text>
+      <path d="M260 56 H300" class="k nf flow"/><text x="340" y="61" class="sm">flip the router, keep blue to roll back</text>
+      <text x="20" y="110" class="lbl">Canary</text>
+      <rect x="20" y="120" width="300" height="26" rx="4" class="k fc"/><rect x="320" y="120" width="30" height="26" rx="4" class="k fm"/><text x="170" y="138" text-anchor="middle" class="sm on" style="fill:var(--leaf)">v1 · 95%</text><text x="335" y="138" text-anchor="middle" class="sm">v2 5%</text>
+      <text x="370" y="138" class="sm">watch errors, then grow</text>
+      <text x="20" y="180" class="lbl">Rolling</text>
+      <rect x="20" y="190" width="60" height="26" class="k fm"/><rect x="86" y="190" width="60" height="26" class="k fm"/><rect x="152" y="190" width="60" height="26" class="k fc"/><rect x="218" y="190" width="60" height="26" class="k fc"/><text x="150" y="208" text-anchor="middle" class="sm">new → new → old → old</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Make releases boring</text>
+      <text x="34" y="286" class="sm">feature flags: deploy dark, release by switch, instant kill</text>
+      <text x="34" y="306" class="sm">backward-compatible database migrations (expand → migrate → contract)</text>
+      <text x="34" y="326" class="sm">automatic rollback on failed health checks or error-rate spikes</text>
+    </svg>
+    <div class="caption">PLATE 4 — Never flip everything at once. Expose change gradually and watch.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Continuous delivery</div>
+    <h2>Releasing without drama</h2>
+<pre># deploy job: runs only on main, uses an environment with approvals
+deploy:
+  needs: [test, scan]
+  if: github.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+  environment: production            # require a reviewer in repo settings
+  permissions: { id-token: write, contents: read }    # OIDC: no long-lived cloud keys
+  steps:
+    - uses: actions/checkout@v4
+    - uses: docker/login-action@v3
+      with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+    - uses: docker/build-push-action@v6
+      with: { push: true, tags: "ghcr.io/${{ github.repository }}:${{ github.sha }}" }
+    - run: kubectl set image deploy/web web=ghcr.io/${{ github.repository }}:${{ github.sha }}
+    - run: kubectl rollout status deploy/web --timeout=120s || kubectl rollout undo deploy/web</pre>
+    <dl class="terms">
+      <dt>immutable tags</dt><dd>deploy by commit SHA or digest, never <code>latest</code></dd>
+      <dt>expand/contract</dt><dd>add the new column, ship code that uses both, backfill, then remove the old: no downtime</dd>
+      <dt>progressive delivery</dt><dd>Argo Rollouts / Flagger automate canaries with metric checks</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Immutable image by SHA, canary with automated analysis, feature flags, and one-command rollback."</p></div>
+  </div>
+</section>
+
+<!-- 5 IAC & CONFIG -->
+<section class="spread" id="iac" data-name="IaC &amp; Config">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Terraform provisions infrastructure such as networks, servers and databases; Ansible configures the machines; both are driven from git with review; drift detection compares reality with code">
+      <rect x="20" y="30" width="120" height="60" rx="8" class="k fm"/><text x="80" y="66" text-anchor="middle" class="lbl">git repo</text>
+      <path d="M140 60 H180" class="k nf flow"/>
+      <rect x="180" y="30" width="130" height="60" rx="8" class="k fc"/><text x="245" y="56" text-anchor="middle" class="lbl on">Terraform</text><text x="245" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">create resources</text>
+      <path d="M310 60 H350" class="k nf flow"/>
+      <rect x="350" y="30" width="110" height="60" rx="8" class="k fg"/><text x="405" y="56" text-anchor="middle" class="lbl on">Ansible</text><text x="405" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">configure them</text>
+      <rect x="20" y="116" width="440" height="226" rx="6" class="k fpa"/>
+      <text x="34" y="142" class="lbl">Provision vs configure</text>
+      <text x="34" y="166" class="sm">Terraform / OpenTofu / Pulumi: networks, VMs, databases, DNS (declarative)</text>
+      <text x="34" y="186" class="sm">Ansible / cloud-init / Packer: packages, files, services, golden images</text>
+      <text x="34" y="216" class="lbl">Prefer immutable over patching in place</text>
+      <text x="34" y="240" class="sm">bake an image (or container) and replace instances instead of SSHing in</text>
+      <text x="34" y="270" class="lbl">Secrets and config</text>
+      <text x="34" y="294" class="sm">Vault / cloud secrets managers · SOPS for encrypted files in git · never plain text in repos</text>
+      <text x="34" y="314" class="sm">12-factor: config from the environment, the same artifact everywhere</text>
+      <text x="34" y="334" class="sm">detect drift: `terraform plan` on a schedule should show no changes</text>
+    </svg>
+    <div class="caption">PLATE 5 — If it isn't in code, it can't be reviewed, repeated, or restored.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Infrastructure &amp; configuration as code</div>
+    <h2>Servers you can rebuild from a repo</h2>
+<pre># ansible/site.yml
+- hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt: { name: nginx, state: present, update_cache: true }
+    - name: Deploy config
+      ansible.builtin.template: { src: nginx.conf.j2, dest: /etc/nginx/nginx.conf, mode: "0644" }
+      notify: reload nginx
+    - name: Ensure running
+      ansible.builtin.service: { name: nginx, state: started, enabled: true }
+  handlers:
+    - name: reload nginx
+      ansible.builtin.service: { name: nginx, state: reloaded }</pre>
+<pre><span class="p">$</span> ansible-playbook -i inventory.ini site.yml --check --diff    <span class="c"># dry run: what would change?</span>
+<span class="p">$</span> ansible-playbook -i inventory.ini site.yml
+<span class="p">$</span> terraform fmt -check &amp;&amp; terraform validate &amp;&amp; terraform plan -out tf.plan
+<span class="p">$</span> terraform apply tf.plan
+<span class="p">$</span> packer build image.pkr.hcl                  <span class="c"># bake a machine image</span></pre>
+    <dl class="terms">
+      <dt>idempotent</dt><dd>running it twice leaves the same result: the property that makes automation safe</dd>
+      <dt>state</dt><dd>Terraform's record of what exists; store remotely, with locking</dd>
+      <dt>policy as code</dt><dd>OPA / Sentinel / Checkov block risky changes in the pipeline</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Terraform for resources, baked images over in-place patching, idempotent playbooks, and a scheduled plan to detect drift."</p></div>
+  </div>
+</section>
+
+<!-- 6 CONTAINERS & ORCHESTRATION IN PIPELINE -->
+<section class="spread" id="gitops" data-name="GitOps">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="GitOps: developers push to an app repo, CI builds an image and updates a config repo, an in-cluster agent pulls the desired state and reconciles the cluster, with drift corrected automatically">
+      <rect x="20" y="40" width="90" height="46" rx="6" class="k fm"/><text x="65" y="68" text-anchor="middle" class="lbl">app repo</text>
+      <path d="M110 63 H140" class="k nf flow"/>
+      <rect x="140" y="40" width="80" height="46" rx="6" class="k fc"/><text x="180" y="68" text-anchor="middle" class="lbl on">CI</text>
+      <path d="M220 63 H250" class="k nf flow"/>
+      <rect x="250" y="40" width="100" height="46" rx="6" class="k fg"/><text x="300" y="60" text-anchor="middle" class="lbl on">config repo</text><text x="300" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">desired state</text>
+      <path d="M300 86 V126" class="k nf flow lr"/><text x="316" y="112" class="sm">pull</text>
+      <rect x="230" y="126" width="150" height="54" rx="8" class="k fv"/><text x="305" y="150" text-anchor="middle" class="lbl on">Argo CD / Flux</text><text x="305" y="168" text-anchor="middle" class="sm on" style="fill:var(--leaf)">inside the cluster</text>
+      <path d="M305 180 V214" class="k nf flow"/>
+      <rect x="230" y="214" width="150" height="40" rx="8" class="k fi"/><text x="305" y="239" text-anchor="middle" class="lbl on">Kubernetes</text>
+      <rect x="20" y="276" width="440" height="66" rx="6" class="k fpa"/>
+      <text x="34" y="302" class="lbl">Git is the source of truth</text>
+      <text x="34" y="324" class="sm">deploy = merge a PR · rollback = revert a commit · audit trail for free</text>
+    </svg>
+    <div class="caption">PLATE 6 — The cluster pulls its state from git and keeps itself matching it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Containers &amp; GitOps</div>
+    <h2>Deploy by pull request</h2>
+<pre># argocd Application: "keep this cluster path in sync with that git path"
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: web, namespace: argocd }
+spec:
+  project: default
+  source: { repoURL: https://github.com/acme/deploy-config, targetRevision: main, path: apps/web/prod }
+  destination: { server: https://kubernetes.default.svc, namespace: web }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }     # remove deleted resources, undo manual drift
+    syncOptions: [CreateNamespace=true]</pre>
+<pre><span class="p">$</span> kubectl kustomize apps/web/prod | kubectl diff -f -    <span class="c"># preview a change</span>
+<span class="p">$</span> argocd app sync web ; argocd app history web ; argocd app rollback web 12
+<span class="p">$</span> helm template web ./chart -f values-prod.yaml | kubectl apply --dry-run=server -f -
+<span class="c"># CI's last step: bump the image tag in the config repo (a commit), instead of running kubectl directly</span></pre>
+    <dl class="terms">
+      <dt>push vs pull</dt><dd>pipelines pushing with cluster credentials vs an in-cluster agent pulling: smaller attack surface</dd>
+      <dt>environments</dt><dd>one folder or branch per env (dev, staging, prod) with promotion by PR</dd>
+      <dt>Kustomize / Helm</dt><dd>reuse manifests with per-environment overlays or templates</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"GitOps: CI updates the config repo, Argo reconciles the cluster, and a rollback is a git revert."</p></div>
+  </div>
+</section>
+
+<!-- 7 OBSERVABILITY & INCIDENTS -->
+<section class="spread" id="ops" data-name="Monitoring &amp; Incidents">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An on-call loop: alert fires, acknowledge, triage with dashboards and logs, mitigate with rollback, resolve, then a blameless post-mortem with action items; an error budget gauge">
+      <g>
+        <rect x="14" y="40" width="70" height="40" rx="6" class="k fr"/><text x="49" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">alert</text>
+        <rect x="94" y="40" width="70" height="40" rx="6" class="k fm"/><text x="129" y="64" text-anchor="middle" class="sm">ack</text>
+        <rect x="174" y="40" width="70" height="40" rx="6" class="k fc"/><text x="209" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">triage</text>
+        <rect x="254" y="40" width="80" height="40" rx="6" class="k fg"/><text x="294" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">mitigate</text>
+        <rect x="344" y="40" width="60" height="40" rx="6" class="k fv"/><text x="374" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">resolve</text>
+        <rect x="412" y="40" width="58" height="40" rx="6" class="k fi"/><text x="441" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">review</text>
+      </g>
+      <path d="M84 60 H94 M164 60 H174 M244 60 H254 M334 60 H344 M404 60 H412" class="k nf flow"/>
+      <rect x="20" y="104" width="440" height="96" rx="6" class="k fpa"/>
+      <text x="34" y="130" class="lbl">Error budget</text>
+      <rect x="34" y="142" width="400" height="20" rx="4" class="k s1"/><rect x="34" y="142" width="260" height="20" rx="4" class="k fg"/>
+      <text x="34" y="184" class="sm">99.9% SLO = 43 min/month allowed. Budget left → ship faster. Budget gone → focus on reliability.</text>
+      <rect x="20" y="218" width="440" height="124" rx="6" class="k s3"/>
+      <text x="34" y="244" class="lbl">Page on symptoms, not causes</text>
+      <text x="34" y="268" class="sm">alert: "5xx above 2% for 5 min" ✔  ·  "CPU 81%" ✘ (unless it hurts users)</text>
+      <text x="34" y="290" class="sm">every page has a runbook · every incident has an owner and a timeline</text>
+      <text x="34" y="312" class="sm">post-mortem asks "what let this happen?", never "who did this?"</text>
+    </svg>
+    <div class="caption">PLATE 7 — Shipping fast is only safe if you notice trouble fast and recover faster.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Monitoring &amp; incidents</div>
+    <h2>See it, fix it, learn from it</h2>
+<pre># docker-compose.monitoring.yml (local stack: metrics + dashboards)
+services:
+  prometheus:
+    image: prom/prometheus
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml"]
+    ports: ["9090:9090"]
+  grafana:
+    image: grafana/grafana
+    ports: ["3001:3000"]</pre>
+<pre># alert rule: users are seeing errors
+- alert: HighErrorRate
+  expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) &gt; 0.02
+  for: 5m
+  labels: { severity: page }
+  annotations: { runbook: "https://wiki.acme/runbooks/high-5xx", summary: "5xx &gt; 2%" }</pre>
+    <dl class="terms">
+      <dt>SLI / SLO / SLA</dt><dd>the measure / the target / the contract</dd>
+      <dt>MTTR</dt><dd>mean time to recover: usually improved by fast rollback and good runbooks, not by more alerts</dd>
+      <dt>tools</dt><dd>Prometheus · Grafana · Loki · OpenTelemetry · Sentry · PagerDuty / Opsgenie</dd>
+    </dl>
+    <ol>
+      <li><b>Mitigate first</b> (roll back, flip the flag, scale up), then investigate.</li>
+      <li><b>Communicate:</b> a status page and regular updates.</li>
+      <li><b>Write the post-mortem</b> with timeline, impact, contributing factors, and tracked actions.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"Alerts on SLO burn with runbooks attached, mitigate before diagnosing, and blameless reviews that produce tracked fixes."</p></div>
+  </div>
+</section>
+
+<!-- 8 SECURITY IN PIPELINE -->
+<section class="spread" id="devsecops" data-name="DevSecOps">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Security checks at each pipeline stage: pre-commit secret scan, dependency scan, SAST on code, container image scan, IaC scan, signed artifacts with SBOM, runtime policy and monitoring">
+      <g>
+        <rect x="14" y="40" width="70" height="40" rx="6" class="k fc"/><text x="49" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">commit</text><text x="49" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">secrets</text>
+        <rect x="92" y="40" width="70" height="40" rx="6" class="k fg"/><text x="127" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">build</text><text x="127" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">deps+SAST</text>
+        <rect x="170" y="40" width="70" height="40" rx="6" class="k fm"/><text x="205" y="58" text-anchor="middle" class="sm">package</text><text x="205" y="72" text-anchor="middle" class="sm">image scan</text>
+        <rect x="248" y="40" width="70" height="40" rx="6" class="k fv"/><text x="283" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">sign</text><text x="283" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">+ SBOM</text>
+        <rect x="326" y="40" width="70" height="40" rx="6" class="k fr"/><text x="361" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">deploy</text><text x="361" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">policy</text>
+        <rect x="404" y="40" width="62" height="40" rx="6" class="k fi"/><text x="435" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">run</text><text x="435" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">detect</text>
+      </g>
+      <path d="M84 60 H92 M162 60 H170 M240 60 H248 M318 60 H326 M396 60 H404" class="k nf flow"/>
+      <rect x="20" y="104" width="440" height="238" rx="6" class="k fpa"/>
+      <text x="34" y="130" class="lbl">Supply-chain basics</text>
+      <text x="34" y="154" class="sm">pin and verify dependencies · lockfiles · private registry/proxy · minimal base images</text>
+      <text x="34" y="174" class="sm">SBOM (what's inside) · signed images (cosign) · provenance (SLSA)</text>
+      <text x="34" y="204" class="lbl">Least privilege everywhere</text>
+      <text x="34" y="228" class="sm">short-lived credentials via OIDC · separate dev/prod accounts · scoped tokens</text>
+      <text x="34" y="248" class="sm">containers: non-root, read-only filesystem, drop capabilities, network policies</text>
+      <text x="34" y="278" class="lbl">Fail the build on…</text>
+      <text x="34" y="302" class="sm">leaked secrets · critical CVEs with a fix · IaC misconfig (public bucket, open 0.0.0.0/0)</text>
+      <text x="34" y="324" class="sm">track exceptions with an owner and expiry date</text>
+    </svg>
+    <div class="caption">PLATE 8 — Security checks belong in the pipeline, not in a meeting at the end.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · DevSecOps</div>
+    <h2>Secure by default, automatically</h2>
+<pre><span class="p">$</span> gitleaks protect --staged                           <span class="c"># pre-commit: block secrets</span>
+<span class="p">$</span> trivy fs --scanners vuln,secret,misconfig .      <span class="c"># deps, secrets, IaC in one go</span>
+<span class="p">$</span> trivy image --severity HIGH,CRITICAL --exit-code 1 myapp:1.0
+<span class="p">$</span> checkov -d infra/                               <span class="c"># Terraform/K8s misconfigurations</span>
+<span class="p">$</span> syft myapp:1.0 -o spdx-json &gt; sbom.json           <span class="c"># software bill of materials</span>
+<span class="p">$</span> cosign sign --yes ghcr.io/acme/myapp@sha256:…     <span class="c"># sign the image</span>
+<span class="p">$</span> cosign verify ghcr.io/acme/myapp@sha256:… --certificate-identity-regexp '.*' --certificate-oidc-issuer https://token.actions.githubusercontent.com</pre>
+    <dl class="terms">
+      <dt>SAST / DAST / SCA</dt><dd>scan source / probe the running app / scan third-party components</dd>
+      <dt>Dependabot / Renovate</dt><dd>automated update PRs so dependencies don't rot</dd>
+      <dt>admission control</dt><dd>Kubernetes policy (Kyverno, OPA Gatekeeper) rejects unsigned or privileged workloads</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Secrets, dependency, image and IaC scans gate the build, artifacts are signed with an SBOM, and the cluster only admits signed images."</p></div>
+  </div>
+</section>
+
+<!-- 9 PLATFORM & PRACTICE -->
+<section class="spread" id="platform" data-name="Putting It Together">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A complete delivery flow: developer pushes a branch, PR checks and preview environment, merge to main, build and sign image, GitOps promotes dev to staging to production with canary, monitoring and rollback">
+      <g>
+        <rect x="14" y="30" width="80" height="40" rx="6" class="k fc"/><text x="54" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">PR + CI</text>
+        <rect x="104" y="30" width="80" height="40" rx="6" class="k fg"/><text x="144" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">review</text>
+        <rect x="194" y="30" width="80" height="40" rx="6" class="k fm"/><text x="234" y="54" text-anchor="middle" class="sm">merge</text>
+        <rect x="284" y="30" width="90" height="40" rx="6" class="k fv"/><text x="329" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">image+sign</text>
+        <rect x="384" y="30" width="82" height="40" rx="6" class="k fi"/><text x="425" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dev</text>
+      </g>
+      <path d="M94 50 H104 M184 50 H194 M274 50 H284 M374 50 H384" class="k nf flow"/>
+      <path d="M425 70 V96 H110" class="k nf flow dash"/>
+      <g>
+        <rect x="14" y="96" width="96" height="40" rx="6" class="k fg"/><text x="62" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">staging tests</text>
+        <rect x="124" y="96" width="96" height="40" rx="6" class="k fm"/><text x="172" y="120" text-anchor="middle" class="sm">approve</text>
+        <rect x="234" y="96" width="96" height="40" rx="6" class="k fr"/><text x="282" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">canary → prod</text>
+        <rect x="344" y="96" width="122" height="40" rx="6" class="k fc"/><text x="405" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">watch · rollback</text>
+      </g>
+      <path d="M110 116 H124 M220 116 H234 M330 116 H344" class="k nf flow"/>
+      <rect x="20" y="158" width="440" height="184" rx="6" class="k fpa"/>
+      <text x="34" y="184" class="lbl">Build the habit in this order</text>
+      <text x="34" y="208" class="sm">1 · everything in git · 2 · CI on every PR · 3 · containerize</text>
+      <text x="34" y="228" class="sm">4 · auto-deploy to a test environment · 5 · IaC for the infrastructure</text>
+      <text x="34" y="248" class="sm">6 · monitoring + alerts + runbooks · 7 · progressive delivery</text>
+      <text x="34" y="268" class="sm">8 · security scans and signing · 9 · measure DORA, then improve one thing</text>
+      <text x="34" y="302" class="lbl">Certifications and practice</text>
+      <text x="34" y="326" class="sm">Docker/K8s (CKA, CKAD) · AWS/Azure DevOps · Terraform Associate · GitHub Actions</text>
+    </svg>
+    <div class="caption">PLATE 9 — One path from a commit to production, with checks you trust at every step.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Putting it together</div>
+    <h2>A starter project to practise on</h2>
+    <ol>
+      <li>Create a tiny web app and a <code>Dockerfile</code>. Run it locally.</li>
+      <li>Add a GitHub Actions workflow: lint, test, build the image, push to GHCR on main.</li>
+      <li>Provision a small cluster or VM with Terraform (a lab you can <code>destroy</code>).</li>
+      <li>Deploy with Argo CD from a separate config repo.</li>
+      <li>Add Prometheus and Grafana, plus one alert and a runbook.</li>
+      <li>Break it on purpose (bad deploy, killed pod, full disk). Practise rollback and write a post-mortem.</li>
+    </ol>
+<pre><span class="p">$</span> make help                           <span class="c"># give humans and CI the same entry points</span>
+.PHONY: test build deploy
+test:   ; npm ci &amp;&amp; npm test
+build:  ; docker build -t myapp:$(shell git rev-parse --short HEAD) .
+deploy: ; ./scripts/deploy.sh $(ENV)</pre>
+    <dl class="terms">
+      <dt>read next</dt><dd>"Accelerate" (DORA research) · "The Phoenix Project" · Google's SRE book · "Continuous Delivery" (Humble &amp; Farley)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Small changes, automated checks, immutable artifacts, GitOps promotion, and monitoring that tells us before users do."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,1062 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Python Picture Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + Python code leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#3776AB; --marigold:#F2B630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0; --out:#F4D58A;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6EA3D8; --marigold:#F4C453; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6EA3D8; --marigold:#F4C453; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code,td code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic} pre .o{color:var(--out)}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .big{font-size:20px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .cd{font-size:12px;font-family:var(--mono);fill:var(--ink)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style></head><body>
+
+<!-- reusable symbols: file, terminal, snake, box -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="file"><path d="M-22 -28 h30 l14 14 v42 h-44z" class="k fp"/><path d="M8 -28 v14 h14" class="k nf"/></g>
+    <g id="term"><rect x="-40" y="-26" width="80" height="52" rx="4" class="k fi"/><path d="M-30 -10 l8 6 l-8 6 M-18 6 h14" class="nf" style="stroke:var(--prompt);stroke-width:2.2"/></g>
+    <g id="py"><path d="M-30 20 q15 -30 30 -10 t30 -10" class="nf" style="stroke:var(--cobalt);stroke-width:12;stroke-linecap:round"/><circle cx="34" cy="-2" r="11" class="k fc"/><circle cx="37" cy="-5" r="3" class="fp"/><path d="M44 0 l8 2" class="nf lr" style="stroke-width:2"/></g>
+    <g id="gear"><circle r="18" class="k fm"/><circle r="7" class="k fp"/><path d="M0 -24 v6 M0 18 v6 M-24 0 h6 M18 0 h6 M-17 -17 l4 4 M13 13 l4 4 M17 -17 l-4 4 M-13 13 l-4 4" class="k nf" style="stroke-width:4"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The life of a Python program: a .py source file is compiled to bytecode, run by the interpreter's virtual machine, and prints output to a terminal">
+      <use href="#file" x="70" y="80"/><text x="70" y="128" text-anchor="middle" class="lbl">app.py</text>
+      <text x="70" y="146" text-anchor="middle" class="sm">source code</text>
+      <path d="M100 80 H170" class="k nf flow"/>
+      <use href="#gear" x="210" y="80"/><text x="210" y="128" text-anchor="middle" class="lbl">compile</text>
+      <text x="210" y="146" text-anchor="middle" class="sm">→ .pyc bytecode</text>
+      <path d="M240 80 H310" class="k nf flow"/>
+      <rect x="320" y="50" width="120" height="60" rx="6" class="k fc"/><text x="380" y="78" text-anchor="middle" class="lbl on">CPython VM</text><text x="380" y="96" text-anchor="middle" class="sm on">runs bytecode</text>
+      <path d="M380 110 V180" class="k nf flow"/>
+      <use href="#term" x="380" y="214"/><text x="380" y="260" text-anchor="middle" class="sm">output</text>
+      <rect x="30" y="186" width="270" height="160" rx="6" class="k nf lm dash"/>
+      <text x="44" y="208" class="lbl">your toolbox</text>
+      <rect x="44" y="220" width="110" height="26" rx="3" class="k s1"/><text x="54" y="237" class="sm" style="fill:var(--ink)">venv · pip</text>
+      <rect x="164" y="220" width="122" height="26" rx="3" class="k s2"/><text x="174" y="237" class="sm" style="fill:var(--ink)">types · f-strings</text>
+      <rect x="44" y="254" width="110" height="26" rx="3" class="k s3"/><text x="54" y="271" class="sm" style="fill:var(--ink)">list · dict · set</text>
+      <rect x="164" y="254" width="122" height="26" rx="3" class="k s1"/><text x="174" y="271" class="sm" style="fill:var(--ink)">loops · comps</text>
+      <rect x="44" y="288" width="110" height="26" rx="3" class="k s2"/><text x="54" y="305" class="sm" style="fill:var(--ink)">def · try</text>
+      <rect x="164" y="288" width="122" height="26" rx="3" class="k s3"/><text x="174" y="305" class="sm" style="fill:var(--ink)">pathlib · class</text>
+      <use href="#py" x="370" y="320"/>
+    </svg>
+    <div class="caption">PLATE 0 — From a text file to running code, and the tools you'll have by the last page.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How Python Works, and How to Write It Well</h1>
+    <p class="lede">Fifteen spreads. Each one has a picture, the idea behind it, and real code you can paste into a terminal or a <code>.py</code> file.</p>
+    <div class="say"><b>Say it like a pro</b><p>"I keep each project in its own venv, type-hint my functions, use comprehensions and f-strings, model data with dataclasses, read files with pathlib inside a context manager, catch specific exceptions, and guard the entry point with <code>__main__</code>."</p></div>
+    <p>Every phrase in that sentence gets its own page. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 SETUP -->
+<section class="spread" id="setup" data-name="Install &amp; venv">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One computer with a system Python and three projects, each sealed in its own virtual environment bubble with its own package versions">
+      <rect x="30" y="30" width="420" height="70" rx="6" class="k fi"/>
+      <text x="50" y="60" class="lbl on">System Python 3.12</text><text x="50" y="80" class="sm on">don't pip install here</text>
+      <path d="M100 100 V140 M240 100 V140 M380 100 V140" class="k nf dash"/>
+      <rect x="30" y="140" width="130" height="150" rx="20" class="k s1"/>
+      <rect x="175" y="140" width="130" height="150" rx="20" class="k s3"/>
+      <rect x="320" y="140" width="130" height="150" rx="20" class="k s2"/>
+      <text x="95" y="166" text-anchor="middle" class="lbl">web-app/.venv</text>
+      <text x="240" y="166" text-anchor="middle" class="lbl">data/.venv</text>
+      <text x="385" y="166" text-anchor="middle" class="lbl">bot/.venv</text>
+      <text x="44" y="194" class="sm">django 5.1</text><text x="44" y="210" class="sm">requests 2.32</text>
+      <text x="189" y="194" class="sm">pandas 2.2</text><text x="189" y="210" class="sm">numpy 2.1</text>
+      <text x="334" y="194" class="sm">discord.py</text><text x="334" y="210" class="sm">requests 2.28</text>
+      <use href="#py" x="80" y="256"/><use href="#py" x="225" y="256"/><use href="#py" x="370" y="256"/>
+      <text x="240" y="330" text-anchor="middle" class="sm">different versions of requests, no conflict</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">each venv = its own python + its own site-packages</text>
+    </svg>
+    <div class="caption">PLATE 1 — One project, one bubble. Nothing leaks between them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Install &amp; virtual environments</div>
+    <h2>Set up like you've done it a hundred times</h2>
+    <p>Install Python 3.12+ from python.org (on Windows, tick <b>Add python.exe to PATH</b>). Then give every project its own <b>virtual environment</b>, a private copy of Python with its own packages.</p>
+    <div class="cfg"><span class="t">Terminal · check, create, activate</span>
+<pre><span class="p">$</span> python --version
+<span class="o">Python 3.12.4</span>
+<span class="p">$</span> mkdir my_project &amp;&amp; cd my_project
+<span class="p">$</span> python -m venv .venv
+<span class="p">$</span> .venv\Scripts\activate          <span class="c"># Windows</span>
+<span class="p">$</span> source .venv/bin/activate      <span class="c"># macOS / Linux</span>
+<span class="p">(.venv) $</span> python -m pip install --upgrade pip
+<span class="p">(.venv) $</span> deactivate                 <span class="c"># leave the bubble</span></pre></div>
+    <dl class="terms">
+      <dt>python -m</dt><dd>run a module as a script; <code>python -m pip</code> always uses the right pip</dd>
+      <dt>.venv</dt><dd>add it to <code>.gitignore</code>; rebuild it from <code>requirements.txt</code></dd>
+      <dt>editor</dt><dd>VS Code + the Python extension; pick the <code>.venv</code> interpreter</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Works on my machine? Let's check which interpreter you're on: <code>python -c "import sys; print(sys.executable)"</code>."</p></div>
+  </div>
+</section>
+
+<!-- 2 FIRST SCRIPT -->
+<section class="spread" id="first" data-name="First Script">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two ways to run Python: the REPL answers one line at a time, while a script file runs top to bottom; indentation blocks shown as nested steps">
+      <text x="20" y="30" class="lbl">REPL · ask one line at a time</text>
+      <rect x="20" y="42" width="200" height="110" rx="4" class="k fi"/>
+      <text x="32" y="66" class="cd" style="fill:var(--prompt)">&gt;&gt;&gt; 2 ** 10</text><text x="32" y="84" class="cd" style="fill:var(--out)">1024</text>
+      <text x="32" y="106" class="cd" style="fill:var(--prompt)">&gt;&gt;&gt; "py" * 3</text><text x="32" y="124" class="cd" style="fill:var(--out)">'pypypy'</text>
+      <text x="260" y="30" class="lbl">script · runs top → bottom</text>
+      <use href="#file" x="300" y="96"/><text x="300" y="100" text-anchor="middle" class="sm">.py</text>
+      <path d="M330 96 H370" class="k nf flow"/><use href="#term" x="420" y="96"/>
+      <text x="20" y="200" class="lbl">indentation is the syntax</text>
+      <rect x="20" y="212" width="440" height="34" rx="3" class="k s1"/><text x="32" y="234" class="cd">for n in range(3):</text>
+      <rect x="60" y="250" width="400" height="34" rx="3" class="k s2"/><text x="72" y="272" class="cd">if n % 2 == 0:</text>
+      <rect x="100" y="288" width="360" height="34" rx="3" class="k s3"/><text x="112" y="310" class="cd">print(n, "is even")</text>
+      <path d="M40 250 v56 M80 288 v20" class="k nf lr dash"/>
+      <text x="240" y="350" text-anchor="middle" class="sm">4 spaces per level · the colon opens a block</text>
+    </svg>
+    <div class="caption">PLATE 2 — Try things in the REPL, keep things in a file.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Your first script</div>
+    <h2>Hello, and why the spaces matter</h2>
+    <p>Type <code>python</code> alone to open the <b>REPL</b> (Read-Eval-Print Loop), a scratchpad that answers each line. Real programs live in <code>.py</code> files that run top to bottom.</p>
+    <div class="cfg"><span class="t">hello.py</span>
+<pre><span class="c"># hello.py</span>
+name = input("What's your name? ")
+print(f"Hello, {name}!")
+
+for n in range(3):
+    if n % 2 == 0:
+        print(n, "is even")</pre></div>
+    <div class="cfg"><span class="t">Terminal</span>
+<pre><span class="p">$</span> python hello.py
+<span class="o">What's your name? Ada
+Hello, Ada!
+0 is even
+2 is even</span></pre></div>
+    <dl class="terms">
+      <dt>#</dt><dd>comment; Python ignores the rest of the line</dd>
+      <dt>help()</dt><dd><code>help(str)</code> or <code>dir(obj)</code> in the REPL shows what something can do</dd>
+      <dt>PEP 8</dt><dd>the style guide: <code>snake_case</code> names, 4-space indents; let <code>ruff</code> or <code>black</code> enforce it</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 3 VARIABLES -->
+<section class="spread" id="vars" data-name="Variables &amp; Types">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Variables as name tags tied to objects; two tags a and b on the same list object, so changing one shows in the other; the core types as labeled boxes">
+      <text x="20" y="30" class="lbl">names are tags, not boxes</text>
+      <rect x="30" y="50" width="60" height="28" rx="14" class="k fm"/><text x="60" y="69" text-anchor="middle" class="cd">age</text>
+      <path d="M90 64 H150" class="k nf"/><rect x="150" y="46" width="70" height="36" rx="4" class="k fp"/><text x="185" y="69" text-anchor="middle" class="cd">30</text>
+      <text x="230" y="69" class="sm">int</text>
+      <rect x="30" y="110" width="60" height="28" rx="14" class="k fm"/><text x="60" y="129" text-anchor="middle" class="cd">a</text>
+      <rect x="30" y="160" width="60" height="28" rx="14" class="k fm"/><text x="60" y="179" text-anchor="middle" class="cd">b</text>
+      <path d="M90 124 L170 146 M90 174 L170 152" class="k nf"/>
+      <rect x="170" y="128" width="160" height="40" rx="4" class="k s3"/><text x="250" y="153" text-anchor="middle" class="cd">[1, 2, 3, 4]</text>
+      <text x="340" y="140" class="sm">b = a</text><text x="340" y="156" class="sm">b.append(4)</text><text x="340" y="172" class="sm">a sees it too!</text>
+      <text x="20" y="230" class="lbl">the core types</text>
+      <rect x="20" y="244" width="84" height="44" rx="4" class="k fc"/><text x="62" y="264" text-anchor="middle" class="lbl on">int</text><text x="62" y="280" text-anchor="middle" class="sm on">42</text>
+      <rect x="112" y="244" width="84" height="44" rx="4" class="k fg"/><text x="154" y="264" text-anchor="middle" class="lbl on">float</text><text x="154" y="280" text-anchor="middle" class="sm on">3.14</text>
+      <rect x="204" y="244" width="84" height="44" rx="4" class="k fm"/><text x="246" y="264" text-anchor="middle" class="lbl">str</text><text x="246" y="280" text-anchor="middle" class="sm" style="fill:var(--ink)">"hi"</text>
+      <rect x="296" y="244" width="84" height="44" rx="4" class="k fv"/><text x="338" y="264" text-anchor="middle" class="lbl on">bool</text><text x="338" y="280" text-anchor="middle" class="sm on">True</text>
+      <rect x="388" y="244" width="72" height="44" rx="4" class="k fp"/><text x="424" y="264" text-anchor="middle" class="lbl">None</text><text x="424" y="280" text-anchor="middle" class="sm">nothing</text>
+      <text x="240" y="330" text-anchor="middle" class="sm">immutable: int float str bool tuple None</text>
+      <text x="240" y="348" text-anchor="middle" class="sm">mutable: list dict set (and most objects)</text>
+    </svg>
+    <div class="caption">PLATE 3 — Two tags, one list. Mutate it through either name and both see the change.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Variables &amp; types</div>
+    <h2>Names point at objects</h2>
+    <p>Python is <b>dynamically typed</b>: the object has a type, the name doesn't. <code>=</code> ties a name to an object. Add <b>type hints</b> so your editor and tools like <code>mypy</code> can catch mistakes.</p>
+    <div class="cfg"><span class="t">types.py</span>
+<pre>age: int = 30
+price: float = 19.99
+name: str = "Ada"
+active: bool = True
+nothing: None = None
+
+print(type(price), isinstance(age, int))
+<span class="o">&lt;class 'float'&gt; True</span>
+
+a = [1, 2, 3]
+b = a            <span class="c"># same object, second tag</span>
+b.append(4)
+print(a, a is b)
+<span class="o">[1, 2, 3, 4] True</span>
+
+c = a.copy()     <span class="c"># a real, separate copy</span>
+print(int("42") + 1, str(3.5), float("2"))
+<span class="o">43 3.5 2.0</span></pre></div>
+    <dl class="terms">
+      <dt>is vs ==</dt><dd><code>==</code> same value · <code>is</code> same object (use <code>is</code> only for <code>None</code>)</dd>
+      <dt>//  %  **</dt><dd>floor divide · remainder · power: <code>7 // 2</code> = 3, <code>7 % 2</code> = 1</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 4 STRINGS -->
+<section class="spread" id="strings" data-name="Strings">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The string PYTHON drawn as six boxes with positive indexes 0 to 5 above and negative indexes -6 to -1 below; slices s[0:2] and s[-3:] highlighted">
+      <text x="240" y="40" text-anchor="middle" class="big">s = "PYTHON"</text>
+      <g>
+        <text x="70" y="86" text-anchor="middle" class="sm">0</text><text x="138" y="86" text-anchor="middle" class="sm">1</text><text x="206" y="86" text-anchor="middle" class="sm">2</text><text x="274" y="86" text-anchor="middle" class="sm">3</text><text x="342" y="86" text-anchor="middle" class="sm">4</text><text x="410" y="86" text-anchor="middle" class="sm">5</text>
+        <rect x="38" y="96" width="64" height="64" rx="4" class="k fc"/><rect x="106" y="96" width="64" height="64" rx="4" class="k fc"/>
+        <rect x="174" y="96" width="64" height="64" rx="4" class="k fp"/>
+        <rect x="242" y="96" width="64" height="64" rx="4" class="k fm"/><rect x="310" y="96" width="64" height="64" rx="4" class="k fm"/><rect x="378" y="96" width="64" height="64" rx="4" class="k fm"/>
+        <text x="70" y="138" text-anchor="middle" class="big on">P</text><text x="138" y="138" text-anchor="middle" class="big on">Y</text><text x="206" y="138" text-anchor="middle" class="big">T</text><text x="274" y="138" text-anchor="middle" class="big">H</text><text x="342" y="138" text-anchor="middle" class="big">O</text><text x="410" y="138" text-anchor="middle" class="big">N</text>
+        <text x="70" y="180" text-anchor="middle" class="sm">-6</text><text x="138" y="180" text-anchor="middle" class="sm">-5</text><text x="206" y="180" text-anchor="middle" class="sm">-4</text><text x="274" y="180" text-anchor="middle" class="sm">-3</text><text x="342" y="180" text-anchor="middle" class="sm">-2</text><text x="410" y="180" text-anchor="middle" class="sm">-1</text>
+      </g>
+      <path d="M38 200 H170" class="k nf lc" style="stroke-width:4"/><text x="104" y="222" text-anchor="middle" class="cd">s[0:2] → "PY"</text>
+      <path d="M242 200 H442" class="k nf lm" style="stroke-width:4"/><text x="342" y="222" text-anchor="middle" class="cd">s[-3:] → "HON"</text>
+      <rect x="40" y="252" width="400" height="100" rx="4" class="k fp"/>
+      <text x="54" y="274" class="lbl">slice = [start : stop : step]</text>
+      <text x="54" y="296" class="sm">start included · stop excluded</text>
+      <text x="54" y="314" class="sm">s[::2] → "PTO"     s[::-1] → "NOHTYP"</text>
+      <text x="54" y="334" class="sm">s[0] = "J"  → TypeError (strings are immutable)</text>
+    </svg>
+    <div class="caption">PLATE 4 — Count from the front with 0, from the back with -1.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Strings &amp; f-strings</div>
+    <h2>Text you can slice, format, and chain</h2>
+    <p>A string is an immutable sequence of characters. Every method returns a <b>new</b> string, so you can chain them. <b>f-strings</b> are the modern way to put values into text.</p>
+    <div class="cfg"><span class="t">strings.py</span>
+<pre>raw = "  ada lovelace  "
+name = raw.strip().title()
+print(f"Hi {name}! ({len(name)} chars)")
+<span class="o">Hi Ada Lovelace! (12 chars)</span>
+
+print(name.split())            <span class="c"># → list of words</span>
+<span class="o">['Ada', 'Lovelace']</span>
+print("-".join(["2026", "10", "29"]))
+<span class="o">2026-10-29</span>
+
+pi, users = 3.14159, 1234567
+print(f"{pi:.2f} | {users:,} | {0.42:.0%} | {name!r}")
+<span class="o">3.14 | 1,234,567 | 42% | 'Ada Lovelace'</span>
+print(f"{pi=}")                <span class="c"># debug print, 3.8+</span>
+<span class="o">pi=3.14159</span>
+
+path = r"C:\new\folder"        <span class="c"># raw string: no escapes</span>
+poem = """multi
+line"""</pre></div>
+    <dl class="terms">
+      <dt>in</dt><dd><code>"ada" in name.lower()</code> → substring check</dd>
+      <dt>methods</dt><dd><code>.upper() .lower() .replace() .startswith() .find() .isdigit()</code></dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 5 LISTS -->
+<section class="spread" id="lists" data-name="Lists &amp; Tuples">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A list drawn as a train of cars you can add to and rearrange; a tuple drawn as a sealed box; unpacking splits a tuple into separate names">
+      <text x="20" y="30" class="lbl">list · a train you can change</text>
+      <g>
+        <rect x="20" y="50" width="70" height="44" rx="4" class="k fc"/><text x="55" y="78" text-anchor="middle" class="lbl on">3</text>
+        <rect x="100" y="50" width="70" height="44" rx="4" class="k fc"/><text x="135" y="78" text-anchor="middle" class="lbl on">1</text>
+        <rect x="180" y="50" width="70" height="44" rx="4" class="k fc"/><text x="215" y="78" text-anchor="middle" class="lbl on">4</text>
+        <rect x="260" y="50" width="70" height="44" rx="4" class="k fm dash"/><text x="295" y="78" text-anchor="middle" class="lbl">9</text>
+        <circle cx="40" cy="100" r="6" class="k fi"/><circle cx="70" cy="100" r="6" class="k fi"/><circle cx="120" cy="100" r="6" class="k fi"/><circle cx="150" cy="100" r="6" class="k fi"/><circle cx="200" cy="100" r="6" class="k fi"/><circle cx="230" cy="100" r="6" class="k fi"/>
+        <path d="M90 72 h10 M170 72 h10 M250 72 h10" class="k nf"/>
+      </g>
+      <text x="340" y="66" class="sm">.append(9)</text><text x="340" y="82" class="sm">adds a car at the end</text>
+      <text x="20" y="130" class="sm">nums[0] → 3   nums[-1] → 9   nums[1:3] → [1, 4]   len(nums) → 4</text>
+      <text x="20" y="180" class="lbl">tuple · sealed, can't change</text>
+      <rect x="20" y="196" width="200" height="60" rx="6" class="k s2"/>
+      <text x="120" y="232" text-anchor="middle" class="cd">(10, 20)</text>
+      <path d="M190 190 a10 10 0 0 1 20 0 v8 h-20z" class="k fp"/>
+      <path d="M220 226 H280" class="k nf flow"/>
+      <rect x="290" y="196" width="70" height="28" rx="14" class="k fm"/><text x="325" y="215" text-anchor="middle" class="cd">x = 10</text>
+      <rect x="290" y="232" width="70" height="28" rx="14" class="k fm"/><text x="325" y="251" text-anchor="middle" class="cd">y = 20</text>
+      <text x="372" y="232" class="sm">unpacking</text>
+      <rect x="20" y="290" width="440" height="66" rx="4" class="k fp"/>
+      <text x="34" y="312" class="lbl">which one?</text>
+      <text x="34" y="330" class="sm">list  → a collection of the same kind of thing that grows</text>
+      <text x="34" y="346" class="sm">tuple → a fixed record: (lat, lon), (name, age), dict keys</text>
+    </svg>
+    <div class="caption">PLATE 5 — Lists change, tuples don't. Unpacking hands each value its own name.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Lists &amp; tuples</div>
+    <h2>Ordered collections</h2>
+    <p>A <b>list</b> <code>[ ]</code> is ordered and mutable: add, remove, sort in place. A <b>tuple</b> <code>( )</code> is ordered and immutable, so it's safe to share and can be a dict key.</p>
+    <div class="cfg"><span class="t">lists.py</span>
+<pre>nums = [3, 1, 4]
+nums.append(9)
+nums.insert(0, 7)
+nums.remove(1)                 <span class="c"># by value</span>
+last = nums.pop()              <span class="c"># removes + returns 9</span>
+print(nums, last)
+<span class="o">[7, 3, 4] 9</span>
+
+print(sorted(nums), sorted(nums, reverse=True))
+<span class="o">[3, 4, 7] [7, 4, 3]</span>
+words = ["kiwi", "fig", "banana"]
+print(sorted(words, key=len))
+<span class="o">['fig', 'kiwi', 'banana']</span>
+
+point = (10, 20)
+x, y = point
+first, *rest = [1, 2, 3, 4]
+x, y = y, x                    <span class="c"># swap, no temp</span>
+print(first, rest, x, y)
+<span class="o">1 [2, 3, 4] 20 10</span></pre></div>
+    <dl class="terms">
+      <dt>sort vs sorted</dt><dd><code>.sort()</code> changes the list, returns <code>None</code> · <code>sorted()</code> returns a new list</dd>
+      <dt>speed</dt><dd>append/pop at the end is O(1); <code>x in list</code> is O(n), so use a set for lookups</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 6 DICTS -->
+<section class="spread" id="dicts" data-name="Dicts &amp; Sets">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A dictionary as a wall of labeled lockers: each key opens one locker holding a value; a hash function jumps straight to the right locker; two overlapping set circles showing union and intersection">
+      <text x="20" y="30" class="lbl">dict · labeled lockers</text>
+      <g>
+        <rect x="20" y="44" width="130" height="64" rx="4" class="k s1"/><text x="32" y="64" class="sm">"name"</text><text x="85" y="94" text-anchor="middle" class="lbl">"Ada"</text>
+        <rect x="160" y="44" width="130" height="64" rx="4" class="k s3"/><text x="172" y="64" class="sm">"role"</text><text x="225" y="94" text-anchor="middle" class="lbl">"admin"</text>
+        <rect x="300" y="44" width="130" height="64" rx="4" class="k s2"/><text x="312" y="64" class="sm">"age"</text><text x="365" y="94" text-anchor="middle" class="lbl">36</text>
+        <circle cx="136" cy="76" r="4" class="fi"/><circle cx="276" cy="76" r="4" class="fi"/><circle cx="416" cy="76" r="4" class="fi"/>
+      </g>
+      <rect x="40" y="134" width="90" height="28" rx="14" class="k fm"/><text x="85" y="153" text-anchor="middle" class="cd">"role"</text>
+      <path d="M130 148 H190" class="k nf flow"/>
+      <rect x="190" y="132" width="80" height="32" rx="4" class="k fc"/><text x="230" y="153" text-anchor="middle" class="lbl on">hash()</text>
+      <path d="M250 132 L230 112" class="k nf flow"/>
+      <text x="290" y="146" class="sm">jumps straight there:</text><text x="290" y="162" class="sm">O(1), no searching</text>
+      <text x="20" y="214" class="lbl">set · unique items, fast "in"</text>
+      <circle cx="160" cy="290" r="62" class="k s1" style="fill-opacity:.85"/>
+      <circle cx="250" cy="290" r="62" class="k s2" style="fill-opacity:.75"/>
+      <text x="125" y="294" text-anchor="middle" class="cd">a, b</text><text x="205" y="294" text-anchor="middle" class="cd">c</text><text x="285" y="294" text-anchor="middle" class="cd">d, e</text>
+      <text x="160" y="240" text-anchor="middle" class="sm">A</text><text x="250" y="240" text-anchor="middle" class="sm">B</text>
+      <text x="330" y="262" class="sm">A | B  union</text><text x="330" y="280" class="sm">A &amp; B  → {c}</text><text x="330" y="298" class="sm">A - B  → {a, b}</text><text x="330" y="316" class="sm">set(list) dedupes</text>
+    </svg>
+    <div class="caption">PLATE 6 — Know the key, open the locker. No looking through every one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Dictionaries &amp; sets</div>
+    <h2>Look things up by name, instantly</h2>
+    <p>A <b>dict</b> maps keys to values using a hash table, so lookups are O(1). Keys must be immutable (str, int, tuple). Since 3.7 dicts keep insertion order. A <b>set</b> is a dict with only keys.</p>
+    <div class="cfg"><span class="t">dicts.py</span>
+<pre>user = {"name": "Ada", "role": "admin"}
+user["age"] = 36
+print(user.get("email", "n/a"))   <span class="c"># no KeyError</span>
+<span class="o">n/a</span>
+
+for key, value in user.items():
+    print(f"{key:&gt;5} → {value}")
+<span class="o"> name → Ada
+ role → admin
+  age → 36</span>
+
+defaults = {"theme": "dark", "role": "user"}
+merged = defaults | user          <span class="c"># 3.9+, right side wins</span>
+
+from collections import Counter, defaultdict
+print(Counter("mississippi").most_common(2))
+<span class="o">[('i', 4), ('s', 4)]</span>
+groups = defaultdict(list)
+groups["py"].append("ada")        <span class="c"># no setup needed</span>
+
+print({1, 1, 2, 3, 3} &amp; {2, 3, 4})
+<span class="o">{2, 3}</span></pre></div>
+    <dl class="terms">
+      <dt>JSON</dt><dd>a dict looks just like JSON; <code>json.loads()</code> / <code>json.dumps()</code> convert</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 7 CONTROL FLOW -->
+<section class="spread" id="if" data-name="If / Match">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A flowchart: temperature goes into a decision diamond; above 30 prints hot, above 20 prints nice, otherwise cold; a side panel lists falsy values">
+      <rect x="150" y="16" width="130" height="34" rx="17" class="k fp"/><text x="215" y="38" text-anchor="middle" class="cd">temp = 28</text>
+      <path d="M215 50 V70" class="k nf"/>
+      <path d="M215 70 L285 110 L215 150 L145 110z" class="k fm"/><text x="215" y="114" text-anchor="middle" class="cd">&gt; 30?</text>
+      <path d="M285 110 H340" class="k nf"/><text x="300" y="102" class="sm">yes</text>
+      <rect x="340" y="94" width="90" height="32" rx="4" class="k fr"/><text x="385" y="115" text-anchor="middle" class="lbl on">"Hot"</text>
+      <path d="M215 150 V172" class="k nf flow"/><text x="222" y="166" class="sm">no</text>
+      <path d="M215 172 L285 212 L215 252 L145 212z" class="k fm"/><text x="215" y="216" text-anchor="middle" class="cd">&gt; 20?</text>
+      <path d="M285 212 H340" class="k nf flow"/><text x="300" y="204" class="sm">yes</text>
+      <rect x="340" y="196" width="90" height="32" rx="4" class="k fg"/><text x="385" y="217" text-anchor="middle" class="lbl on">"Nice"</text>
+      <path d="M215 252 V280" class="k nf"/><text x="222" y="270" class="sm">no</text>
+      <rect x="170" y="280" width="90" height="32" rx="4" class="k fc"/><text x="215" y="301" text-anchor="middle" class="lbl on">"Cold"</text>
+      <rect x="16" y="150" width="112" height="170" rx="4" class="k fp"/>
+      <text x="26" y="172" class="lbl">falsy values</text>
+      <text x="26" y="194" class="sm">False</text><text x="26" y="210" class="sm">None</text><text x="26" y="226" class="sm">0   0.0</text><text x="26" y="242" class="sm">""  (empty str)</text><text x="26" y="258" class="sm">[]  {}  set()</text>
+      <text x="26" y="286" class="sm">everything else</text><text x="26" y="302" class="sm">is truthy</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">first True branch wins; the rest are skipped</text>
+    </svg>
+    <div class="caption">PLATE 7 — Top to bottom, the first condition that's true wins.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Decisions</div>
+    <h2>if, elif, else, and match</h2>
+    <p>Conditions end in a colon and open an indented block. Combine with <code>and</code>, <code>or</code>, <code>not</code>. Python lets you chain comparisons like math: <code>20 &lt; temp &lt;= 30</code>.</p>
+    <div class="cfg"><span class="t">decide.py</span>
+<pre>temp = 28
+if temp &gt; 30:
+    print("Hot")
+elif 20 &lt; temp &lt;= 30:
+    print("Nice")
+else:
+    print("Cold")
+<span class="o">Nice</span>
+
+status = "ok" if temp &lt; 40 else "danger"   <span class="c"># one-liner</span>
+
+items = []
+if not items:                  <span class="c"># empty list is falsy</span>
+    print("nothing to do")
+
+name = user_input or "guest"   <span class="c"># fallback value</span></pre></div>
+    <div class="cfg"><span class="t">match · structural pattern matching (3.10+)</span>
+<pre>match command.split():
+    case ["go", direction]:
+        print("moving", direction)
+    case ["quit" | "exit"]:
+        print("bye")
+    case _:
+        print("unknown")</pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"Write <code>if items:</code>, not <code>if len(items) &gt; 0:</code>, and use <code>if x is None</code>, never <code>== None</code>."</p></div>
+  </div>
+</section>
+
+<!-- 8 LOOPS -->
+<section class="spread" id="loops" data-name="Loops">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A for loop as a conveyor belt feeding one item at a time into the loop body; enumerate stamps a number on each; zip pairs two belts; a while loop drawn as a circle that repeats until a condition fails">
+      <text x="20" y="30" class="lbl">for · one item at a time off the belt</text>
+      <rect x="20" y="70" width="300" height="20" rx="10" class="k fi"/>
+      <circle cx="40" cy="80" r="6" class="fp"/><circle cx="300" cy="80" r="6" class="fp"/>
+      <rect x="50" y="40" width="60" height="30" rx="4" class="k s2"/><text x="80" y="60" text-anchor="middle" class="cd">apple</text>
+      <rect x="130" y="40" width="60" height="30" rx="4" class="k s3"/><text x="160" y="60" text-anchor="middle" class="cd">kiwi</text>
+      <rect x="210" y="40" width="60" height="30" rx="4" class="k s1"/><text x="240" y="60" text-anchor="middle" class="cd">mango</text>
+      <path d="M320 80 H360" class="k nf flow"/>
+      <rect x="360" y="56" width="100" height="48" rx="4" class="k fc"/><text x="410" y="78" text-anchor="middle" class="lbl on">loop body</text><text x="410" y="94" text-anchor="middle" class="sm on">print(f)</text>
+      <text x="20" y="134" class="lbl">enumerate · stamp a number</text>
+      <circle cx="40" cy="160" r="12" class="k fm"/><text x="40" y="164" text-anchor="middle" class="sm" style="fill:var(--ink)">1</text><text x="58" y="164" class="cd">apple</text>
+      <circle cx="130" cy="160" r="12" class="k fm"/><text x="130" y="164" text-anchor="middle" class="sm" style="fill:var(--ink)">2</text><text x="148" y="164" class="cd">kiwi</text>
+      <circle cx="210" cy="160" r="12" class="k fm"/><text x="210" y="164" text-anchor="middle" class="sm" style="fill:var(--ink)">3</text><text x="228" y="164" class="cd">mango</text>
+      <text x="20" y="210" class="lbl">zip · walk two lists together</text>
+      <text x="20" y="232" class="cd">names  ["ada", "linus"]</text><text x="20" y="250" class="cd">scores [ 95,     88   ]</text>
+      <path d="M60 236 V244 M150 236 V244" class="k nf lv"/>
+      <text x="250" y="242" class="sm">→ ("ada", 95), ("linus", 88)</text>
+      <text x="20" y="292" class="lbl">while · repeat until False</text>
+      <circle cx="110" cy="330" r="30" class="k nf lr flow" style="stroke-width:3"/><text x="110" y="334" text-anchor="middle" class="cd">n &gt; 0?</text>
+      <text x="160" y="320" class="sm">break    → leave the loop now</text><text x="160" y="336" class="sm">continue → skip to next item</text><text x="160" y="352" class="sm">forgot n -= 1? infinite loop (Ctrl+C)</text>
+    </svg>
+    <div class="caption">PLATE 8 — <code>for</code> when you have the items, <code>while</code> when you have a condition.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Loops</div>
+    <h2>Repeat without repeating yourself</h2>
+    <p>A <code>for</code> loop walks any <b>iterable</b>: lists, strings, dicts, files, ranges. A <code>while</code> loop keeps going as long as its condition is true.</p>
+    <div class="cfg"><span class="t">loops.py</span>
+<pre>fruits = ["apple", "kiwi", "mango"]
+for i, fruit in enumerate(fruits, start=1):
+    print(i, fruit)
+<span class="o">1 apple
+2 kiwi
+3 mango</span>
+
+for name, score in zip(["ada", "linus"], [95, 88]):
+    print(f"{name}: {score}")
+
+for n in range(10, 0, -3):     <span class="c"># start, stop, step</span>
+    print(n, end=" ")
+<span class="o">10 7 4 1</span>
+
+n = 3
+while n &gt; 0:
+    print(n); n -= 1
+
+for f in fruits:
+    if f == "kiwi":
+        break
+else:                          <span class="c"># runs only if no break</span>
+    print("no kiwi found")</pre></div>
+    <dl class="terms">
+      <dt>range</dt><dd><code>range(5)</code> → 0..4; the stop number is never included</dd>
+      <dt>itertools</dt><dd><code>chain, product, groupby, islice</code> for fancier loops</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"If you're writing <code>range(len(x))</code>, you wanted <code>enumerate(x)</code>."</p></div>
+  </div>
+</section>
+
+<!-- 9 COMPREHENSIONS -->
+<section class="spread" id="comps" data-name="Comprehensions">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A comprehension as a factory: raw numbers enter, pass a filter gate that keeps only odd ones, go through a squaring machine, and come out as a new list">
+      <text x="240" y="30" text-anchor="middle" class="cd">[n * n  for n in nums  if n % 2]</text>
+      <path d="M150 38 v14 M275 38 v14 M380 38 v14" class="k nf dash"/>
+      <text x="150" y="66" text-anchor="middle" class="sm">3 · make</text><text x="275" y="66" text-anchor="middle" class="sm">1 · take</text><text x="380" y="66" text-anchor="middle" class="sm">2 · keep?</text>
+      <rect x="20" y="110" width="440" height="20" rx="10" class="k fi"/>
+      <g>
+        <rect x="30" y="80" width="30" height="30" rx="4" class="k s1"/><text x="45" y="100" text-anchor="middle" class="cd">1</text>
+        <rect x="64" y="80" width="30" height="30" rx="4" class="k s1"/><text x="79" y="100" text-anchor="middle" class="cd">2</text>
+        <rect x="98" y="80" width="30" height="30" rx="4" class="k s1"/><text x="113" y="100" text-anchor="middle" class="cd">3</text>
+        <rect x="132" y="80" width="30" height="30" rx="4" class="k s1"/><text x="147" y="100" text-anchor="middle" class="cd">4</text>
+      </g>
+      <rect x="180" y="146" width="100" height="64" rx="4" class="k fm"/><text x="230" y="172" text-anchor="middle" class="lbl">filter</text><text x="230" y="192" text-anchor="middle" class="sm" style="fill:var(--ink)">if n % 2</text>
+      <path d="M170 120 L190 146" class="k nf flow"/>
+      <path d="M230 210 V240 M200 210 L160 250" class="k nf"/><text x="120" y="268" class="sm">2, 4 dropped</text>
+      <rect x="180" y="240" width="100" height="64" rx="4" class="k fc"/><text x="230" y="266" text-anchor="middle" class="lbl on">transform</text><text x="230" y="286" text-anchor="middle" class="sm on">n * n</text>
+      <use href="#gear" x="160" y="290"/>
+      <path d="M280 272 H330" class="k nf flow"/>
+      <rect x="330" y="252" width="120" height="40" rx="4" class="k fg"/><text x="390" y="277" text-anchor="middle" class="cd" style="fill:var(--leaf)">[1, 9]</text>
+      <text x="240" y="340" text-anchor="middle" class="sm">[ ] list · { } set · {k: v} dict · ( ) lazy generator</text>
+    </svg>
+    <div class="caption">PLATE 9 — Take each item, keep the ones that pass, transform them, collect the result.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Comprehensions &amp; generators</div>
+    <h2>Build a collection in one readable line</h2>
+    <p>A <b>comprehension</b> is a loop that builds a list, set or dict. Read it as: <i>what to make</i>, <i>for each item</i>, <i>if it passes</i>. Wrap it in parentheses and you get a <b>generator</b> that makes items one at a time and uses almost no memory.</p>
+    <div class="cfg"><span class="t">comps.py</span>
+<pre>nums = [1, 2, 3, 4]
+odd_squares = [n * n for n in nums if n % 2]
+print(odd_squares)
+<span class="o">[1, 9]</span>
+
+lengths = {w: len(w) for w in ["hi", "hello"]}
+initials = {name[0] for name in ["ada", "alan", "bob"]}
+print(lengths, initials)
+<span class="o">{'hi': 2, 'hello': 5} {'a', 'b'}</span>
+
+total = sum(n * n for n in range(1_000_000))   <span class="c"># no giant list</span>
+
+def read_big(path):
+    with open(path) as f:
+        for line in f:
+            yield line.strip()     <span class="c"># a generator function</span>
+
+flat = [x for row in [[1, 2], [3]] for x in row]
+<span class="o">[1, 2, 3]</span></pre></div>
+    <dl class="terms">
+      <dt>any / all</dt><dd><code>any(n &gt; 3 for n in nums)</code> stops at the first match</dd>
+      <dt>rule</dt><dd>if it doesn't fit on one line comfortably, use a regular loop</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 10 FUNCTIONS -->
+<section class="spread" id="funcs" data-name="Functions">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A function as a machine with labeled input slots for parameters and an output chute for the return value; nested rings show the LEGB scope lookup order: local, enclosing, global, built-in">
+      <text x="20" y="30" class="lbl">a function is a machine</text>
+      <rect x="20" y="50" width="80" height="26" rx="13" class="k fm"/><text x="60" y="68" text-anchor="middle" class="cd">"Ada"</text>
+      <rect x="20" y="86" width="80" height="26" rx="13" class="k fm"/><text x="60" y="104" text-anchor="middle" class="cd">excited=</text>
+      <path d="M100 63 H150 M100 99 H150" class="k nf flow"/>
+      <rect x="150" y="40" width="160" height="84" rx="6" class="k fc"/><text x="230" y="70" text-anchor="middle" class="lbl on">greet()</text><text x="230" y="90" text-anchor="middle" class="sm on">name, excited</text><text x="230" y="106" text-anchor="middle" class="sm on">→ str</text>
+      <path d="M310 82 H350" class="k nf flow"/>
+      <rect x="350" y="66" width="110" height="32" rx="4" class="k fg"/><text x="405" y="87" text-anchor="middle" class="cd" style="fill:var(--leaf)">"Hello, Ada!"</text>
+      <text x="230" y="146" text-anchor="middle" class="sm">parameters in · return value out · no return → None</text>
+      <text x="20" y="186" class="lbl">where does Python find a name? LEGB</text>
+      <rect x="20" y="200" width="300" height="160" rx="14" class="k s2"/><text x="34" y="220" class="sm">B · Built-in (print, len)</text>
+      <rect x="40" y="228" width="260" height="124" rx="12" class="k s1"/><text x="54" y="248" class="sm">G · Global (module level)</text>
+      <rect x="60" y="256" width="220" height="88" rx="10" class="k s3"/><text x="74" y="276" class="sm">E · Enclosing function</text>
+      <rect x="80" y="284" width="180" height="52" rx="8" class="k fp"/><text x="94" y="306" class="sm" style="fill:var(--ink)">L · Local</text><text x="94" y="322" class="sm">checked first</text>
+      <text x="340" y="250" class="sm">search inside</text><text x="340" y="266" class="sm">→ out.</text>
+      <text x="340" y="296" class="sm">assigning inside</text><text x="340" y="312" class="sm">a function makes</text><text x="340" y="328" class="sm">a new local</text>
+    </svg>
+    <div class="caption">PLATE 10 — Inputs in, one value out. Names are looked up from the inside out.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 10 · Functions</div>
+    <h2>Name a piece of work, then reuse it</h2>
+    <p><code>def</code> creates a function. Give parameters type hints and defaults, return a value, and write a <b>docstring</b> so <code>help()</code> can explain it. Functions are objects: pass them around like any value.</p>
+    <div class="cfg"><span class="t">funcs.py</span>
+<pre>def greet(name: str, excited: bool = False) -&gt; str:
+    """Return a greeting for name."""
+    end = "!" if excited else "."
+    return f"Hello, {name}{end}"
+
+print(greet("Ada"), greet("Linus", excited=True))
+<span class="o">Hello, Ada. Hello, Linus!</span>
+
+def total(*nums: float, **opts) -&gt; float:
+    s = sum(nums)
+    return round(s, opts.get("digits", 2))
+
+print(total(1.234, 2.5, digits=1))
+<span class="o">3.7</span>
+
+people = [("ada", 36), ("bob", 25)]
+people.sort(key=lambda p: p[1])     <span class="c"># tiny inline function</span>
+
+def add_item(item, bag=None):       <span class="c"># NOT bag=[]</span>
+    bag = [] if bag is None else bag
+    bag.append(item)
+    return bag</pre></div>
+    <dl class="terms">
+      <dt>*args</dt><dd>extra positional arguments, collected as a tuple</dd>
+      <dt>**kwargs</dt><dd>extra keyword arguments, collected as a dict</dd>
+      <dt>decorator</dt><dd><code>@cache</code>, <code>@property</code>: a function that wraps another function</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A mutable default is created once and shared by every call. Default to <code>None</code>."</p></div>
+  </div>
+</section>
+
+<!-- 11 EXCEPTIONS -->
+<section class="spread" id="errors" data-name="Errors">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Exception flow: try block runs; on error control jumps to the matching except, on success to else; finally always runs at the end. A traceback is read from the bottom up">
+      <rect x="150" y="20" width="180" height="44" rx="4" class="k fc"/><text x="240" y="40" text-anchor="middle" class="lbl on">try:</text><text x="240" y="56" text-anchor="middle" class="sm on">n = int(raw)</text>
+      <path d="M190 64 L110 110" class="k nf lr flow" style="stroke-width:3"/><text x="96" y="90" class="sm" style="fill:var(--coral)">error!</text>
+      <path d="M290 64 L370 110" class="k nf lg flow" style="stroke-width:3"/><text x="350" y="86" class="sm" style="fill:var(--mint)">ok</text>
+      <rect x="30" y="110" width="170" height="44" rx="4" class="k fr"/><text x="115" y="130" text-anchor="middle" class="lbl on">except ValueError:</text><text x="115" y="146" text-anchor="middle" class="sm on">handle it</text>
+      <rect x="290" y="110" width="160" height="44" rx="4" class="k fg"/><text x="370" y="130" text-anchor="middle" class="lbl on">else:</text><text x="370" y="146" text-anchor="middle" class="sm on">only on success</text>
+      <path d="M115 154 L210 200 M370 154 L270 200" class="k nf"/>
+      <rect x="150" y="200" width="180" height="44" rx="4" class="k fm"/><text x="240" y="220" text-anchor="middle" class="lbl">finally:</text><text x="240" y="236" text-anchor="middle" class="sm" style="fill:var(--ink)">always runs (cleanup)</text>
+      <rect x="20" y="268" width="440" height="96" rx="4" class="k fi"/>
+      <text x="32" y="288" class="sm on">Traceback (most recent call last):</text>
+      <text x="32" y="304" class="sm on">  File "app.py", line 3, in &lt;module&gt;</text>
+      <text x="32" y="320" class="sm on">    n = int(raw)</text>
+      <text x="32" y="340" class="sm" style="fill:var(--out)">ValueError: invalid literal for int(): 'abc'</text>
+      <text x="380" y="356" class="sm" style="fill:var(--prompt)">↑ read up</text>
+    </svg>
+    <div class="caption">PLATE 11 — Error goes left, success goes right, everyone meets at <code>finally</code>.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 11 · Errors &amp; exceptions</div>
+    <h2>Fail loudly, recover on purpose</h2>
+    <p>When something goes wrong Python <b>raises</b> an exception. Read the traceback from the <b>bottom</b>: the last line names the error, the lines above show where. Catch only the errors you expect and can handle.</p>
+    <div class="cfg"><span class="t">errors.py</span>
+<pre>raw = "abc"
+try:
+    n = int(raw)
+except ValueError as e:
+    print("Bad number:", e)
+else:
+    print("Got", n)
+finally:
+    print("done")
+<span class="o">Bad number: invalid literal for int() with base 10: 'abc'
+done</span>
+
+class InsufficientFunds(Exception):
+    """Raised when a withdrawal is too large."""
+
+def withdraw(balance: float, amount: float) -&gt; float:
+    if amount &gt; balance:
+        raise InsufficientFunds(f"need {amount - balance:.2f} more")
+    return balance - amount
+
+try:
+    withdraw(50, 80)
+except InsufficientFunds as e:
+    print(e)
+<span class="o">need 30.00 more</span></pre></div>
+    <div class="tbl"><table>
+      <tr><th>Exception</th><th>Usually means</th></tr>
+      <tr><td>NameError</td><td>typo, or used before assigned</td></tr>
+      <tr><td>TypeError</td><td>wrong type: <code>"3" + 4</code></td></tr>
+      <tr><td>KeyError / IndexError</td><td>missing dict key / list position</td></tr>
+      <tr><td>AttributeError</td><td>often a <code>None</code> you didn't expect</td></tr>
+      <tr><td>ModuleNotFoundError</td><td>not installed in <i>this</i> venv</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- 12 FILES -->
+<section class="spread" id="files" data-name="Files &amp; pathlib">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A folder tree built with pathlib using the slash operator; a door labeled with that opens a file and swings shut automatically even if an error happens inside">
+      <text x="20" y="30" class="lbl">pathlib · paths are objects</text>
+      <rect x="20" y="44" width="200" height="150" rx="4" class="k fp"/>
+      <text x="34" y="66" class="cd">project/</text>
+      <text x="50" y="88" class="cd">├─ data/</text>
+      <text x="50" y="108" class="cd">│  └─ notes.txt</text>
+      <text x="50" y="128" class="cd">├─ app.py</text>
+      <text x="50" y="148" class="cd">└─ out/</text>
+      <rect x="50" y="94" width="130" height="20" rx="3" class="nf k lm" style="stroke-width:2.5"/>
+      <text x="34" y="180" class="sm">Path("project") / "data" / "notes.txt"</text>
+      <text x="240" y="60" class="sm">.name   → "notes.txt"</text><text x="240" y="76" class="sm">.stem   → "notes"</text><text x="240" y="92" class="sm">.suffix → ".txt"</text><text x="240" y="108" class="sm">.parent → project/data</text><text x="240" y="124" class="sm">.exists() · .glob("*.txt")</text><text x="240" y="140" class="sm">works on Windows + Mac</text>
+      <text x="20" y="236" class="lbl">with · the door that closes itself</text>
+      <rect x="40" y="252" width="90" height="110" rx="3" class="k fv"/><circle cx="116" cy="310" r="5" class="fp"/>
+      <path d="M130 252 L178 270 V346 L130 362" class="k s1"/>
+      <path d="M190 300 h50" class="k nf flow"/>
+      <use href="#file" x="270" y="304"/>
+      <text x="310" y="276" class="sm">1 open the file</text>
+      <text x="310" y="296" class="sm">2 read / write inside</text>
+      <text x="310" y="316" class="sm">3 leave the block →</text>
+      <text x="310" y="332" class="sm">  closed automatically,</text>
+      <text x="310" y="348" class="sm">  even after an error</text>
+    </svg>
+    <div class="caption">PLATE 12 — Build paths with <code>/</code>, open files with <code>with</code>.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 12 · Files, pathlib &amp; context managers</div>
+    <h2>Read and write files safely</h2>
+    <p><code>pathlib.Path</code> treats paths as objects that work on every OS. A <code>with</code> block is a <b>context manager</b>: it guarantees cleanup (closing the file) no matter how the block exits.</p>
+    <div class="cfg"><span class="t">files.py</span>
+<pre>from pathlib import Path
+import csv, json
+
+data = Path("data")
+data.mkdir(exist_ok=True)
+notes = data / "notes.txt"
+
+notes.write_text("line 1\nline 2\n", encoding="utf-8")
+print(notes.read_text(encoding="utf-8").splitlines())
+<span class="o">['line 1', 'line 2']</span>
+
+with notes.open("a", encoding="utf-8") as f:   <span class="c"># a = append</span>
+    f.write("line 3\n")
+
+with notes.open(encoding="utf-8") as f:
+    for line in f:                 <span class="c"># streams, big files OK</span>
+        print(line.rstrip())
+
+(data / "cfg.json").write_text(json.dumps({"debug": True}, indent=2))
+cfg = json.loads((data / "cfg.json").read_text())
+
+with open(data / "people.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        print(row["name"])
+
+for p in Path(".").rglob("*.py"):
+    print(p)</pre></div>
+    <dl class="terms">
+      <dt>modes</dt><dd><code>"r"</code> read · <code>"w"</code> overwrite · <code>"a"</code> append · <code>"rb"</code> binary</dd>
+      <dt>encoding</dt><dd>always pass <code>encoding="utf-8"</code>; Windows defaults differ</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 13 CLASSES -->
+<section class="spread" id="classes" data-name="Classes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A class as a blueprint that stamps out instances, each with its own data; a SavingsAccount subclass inherits from Account and adds interest">
+      <rect x="20" y="20" width="190" height="150" rx="4" class="k fc"/>
+      <path d="M20 50 H210" class="nf" style="stroke:var(--leaf);stroke-width:1.5"/>
+      <text x="34" y="42" class="lbl on">class Account</text>
+      <text x="34" y="72" class="sm on">fields</text><text x="44" y="90" class="sm on">owner: str</text><text x="44" y="106" class="sm on">balance: float</text>
+      <text x="34" y="130" class="sm on">methods</text><text x="44" y="148" class="sm on">deposit(amt)</text>
+      <text x="115" y="190" text-anchor="middle" class="sm">the blueprint</text>
+      <path d="M210 70 L270 50 M210 95 L270 120 M210 120 L270 190" class="k nf flow"/>
+      <rect x="270" y="24" width="190" height="52" rx="4" class="k s1"/><text x="282" y="44" class="cd">a = Account("Ada")</text><text x="282" y="64" class="sm">balance 50.0</text>
+      <rect x="270" y="94" width="190" height="52" rx="4" class="k s3"/><text x="282" y="114" class="cd">b = Account("Bob")</text><text x="282" y="134" class="sm">balance 0.0</text>
+      <rect x="270" y="164" width="190" height="52" rx="4" class="k s2"/><text x="282" y="184" class="cd">c = Account("Cy")</text><text x="282" y="204" class="sm">balance 900.0</text>
+      <text x="365" y="236" text-anchor="middle" class="sm">instances: same shape, own data</text>
+      <text x="20" y="270" class="lbl">inheritance · "is a"</text>
+      <rect x="20" y="284" width="140" height="36" rx="4" class="k fc"/><text x="90" y="307" text-anchor="middle" class="lbl on">Account</text>
+      <path d="M90 320 V336" class="k nf"/><path d="M82 330 l8 -10 l8 10z" class="k fp"/>
+      <rect x="20" y="336" width="140" height="36" rx="4" class="k fv"/><text x="90" y="359" text-anchor="middle" class="lbl on">SavingsAccount</text>
+      <text x="180" y="306" class="sm">gets deposit() for free,</text><text x="180" y="322" class="sm">adds add_interest()</text>
+      <text x="180" y="350" class="sm">self = "this particular instance"</text>
+    </svg>
+    <div class="caption">PLATE 13 — One blueprint, many objects, each holding its own data.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 13 · Classes &amp; dataclasses</div>
+    <h2>Bundle data with the code that uses it</h2>
+    <p>A <b>class</b> defines a new type; each <b>instance</b> holds its own data. Methods take <code>self</code>, the instance they were called on. For classes that mostly hold data, <code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for you.</p>
+    <div class="cfg"><span class="t">accounts.py</span>
+<pre>from dataclasses import dataclass, field
+
+@dataclass
+class Account:
+    owner: str
+    balance: float = 0.0
+    history: list[float] = field(default_factory=list)
+
+    def deposit(self, amount: float) -&gt; None:
+        if amount &lt;= 0:
+            raise ValueError("amount must be positive")
+        self.balance += amount
+        self.history.append(amount)
+
+    @property
+    def is_rich(self) -&gt; bool:
+        return self.balance &gt; 1_000
+
+@dataclass
+class SavingsAccount(Account):
+    rate: float = 0.04
+
+    def add_interest(self) -&gt; None:
+        self.deposit(self.balance * self.rate)
+
+a = SavingsAccount("Ada", 1000)
+a.add_interest()
+print(a.balance, a.is_rich)
+<span class="o">1040.0 True</span>
+print(Account("Bob"))
+<span class="o">Account(owner='Bob', balance=0.0, history=[])</span></pre></div>
+    <dl class="terms">
+      <dt>dunder</dt><dd>"double underscore" methods like <code>__len__</code> and <code>__str__</code> plug into built-ins</dd>
+      <dt>frozen</dt><dd><code>@dataclass(frozen=True)</code> makes instances immutable</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 14 MODULES -->
+<section class="spread" id="modules" data-name="Modules &amp; pip">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A project split into modules: main.py imports from utils.py and from the requests package downloaded by pip from PyPI into the venv; the __main__ guard decides whether a file runs or only gets imported">
+      <use href="#file" x="70" y="70"/><text x="70" y="118" text-anchor="middle" class="lbl">main.py</text>
+      <use href="#file" x="70" y="200"/><text x="70" y="248" text-anchor="middle" class="lbl">utils.py</text>
+      <path d="M70 160 V104" class="k nf flow"/><text x="80" y="140" class="sm">from utils import slugify</text>
+      <rect x="250" y="30" width="200" height="80" rx="40" class="k s1"/><text x="350" y="66" text-anchor="middle" class="lbl">PyPI</text><text x="350" y="84" text-anchor="middle" class="sm">500k+ packages</text>
+      <path d="M350 110 V150" class="k nf flow"/><text x="360" y="136" class="sm">pip install requests</text>
+      <rect x="250" y="150" width="200" height="70" rx="20" class="k s3"/><text x="350" y="178" text-anchor="middle" class="lbl">.venv/site-packages</text><text x="350" y="198" text-anchor="middle" class="sm">requests · urllib3 · …</text>
+      <path d="M250 185 L110 80" class="k nf flow"/><text x="150" y="196" class="sm">import requests</text>
+      <rect x="20" y="276" width="440" height="88" rx="4" class="k fi"/>
+      <text x="34" y="298" class="cd" style="fill:var(--prompt)">if __name__ == "__main__":</text>
+      <text x="58" y="316" class="cd" style="fill:var(--termfg)">main()</text>
+      <text x="34" y="340" class="sm on">python main.py   → __name__ is "__main__" → runs</text>
+      <text x="34" y="356" class="sm on">import main      → __name__ is "main"     → skipped</text>
+    </svg>
+    <div class="caption">PLATE 14 — Your files, the standard library, and PyPI all come in through <code>import</code>.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 14 · Modules, packages &amp; pip</div>
+    <h2>Split code up and stand on others' shoulders</h2>
+    <p>Every <code>.py</code> file is a <b>module</b>; a folder of them is a <b>package</b>. Python ships a huge <b>standard library</b> (<code>json, csv, datetime, pathlib, re, sqlite3</code>), and <code>pip</code> installs the rest from PyPI into your venv.</p>
+    <div class="cfg"><span class="t">Terminal · inside the venv</span>
+<pre><span class="p">(.venv) $</span> pip install requests rich
+<span class="p">(.venv) $</span> pip freeze &gt; requirements.txt
+<span class="p">(.venv) $</span> pip install -r requirements.txt   <span class="c"># on another machine</span>
+<span class="p">(.venv) $</span> pip list --outdated</pre></div>
+    <div class="cfg"><span class="t">utils.py + main.py</span>
+<pre><span class="c"># utils.py</span>
+import re
+
+def slugify(text: str) -&gt; str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+<span class="c"># main.py</span>
+import requests
+from utils import slugify
+
+def main() -&gt; None:
+    r = requests.get("https://api.github.com", timeout=10)
+    r.raise_for_status()
+    print(r.status_code, slugify("Hello, World!"))
+
+if __name__ == "__main__":
+    main()
+<span class="o">200 hello-world</span></pre></div>
+    <dl class="terms">
+      <dt>uv</dt><dd>a much faster drop-in for pip + venv: <code>uv venv</code>, <code>uv pip install</code></dd>
+      <dt>pyproject</dt><dd><code>pyproject.toml</code> is the modern place for deps and tool config</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 15 ALL TOGETHER -->
+<section class="spread" id="together" data-name="All Together">
+  <div class="plate">
+    <svg viewBox="0 0 480 400" role="img" aria-label="A small expense tracker program: a CSV file is read with pathlib, rows become dataclass objects, a comprehension filters them, a dict totals by category, errors are caught, and a report prints to the terminal">
+      <use href="#file" x="50" y="60"/><text x="50" y="108" text-anchor="middle" class="sm">expenses.csv</text>
+      <path d="M78 60 H120" class="k nf flow"/>
+      <rect x="120" y="36" width="110" height="48" rx="4" class="k fv"/><text x="175" y="58" text-anchor="middle" class="lbl on">read</text><text x="175" y="74" text-anchor="middle" class="sm on">pathlib + with</text>
+      <path d="M230 60 H270" class="k nf flow"/>
+      <rect x="270" y="36" width="110" height="48" rx="4" class="k fc"/><text x="325" y="58" text-anchor="middle" class="lbl on">parse</text><text x="325" y="74" text-anchor="middle" class="sm on">@dataclass rows</text>
+      <path d="M325 84 V130" class="k nf flow"/>
+      <rect x="270" y="130" width="110" height="48" rx="4" class="k fm"/><text x="325" y="152" text-anchor="middle" class="lbl">filter</text><text x="325" y="168" text-anchor="middle" class="sm" style="fill:var(--ink)">comprehension</text>
+      <path d="M270 154 H230" class="k nf flow"/>
+      <rect x="120" y="130" width="110" height="48" rx="4" class="k fg"/><text x="175" y="152" text-anchor="middle" class="lbl on">total</text><text x="175" y="168" text-anchor="middle" class="sm on">defaultdict</text>
+      <path d="M175 178 V224" class="k nf flow"/>
+      <use href="#term" x="175" y="254"/>
+      <rect x="400" y="36" width="64" height="142" rx="4" class="k nf lr dash"/><text x="432" y="104" text-anchor="middle" class="sm" style="fill:var(--coral)">try /</text><text x="432" y="120" text-anchor="middle" class="sm" style="fill:var(--coral)">except</text>
+      <g>
+        <circle cx="100" cy="36" r="11" class="k fm"/><text x="100" y="40" text-anchor="middle" class="sm" style="fill:var(--ink)">1</text>
+        <circle cx="250" cy="36" r="11" class="k fm"/><text x="250" y="40" text-anchor="middle" class="sm" style="fill:var(--ink)">2</text>
+        <circle cx="346" cy="108" r="11" class="k fm"/><text x="346" y="112" text-anchor="middle" class="sm" style="fill:var(--ink)">3</text>
+        <circle cx="250" cy="134" r="11" class="k fm"/><text x="250" y="138" text-anchor="middle" class="sm" style="fill:var(--ink)">4</text>
+        <circle cx="196" cy="202" r="11" class="k fm"/><text x="196" y="206" text-anchor="middle" class="sm" style="fill:var(--ink)">5</text>
+      </g>
+      <rect x="250" y="226" width="214" height="80" rx="4" class="k fi"/>
+      <text x="262" y="248" class="sm" style="fill:var(--prompt)">$ python spend.py --min 5</text>
+      <text x="262" y="266" class="sm" style="fill:var(--out)">food      $  86.40</text>
+      <text x="262" y="282" class="sm" style="fill:var(--out)">transport $  42.00</text>
+      <text x="262" y="298" class="sm" style="fill:var(--out)">fun       $  25.00</text>
+      <rect x="14" y="320" width="450" height="66" rx="4" class="k fp"/>
+      <text x="26" y="342" class="sm">1 read file · 2 turn rows into objects · 3 keep rows ≥ min</text>
+      <text x="26" y="360" class="sm">4 sum by category · 5 print sorted report</text>
+      <text x="26" y="378" class="sm">bad rows are skipped and counted, not crashed on</text>
+    </svg>
+    <div class="caption">PLATE 15 — One small program that uses every chapter in this book.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 15 · How it all comes together</div>
+    <h2>Build a real tool: an expense report</h2>
+    <ol>
+      <li><b>Set up</b>: folder, <code>python -m venv .venv</code>, activate (1).</li>
+      <li><b>Model</b> a row as a dataclass with type hints (3, 13).</li>
+      <li><b>Read</b> the CSV with pathlib and <code>with</code> (12).</li>
+      <li><b>Guard</b> bad rows with a specific <code>except</code> (11).</li>
+      <li><b>Filter + total</b> with a comprehension and a dict (6, 9).</li>
+      <li><b>Print</b> with f-string alignment, and run it from <code>__main__</code> (4, 14).</li>
+    </ol>
+    <div class="cfg"><span class="t">spend.py</span>
+<pre>import argparse, csv
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+@dataclass
+class Expense:
+    category: str
+    amount: float
+
+def load(path: Path) -&gt; tuple[list[Expense], int]:
+    rows, bad = [], 0
+    with path.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                rows.append(Expense(r["category"], float(r["amount"])))
+            except (KeyError, ValueError):
+                bad += 1
+    return rows, bad
+
+def main() -&gt; None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--file", type=Path, default=Path("expenses.csv"))
+    ap.add_argument("--min", type=float, default=0)
+    args = ap.parse_args()
+
+    rows, bad = load(args.file)
+    totals: dict[str, float] = defaultdict(float)
+    for e in [e for e in rows if e.amount &gt;= args.min]:
+        totals[e.category] += e.amount
+
+    for cat, amt in sorted(totals.items(), key=lambda kv: -kv[1]):
+        print(f"{cat:&lt;10}${amt:&gt;8.2f}")
+    if bad:
+        print(f"({bad} bad rows skipped)")
+
+if __name__ == "__main__":
+    main()</pre></div>
+    <div class="say"><b>The cheat sentence</b><p>"Names point at objects, lists and dicts hold them, loops and comprehensions walk them, functions and classes organize them, <code>with</code> and <code>try</code> keep them safe, and the venv keeps it all reproducible."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+</body></html>

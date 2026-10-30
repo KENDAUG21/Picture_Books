@@ -1,0 +1,1896 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Web Picture Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + code leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0B330; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0; --out:#F4D58A; --tag:#FF9E7A; --attr:#9ECBFF;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4C453; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4C453; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+nav.tabs .part{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);align-self:center;margin:0 2px 0 8px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code,td code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic} pre .o{color:var(--out)}
+pre .g{color:var(--tag)} pre .a{color:var(--attr)}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .big{font-size:20px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .cd{font-size:12px;font-family:var(--mono);fill:var(--ink)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+/* example pages: full-width, each example = code | live result */
+.spread.ex{display:block}
+.ex-head{padding:28px 34px 6px;display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);background:var(--paper)}
+.ex-list{display:flex;flex-direction:column}
+.ex-item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-bottom:2px dashed var(--rule)}
+.ex-item:last-child{border-bottom:0}
+.ex-code{padding:22px 24px 22px 34px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ex-code .n{font-family:var(--mono);font-size:12px;color:var(--coral);font-weight:600;letter-spacing:.1em}
+.ex-live{background:var(--paper);border-left:2px solid var(--ink);padding:22px 24px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ex-live iframe{width:100%;border:2px solid var(--ink);border-radius:6px;background:#fff;display:block}
+.ex-live .bar{display:flex;justify-content:space-between;align-items:center}
+.ex-live button{font-family:var(--display);font-weight:800;font-size:12px;background:var(--leaf);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:3px 10px;cursor:pointer}
+@media (max-width:860px){
+  .ex-item{grid-template-columns:minmax(0,1fr)}
+  .ex-live{border-left:0;border-top:2px solid var(--ink)}
+  .ex-head,.ex-code{padding-inline:18px}
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style></head><body>
+
+<!-- reusable symbols: browser window, file, server -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="win"><rect x="-60" y="-40" width="120" height="80" rx="5" class="k fp"/><path d="M-60 -26 H60" class="k nf"/><circle cx="-50" cy="-33" r="2.5" class="fr"/><circle cx="-42" cy="-33" r="2.5" class="fm"/><circle cx="-34" cy="-33" r="2.5" class="fg"/></g>
+    <g id="file"><path d="M-20 -26 h28 l12 12 v40 h-40z" class="k fp"/><path d="M8 -26 v12 h12" class="k nf"/></g>
+    <g id="srv"><rect x="-16" y="-24" width="32" height="48" rx="2" class="k fv"/><path d="M-9 -14 h18 M-9 -5 h18 M-9 4 h18" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloud"><path d="M-40 10 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three files flow into the browser: HTML becomes the DOM tree, CSS becomes style rules, JavaScript adds behavior; together they paint a web page">
+      <use href="#file" x="70" y="60"/><text x="70" y="64" text-anchor="middle" class="lbl" style="fill:var(--coral)">HTML</text><text x="70" y="104" text-anchor="middle" class="sm">structure</text>
+      <use href="#file" x="240" y="60"/><text x="240" y="64" text-anchor="middle" class="lbl" style="fill:var(--cobalt)">CSS</text><text x="240" y="104" text-anchor="middle" class="sm">style</text>
+      <use href="#file" x="410" y="60"/><text x="410" y="64" text-anchor="middle" class="lbl" style="fill:var(--marigold)">JS</text><text x="410" y="104" text-anchor="middle" class="sm">behavior</text>
+      <path d="M70 112 L180 160 M240 112 V160 M410 112 L300 160" class="k nf flow"/>
+      <rect x="150" y="160" width="180" height="40" rx="4" class="k fi"/><text x="240" y="185" text-anchor="middle" class="lbl on">browser engine</text>
+      <path d="M240 200 V226" class="k nf flow"/>
+      <rect x="80" y="226" width="320" height="140" rx="6" class="k fp"/><path d="M80 246 H400" class="k nf"/>
+      <circle cx="94" cy="236" r="4" class="fr"/><circle cx="108" cy="236" r="4" class="fm"/><circle cx="122" cy="236" r="4" class="fg"/>
+      <rect x="96" y="256" width="288" height="22" rx="3" class="k fc"/><text x="108" y="272" class="sm on">&lt;header&gt; My Site</text>
+      <rect x="96" y="286" width="90" height="64" rx="3" class="k s2"/><text x="104" y="304" class="sm">&lt;nav&gt;</text>
+      <rect x="194" y="286" width="190" height="64" rx="3" class="k s3"/><text x="202" y="304" class="sm">&lt;main&gt;</text>
+      <rect x="290" y="318" width="80" height="24" rx="12" class="k fm"/><text x="330" y="334" text-anchor="middle" class="sm" style="fill:var(--ink)">click me</text>
+    </svg>
+    <div class="caption">PLATE 0 — Bones, skin, and muscles: three languages, one page.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How the Web Works, and How to Build For It</h1>
+    <p class="lede">Fifteen spreads in three parts: <b>HTML</b> for structure, <b>CSS</b> for style, <b>JavaScript</b> for behavior. Each has a picture, the idea, and code you can paste into a file and open in a browser.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Semantic, accessible HTML first; a mobile-first CSS layout with grid, flexbox and custom properties; then progressive enhancement with vanilla JS: event delegation, <code>async</code>/<code>await</code> fetches, and state in <code>localStorage</code>."</p></div>
+    <p>Every phrase in that sentence gets its own page. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 HOW THE WEB WORKS -->
+<section class="spread" id="web" data-name="How the Web Works" data-part="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Request and response: a browser asks DNS for the IP of example.com, sends an HTTP GET to the server, and receives HTML, which then triggers more requests for CSS, JS and images">
+      <use href="#win" x="80" y="90"/><text x="80" y="98" text-anchor="middle" class="lbl">browser</text>
+      <use href="#srv" x="400" y="90"/><text x="400" y="134" text-anchor="middle" class="lbl">server</text>
+      <rect x="190" y="14" width="100" height="30" rx="15" class="k s2"/><text x="240" y="34" text-anchor="middle" class="sm" style="fill:var(--ink)">DNS → 93.184.x.x</text>
+      <path d="M140 70 H380" class="k nf flow lc" style="stroke-width:3"/><text x="260" y="62" text-anchor="middle" class="sm">GET /index.html  HTTP/2</text>
+      <path d="M380 110 H140" class="k nf flow lg" style="stroke-width:3"/><text x="260" y="128" text-anchor="middle" class="sm">200 OK · text/html</text>
+      <text x="20" y="180" class="lbl">then the HTML asks for more</text>
+      <rect x="20" y="194" width="140" height="28" rx="3" class="k s1"/><text x="30" y="212" class="sm" style="fill:var(--ink)">GET /style.css</text>
+      <rect x="170" y="194" width="140" height="28" rx="3" class="k s2"/><text x="180" y="212" class="sm" style="fill:var(--ink)">GET /app.js</text>
+      <rect x="320" y="194" width="140" height="28" rx="3" class="k s3"/><text x="330" y="212" class="sm" style="fill:var(--ink)">GET /logo.png</text>
+      <rect x="20" y="250" width="440" height="110" rx="4" class="k fp"/>
+      <text x="34" y="272" class="lbl">status codes</text>
+      <text x="34" y="294" class="sm">200 OK         301 moved     304 use your cache</text>
+      <text x="34" y="312" class="sm">400 bad req    401/403 not allowed    404 not found</text>
+      <text x="34" y="330" class="sm">500 server broke    503 server busy</text>
+      <text x="34" y="350" class="sm">2xx good · 3xx go elsewhere · 4xx your fault · 5xx theirs</text>
+    </svg>
+    <div class="caption">PLATE 1 — Ask, receive, ask again. A page is a conversation of many requests.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 1 · HTML · Chapter 1 · The web &amp; your setup</div>
+    <h2>What happens when you hit Enter</h2>
+    <p>The browser looks up the domain (DNS), sends an <b>HTTP request</b>, gets back HTML, then fetches every CSS, JS and image file the HTML mentions. The browser turns all of it into pixels.</p>
+    <h3>Your setup</h3>
+    <ol>
+      <li>Install <b>VS Code</b> and the <b>Live Server</b> extension (reloads on save).</li>
+      <li>Make a folder with <code>index.html</code>, <code>style.css</code>, <code>app.js</code>.</li>
+      <li>Right-click <code>index.html</code> → <b>Open with Live Server</b>.</li>
+      <li>Press <code>F12</code> for <b>DevTools</b>: Elements, Console, Network.</li>
+    </ol>
+    <div class="cfg"><span class="t">Terminal · or serve a folder without extensions</span>
+<pre><span class="p">$</span> mkdir my-site &amp;&amp; cd my-site
+<span class="p">$</span> python -m http.server 8000       <span class="c"># → http://localhost:8000</span>
+<span class="p">$</span> npx serve .                       <span class="c"># if you have Node</span></pre></div>
+    <dl class="terms">
+      <dt>URL</dt><dd><code>https://shop.com:443/cart?id=7#top</code> → scheme · host · port · path · query · fragment</dd>
+      <dt>HTTPS</dt><dd>HTTP inside TLS encryption; required for most modern APIs</dd>
+      <dt>DevTools</dt><dd>Network tab shows every request; Console shows every error</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 2 HTML SKELETON -->
+<section class="spread" id="skeleton" data-name="HTML Skeleton" data-part="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An HTML element dissected into opening tag, attribute, content and closing tag; below, the document as a family tree: html has head and body, body has h1, p and ul with li children">
+      <text x="20" y="30" class="lbl">anatomy of an element</text>
+      <text x="20" y="66" class="cd" style="font-size:15px"><tspan style="fill:var(--coral)">&lt;a</tspan> <tspan style="fill:var(--cobalt)">href</tspan>="/about"<tspan style="fill:var(--coral)">&gt;</tspan>About us<tspan style="fill:var(--coral)">&lt;/a&gt;</tspan></text>
+      <path d="M22 76 h20 M48 76 h110 M168 76 h70 M246 76 h36" class="k nf" style="stroke-width:3"/>
+      <text x="22" y="94" class="sm">open</text><text x="70" y="94" class="sm">attribute</text><text x="174" y="94" class="sm">content</text><text x="240" y="94" class="sm">close</text>
+      <text x="310" y="66" class="sm">void elements</text><text x="310" y="82" class="sm">have no close:</text><text x="310" y="98" class="sm">&lt;img&gt; &lt;br&gt; &lt;input&gt;</text>
+      <text x="20" y="140" class="lbl">the document is a tree (the DOM)</text>
+      <rect x="200" y="150" width="80" height="28" rx="4" class="k fi"/><text x="240" y="169" text-anchor="middle" class="cd on">html</text>
+      <path d="M220 178 L130 206 M260 178 L340 206" class="k nf"/>
+      <rect x="90" y="206" width="80" height="28" rx="4" class="k s2"/><text x="130" y="225" text-anchor="middle" class="cd">head</text>
+      <rect x="300" y="206" width="80" height="28" rx="4" class="k s3"/><text x="340" y="225" text-anchor="middle" class="cd">body</text>
+      <path d="M110 234 L70 262 M150 234 L180 262" class="k nf"/>
+      <rect x="30" y="262" width="80" height="26" rx="4" class="k fp"/><text x="70" y="280" text-anchor="middle" class="sm" style="fill:var(--ink)">title</text>
+      <rect x="140" y="262" width="80" height="26" rx="4" class="k fp"/><text x="180" y="280" text-anchor="middle" class="sm" style="fill:var(--ink)">meta</text>
+      <path d="M320 234 L270 262 M340 234 V262 M360 234 L420 262" class="k nf"/>
+      <rect x="240" y="262" width="56" height="26" rx="4" class="k fr"/><text x="268" y="280" text-anchor="middle" class="sm on">h1</text>
+      <rect x="312" y="262" width="56" height="26" rx="4" class="k fc"/><text x="340" y="280" text-anchor="middle" class="sm on">p</text>
+      <rect x="392" y="262" width="56" height="26" rx="4" class="k fg"/><text x="420" y="280" text-anchor="middle" class="sm on">ul</text>
+      <path d="M408 288 L392 316 M432 288 L448 316" class="k nf"/>
+      <rect x="370" y="316" width="44" height="24" rx="4" class="k fp"/><text x="392" y="332" text-anchor="middle" class="sm" style="fill:var(--ink)">li</text>
+      <rect x="426" y="316" width="44" height="24" rx="4" class="k fp"/><text x="448" y="332" text-anchor="middle" class="sm" style="fill:var(--ink)">li</text>
+      <text x="20" y="360" class="sm">head = info about the page · body = what you see</text>
+    </svg>
+    <div class="caption">PLATE 2 — Tags nest like a family tree. CSS and JS both walk this tree.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 1 · HTML · Chapter 2 · Elements &amp; the skeleton</div>
+    <h2>Every page starts with the same bones</h2>
+    <p>HTML is made of <b>elements</b>: an opening tag, optional <b>attributes</b>, content, and a closing tag. Elements nest inside each other, and the browser builds them into a tree called the <b>DOM</b>.</p>
+    <div class="cfg"><span class="t">index.html · type ! + Tab in VS Code</span>
+<pre><span class="g">&lt;!doctype html&gt;</span>
+<span class="g">&lt;html</span> <span class="a">lang</span>="en"<span class="g">&gt;</span>
+<span class="g">&lt;head&gt;</span>
+  <span class="g">&lt;meta</span> <span class="a">charset</span>="utf-8"<span class="g">&gt;</span>
+  <span class="g">&lt;meta</span> <span class="a">name</span>="viewport" <span class="a">content</span>="width=device-width, initial-scale=1"<span class="g">&gt;</span>
+  <span class="g">&lt;title&gt;</span>My First Site<span class="g">&lt;/title&gt;</span>
+  <span class="g">&lt;link</span> <span class="a">rel</span>="stylesheet" <span class="a">href</span>="style.css"<span class="g">&gt;</span>
+  <span class="g">&lt;script</span> <span class="a">src</span>="app.js" <span class="a">defer</span><span class="g">&gt;&lt;/script&gt;</span>
+<span class="g">&lt;/head&gt;</span>
+<span class="g">&lt;body&gt;</span>
+  <span class="g">&lt;h1&gt;</span>Hello, web!<span class="g">&lt;/h1&gt;</span>
+  <span class="g">&lt;p&gt;</span>This is <span class="g">&lt;strong&gt;</span>important<span class="g">&lt;/strong&gt;</span> and <span class="g">&lt;em&gt;</span>stressed<span class="g">&lt;/em&gt;</span>.<span class="g">&lt;/p&gt;</span>
+  <span class="g">&lt;ul&gt;</span>
+    <span class="g">&lt;li&gt;</span>HTML<span class="g">&lt;/li&gt;</span>
+    <span class="g">&lt;li&gt;</span>CSS<span class="g">&lt;/li&gt;</span>
+  <span class="g">&lt;/ul&gt;</span>
+  <span class="c">&lt;!-- comments look like this --&gt;</span>
+<span class="g">&lt;/body&gt;</span>
+<span class="g">&lt;/html&gt;</span></pre></div>
+    <dl class="terms">
+      <dt>viewport</dt><dd>without that meta tag, phones show a tiny zoomed-out desktop page</dd>
+      <dt>defer</dt><dd>download JS now, run it after the HTML is parsed</dd>
+      <dt>block / inline</dt><dd><code>&lt;div&gt; &lt;p&gt; &lt;h1&gt;</code> start new lines · <code>&lt;span&gt; &lt;a&gt; &lt;strong&gt;</code> flow in text</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 3 SEMANTIC LAYOUT -->
+<section class="spread" id="semantic" data-name="Semantic Layout" data-part="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A page wireframe labeled with semantic elements: header with nav at top, main with article and section, aside on the side, footer at the bottom; compared with a pile of anonymous divs">
+      <rect x="20" y="20" width="300" height="340" rx="5" class="k fp"/>
+      <rect x="32" y="32" width="276" height="44" rx="3" class="k fc"/><text x="44" y="52" class="lbl on">&lt;header&gt;</text>
+      <rect x="150" y="42" width="148" height="24" rx="3" class="k s1"/><text x="160" y="58" class="sm" style="fill:var(--ink)">&lt;nav&gt; Home · Blog</text>
+      <rect x="32" y="86" width="190" height="220" rx="3" class="k s3"/><text x="44" y="104" class="lbl">&lt;main&gt;</text>
+      <rect x="44" y="114" width="166" height="110" rx="3" class="k fp"/><text x="54" y="132" class="sm" style="fill:var(--ink)">&lt;article&gt;</text>
+      <rect x="54" y="140" width="146" height="14" rx="2" class="k fr"/><text x="60" y="151" class="sm on" style="font-size:9px">&lt;h1&gt;</text>
+      <path d="M54 166 h140 M54 178 h120 M54 190 h135 M54 202 h90" class="k nf" style="stroke-width:1.5"/>
+      <rect x="44" y="234" width="166" height="62" rx="3" class="k fp"/><text x="54" y="252" class="sm" style="fill:var(--ink)">&lt;section&gt;</text>
+      <rect x="232" y="86" width="76" height="220" rx="3" class="k s2"/><text x="240" y="104" class="sm" style="fill:var(--ink)">&lt;aside&gt;</text>
+      <rect x="32" y="316" width="276" height="32" rx="3" class="k fi"/><text x="44" y="337" class="lbl on">&lt;footer&gt;</text>
+      <text x="340" y="40" class="lbl">vs. div soup</text>
+      <g>
+        <rect x="340" y="54" width="120" height="24" rx="3" class="k s1 dash"/><text x="350" y="70" class="sm">&lt;div class=…&gt;</text>
+        <rect x="340" y="84" width="120" height="24" rx="3" class="k s1 dash"/><text x="350" y="100" class="sm">&lt;div class=…&gt;</text>
+        <rect x="340" y="114" width="120" height="24" rx="3" class="k s1 dash"/><text x="350" y="130" class="sm">&lt;div class=…&gt;</text>
+      </g>
+      <text x="340" y="170" class="sm">same look, but</text><text x="340" y="186" class="sm">screen readers,</text><text x="340" y="202" class="sm">search engines and</text><text x="340" y="218" class="sm">teammates can't</text><text x="340" y="234" class="sm">tell what's what</text>
+      <text x="340" y="276" class="sm">one &lt;h1&gt; per page</text><text x="340" y="292" class="sm">then h2 → h3 in</text><text x="340" y="308" class="sm">order, no skipping</text>
+    </svg>
+    <div class="caption">PLATE 3 — Name each region for what it is, not how it looks.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 1 · HTML · Chapter 3 · Semantic layout &amp; text</div>
+    <h2>Tags that say what things are</h2>
+    <p><b>Semantic</b> elements describe meaning. Screen readers use them to jump between regions, search engines use them to understand content, and you'll thank yourself when reading the code later.</p>
+    <div class="cfg"><span class="t">layout.html · inside &lt;body&gt;</span>
+<pre><span class="g">&lt;header&gt;</span>
+  <span class="g">&lt;a</span> <span class="a">href</span>="/" <span class="a">class</span>="logo"<span class="g">&gt;</span>Ada's Blog<span class="g">&lt;/a&gt;</span>
+  <span class="g">&lt;nav</span> <span class="a">aria-label</span>="Main"<span class="g">&gt;</span>
+    <span class="g">&lt;ul&gt;</span>
+      <span class="g">&lt;li&gt;&lt;a</span> <span class="a">href</span>="/" <span class="a">aria-current</span>="page"<span class="g">&gt;</span>Home<span class="g">&lt;/a&gt;&lt;/li&gt;</span>
+      <span class="g">&lt;li&gt;&lt;a</span> <span class="a">href</span>="/about"<span class="g">&gt;</span>About<span class="g">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="g">&lt;/ul&gt;</span>
+  <span class="g">&lt;/nav&gt;</span>
+<span class="g">&lt;/header&gt;</span>
+
+<span class="g">&lt;main&gt;</span>
+  <span class="g">&lt;article&gt;</span>
+    <span class="g">&lt;h1&gt;</span>Why Semantics Matter<span class="g">&lt;/h1&gt;</span>
+    <span class="g">&lt;p&gt;</span>Posted <span class="g">&lt;time</span> <span class="a">datetime</span>="2026-10-29"<span class="g">&gt;</span>Oct 29<span class="g">&lt;/time&gt;&lt;/p&gt;</span>
+    <span class="g">&lt;h2&gt;</span>The short version<span class="g">&lt;/h2&gt;</span>
+    <span class="g">&lt;blockquote&gt;</span>Use the right tag for the job.<span class="g">&lt;/blockquote&gt;</span>
+  <span class="g">&lt;/article&gt;</span>
+  <span class="g">&lt;aside&gt;</span>Related posts…<span class="g">&lt;/aside&gt;</span>
+<span class="g">&lt;/main&gt;</span>
+
+<span class="g">&lt;footer&gt;</span>© 2026 Ada<span class="g">&lt;/footer&gt;</span></pre></div>
+    <dl class="terms">
+      <dt>article</dt><dd>stands on its own (a post, a product card)</dd>
+      <dt>section</dt><dd>a themed chunk with its own heading</dd>
+      <dt>div / span</dt><dd>no meaning at all; use only for styling hooks</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 4 LINKS & MEDIA -->
+<section class="spread" id="media" data-name="Links &amp; Media" data-part="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Relative and absolute paths drawn as a folder tree with arrows; an image with alt text read aloud by a screen reader; a responsive picture element choosing different sizes for phone and desktop">
+      <text x="20" y="30" class="lbl">paths · how links find files</text>
+      <rect x="20" y="42" width="220" height="140" rx="4" class="k fp"/>
+      <text x="32" y="64" class="cd">site/</text>
+      <text x="44" y="84" class="cd">├─ index.html</text>
+      <text x="44" y="104" class="cd">├─ about.html</text>
+      <text x="44" y="124" class="cd">└─ img/</text>
+      <text x="44" y="144" class="cd">   └─ cat.jpg</text>
+      <rect x="40" y="70" width="118" height="20" rx="3" class="nf k lm" style="stroke-width:2.5"/>
+      <text x="260" y="64" class="sm">from index.html:</text>
+      <text x="260" y="84" class="sm">about.html     relative</text>
+      <text x="260" y="100" class="sm">img/cat.jpg    relative</text>
+      <text x="260" y="116" class="sm">/img/cat.jpg   site root</text>
+      <text x="260" y="132" class="sm">https://…      absolute</text>
+      <text x="260" y="148" class="sm">#contact       same page</text>
+      <text x="20" y="220" class="lbl">alt text · the picture, in words</text>
+      <rect x="20" y="232" width="110" height="80" rx="4" class="k s2"/>
+      <circle cx="56" cy="270" r="16" class="k fm"/><path d="M44 258 l4 -10 l6 8 M68 258 l-4 -10 l-6 8" class="k fm"/>
+      <path d="M30 304 l30 -24 l20 14 l20 -10 l20 20" class="k nf"/>
+      <path d="M130 272 H170" class="k nf flow"/>
+      <rect x="170" y="252" width="290" height="40" rx="20" class="k fp"/>
+      <text x="186" y="276" class="sm" style="fill:var(--ink)">🔊 "Orange cat asleep on a laptop"</text>
+      <text x="20" y="340" class="lbl">&lt;picture&gt; · right size per screen</text>
+      <rect x="290" y="316" width="24" height="40" rx="3" class="k s1"/><text x="302" y="372" text-anchor="middle" class="sm">400w</text>
+      <rect x="340" y="320" width="120" height="36" rx="3" class="k s3"/><text x="400" y="372" text-anchor="middle" class="sm">1600w</text>
+    </svg>
+    <div class="caption">PLATE 4 — Links follow paths; images need words for people who can't see them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 1 · HTML · Chapter 4 · Links, images &amp; media</div>
+    <h2>Connect pages and show things</h2>
+    <p>The <code>&lt;a&gt;</code> tag links anywhere with <code>href</code>. Images need <code>alt</code> text that describes them (or <code>alt=""</code> if they're decoration). Give images <code>width</code> and <code>height</code> so the page doesn't jump while they load.</p>
+    <div class="cfg"><span class="t">media.html</span>
+<pre><span class="g">&lt;a</span> <span class="a">href</span>="about.html"<span class="g">&gt;</span>About<span class="g">&lt;/a&gt;</span>
+<span class="g">&lt;a</span> <span class="a">href</span>="https://mdn.dev" <span class="a">target</span>="_blank" <span class="a">rel</span>="noopener"<span class="g">&gt;</span>MDN<span class="g">&lt;/a&gt;</span>
+<span class="g">&lt;a</span> <span class="a">href</span>="#contact"<span class="g">&gt;</span>Jump to contact<span class="g">&lt;/a&gt;</span>
+<span class="g">&lt;a</span> <span class="a">href</span>="mailto:hi@ada.dev"<span class="g">&gt;</span>Email me<span class="g">&lt;/a&gt;</span>
+
+<span class="g">&lt;img</span> <span class="a">src</span>="img/cat.jpg" <span class="a">alt</span>="Orange cat asleep on a laptop"
+     <span class="a">width</span>="800" <span class="a">height</span>="600" <span class="a">loading</span>="lazy"<span class="g">&gt;</span>
+
+<span class="g">&lt;picture&gt;</span>
+  <span class="g">&lt;source</span> <span class="a">srcset</span>="hero.avif" <span class="a">type</span>="image/avif"<span class="g">&gt;</span>
+  <span class="g">&lt;img</span> <span class="a">src</span>="hero.jpg" <span class="a">alt</span>="Mountain at sunrise"
+       <span class="a">srcset</span>="hero-400.jpg 400w, hero-1600.jpg 1600w"
+       <span class="a">sizes</span>="(max-width: 600px) 100vw, 50vw"<span class="g">&gt;</span>
+<span class="g">&lt;/picture&gt;</span>
+
+<span class="g">&lt;figure&gt;</span>
+  <span class="g">&lt;video</span> <span class="a">src</span>="demo.mp4" <span class="a">controls</span> <span class="a">muted</span> <span class="a">playsinline</span><span class="g">&gt;&lt;/video&gt;</span>
+  <span class="g">&lt;figcaption&gt;</span>A 10-second demo<span class="g">&lt;/figcaption&gt;</span>
+<span class="g">&lt;/figure&gt;</span></pre></div>
+    <dl class="terms">
+      <dt>loading=lazy</dt><dd>don't download images until they're near the screen</dd>
+      <dt>formats</dt><dd>photos: AVIF / WebP / JPG · logos &amp; icons: SVG · screenshots: PNG</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 5 FORMS & A11Y -->
+<section class="spread" id="forms" data-name="Forms &amp; Accessibility" data-part="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A sign-up form: each input tied to its label, built-in validation flags a bad email in red, and the submit button sends name and value pairs to the server">
+      <rect x="20" y="20" width="270" height="290" rx="5" class="k fp"/>
+      <text x="36" y="46" class="lbl">Sign up</text>
+      <text x="36" y="74" class="sm" style="fill:var(--ink)">Name</text>
+      <rect x="36" y="80" width="236" height="30" rx="3" class="k fpa"/><text x="46" y="100" class="cd">Ada</text>
+      <text x="36" y="132" class="sm" style="fill:var(--ink)">Email</text>
+      <rect x="36" y="138" width="236" height="30" rx="3" class="k fpa" style="stroke:var(--coral);stroke-width:3"/><text x="46" y="158" class="cd">ada@</text>
+      <text x="36" y="184" class="sm" style="fill:var(--coral)">⚠ Please enter a valid email</text>
+      <rect x="36" y="200" width="16" height="16" rx="3" class="k fc"/><path d="M39 208 l4 4 l6 -8" class="nf" style="stroke:var(--leaf);stroke-width:2.2"/>
+      <text x="60" y="213" class="sm" style="fill:var(--ink)">Send me updates</text>
+      <rect x="36" y="240" width="110" height="38" rx="4" class="k fc"/><text x="91" y="264" text-anchor="middle" class="lbl on">Create</text>
+      <path d="M22 74 C 0 74, 0 95, 36 95" class="k nf lv dash"/><text x="300" y="80" class="sm">&lt;label for="name"&gt;</text><text x="300" y="96" class="sm">↔ &lt;input id="name"&gt;</text><text x="300" y="112" class="sm">click label = focus input</text>
+      <text x="300" y="150" class="sm">type="email" + required</text><text x="300" y="166" class="sm">= free validation</text>
+      <path d="M146 259 H300" class="k nf flow"/>
+      <use href="#srv" x="340" y="262"/>
+      <text x="300" y="306" class="sm">POST name=Ada</text><text x="300" y="322" class="sm">     &amp;email=…</text>
+      <rect x="20" y="330" width="440" height="40" rx="4" class="k s2"/>
+      <text x="32" y="355" class="sm" style="fill:var(--ink)">a11y: labels · keyboard (Tab/Enter) · contrast 4.5:1 · focus outline</text>
+    </svg>
+    <div class="caption">PLATE 5 — Every input gets a label, and the browser checks the basics for you.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 1 · HTML · Chapter 5 · Forms &amp; accessibility</div>
+    <h2>Collect input that everyone can use</h2>
+    <p>Forms gather data. Pick the right <code>type</code> and phones show the right keyboard, and the browser validates it for free. Tie every input to a <code>&lt;label&gt;</code>: it's the single biggest accessibility win.</p>
+    <div class="cfg"><span class="t">signup.html</span>
+<pre><span class="g">&lt;form</span> <span class="a">action</span>="/signup" <span class="a">method</span>="post"<span class="g">&gt;</span>
+  <span class="g">&lt;label</span> <span class="a">for</span>="name"<span class="g">&gt;</span>Name<span class="g">&lt;/label&gt;</span>
+  <span class="g">&lt;input</span> <span class="a">id</span>="name" <span class="a">name</span>="name" <span class="a">required</span> <span class="a">autocomplete</span>="name"<span class="g">&gt;</span>
+
+  <span class="g">&lt;label</span> <span class="a">for</span>="email"<span class="g">&gt;</span>Email<span class="g">&lt;/label&gt;</span>
+  <span class="g">&lt;input</span> <span class="a">id</span>="email" <span class="a">name</span>="email" <span class="a">type</span>="email" <span class="a">required</span><span class="g">&gt;</span>
+
+  <span class="g">&lt;label</span> <span class="a">for</span>="age"<span class="g">&gt;</span>Age<span class="g">&lt;/label&gt;</span>
+  <span class="g">&lt;input</span> <span class="a">id</span>="age" <span class="a">name</span>="age" <span class="a">type</span>="number" <span class="a">min</span>="13" <span class="a">max</span>="120"<span class="g">&gt;</span>
+
+  <span class="g">&lt;label</span> <span class="a">for</span>="plan"<span class="g">&gt;</span>Plan<span class="g">&lt;/label&gt;</span>
+  <span class="g">&lt;select</span> <span class="a">id</span>="plan" <span class="a">name</span>="plan"<span class="g">&gt;</span>
+    <span class="g">&lt;option&gt;</span>Free<span class="g">&lt;/option&gt;&lt;option&gt;</span>Pro<span class="g">&lt;/option&gt;</span>
+  <span class="g">&lt;/select&gt;</span>
+
+  <span class="g">&lt;fieldset&gt;</span>
+    <span class="g">&lt;legend&gt;</span>Contact me by<span class="g">&lt;/legend&gt;</span>
+    <span class="g">&lt;label&gt;&lt;input</span> <span class="a">type</span>="radio" <span class="a">name</span>="via" <span class="a">value</span>="email" <span class="a">checked</span><span class="g">&gt;</span> Email<span class="g">&lt;/label&gt;</span>
+    <span class="g">&lt;label&gt;&lt;input</span> <span class="a">type</span>="radio" <span class="a">name</span>="via" <span class="a">value</span>="sms"<span class="g">&gt;</span> SMS<span class="g">&lt;/label&gt;</span>
+  <span class="g">&lt;/fieldset&gt;</span>
+
+  <span class="g">&lt;button</span> <span class="a">type</span>="submit"<span class="g">&gt;</span>Create account<span class="g">&lt;/button&gt;</span>
+<span class="g">&lt;/form&gt;</span></pre></div>
+    <dl class="terms">
+      <dt>name</dt><dd>the key sent to the server; without it, the field isn't sent</dd>
+      <dt>button</dt><dd>use <code>&lt;button&gt;</code> for actions, <code>&lt;a&gt;</code> for navigation, never a clickable <code>&lt;div&gt;</code></dd>
+      <dt>ARIA</dt><dd>only when no HTML element fits; "no ARIA beats bad ARIA"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Unplug your mouse and Tab through the page. If you can't do everything with a keyboard, it's not done."</p></div>
+  </div>
+</section>
+
+<!-- 6 SELECTORS & CASCADE -->
+<section class="spread" id="cascade" data-name="Selectors &amp; Cascade" data-part="CSS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A CSS rule dissected into selector, property and value; three rules compete to color one button and the one with the highest specificity score wins, shown as a scoreboard of id, class and element counts">
+      <text x="20" y="30" class="lbl">anatomy of a rule</text>
+      <text x="20" y="64" class="cd" style="font-size:15px"><tspan style="fill:var(--plum)">.card h2</tspan> { <tspan style="fill:var(--cobalt)">color</tspan>: <tspan style="fill:var(--coral)">navy</tspan>; }</text>
+      <path d="M22 74 h70 M122 74 h48 M180 74 h40" class="k nf" style="stroke-width:3"/>
+      <text x="22" y="92" class="sm">selector</text><text x="122" y="92" class="sm">property</text><text x="182" y="92" class="sm">value</text>
+      <text x="20" y="134" class="lbl">who wins? specificity scoreboard</text>
+      <rect x="20" y="146" width="440" height="30" rx="3" class="k s1"/>
+      <text x="32" y="166" class="sm" style="fill:var(--ink)">selector</text><text x="300" y="166" class="sm" style="fill:var(--ink)">id</text><text x="350" y="166" class="sm" style="fill:var(--ink)">class</text><text x="410" y="166" class="sm" style="fill:var(--ink)">elem</text>
+      <rect x="20" y="180" width="440" height="30" rx="3" class="k fp"/><text x="32" y="200" class="cd">button</text><text x="300" y="200" class="cd">0</text><text x="355" y="200" class="cd">0</text><text x="415" y="200" class="cd">1</text>
+      <rect x="20" y="214" width="440" height="30" rx="3" class="k fp"/><text x="32" y="234" class="cd">.btn.primary</text><text x="300" y="234" class="cd">0</text><text x="355" y="234" class="cd">2</text><text x="415" y="234" class="cd">0</text>
+      <rect x="20" y="248" width="440" height="30" rx="3" class="k fm"/><text x="32" y="268" class="cd">#buy</text><text x="300" y="268" class="cd">1</text><text x="355" y="268" class="cd">0</text><text x="415" y="268" class="cd">0</text><text x="200" y="268" class="lbl">← wins</text>
+      <text x="20" y="306" class="sm">compare left to right: one id beats any number of classes</text>
+      <text x="20" y="326" class="lbl">tie? the rule written later wins</text>
+      <text x="20" y="348" class="sm">inline style="" beats all · !important beats that (avoid it)</text>
+      <text x="20" y="366" class="sm">inherited (color, font) comes from the parent if nothing sets it</text>
+    </svg>
+    <div class="caption">PLATE 6 — When rules fight, the more specific one wins; ties go to the last one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 2 · CSS · Chapter 6 · Selectors &amp; the cascade</div>
+    <h2>Pick elements, then decide who wins</h2>
+    <p>A CSS rule is a <b>selector</b> plus <b>declarations</b>. When several rules hit the same element, the <b>cascade</b> picks one: importance, then <b>specificity</b>, then source order. Keep specificity low and flat (mostly single classes) and you'll rarely fight it.</p>
+    <div class="cfg"><span class="t">style.css</span>
+<pre><span class="c">/* element · class · id · attribute */</span>
+p            { line-height: 1.6; }
+.card        { border: 1px solid #ccc; }
+#hero        { min-height: 60vh; }
+a[href^="http"] { text-decoration: underline dotted; }
+
+<span class="c">/* combinators */</span>
+.card h2     { margin: 0; }          <span class="c">/* any h2 inside .card */</span>
+.nav &gt; li    { display: inline; }    <span class="c">/* direct children only */</span>
+h2 + p       { font-size: 1.1rem; }  <span class="c">/* p right after h2 */</span>
+
+<span class="c">/* states and positions */</span>
+a:hover, a:focus-visible { color: crimson; }
+li:nth-child(odd)        { background: #f6f6f6; }
+input:invalid            { border-color: red; }
+.card:has(img)           { padding: 0; }   <span class="c">/* parent selector! */</span>
+.btn::after              { content: " →"; }
+
+<span class="c">/* group, then reset sanely */</span>
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; display: block; }</pre></div>
+    <dl class="terms">
+      <dt>:pseudo-class</dt><dd>a state: <code>:hover :focus :checked :first-child</code></dd>
+      <dt>::pseudo-element</dt><dd>a part: <code>::before ::after ::placeholder ::first-line</code></dd>
+      <dt>BEM</dt><dd>naming like <code>.card__title--big</code> keeps classes flat and clear</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 7 BOX MODEL -->
+<section class="spread" id="box" data-name="Box Model" data-part="CSS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The box model as nested rectangles: content in the middle, padding around it, then border, then margin outside; with box-sizing border-box the declared width includes padding and border">
+      <rect x="20" y="20" width="440" height="250" rx="4" class="k s2 dash"/><text x="34" y="42" class="lbl">margin</text><text x="420" y="42" class="sm">outside</text>
+      <rect x="60" y="56" width="360" height="180" rx="4" class="k fi"/><text x="74" y="76" class="lbl on">border</text>
+      <rect x="76" y="86" width="328" height="136" rx="2" class="k s3"/><text x="90" y="106" class="lbl">padding</text><text x="360" y="106" class="sm">inside</text>
+      <rect x="140" y="120" width="200" height="70" rx="2" class="k fc"/><text x="240" y="152" text-anchor="middle" class="lbl on">content</text><text x="240" y="170" text-anchor="middle" class="sm on">200 × 70</text>
+      <path d="M140 205 H340" class="k nf lm" style="stroke-width:3"/><path d="M140 199 v12 M340 199 v12" class="k nf lm" style="stroke-width:3"/>
+      <text x="240" y="218" text-anchor="middle" class="sm" style="fill:var(--ink)">width</text>
+      <rect x="20" y="288" width="210" height="76" rx="4" class="k fp"/>
+      <text x="32" y="308" class="lbl">content-box (default)</text>
+      <text x="32" y="328" class="sm">width 200 + padding 40</text><text x="32" y="344" class="sm">+ border 4 = 244 wide 😬</text>
+      <rect x="250" y="288" width="210" height="76" rx="4" class="k fg"/>
+      <text x="262" y="308" class="lbl on">border-box ✓</text>
+      <text x="262" y="328" class="sm on">width 200 means 200,</text><text x="262" y="344" class="sm on">padding fits inside</text>
+    </svg>
+    <div class="caption">PLATE 7 — Every element is a box inside a box inside a box.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 2 · CSS · Chapter 7 · The box model &amp; units</div>
+    <h2>Content, padding, border, margin</h2>
+    <p>Every element is a rectangle. <b>Padding</b> is space inside the border, <b>margin</b> is space outside it. Set <code>box-sizing: border-box</code> everywhere so <code>width</code> means what you think it means.</p>
+    <div class="cfg"><span class="t">box.css</span>
+<pre>*, *::before, *::after { box-sizing: border-box; }
+
+.card {
+  width: min(100%, 40rem);         <span class="c">/* fluid, but capped */</span>
+  padding: 1.5rem;                 <span class="c">/* all four sides */</span>
+  padding-inline: 2rem;            <span class="c">/* left + right */</span>
+  margin: 2rem auto;               <span class="c">/* auto = center it */</span>
+  border: 2px solid #152430;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .1);
+}
+
+.stack &gt; * + * { margin-block-start: 1rem; }  <span class="c">/* space between kids */</span>
+
+.title {
+  font-size: clamp(1.5rem, 4vw, 3rem);  <span class="c">/* min, ideal, max */</span>
+}
+.hidden-but-readable {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%);
+}</pre></div>
+    <div class="tbl"><table>
+      <tr><th>Unit</th><th>Relative to</th><th>Use for</th></tr>
+      <tr><td>px</td><td>nothing (fixed)</td><td>borders, shadows</td></tr>
+      <tr><td>rem</td><td>root font size</td><td>font sizes, spacing</td></tr>
+      <tr><td>em</td><td>this element's font</td><td>padding on buttons</td></tr>
+      <tr><td>%</td><td>parent size</td><td>widths</td></tr>
+      <tr><td>vw / vh / dvh</td><td>the viewport</td><td>full-screen sections</td></tr>
+      <tr><td>ch</td><td>width of "0"</td><td>readable lines: <code>max-width: 65ch</code></td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>collapse</dt><dd>vertical margins between blocks merge: 20px + 30px = 30px, not 50px</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 8 FLEXBOX -->
+<section class="spread" id="flex" data-name="Flexbox" data-part="CSS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Flexbox: a container lines its children up along a main axis; justify-content spaces them along that axis and align-items lines them up across it; flex-grow lets one item take the leftover space">
+      <text x="20" y="30" class="lbl">display: flex · items line up on the main axis</text>
+      <rect x="20" y="44" width="440" height="90" rx="4" class="k fp"/>
+      <rect x="34" y="60" width="70" height="40" rx="3" class="k fc"/><rect x="114" y="60" width="70" height="60" rx="3" class="k fg"/><rect x="194" y="60" width="70" height="30" rx="3" class="k fm"/>
+      <path d="M30 128 H450" class="k nf lr" style="stroke-width:3"/><path d="M440 122 l10 6 l-10 6" class="k nf lr" style="stroke-width:3"/><text x="300" y="122" class="sm" style="fill:var(--coral)">main axis →</text>
+      <path d="M460 50 V128" class="k nf lv dash"/><text x="378" y="90" class="sm" style="fill:var(--plum)">cross ↓</text>
+      <text x="20" y="166" class="lbl">justify-content (along main)</text>
+      <rect x="20" y="176" width="210" height="34" rx="3" class="k s1"/><rect x="26" y="182" width="30" height="22" class="k fc"/><rect x="60" y="182" width="30" height="22" class="k fc"/><rect x="94" y="182" width="30" height="22" class="k fc"/><text x="140" y="198" class="sm">flex-start</text>
+      <rect x="250" y="176" width="210" height="34" rx="3" class="k s1"/><rect x="256" y="182" width="30" height="22" class="k fc"/><rect x="340" y="182" width="30" height="22" class="k fc"/><rect x="424" y="182" width="30" height="22" class="k fc"/><text x="300" y="224" class="sm">space-between</text>
+      <rect x="20" y="230" width="210" height="34" rx="3" class="k s1"/><rect x="80" y="236" width="30" height="22" class="k fc"/><rect x="114" y="236" width="30" height="22" class="k fc"/><text x="150" y="252" class="sm">center</text>
+      <text x="20" y="296" class="lbl">align-items (across)</text><text x="250" y="296" class="lbl">flex: 1 · take what's left</text>
+      <rect x="20" y="306" width="210" height="56" rx="3" class="k s3"/><rect x="30" y="314" width="30" height="20" class="k fm"/><rect x="66" y="314" width="30" height="40" class="k fm"/><rect x="102" y="314" width="30" height="30" class="k fm"/><text x="142" y="330" class="sm">flex-start</text>
+      <rect x="250" y="306" width="210" height="56" rx="3" class="k s3"/><rect x="258" y="318" width="40" height="32" class="k fv"/><rect x="304" y="318" width="110" height="32" class="k fg"/><rect x="420" y="318" width="32" height="32" class="k fv"/>
+      <text x="359" y="339" text-anchor="middle" class="sm on">flex: 1</text>
+    </svg>
+    <div class="caption">PLATE 8 — Flexbox lines things up in one direction and shares out the spare room.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 2 · CSS · Chapter 8 · Flexbox</div>
+    <h2>Line things up in one direction</h2>
+    <p><b>Flexbox</b> is for one-dimensional layouts: a row of buttons, a nav bar, a card's header. Put <code>display: flex</code> on the <b>parent</b>; the children become flex items.</p>
+    <div class="cfg"><span class="t">flex.css</span>
+<pre><span class="c">/* nav bar: logo left, links right, vertically centered */</span>
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+<span class="c">/* perfectly center anything */</span>
+.center {
+  display: flex;
+  place-content: center;    <span class="c">/* or justify + align: center */</span>
+  min-height: 100dvh;
+}
+
+<span class="c">/* input that grows, button that doesn't */</span>
+.search       { display: flex; gap: .5rem; }
+.search input { flex: 1; }              <span class="c">/* grow into spare space */</span>
+.search button{ flex-shrink: 0; }
+
+<span class="c">/* wrap onto new lines on small screens */</span>
+.tags         { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+<span class="c">/* a column, with the footer pushed to the bottom */</span>
+.card         { display: flex; flex-direction: column; }
+.card .footer { margin-top: auto; }</pre></div>
+    <dl class="terms">
+      <dt>gap</dt><dd>space between items; no more margin hacks</dd>
+      <dt>flex: 1</dt><dd>short for grow 1, shrink 1, basis 0: "share the space equally"</dd>
+      <dt>order</dt><dd>reorders visually only; screen readers still follow the HTML order</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 9 GRID -->
+<section class="spread" id="grid" data-name="Grid" data-part="CSS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="CSS Grid: a page laid out as named areas header, sidebar, main and footer on a grid of rows and columns; below, an auto-fit card grid that fits more columns as the screen gets wider">
+      <text x="20" y="30" class="lbl">grid-template-areas · draw the layout in text</text>
+      <rect x="20" y="44" width="440" height="40" rx="3" class="k fc"/><text x="240" y="69" text-anchor="middle" class="lbl on">header</text>
+      <rect x="20" y="90" width="120" height="110" rx="3" class="k s2"/><text x="80" y="150" text-anchor="middle" class="lbl">sidebar</text>
+      <rect x="146" y="90" width="314" height="110" rx="3" class="k s3"/><text x="303" y="150" text-anchor="middle" class="lbl">main</text>
+      <rect x="20" y="206" width="440" height="30" rx="3" class="k fi"/><text x="240" y="226" text-anchor="middle" class="lbl on">footer</text>
+      <path d="M143 40 V240 M20 87 H460 M20 203 H460" class="k nf lr dash" style="stroke-width:1.4"/>
+      <text x="80" y="254" text-anchor="middle" class="sm">200px</text><text x="303" y="254" text-anchor="middle" class="sm">1fr</text>
+      <text x="20" y="284" class="lbl">auto-fit · as many columns as fit</text>
+      <rect x="20" y="296" width="130" height="66" rx="3" class="k fp"/>
+      <rect x="28" y="304" width="114" height="50" rx="3" class="k fm"/><text x="85" y="374" text-anchor="middle" class="sm">phone: 1</text>
+      <rect x="170" y="296" width="290" height="66" rx="3" class="k fp"/>
+      <rect x="178" y="304" width="62" height="50" rx="3" class="k fm"/><rect x="248" y="304" width="62" height="50" rx="3" class="k fm"/><rect x="318" y="304" width="62" height="50" rx="3" class="k fm"/><rect x="388" y="304" width="62" height="50" rx="3" class="k fm"/>
+      <text x="315" y="374" text-anchor="middle" class="sm">desktop: 4 · no media query needed</text>
+    </svg>
+    <div class="caption">PLATE 9 — Grid handles rows and columns at once. Flexbox for a line, grid for a layout.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 2 · CSS · Chapter 9 · Grid</div>
+    <h2>Lay out rows and columns together</h2>
+    <p><b>CSS Grid</b> is two-dimensional. Define columns and rows on the parent, then place children by line number or by <b>named area</b>. The <code>fr</code> unit means "a fraction of the leftover space".</p>
+    <div class="cfg"><span class="t">grid.css</span>
+<pre>.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  gap: 1rem;
+  min-height: 100dvh;
+}
+.page &gt; header { grid-area: header; }
+.page &gt; aside  { grid-area: sidebar; }
+.page &gt; main   { grid-area: main; }
+.page &gt; footer { grid-area: footer; }
+
+<span class="c">/* the famous responsive card grid, zero media queries */</span>
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+<span class="c">/* make one card span two columns */</span>
+.cards .featured { grid-column: span 2; }
+
+<span class="c">/* line numbers: from line 1 to the last line */</span>
+.banner { grid-column: 1 / -1; }</pre></div>
+    <dl class="terms">
+      <dt>fr</dt><dd><code>1fr 2fr</code> → the second column gets twice the spare space</dd>
+      <dt>minmax</dt><dd>"at least 220px, at most an equal share"</dd>
+      <dt>subgrid</dt><dd>children line up with the parent's tracks (cards with aligned buttons)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Grid for the page, flex for the components inside it."</p></div>
+  </div>
+</section>
+
+<!-- 10 RESPONSIVE & VARIABLES -->
+<section class="spread" id="responsive" data-name="Responsive &amp; Variables" data-part="CSS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Mobile-first responsive design: the same page on a phone with one column, a tablet with two and a desktop with three, switching at media query breakpoints; a palette of CSS custom properties swapped for dark mode">
+      <text x="20" y="30" class="lbl">mobile first · add columns as the screen grows</text>
+      <rect x="20" y="44" width="70" height="130" rx="8" class="k fp"/><rect x="28" y="56" width="54" height="16" class="k fc"/><rect x="28" y="78" width="54" height="26" class="k s3"/><rect x="28" y="108" width="54" height="26" class="k s3"/><rect x="28" y="138" width="54" height="26" class="k s3"/>
+      <text x="55" y="190" text-anchor="middle" class="sm">base</text>
+      <path d="M96 110 H120" class="k nf flow"/>
+      <rect x="124" y="44" width="130" height="130" rx="6" class="k fp"/><rect x="132" y="54" width="114" height="16" class="k fc"/><rect x="132" y="76" width="54" height="40" class="k s3"/><rect x="192" y="76" width="54" height="40" class="k s3"/><rect x="132" y="122" width="54" height="40" class="k s3"/>
+      <text x="189" y="190" text-anchor="middle" class="sm">≥ 600px</text>
+      <path d="M260 110 H284" class="k nf flow"/>
+      <rect x="288" y="44" width="172" height="130" rx="4" class="k fp"/><rect x="296" y="54" width="156" height="16" class="k fc"/><rect x="296" y="76" width="48" height="40" class="k s3"/><rect x="350" y="76" width="48" height="40" class="k s3"/><rect x="404" y="76" width="48" height="40" class="k s3"/><rect x="296" y="122" width="48" height="40" class="k s3"/>
+      <text x="374" y="190" text-anchor="middle" class="sm">≥ 1000px</text>
+      <text x="20" y="232" class="lbl">custom properties · change once, update everywhere</text>
+      <rect x="20" y="246" width="210" height="116" rx="4" class="k fp"/>
+      <text x="32" y="266" class="sm" style="fill:var(--ink)">:root light</text>
+      <rect x="32" y="276" width="36" height="36" rx="4" class="k" style="fill:#ffffff"/><rect x="76" y="276" width="36" height="36" rx="4" class="k" style="fill:#152430"/><rect x="120" y="276" width="36" height="36" rx="4" class="k" style="fill:#2F5BEA"/>
+      <text x="32" y="330" class="sm">--bg   --text  --brand</text>
+      <rect x="250" y="246" width="210" height="116" rx="4" class="k" style="fill:#152430"/>
+      <text x="262" y="266" class="sm" style="fill:#E6EDF1">prefers dark</text>
+      <rect x="262" y="276" width="36" height="36" rx="4" class="k" style="fill:#0F161C;stroke:#E6EDF1"/><rect x="306" y="276" width="36" height="36" rx="4" class="k" style="fill:#E6EDF1;stroke:#E6EDF1"/><rect x="350" y="276" width="36" height="36" rx="4" class="k" style="fill:#6E8FFF;stroke:#E6EDF1"/>
+      <text x="262" y="330" class="sm" style="fill:#97A7B2">same names, new values</text>
+      <path d="M230 304 H250" class="k nf flow"/>
+    </svg>
+    <div class="caption">PLATE 10 — Start small and add layout as space appears. Name your colors once.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 2 · CSS · Chapter 10 · Responsive design &amp; custom properties</div>
+    <h2>One stylesheet, every screen, light and dark</h2>
+    <p>Write the phone layout first, then use <b>media queries</b> to add columns on wider screens. Store colors and spacing in <b>custom properties</b> (CSS variables) so a theme switch is just new values.</p>
+    <div class="cfg"><span class="t">theme.css</span>
+<pre>:root {
+  --bg: #ffffff;
+  --text: #152430;
+  --brand: #2F5BEA;
+  --space: 1rem;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0F161C; --text: #E6EDF1; --brand: #6E8FFF; }
+}
+
+body   { background: var(--bg); color: var(--text); }
+.btn   { background: var(--brand); padding: var(--space);
+         border-radius: var(--radius); }
+.btn:hover { background: color-mix(in oklch, var(--brand), black 15%); }
+
+<span class="c">/* mobile first: one column by default */</span>
+.products { display: grid; gap: var(--space); }
+
+@media (min-width: 600px)  { .products { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .products { grid-template-columns: repeat(3, 1fr); } }
+
+<span class="c">/* respond to the container, not the screen */</span>
+.card-wrap { container-type: inline-size; }
+@container (min-width: 400px) { .card { display: flex; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}</pre></div>
+    <dl class="terms">
+      <dt>transition</dt><dd><code>transition: transform .2s ease;</code> animates any change smoothly</dd>
+      <dt>test</dt><dd>DevTools → device toolbar (<code>Ctrl+Shift+M</code>) to try phone sizes</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 11 JS BASICS -->
+<section class="spread" id="jsbasics" data-name="JS Basics" data-part="JavaScript">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="JavaScript basics: const is a locked box, let is a box you can refill, var is crossed out; the primitive types in a row; a function drawn as a machine with the arrow function shorthand">
+      <text x="20" y="30" class="lbl">declare a variable</text>
+      <rect x="20" y="44" width="130" height="64" rx="4" class="k fc"/><text x="85" y="70" text-anchor="middle" class="lbl on">const</text><text x="85" y="90" text-anchor="middle" class="sm on">can't reassign</text>
+      <path d="M126 40 a10 10 0 0 1 20 0 v8 h-20z" class="k fm"/>
+      <rect x="170" y="44" width="130" height="64" rx="4" class="k fg"/><text x="235" y="70" text-anchor="middle" class="lbl on">let</text><text x="235" y="90" text-anchor="middle" class="sm on">can reassign</text>
+      <rect x="320" y="44" width="130" height="64" rx="4" class="k s1"/><text x="385" y="70" text-anchor="middle" class="lbl">var</text><text x="385" y="90" text-anchor="middle" class="sm">old, leaky scope</text>
+      <path d="M326 50 L444 102" class="k nf lr" style="stroke-width:4"/>
+      <text x="20" y="146" class="lbl">primitive types</text>
+      <g>
+        <rect x="20" y="158" width="80" height="40" rx="4" class="k fm"/><text x="60" y="176" text-anchor="middle" class="sm" style="fill:var(--ink)">string</text><text x="60" y="190" text-anchor="middle" class="sm" style="fill:var(--ink)">"hi"</text>
+        <rect x="108" y="158" width="80" height="40" rx="4" class="k fc"/><text x="148" y="176" text-anchor="middle" class="sm on">number</text><text x="148" y="190" text-anchor="middle" class="sm on">42, 3.14</text>
+        <rect x="196" y="158" width="80" height="40" rx="4" class="k fv"/><text x="236" y="176" text-anchor="middle" class="sm on">boolean</text><text x="236" y="190" text-anchor="middle" class="sm on">true</text>
+        <rect x="284" y="158" width="84" height="40" rx="4" class="k fp"/><text x="326" y="176" text-anchor="middle" class="sm" style="fill:var(--ink)">null</text><text x="326" y="190" text-anchor="middle" class="sm">empty on purpose</text>
+        <rect x="376" y="158" width="84" height="40" rx="4" class="k fp dash"/><text x="418" y="176" text-anchor="middle" class="sm" style="fill:var(--ink)">undefined</text><text x="418" y="190" text-anchor="middle" class="sm">never set</text>
+      </g>
+      <text x="20" y="240" class="lbl">functions · two ways to write the same thing</text>
+      <rect x="20" y="254" width="440" height="44" rx="4" class="k fi"/><text x="34" y="281" class="cd" style="fill:var(--termfg)">function add(a, b) { return a + b; }</text>
+      <rect x="20" y="306" width="440" height="44" rx="4" class="k fi"/><text x="34" y="333" class="cd" style="fill:var(--prompt)">const add = (a, b) =&gt; a + b;</text>
+      <text x="380" y="370" class="sm">arrow function</text>
+    </svg>
+    <div class="caption">PLATE 11 — Default to <code>const</code>, use <code>let</code> when it must change, forget <code>var</code>.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 3 · JavaScript · Chapter 11 · The basics</div>
+    <h2>Values, variables, and functions</h2>
+    <p>JavaScript runs in every browser. Open DevTools → <b>Console</b> and type along. Use <code>const</code> by default, <code>let</code> if you'll reassign. Always use <code>===</code> (strict equality), which never converts types behind your back.</p>
+    <div class="cfg"><span class="t">app.js · or paste into the Console</span>
+<pre>const name = "Ada";
+let score = 0;
+score += 10;
+
+console.log(`Hi ${name}, score: ${score}`);   <span class="c">// template literal</span>
+<span class="o">Hi Ada, score: 10</span>
+
+console.log(typeof 42, typeof "42", typeof null);
+<span class="o">number string object</span>             <span class="c">// null is a famous bug</span>
+
+console.log(1 == "1", 1 === "1");
+<span class="o">true false</span>                       <span class="c">// == converts, === doesn't</span>
+
+function greet(who = "friend") {
+  return `Hello, ${who}!`;
+}
+const shout = (text) =&gt; text.toUpperCase() + "!";
+console.log(greet(), shout("hey"));
+<span class="o">Hello, friend! HEY!</span>
+
+const age = 20;
+const label = age &gt;= 18 ? "adult" : "minor";   <span class="c">// ternary</span>
+
+for (let i = 0; i &lt; 3; i++) console.log(i);
+
+const user = null;
+console.log(user?.name ?? "guest");    <span class="c">// optional chaining + nullish</span>
+<span class="o">guest</span></pre></div>
+    <dl class="terms">
+      <dt>falsy</dt><dd><code>false 0 "" null undefined NaN</code>; everything else is truthy</dd>
+      <dt>??</dt><dd>fallback only for <code>null</code>/<code>undefined</code>; <code>||</code> also replaces <code>0</code> and <code>""</code></dd>
+      <dt>"use strict"</dt><dd>automatic inside modules and classes; catches silent mistakes</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 12 ARRAYS & OBJECTS -->
+<section class="spread" id="arrays" data-name="Arrays &amp; Objects" data-part="JavaScript">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Array methods as a pipeline: an array of products goes through filter which keeps in-stock items, map which pulls out prices, and reduce which adds them into a single total; an object drawn as labeled key-value drawers">
+      <text x="20" y="30" class="lbl">the array pipeline</text>
+      <g>
+        <rect x="20" y="44" width="40" height="40" rx="4" class="k fc"/><rect x="64" y="44" width="40" height="40" rx="4" class="k s1"/><rect x="108" y="44" width="40" height="40" rx="4" class="k fc"/><rect x="152" y="44" width="40" height="40" rx="4" class="k fc"/>
+        <text x="40" y="68" text-anchor="middle" class="sm on">$5</text><text x="84" y="68" text-anchor="middle" class="sm">out</text><text x="128" y="68" text-anchor="middle" class="sm on">$3</text><text x="172" y="68" text-anchor="middle" class="sm on">$2</text>
+      </g>
+      <text x="106" y="102" text-anchor="middle" class="sm">products</text>
+      <path d="M106 108 V128" class="k nf flow"/>
+      <rect x="40" y="128" width="132" height="34" rx="4" class="k fm"/><text x="106" y="150" text-anchor="middle" class="cd">.filter(inStock)</text>
+      <path d="M106 162 V180" class="k nf flow"/>
+      <g><rect x="40" y="180" width="40" height="34" rx="4" class="k fc"/><rect x="86" y="180" width="40" height="34" rx="4" class="k fc"/><rect x="132" y="180" width="40" height="34" rx="4" class="k fc"/></g>
+      <path d="M106 214 V232" class="k nf flow"/>
+      <rect x="40" y="232" width="132" height="34" rx="4" class="k fg"/><text x="106" y="254" text-anchor="middle" class="cd" style="fill:var(--leaf)">.map(p =&gt; p.price)</text>
+      <path d="M106 266 V284" class="k nf flow"/>
+      <text x="106" y="300" text-anchor="middle" class="cd">[5, 3, 2]</text>
+      <path d="M106 306 V320" class="k nf flow"/>
+      <rect x="40" y="320" width="132" height="34" rx="4" class="k fv"/><text x="106" y="342" text-anchor="middle" class="cd" style="fill:var(--leaf)">.reduce(sum) → 10</text>
+      <text x="250" y="30" class="lbl">object · labeled drawers</text>
+      <rect x="250" y="44" width="210" height="150" rx="4" class="k fp"/>
+      <rect x="262" y="56" width="186" height="38" rx="3" class="k s2"/><text x="272" y="80" class="cd">name: "Lamp"</text>
+      <rect x="262" y="100" width="186" height="38" rx="3" class="k s3"/><text x="272" y="124" class="cd">price: 5</text>
+      <rect x="262" y="144" width="186" height="38" rx="3" class="k s1"/><text x="272" y="168" class="cd">tags: ["home"]</text>
+      <text x="250" y="226" class="sm">product.name     → "Lamp"</text>
+      <text x="250" y="244" class="sm">product["price"] → 5</text>
+      <text x="250" y="270" class="lbl">destructure · unpack by name</text>
+      <text x="250" y="292" class="sm">const { name, price } = product</text>
+      <text x="250" y="318" class="lbl">spread · copy and extend</text>
+      <text x="250" y="340" class="sm">{ ...product, price: 4 }</text>
+      <text x="250" y="358" class="sm">[...list, newItem]</text>
+    </svg>
+    <div class="caption">PLATE 12 — Filter what you need, map it into shape, reduce it to an answer.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 3 · JavaScript · Chapter 12 · Arrays &amp; objects</div>
+    <h2>Collections, and the methods that tame them</h2>
+    <p>An <b>array</b> is an ordered list, an <b>object</b> is a set of named properties. Modern JS chains array methods instead of writing loops, and uses <b>spread</b> to make copies instead of changing data in place.</p>
+    <div class="cfg"><span class="t">data.js</span>
+<pre>const products = [
+  { name: "Lamp",  price: 5, inStock: true },
+  { name: "Chair", price: 9, inStock: false },
+  { name: "Mug",   price: 3, inStock: true },
+];
+
+const total = products
+  .filter(p =&gt; p.inStock)
+  .map(p =&gt; p.price)
+  .reduce((sum, n) =&gt; sum + n, 0);
+console.log(total);
+<span class="o">8</span>
+
+const mug = products.find(p =&gt; p.name === "Mug");
+const anyCheap = products.some(p =&gt; p.price &lt; 4);
+const byPrice = products.toSorted((a, b) =&gt; a.price - b.price);
+
+const { name, price = 0 } = mug;            <span class="c">// destructuring</span>
+const [first, ...rest] = products;
+
+const discounted = { ...mug, price: 2 };    <span class="c">// copy + change</span>
+const more = [...products, { name: "Pen", price: 1 }];
+
+for (const [key, value] of Object.entries(mug)) {
+  console.log(key, value);
+}
+
+const json = JSON.stringify(mug);           <span class="c">// object → text</span>
+const back = JSON.parse(json);              <span class="c">// text → object</span></pre></div>
+    <dl class="terms">
+      <dt>for…of</dt><dd>loops over values of arrays, strings, maps; <code>for…in</code> loops over keys (avoid on arrays)</dd>
+      <dt>references</dt><dd><code>const b = a</code> shares one array; <code>[...a]</code> or <code>structuredClone(a)</code> copies</dd>
+      <dt>Map / Set</dt><dd><code>new Map()</code> for any-key lookups, <code>new Set(arr)</code> to dedupe</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 13 DOM & EVENTS -->
+<section class="spread" id="dom" data-name="DOM &amp; Events" data-part="JavaScript">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="JavaScript reaching into the DOM tree: querySelector grabs an element, a click event bubbles up from a button through its parents to the list, where one delegated listener handles clicks for every item">
+      <rect x="20" y="20" width="130" height="50" rx="4" class="k fm"/><text x="85" y="42" text-anchor="middle" class="lbl">app.js</text><text x="85" y="60" text-anchor="middle" class="sm" style="fill:var(--ink)">querySelector</text>
+      <path d="M150 45 C 220 45, 230 90, 280 100" class="k nf flow" style="stroke-width:3"/>
+      <rect x="280" y="20" width="100" height="28" rx="4" class="k fi"/><text x="330" y="39" text-anchor="middle" class="cd on">body</text>
+      <path d="M330 48 V80" class="k nf"/>
+      <rect x="270" y="80" width="120" height="36" rx="4" class="k fc" style="stroke-width:4"/><text x="330" y="103" text-anchor="middle" class="cd on">ul#todos</text>
+      <text x="398" y="94" class="sm">1 listener</text><text x="398" y="108" class="sm">lives here</text>
+      <path d="M300 116 L220 160 M330 116 V160 M360 116 L440 160" class="k nf"/>
+      <rect x="180" y="160" width="80" height="30" rx="4" class="k s3"/><text x="220" y="180" text-anchor="middle" class="sm" style="fill:var(--ink)">li</text>
+      <rect x="290" y="160" width="80" height="30" rx="4" class="k s3"/><text x="330" y="180" text-anchor="middle" class="sm" style="fill:var(--ink)">li</text>
+      <rect x="400" y="160" width="70" height="30" rx="4" class="k s3"/><text x="435" y="180" text-anchor="middle" class="sm" style="fill:var(--ink)">li</text>
+      <path d="M330 190 V220" class="k nf"/>
+      <rect x="286" y="220" width="88" height="30" rx="15" class="k fr"/><text x="330" y="240" text-anchor="middle" class="sm on">button ✕</text>
+      <path d="M256 236 C 230 200, 240 140, 270 104" class="k nf lr flow" style="stroke-width:3"/>
+      <text x="150" y="214" class="sm" style="fill:var(--coral)">click bubbles up ↑</text>
+      <rect x="20" y="276" width="440" height="88" rx="4" class="k fp"/>
+      <text x="34" y="298" class="lbl">the loop of every interactive page</text>
+      <text x="34" y="320" class="sm">1 select elements   2 listen for events</text>
+      <text x="34" y="338" class="sm">3 update your data  4 re-render the DOM</text>
+      <text x="34" y="356" class="sm">textContent for text · never innerHTML with user input</text>
+    </svg>
+    <div class="caption">PLATE 13 — Events bubble up the tree, so one listener on the parent can handle every child.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 3 · JavaScript · Chapter 13 · The DOM &amp; events</div>
+    <h2>Make the page react</h2>
+    <p>The <b>DOM</b> is the live tree of your HTML that JS can read and change. Grab elements with <code>querySelector</code>, react to <b>events</b> with <code>addEventListener</code>, and change content, classes and attributes.</p>
+    <div class="cfg"><span class="t">dom.js · loaded with &lt;script defer&gt;</span>
+<pre>const form  = document.querySelector("#add-form");
+const input = document.querySelector("#new-todo");
+const list  = document.querySelector("#todos");
+const items = document.querySelectorAll(".todo");   <span class="c">// all matches</span>
+
+form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();                 <span class="c">// stop the page reload</span>
+  const text = input.value.trim();
+  if (!text) return;
+
+  const li = document.createElement("li");
+  li.className = "todo";
+  li.textContent = text;                  <span class="c">// safe: no HTML parsed</span>
+  const del = document.createElement("button");
+  del.textContent = "✕";
+  del.setAttribute("aria-label", `Delete ${text}`);
+  li.append(del);
+  list.append(li);
+  input.value = "";
+  input.focus();
+});
+
+<span class="c">// event delegation: one listener for every current AND future button</span>
+list.addEventListener("click", (event) =&gt; {
+  const btn = event.target.closest("button");
+  if (btn) btn.parentElement.remove();
+});
+
+list.addEventListener("dblclick", (e) =&gt; {
+  e.target.closest("li")?.classList.toggle("done");
+});
+
+document.body.dataset.theme = "dark";     <span class="c">// sets data-theme="dark"</span></pre></div>
+    <dl class="terms">
+      <dt>events</dt><dd><code>click input change submit keydown scroll DOMContentLoaded</code></dd>
+      <dt>classList</dt><dd><code>.add .remove .toggle .contains</code>; let CSS do the styling</dd>
+      <dt>XSS</dt><dd><code>innerHTML = userText</code> lets attackers inject scripts; use <code>textContent</code></dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 14 ASYNC & FETCH -->
+<section class="spread" id="async" data-name="Async &amp; Fetch" data-part="JavaScript">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Asynchronous code as a restaurant pager: fetch places an order and gets a promise, the page keeps running, and when the server responds the promise resolves and await picks up the data; states pending, fulfilled and rejected">
+      <use href="#win" x="80" y="70"/><text x="80" y="78" text-anchor="middle" class="sm" style="fill:var(--ink)">your page</text>
+      <use href="#srv" x="410" y="70"/><text x="410" y="114" text-anchor="middle" class="sm">api</text>
+      <path d="M140 54 H380" class="k nf flow lc" style="stroke-width:3"/><text x="260" y="46" text-anchor="middle" class="sm">fetch("/api/users")</text>
+      <path d="M380 90 H140" class="k nf flow lg" style="stroke-width:3"/><text x="260" y="108" text-anchor="middle" class="sm">… 300 ms later · JSON</text>
+      <text x="20" y="152" class="lbl">a Promise is a restaurant pager</text>
+      <rect x="20" y="166" width="130" height="80" rx="6" class="k fm"/><text x="85" y="196" text-anchor="middle" class="lbl">pending</text><text x="85" y="216" text-anchor="middle" class="sm" style="fill:var(--ink)">waiting…</text><text x="85" y="232" text-anchor="middle" class="sm" style="fill:var(--ink)">page still works</text>
+      <path d="M150 190 L190 176 M150 222 L190 236" class="k nf flow"/>
+      <rect x="190" y="160" width="130" height="34" rx="4" class="k fg"/><text x="255" y="182" text-anchor="middle" class="lbl on">fulfilled ✓</text>
+      <rect x="190" y="220" width="130" height="34" rx="4" class="k fr"/><text x="255" y="242" text-anchor="middle" class="lbl on">rejected ✕</text>
+      <text x="332" y="182" class="sm">→ await gives data</text><text x="332" y="242" class="sm">→ catch the error</text>
+      <rect x="20" y="276" width="440" height="88" rx="4" class="k fi"/>
+      <text x="34" y="298" class="cd" style="fill:var(--prompt)">const res = await fetch(url);</text>
+      <text x="34" y="318" class="cd" style="fill:var(--termfg)">const data = await res.json();</text>
+      <text x="34" y="344" class="sm on">await = "pause this function until the pager buzzes"</text>
+      <text x="34" y="358" class="sm on">the rest of the page keeps going meanwhile</text>
+    </svg>
+    <div class="caption">PLATE 14 — Ask for data, keep working, and pick it up when it arrives.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Part 3 · JavaScript · Chapter 14 · Async, fetch &amp; promises</div>
+    <h2>Talk to servers without freezing the page</h2>
+    <p>Network requests take time. JS doesn't stop and wait; <code>fetch</code> returns a <b>Promise</b> right away. Inside an <code>async</code> function, <code>await</code> pauses just that function until the result is ready. Wrap it in <code>try/catch</code> for failures.</p>
+    <div class="cfg"><span class="t">api.js</span>
+<pre>async function loadUsers() {
+  const status = document.querySelector("#status");
+  status.textContent = "Loading…";
+  try {
+    const res = await fetch("https://jsonplaceholder.typicode.com/users");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);   <span class="c">// fetch won't throw on 404</span>
+    const users = await res.json();
+    renderUsers(users);
+    status.textContent = `${users.length} users`;
+  } catch (err) {
+    status.textContent = "Couldn't load users.";
+    console.error(err);
+  }
+}
+
+function renderUsers(users) {
+  const ul = document.querySelector("#users");
+  ul.replaceChildren(...users.map(u =&gt; {
+    const li = document.createElement("li");
+    li.textContent = `${u.name} · ${u.email}`;
+    return li;
+  }));
+}
+
+<span class="c">// send data</span>
+await fetch("/api/todos", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ text: "Learn fetch" }),
+});
+
+<span class="c">// run several at once, wait for all</span>
+const [posts, users] = await Promise.all([
+  fetch("/api/posts").then(r =&gt; r.json()),
+  fetch("/api/users").then(r =&gt; r.json()),
+]);
+
+setTimeout(() =&gt; console.log("1s later"), 1000);
+loadUsers();</pre></div>
+    <dl class="terms">
+      <dt>CORS</dt><dd>browsers block calls to other sites unless that server allows it; it's the server's setting</dd>
+      <dt>event loop</dt><dd>JS runs one thing at a time; async work queues callbacks for later</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 15 ALL TOGETHER -->
+<section class="spread" id="together" data-name="All Together" data-part="Build">
+  <div class="plate">
+    <svg viewBox="0 0 480 400" role="img" aria-label="A to-do app built from all three languages: HTML gives the form and list, CSS styles it with grid and variables, JavaScript handles submit and click events, keeps an array of todos and saves it to localStorage so it survives a reload">
+      <rect x="20" y="20" width="270" height="250" rx="6" class="k fp"/><path d="M20 44 H290" class="k nf"/>
+      <circle cx="34" cy="32" r="4" class="fr"/><circle cx="48" cy="32" r="4" class="fm"/><circle cx="62" cy="32" r="4" class="fg"/>
+      <text x="36" y="76" class="big">My Tasks</text>
+      <rect x="36" y="88" width="170" height="30" rx="4" class="k fpa"/><text x="46" y="108" class="sm">What needs doing?</text>
+      <rect x="214" y="88" width="60" height="30" rx="4" class="k fc"/><text x="244" y="108" text-anchor="middle" class="lbl on">Add</text>
+      <rect x="36" y="130" width="238" height="32" rx="4" class="k s3"/><text x="48" y="151" class="cd">☐ Learn grid</text><text x="262" y="151" text-anchor="end" class="sm">✕</text>
+      <rect x="36" y="168" width="238" height="32" rx="4" class="k s3"/><text x="48" y="189" class="cd" style="text-decoration:line-through;fill:var(--muted)">☑ Write HTML</text><text x="262" y="189" text-anchor="end" class="sm">✕</text>
+      <rect x="36" y="206" width="238" height="32" rx="4" class="k s3"/><text x="48" y="227" class="cd">☐ Ship it</text><text x="262" y="227" text-anchor="end" class="sm">✕</text>
+      <text x="36" y="258" class="sm">2 left</text>
+      <rect x="310" y="20" width="150" height="58" rx="4" class="k fr"/><text x="385" y="44" text-anchor="middle" class="lbl on">HTML</text><text x="385" y="62" text-anchor="middle" class="sm on">form · ul · button</text>
+      <rect x="310" y="90" width="150" height="58" rx="4" class="k fc"/><text x="385" y="114" text-anchor="middle" class="lbl on">CSS</text><text x="385" y="132" text-anchor="middle" class="sm on">vars · flex · states</text>
+      <rect x="310" y="160" width="150" height="58" rx="4" class="k fm"/><text x="385" y="184" text-anchor="middle" class="lbl">JS</text><text x="385" y="202" text-anchor="middle" class="sm" style="fill:var(--ink)">events · array · render</text>
+      <path d="M385 218 V250" class="k nf flow"/>
+      <rect x="310" y="250" width="150" height="40" rx="20" class="k fv"/><text x="385" y="275" text-anchor="middle" class="sm on">localStorage</text>
+      <rect x="20" y="300" width="440" height="86" rx="4" class="k fp"/>
+      <text x="32" y="322" class="sm">1 user types + submits → push to the todos array</text>
+      <text x="32" y="340" class="sm">2 click ✕ or the checkbox → change the array</text>
+      <text x="32" y="358" class="sm">3 every change → save() to localStorage → render()</text>
+      <text x="32" y="376" class="sm">4 reload the page → load() reads it back. data → UI, always.</text>
+    </svg>
+    <div class="caption">PLATE 15 — One small app that uses every chapter in this book.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 15 · How it all comes together</div>
+    <h2>Build a to-do app that remembers</h2>
+    <ol>
+      <li><b>HTML</b>: semantic page with a labeled form and an empty list (2–5).</li>
+      <li><b>CSS</b>: variables, a centered card, flex rows, a <code>.done</code> state (6–10).</li>
+      <li><b>JS state</b>: one array of todo objects is the source of truth (11–12).</li>
+      <li><b>Events</b>: submit adds, delegated clicks toggle and delete (13).</li>
+      <li><b>Persist</b>: save to <code>localStorage</code> on every change, load on start.</li>
+    </ol>
+    <div class="cfg"><span class="t">index.html</span>
+<pre><span class="g">&lt;main</span> <span class="a">class</span>="card"<span class="g">&gt;</span>
+  <span class="g">&lt;h1&gt;</span>My Tasks<span class="g">&lt;/h1&gt;</span>
+  <span class="g">&lt;form</span> <span class="a">id</span>="add"<span class="g">&gt;</span>
+    <span class="g">&lt;label</span> <span class="a">for</span>="text" <span class="a">class</span>="sr-only"<span class="g">&gt;</span>New task<span class="g">&lt;/label&gt;</span>
+    <span class="g">&lt;input</span> <span class="a">id</span>="text" <span class="a">placeholder</span>="What needs doing?" <span class="a">required</span><span class="g">&gt;</span>
+    <span class="g">&lt;button&gt;</span>Add<span class="g">&lt;/button&gt;</span>
+  <span class="g">&lt;/form&gt;</span>
+  <span class="g">&lt;ul</span> <span class="a">id</span>="list"<span class="g">&gt;&lt;/ul&gt;</span>
+  <span class="g">&lt;p</span> <span class="a">id</span>="count" <span class="a">aria-live</span>="polite"<span class="g">&gt;&lt;/p&gt;</span>
+<span class="g">&lt;/main&gt;</span></pre></div>
+    <div class="cfg"><span class="t">style.css</span>
+<pre>:root { --brand: #2F5BEA; --bg: #EAF0F2; --card: #fff; }
+body  { background: var(--bg); font-family: system-ui; display: grid;
+        place-items: start center; padding: 2rem 1rem; }
+.card { background: var(--card); width: min(100%, 28rem); padding: 1.5rem;
+        border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .08); }
+form  { display: flex; gap: .5rem; } form input { flex: 1; }
+li    { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; }
+li.done span { text-decoration: line-through; opacity: .5; }
+li button { margin-left: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }</pre></div>
+    <div class="cfg"><span class="t">app.js</span>
+<pre>const KEY = "todos";
+let todos = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) ?? []; }
+  catch { return []; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(todos)); }
+
+function render() {
+  const list = document.querySelector("#list");
+  list.replaceChildren(...todos.map(t =&gt; {
+    const li = document.createElement("li");
+    li.dataset.id = t.id;
+    li.classList.toggle("done", t.done);
+    const box = Object.assign(document.createElement("input"),
+      { type: "checkbox", checked: t.done });
+    const span = Object.assign(document.createElement("span"), { textContent: t.text });
+    const del = Object.assign(document.createElement("button"), { textContent: "✕" });
+    del.setAttribute("aria-label", `Delete ${t.text}`);
+    li.append(box, span, del);
+    return li;
+  }));
+  const left = todos.filter(t =&gt; !t.done).length;
+  document.querySelector("#count").textContent = `${left} left`;
+}
+
+function update(next) { todos = next; save(); render(); }
+
+document.querySelector("#add").addEventListener("submit", e =&gt; {
+  e.preventDefault();
+  const input = e.target.querySelector("input");
+  update([...todos, { id: crypto.randomUUID(), text: input.value.trim(), done: false }]);
+  input.value = "";
+});
+
+document.querySelector("#list").addEventListener("click", e =&gt; {
+  const id = e.target.closest("li")?.dataset.id;
+  if (!id) return;
+  if (e.target.matches("button")) update(todos.filter(t =&gt; t.id !== id));
+  if (e.target.matches("input")) update(todos.map(t =&gt;
+    t.id === id ? { ...t, done: !t.done } : t));
+});
+
+render();</pre></div>
+    <div class="say"><b>The cheat sentence</b><p>"HTML says what things are, CSS says how they look on every screen, and JavaScript keeps the data, listens for events, and re-renders the DOM from that data."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<!-- EXAMPLES: one entry per example; data-ch = the chapter it follows. Each textarea's text is both shown and run live. -->
+<template id="ex-data">
+
+<div data-ch="web" data-title="Take a URL apart" data-desc="The browser's own URL parser splits any address into the pieces from Chapter 1. Edit the address and watch it update." data-h="250">
+<textarea data-lang="html"><label for="u">URL</label>
+<input id="u" value="https://shop.com:8080/cart/items?id=7&color=red#reviews">
+<table id="out"></table></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+input { width: 100%; padding: 6px; font: 13px monospace; }
+td { padding: 3px 8px; border-bottom: 1px solid #ddd; font: 13px monospace; }
+td:first-child { color: #7A4FC9; font-weight: bold; }</textarea>
+<textarea data-lang="js">const input = document.querySelector("#u");
+const out = document.querySelector("#out");
+
+function show() {
+  try {
+    const url = new URL(input.value);
+    const parts = { protocol: url.protocol, host: url.hostname,
+      port: url.port || "(default)", path: url.pathname,
+      query: url.search, id: url.searchParams.get("id"), hash: url.hash };
+    out.innerHTML = "";
+    for (const [k, v] of Object.entries(parts)) out.insertRow().append(
+      Object.assign(document.createElement("td"), { textContent: k }),
+      Object.assign(document.createElement("td"), { textContent: v }));
+  } catch { out.textContent = "Not a valid URL yet…"; }
+}
+input.addEventListener("input", show);
+show();</textarea>
+</div>
+
+<div data-ch="web" data-title="What the status code means" data-desc="Type any HTTP status code. The first digit tells you whose problem it is." data-h="150">
+<textarea data-lang="html"><input id="code" type="number" value="404" min="100" max="599">
+<p id="msg"></p></textarea>
+<textarea data-lang="css">body { font: 15px system-ui; }
+input { font-size: 18px; width: 6em; }
+.good { color: green; } .move { color: steelblue; } .you { color: darkorange; } .them { color: crimson; }</textarea>
+<textarea data-lang="js">const names = { 200: "OK", 201: "Created", 301: "Moved Permanently", 304: "Not Modified",
+  400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
+  500: "Internal Server Error", 503: "Service Unavailable" };
+const kinds = { 2: ["good", "success"], 3: ["move", "go elsewhere"],
+  4: ["you", "client error: your request"], 5: ["them", "server error: their side"] };
+const code = document.querySelector("#code"), msg = document.querySelector("#msg");
+function explain() {
+  const n = Number(code.value), [cls, kind] = kinds[String(n)[0]] ?? ["", "unknown"];
+  msg.className = cls;
+  msg.textContent = `${n} ${names[n] ?? ""} · ${kind}`;
+}
+code.addEventListener("input", explain);
+explain();</textarea>
+</div>
+
+<div data-ch="skeleton" data-title="Headings, text and lists" data-desc="The everyday elements. Notice that strong/em change meaning, not just looks." data-h="300">
+<textarea data-lang="html"><h1>Recipe: Pancakes</h1>
+<p>Makes <strong>8 pancakes</strong>. Takes <em>about</em> 20 minutes.</p>
+<h2>Ingredients</h2>
+<ul>
+  <li>1 cup flour</li>
+  <li>1 egg</li>
+  <li>1 cup milk</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+  <li>Whisk everything together.</li>
+  <li>Cook on a hot pan, flip when bubbles appear.</li>
+</ol>
+<p>Tip: press <kbd>Ctrl</kbd> + <kbd>U</kbd> to view any page's source.</p></textarea>
+<textarea data-lang="css">body { font-family: Georgia, serif; }
+kbd { border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: .85em; }</textarea>
+</div>
+
+<div data-ch="skeleton" data-title="A data table" data-desc="Tables are for tabular data (never for layout). th + scope tells screen readers which header goes with each cell." data-h="200">
+<textarea data-lang="html"><table>
+  <caption>Browser share, 2026</caption>
+  <thead>
+    <tr><th scope="col">Browser</th><th scope="col">Engine</th><th scope="col">Share</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Chrome</th><td>Blink</td><td>65%</td></tr>
+    <tr><th scope="row">Safari</th><td>WebKit</td><td>18%</td></tr>
+    <tr><th scope="row">Firefox</th><td>Gecko</td><td>3%</td></tr>
+  </tbody>
+</table></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+thead { background: #DCE6F7; }
+caption { font-weight: bold; margin-bottom: 6px; }</textarea>
+</div>
+
+<div data-ch="semantic" data-title="A full semantic page" data-desc="Header, nav, main, article, aside and footer, each with a light style so you can see the regions." data-h="330">
+<textarea data-lang="html"><header>
+  <strong>Ada's Blog</strong>
+  <nav aria-label="Main"><a href="#" aria-current="page">Home</a> <a href="#">About</a></nav>
+</header>
+<main>
+  <article>
+    <h1>Why semantics matter</h1>
+    <p>Posted <time datetime="2026-10-29">Oct 29</time></p>
+    <p>Screen readers can jump straight to the main content.</p>
+  </article>
+  <aside><h2>Related</h2><a href="#">Forms 101</a></aside>
+</main>
+<footer>© 2026 Ada</footer></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; margin: 0; }
+header, footer { background: #152430; color: #fff; padding: 10px 14px;
+  display: flex; justify-content: space-between; }
+header a { color: #9ECBFF; margin-left: 10px; }
+[aria-current] { font-weight: bold; }
+main { display: flex; gap: 12px; padding: 12px; }
+article { flex: 1; background: #D3EEE5; padding: 10px; }
+aside { width: 120px; background: #FBEBD0; padding: 10px; }
+h1 { margin: 0; font-size: 20px; } h2 { margin: 0; font-size: 14px; }</textarea>
+</div>
+
+<div data-ch="semantic" data-title="Built-in interactive elements" data-desc="details, dialog and progress all work with zero JavaScript (the dialog just needs one line to open)." data-h="250">
+<textarea data-lang="html"><details>
+  <summary>What is the DOM?</summary>
+  <p>The live tree of elements the browser builds from your HTML.</p>
+</details>
+
+<p>Upload: <progress value="70" max="100">70%</progress></p>
+<p>Disk: <meter value="0.8" low="0.5" high="0.75" optimum="0.2">80%</meter></p>
+
+<button onclick="document.querySelector('dialog').showModal()">Open dialog</button>
+<dialog>
+  <p>I'm a real modal. Esc closes me.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+summary { cursor: pointer; font-weight: bold; }
+dialog { border: 2px solid #152430; border-radius: 8px; }
+dialog::backdrop { background: rgb(0 0 0 / .4); }</textarea>
+</div>
+
+<div data-ch="media" data-title="Links of every kind" data-desc="Same-page jumps, new tabs, email and phone links. Click the jump link to see the fragment in action." data-h="230">
+<textarea data-lang="html"><nav>
+  <a href="#faq">Jump to FAQ ↓</a> ·
+  <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN (new tab)</a> ·
+  <a href="mailto:hi@example.com?subject=Hello">Email</a> ·
+  <a href="tel:+15551234567">Call</a> ·
+  <a href="data:text/plain,Hello!" download="hello.txt">Download a file</a>
+</nav>
+<div style="height: 260px"></div>
+<h2 id="faq">FAQ</h2>
+<p>You jumped here with <code>#faq</code>. <a href="#">Back to top</a></p></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+html { scroll-behavior: smooth; }
+a { color: #2F5BEA; }
+a:visited { color: #7A4FC9; }
+:target { background: #FBEBD0; }</textarea>
+</div>
+
+<div data-ch="media" data-title="Images, figures and SVG" data-desc="A lazy-loaded photo with alt text, a captioned figure, and an icon drawn right in the HTML with inline SVG." data-h="280">
+<textarea data-lang="html"><figure>
+  <img src="https://picsum.photos/seed/web/320/160" alt="A random landscape photo"
+       width="320" height="160" loading="lazy">
+  <figcaption>Fig. 1 — width and height stop layout jumps.</figcaption>
+</figure>
+
+<p>
+  <svg width="48" height="48" viewBox="0 0 24 24" role="img" aria-label="Heart">
+    <path fill="crimson" d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/>
+  </svg>
+  Inline SVG: sharp at any size, styleable with CSS.
+</p></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+figure { margin: 0; }
+img { border-radius: 8px; max-width: 100%; height: auto; background: #eee; }
+figcaption { color: #566874; font-size: 12px; }
+p { display: flex; align-items: center; gap: 8px; }</textarea>
+</div>
+
+<div data-ch="forms" data-title="A form with free validation" data-desc="Try submitting empty, or with a bad email. The browser blocks it. When it's valid, JS reads the form with FormData and shows what would be sent." data-h="330">
+<textarea data-lang="html"><form id="f">
+  <label for="n">Name</label>
+  <input id="n" name="name" required minlength="2" autocomplete="name">
+  <label for="e">Email</label>
+  <input id="e" name="email" type="email" required>
+  <label for="p">Plan</label>
+  <select id="p" name="plan"><option>Free</option><option>Pro</option></select>
+  <label><input type="checkbox" name="news" value="yes"> Send me news</label>
+  <button>Sign up</button>
+</form>
+<pre id="sent"></pre></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+form { display: grid; gap: 4px; max-width: 280px; }
+input, select, button { font: inherit; padding: 6px; }
+input:user-invalid { border: 2px solid crimson; }
+input:valid { border: 2px solid seagreen; }
+button { margin-top: 6px; background: #2F5BEA; color: #fff; border: 0; border-radius: 4px; }
+pre { background: #0F1B24; color: #F4D58A; padding: 8px; }</textarea>
+<textarea data-lang="js">document.querySelector("#f").addEventListener("submit", (e) => {
+  e.preventDefault();                       // stay on this page for the demo
+  const data = Object.fromEntries(new FormData(e.target));
+  document.querySelector("#sent").textContent =
+    "Would POST:\n" + JSON.stringify(data, null, 2);
+});</textarea>
+</div>
+
+<div data-ch="forms" data-title="Input types that give you free UI" data-desc="Each type brings its own picker and its own phone keyboard. Tab through them with the keyboard only." data-h="270">
+<textarea data-lang="html"><label>Date <input type="date"></label>
+<label>Time <input type="time"></label>
+<label>Color <input type="color" value="#2F5BEA"></label>
+<label>Volume <input type="range" min="0" max="10" id="vol"> <output for="vol" id="v">5</output></label>
+<label>Phone <input type="tel" placeholder="555-1234"></label>
+<label>Search <input type="search" list="langs" placeholder="html, css…"></label>
+<datalist id="langs"><option>HTML</option><option>CSS</option><option>JavaScript</option></datalist></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; display: grid; gap: 8px; }
+label { display: flex; gap: 8px; align-items: center; }
+:focus-visible { outline: 3px solid #F0B330; outline-offset: 2px; }</textarea>
+<textarea data-lang="js">const vol = document.querySelector("#vol");
+vol.addEventListener("input", () => document.querySelector("#v").value = vol.value);</textarea>
+</div>
+
+<div data-ch="cascade" data-title="Specificity: who wins?" data-desc="Three rules target the same button. The id wins even though it's written first. Remove id=&quot;buy&quot; in your own copy and the class rule takes over." data-h="150">
+<textarea data-lang="html"><button id="buy" class="btn primary">Buy now</button>
+<button class="btn primary">Class wins here</button>
+<button>Element only</button></textarea>
+<textarea data-lang="css">#buy         { background: seagreen; }   /* 1-0-0 */
+.btn.primary { background: #2F5BEA; }    /* 0-2-0 */
+button       { background: gray;        /* 0-0-1 */
+  color: white; border: 0; padding: 10px 16px; border-radius: 6px; font: 14px system-ui; }</textarea>
+</div>
+
+<div data-ch="cascade" data-title="Pseudo-classes in action" data-desc="Hover the rows, tick a box, and watch :has() style the parent card without any JavaScript." data-h="270">
+<textarea data-lang="html"><ul>
+  <li>Row one</li><li>Row two</li><li>Row three</li><li>Row four</li>
+</ul>
+<div class="card">
+  <label><input type="checkbox"> Mark this card as done</label>
+</div>
+<a class="btn" href="#">Read more</a></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+li:nth-child(odd) { background: #EAF0F2; }
+li:hover { background: #FBEBD0; }
+li:first-child { font-weight: bold; }
+.card { border: 2px solid #ccc; padding: 10px; border-radius: 8px; margin: 10px 0; }
+.card:has(input:checked) { border-color: seagreen; background: #D3EEE5; }
+.btn::after { content: " →"; }
+.btn:hover::after { content: " ⟶"; }</textarea>
+</div>
+
+<div data-ch="box" data-title="See the box model" data-desc="Drag the slider to change padding. The dashed outline is the margin; the colored band is the padding." data-h="280">
+<textarea data-lang="html"><input type="range" min="0" max="40" value="16" id="pad"> padding: <span id="pv">16</span>px
+<div class="margin"><div class="box"><span>content</span></div></div></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+.margin { outline: 2px dashed #F0B330; display: inline-block; margin-top: 10px; }
+.box {
+  --pad: 16px;
+  margin: 20px;
+  padding: var(--pad);
+  border: 6px solid #152430;
+  background: #D3EEE5;                       /* padding area */
+  font-weight: bold;
+}
+.box span { background: #2F5BEA; color: #fff; padding: 4px 8px; }   /* content */</textarea>
+<textarea data-lang="js">const pad = document.querySelector("#pad"), box = document.querySelector(".box");
+pad.addEventListener("input", () => {
+  box.style.setProperty("--pad", pad.value + "px");
+  document.querySelector("#pv").textContent = pad.value;
+});</textarea>
+</div>
+
+<div data-ch="box" data-title="content-box vs border-box" data-desc="Both boxes say width: 200px. Only the border-box one is actually 200px wide." data-h="220">
+<textarea data-lang="html"><div class="ruler">← 200px →</div>
+<div class="a">content-box</div>
+<div class="b">border-box</div></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+.ruler { width: 200px; background: #FBEBD0; text-align: center; font-size: 12px; }
+.a, .b { width: 200px; padding: 20px; border: 6px solid #152430; margin: 8px 0; }
+.a { box-sizing: content-box; background: #F7D6CF; }   /* 252px wide */
+.b { box-sizing: border-box;  background: #D3EEE5; }   /* 200px wide */</textarea>
+</div>
+
+<div data-ch="flex" data-title="A navigation bar" data-desc="Logo on the left, links on the right, everything vertically centered: three lines of flexbox." data-h="120">
+<textarea data-lang="html"><header class="bar">
+  <strong>⚡ Brand</strong>
+  <nav><a href="#">Docs</a><a href="#">Blog</a><a class="cta" href="#">Sign up</a></nav>
+</header></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; margin: 0; }
+.bar { display: flex; justify-content: space-between; align-items: center;
+       padding: 12px 16px; background: #152430; color: #fff; }
+nav { display: flex; gap: 14px; align-items: center; }
+a { color: #DCE6F7; text-decoration: none; }
+.cta { background: #F0B330; color: #152430; padding: 6px 12px; border-radius: 999px; }</textarea>
+</div>
+
+<div data-ch="flex" data-title="Grow, shrink and wrap" data-desc="The input grows into spare space; the tags wrap onto new lines; the card's button is pushed to the bottom with margin-top: auto." data-h="290">
+<textarea data-lang="html"><form class="search"><input placeholder="Search…"><button>Go</button></form>
+<div class="tags"><span>html</span><span>css</span><span>javascript</span><span>flexbox</span><span>grid</span><span>a11y</span><span>dom</span></div>
+<div class="cards">
+  <div class="card"><b>Short</b><button>Buy</button></div>
+  <div class="card"><b>Longer card</b><p>with more text inside it that makes it taller.</p><button>Buy</button></div>
+</div></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+.search { display: flex; gap: 6px; }
+.search input { flex: 1; padding: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tags span { background: #DCE6F7; padding: 2px 10px; border-radius: 999px; }
+.cards { display: flex; gap: 10px; }
+.card { flex: 1; display: flex; flex-direction: column; border: 2px solid #152430; border-radius: 8px; padding: 10px; }
+.card p { margin: 4px 0; }
+.card button { margin-top: auto; }</textarea>
+</div>
+
+<div data-ch="grid" data-title="Page layout with named areas" data-desc="The layout is literally drawn in grid-template-areas." data-h="240">
+<textarea data-lang="html"><div class="page">
+  <header>header</header>
+  <aside>sidebar</aside>
+  <main>main</main>
+  <footer>footer</footer>
+</div></textarea>
+<textarea data-lang="css">body { font: bold 14px system-ui; margin: 8px; }
+.page {
+  display: grid; gap: 8px; height: 210px;
+  grid-template-columns: 120px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+}
+header { grid-area: header;  background: #2F5BEA; color: #fff; }
+aside  { grid-area: sidebar; background: #FBEBD0; }
+main   { grid-area: main;    background: #D3EEE5; }
+footer { grid-area: footer;  background: #152430; color: #fff; }
+.page > * { padding: 10px; border-radius: 6px; }</textarea>
+</div>
+
+<div data-ch="grid" data-title="Responsive cards, no media queries" data-desc="Drag the slider to resize the container. auto-fit + minmax adds and removes columns on its own." data-h="330">
+<textarea data-lang="html"><input type="range" id="w" min="160" max="560" value="560"> width
+<div class="cards" id="c">
+  <div class="featured">featured · span 2</div>
+  <div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+</div></textarea>
+<textarea data-lang="css">body { font: bold 14px system-ui; }
+.cards {
+  display: grid; gap: 8px; margin-top: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.cards div { background: #F0B330; padding: 20px 10px; border-radius: 6px; text-align: center; }
+.cards .featured { grid-column: span 2; background: #7A4FC9; color: #fff; }</textarea>
+<textarea data-lang="js">const w = document.querySelector("#w"), c = document.querySelector("#c");
+w.addEventListener("input", () => c.style.width = w.value + "px");</textarea>
+</div>
+
+<div data-ch="responsive" data-title="Theme switch with custom properties" data-desc="One button swaps four variables, and every element using them updates." data-h="210">
+<textarea data-lang="html"><div class="app">
+  <h2>Settings</h2>
+  <p>All these colors come from CSS variables.</p>
+  <button id="t">Toggle dark mode</button>
+</div></textarea>
+<textarea data-lang="css">:root { --bg: #ffffff; --text: #152430; --brand: #2F5BEA; --card: #EAF0F2; }
+:root.dark { --bg: #0F161C; --text: #E6EDF1; --brand: #F0B330; --card: #172129; }
+body { margin: 0; font: 14px system-ui; background: var(--bg); color: var(--text);
+       transition: background .3s, color .3s; }
+.app { margin: 12px; padding: 14px; background: var(--card); border-radius: 10px; }
+h2 { margin: 0 0 4px; color: var(--brand); }
+button { background: var(--brand); color: var(--bg); border: 0; padding: 8px 14px; border-radius: 6px; }</textarea>
+<textarea data-lang="js">document.querySelector("#t").addEventListener("click", () =>
+  document.documentElement.classList.toggle("dark"));</textarea>
+</div>
+
+<div data-ch="responsive" data-title="Container queries" data-desc="The card switches from stacked to side-by-side based on its container's width, not the screen. Drag to see it change at 340px." data-h="270">
+<textarea data-lang="html"><input type="range" id="w" min="200" max="560" value="260"> container: <span id="wv">260</span>px
+<div class="wrap" id="wrap">
+  <div class="card"><div class="pic"></div><div><b>Product</b><p>Stacked when narrow, side by side when wide.</p></div></div>
+</div></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+.wrap { container-type: inline-size; width: 260px; border: 2px dashed #F0B330; padding: 6px; margin-top: 8px; }
+.card { display: grid; gap: 8px; background: #EAF0F2; padding: 8px; border-radius: 8px; }
+.pic { background: #2F5BEA; height: 70px; border-radius: 6px; }
+.card p { margin: 0; }
+@container (min-width: 340px) {
+  .card { grid-template-columns: 100px 1fr; }
+}</textarea>
+<textarea data-lang="js">const w = document.querySelector("#w");
+w.addEventListener("input", () => {
+  document.querySelector("#wrap").style.width = w.value + "px";
+  document.querySelector("#wv").textContent = w.value;
+});</textarea>
+</div>
+
+<div data-ch="jsbasics" data-title="A counter" data-desc="State in a let, a function that renders it, and buttons that change it. The pattern behind every app." data-h="140">
+<textarea data-lang="html"><button id="minus">−</button>
+<output id="count">0</output>
+<button id="plus">+</button>
+<button id="reset">reset</button></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; display: flex; gap: 10px; align-items: center; }
+button { font-size: 18px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #152430; background: #fff; }
+#reset { width: auto; border-radius: 6px; font-size: 13px; padding: 0 10px; }
+output { font: bold 32px monospace; min-width: 2ch; text-align: center; }</textarea>
+<textarea data-lang="js">let count = 0;
+const out = document.querySelector("#count");
+
+const render = () => {
+  out.textContent = count;
+  out.style.color = count < 0 ? "crimson" : "#152430";
+};
+
+document.querySelector("#plus").onclick  = () => { count++; render(); };
+document.querySelector("#minus").onclick = () => { count--; render(); };
+document.querySelector("#reset").onclick = () => { count = 0; render(); };</textarea>
+</div>
+
+<div data-ch="jsbasics" data-title="Types and equality, live" data-desc="Type anything. Form inputs always give you a string, so convert before doing math." data-h="230">
+<textarea data-lang="html"><input id="x" value="42">
+<pre id="out"></pre></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+input { font: 16px monospace; padding: 4px; }
+pre { background: #0F1B24; color: #D7F5E6; padding: 10px; border-radius: 4px; }</textarea>
+<textarea data-lang="js">const x = document.querySelector("#x"), out = document.querySelector("#out");
+function check() {
+  const v = x.value, n = Number(v);
+  out.textContent = [
+    `typeof value      → ${typeof v}`,
+    `value + 1         → ${v + 1}`,
+    `Number(value) + 1 → ${n + 1}`,
+    `value == 42       → ${v == 42}`,
+    `value === 42      → ${v === 42}`,
+    `truthy?           → ${Boolean(v)}`,
+    `value || "empty"  → ${v || "empty"}`,
+  ].join("\n");
+}
+x.addEventListener("input", check);
+check();</textarea>
+</div>
+
+<div data-ch="arrays" data-title="Filter, map, reduce a product list" data-desc="Every control re-runs the same pipeline on the original array: filter, sort, map to HTML, reduce to a total." data-h="300">
+<textarea data-lang="html"><label><input type="checkbox" id="stock"> In stock only</label>
+<select id="sort"><option value="name">Sort by name</option><option value="price">Sort by price</option></select>
+<ul id="list"></ul>
+<p id="total"></p></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+li { display: flex; justify-content: space-between; max-width: 240px; padding: 3px 0; border-bottom: 1px solid #eee; }
+.out { color: #aaa; text-decoration: line-through; }
+#total { font-weight: bold; }</textarea>
+<textarea data-lang="js">const products = [
+  { name: "Lamp", price: 25, inStock: true },
+  { name: "Chair", price: 90, inStock: false },
+  { name: "Mug", price: 8, inStock: true },
+  { name: "Desk", price: 210, inStock: true },
+  { name: "Pen", price: 2, inStock: false },
+];
+const $ = (s) => document.querySelector(s);
+
+function render() {
+  const key = $("#sort").value;
+  const shown = products
+    .filter(p => !$("#stock").checked || p.inStock)
+    .toSorted((a, b) => key === "price" ? a.price - b.price : a.name.localeCompare(b.name));
+
+  $("#list").replaceChildren(...shown.map(p => {
+    const li = document.createElement("li");
+    li.className = p.inStock ? "" : "out";
+    li.append(p.name, ` $${p.price}`);
+    return li;
+  }));
+  const total = shown.reduce((sum, p) => sum + p.price, 0);
+  $("#total").textContent = `${shown.length} items · total $${total}`;
+}
+$("#stock").onchange = render;
+$("#sort").onchange = render;
+render();</textarea>
+</div>
+
+<div data-ch="arrays" data-title="Objects, destructuring and spread" data-desc="Click to make an updated copy of the user. The original never changes, which is how modern apps track state." data-h="250">
+<textarea data-lang="html"><button id="go">Birthday! (copy with age + 1)</button>
+<pre id="out"></pre></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+pre { background: #0F1B24; color: #D7F5E6; padding: 10px; border-radius: 4px; }</textarea>
+<textarea data-lang="js">const original = { name: "Ada", age: 36, skills: ["math", "code"] };
+let current = original;
+
+function show() {
+  const { name, age, skills: [first, ...others] } = current;   // destructuring
+  document.querySelector("#out").textContent =
+    `name: ${name}, age: ${age}\nfirst skill: ${first}, others: ${others}\n\n` +
+    `original still: ${JSON.stringify(original)}\n` +
+    `current:        ${JSON.stringify(current)}\n` +
+    `same object?    ${current === original}`;
+}
+document.querySelector("#go").onclick = () => {
+  current = { ...current, age: current.age + 1 };               // spread copy
+  show();
+};
+show();</textarea>
+</div>
+
+<div data-ch="dom" data-title="Event delegation" data-desc="Add items, click ✕ to delete, double-click text to mark done. One listener on the list handles every item, even ones created later." data-h="290">
+<textarea data-lang="html"><form id="f"><input id="t" placeholder="New item" required><button>Add</button></form>
+<ul id="list"><li><span>Click ✕ to remove me</span><button>✕</button></li></ul>
+<p id="log"></p></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+li button { margin-left: auto; border: 0; background: #F7D6CF; border-radius: 4px; }
+li.done span { text-decoration: line-through; opacity: .5; }
+#log { color: #566874; font: 12px monospace; }</textarea>
+<textarea data-lang="js">const list = document.querySelector("#list");
+const log = (msg) => document.querySelector("#log").textContent = msg;
+
+document.querySelector("#f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.querySelector("#t");
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = input.value;            // safe for any text
+  const del = document.createElement("button");
+  del.textContent = "✕";
+  li.append(span, del);
+  list.append(li);
+  input.value = "";
+  log(`added "${span.textContent}"`);
+});
+
+list.addEventListener("click", (e) => {
+  if (e.target.matches("button")) {
+    log(`removed via event.target = <${e.target.tagName.toLowerCase()}>`);
+    e.target.closest("li").remove();
+  }
+});
+list.addEventListener("dblclick", (e) => e.target.closest("li")?.classList.toggle("done"));</textarea>
+</div>
+
+<div data-ch="dom" data-title="Keyboard and mouse events" data-desc="Click into the box and press keys, or move the mouse over it. Every event carries details about what happened." data-h="220">
+<textarea data-lang="html"><div id="pad" tabindex="0">Click me, then type or move the mouse</div>
+<pre id="info">waiting…</pre></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+#pad { height: 90px; border: 2px dashed #2F5BEA; border-radius: 8px; display: grid; place-items: center; }
+#pad:focus { background: #DCE6F7; outline: none; }
+pre { font: 13px monospace; }</textarea>
+<textarea data-lang="js">const pad = document.querySelector("#pad"), info = document.querySelector("#info");
+pad.addEventListener("keydown", (e) => {
+  info.textContent = `keydown · key: "${e.key}" · code: ${e.code} · shift: ${e.shiftKey} · ctrl: ${e.ctrlKey}`;
+  if (e.key === "Enter") pad.style.background = `hsl(${Math.random() * 360} 70% 85%)`;
+});
+pad.addEventListener("mousemove", (e) => {
+  info.textContent = `mousemove · x: ${e.offsetX} · y: ${e.offsetY}`;
+});</textarea>
+</div>
+
+<div data-ch="async" data-title="Fetch real data from an API" data-desc="Calls a free public test API. Watch the loading state, then try the broken URL button to see error handling." data-h="300">
+<textarea data-lang="html"><button id="ok">Load users</button>
+<button id="bad">Load from a broken URL</button>
+<p id="status">Click a button.</p>
+<ul id="users"></ul></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+#status { font-weight: bold; }
+.error { color: crimson; }
+li { padding: 2px 0; }</textarea>
+<textarea data-lang="js">const status = document.querySelector("#status"), ul = document.querySelector("#users");
+
+async function load(url) {
+  status.className = "";
+  status.textContent = "Loading…";
+  ul.replaceChildren();
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const users = await res.json();
+    ul.replaceChildren(...users.slice(0, 5).map(u => {
+      const li = document.createElement("li");
+      li.textContent = `${u.name} · ${u.email}`;
+      return li;
+    }));
+    status.textContent = `Loaded ${users.length} users (showing 5)`;
+  } catch (err) {
+    status.className = "error";
+    status.textContent = `Failed: ${err.message}`;
+  }
+}
+document.querySelector("#ok").onclick  = () => load("https://jsonplaceholder.typicode.com/users");
+document.querySelector("#bad").onclick = () => load("https://jsonplaceholder.typicode.com/nope");</textarea>
+</div>
+
+<div data-ch="async" data-title="Sequential vs parallel awaits" data-desc="Three fake requests of 1 second each. Awaiting them one by one takes 3s; Promise.all runs them together in about 1s." data-h="200">
+<textarea data-lang="html"><button id="seq">One at a time</button>
+<button id="par">All at once (Promise.all)</button>
+<pre id="out"></pre></textarea>
+<textarea data-lang="css">body { font: 14px system-ui; }
+pre { background: #0F1B24; color: #F4D58A; padding: 10px; border-radius: 4px; min-height: 60px; }</textarea>
+<textarea data-lang="js">const out = document.querySelector("#out");
+const wait = (ms, label) => new Promise(resolve => setTimeout(() => resolve(label), ms));
+
+document.querySelector("#seq").onclick = async () => {
+  out.textContent = "running one at a time…";
+  const t = performance.now();
+  const a = await wait(1000, "A");
+  const b = await wait(1000, "B");
+  const c = await wait(1000, "C");
+  out.textContent = `${a} ${b} ${c} in ${((performance.now() - t) / 1000).toFixed(1)}s`;
+};
+document.querySelector("#par").onclick = async () => {
+  out.textContent = "running in parallel…";
+  const t = performance.now();
+  const results = await Promise.all([wait(1000, "A"), wait(1000, "B"), wait(1000, "C")]);
+  out.textContent = `${results.join(" ")} in ${((performance.now() - t) / 1000).toFixed(1)}s`;
+};</textarea>
+</div>
+
+<div data-ch="together" data-title="The finished to-do app, running" data-desc="The exact app from the last spread. Add tasks, tick them, delete them, then turn the page and come back: they're saved." data-h="360">
+<textarea data-lang="html"><main class="card">
+  <h1>My Tasks</h1>
+  <form id="add">
+    <label for="text" class="sr-only">New task</label>
+    <input id="text" placeholder="What needs doing?" required>
+    <button>Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p id="count" aria-live="polite"></p>
+</main></textarea>
+<textarea data-lang="css">:root { --brand: #2F5BEA; --bg: #EAF0F2; --card: #fff; }
+body  { background: var(--bg); font-family: system-ui; display: grid; place-items: start center; padding: 1rem; margin: 0; }
+.card { background: var(--card); width: min(100%, 28rem); padding: 1.25rem; border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .08); }
+h1 { margin: 0 0 .5rem; }
+form  { display: flex; gap: .5rem; } form input { flex: 1; padding: .4rem; }
+form button { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 0 1rem; }
+ul { padding: 0; list-style: none; }
+li    { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #eee; }
+li.done span { text-decoration: line-through; opacity: .5; }
+li button { margin-left: auto; border: 0; background: none; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }</textarea>
+<textarea data-lang="js">const KEY = "todos";
+let todos = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) ?? []; }
+  catch { return []; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch {} }
+
+function render() {
+  const list = document.querySelector("#list");
+  list.replaceChildren(...todos.map(t => {
+    const li = document.createElement("li");
+    li.dataset.id = t.id;
+    li.classList.toggle("done", t.done);
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: t.done });
+    const span = Object.assign(document.createElement("span"), { textContent: t.text });
+    const del = Object.assign(document.createElement("button"), { textContent: "✕" });
+    del.setAttribute("aria-label", `Delete ${t.text}`);
+    li.append(box, span, del);
+    return li;
+  }));
+  const left = todos.filter(t => !t.done).length;
+  document.querySelector("#count").textContent = `${left} left`;
+}
+
+function update(next) { todos = next; save(); render(); }
+
+document.querySelector("#add").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = e.target.querySelector("input");
+  update([...todos, { id: String(Date.now()), text: input.value.trim(), done: false }]);
+  input.value = "";
+});
+
+document.querySelector("#list").addEventListener("click", e => {
+  const id = e.target.closest("li")?.dataset.id;
+  if (!id) return;
+  if (e.target.matches("button")) update(todos.filter(t => t.id !== id));
+  if (e.target.matches("input")) update(todos.map(t => t.id === id ? { ...t, done: !t.done } : t));
+});
+
+render();</textarea>
+</div>
+
+</template>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var LANG={html:'HTML',css:'CSS',js:'JavaScript'};
+
+  /* build an examples spread right after each chapter that has examples */
+  var groups={};
+  [].forEach.call(document.getElementById('ex-data').content.children,function(d){
+    (groups[d.dataset.ch]=groups[d.dataset.ch]||[]).push(d);
+  });
+  Object.keys(groups).forEach(function(ch){
+    var chapter=document.getElementById(ch); if(!chapter) return;
+    var sec=document.createElement('section');
+    sec.className='spread ex'; sec.id=ch+'-examples'; sec.dataset.example=ch;
+    sec.dataset.name=chapter.dataset.name+' · examples';
+    var head=document.createElement('div'); head.className='ex-head';
+    var eb=document.createElement('div'); eb.className='eyebrow';
+    eb.textContent=chapter.querySelector('.eyebrow').textContent+' · Examples';
+    var h=document.createElement('h2'); h.textContent='Try it: '+chapter.dataset.name.replace(/&amp;/g,'&');
+    var p=document.createElement('p'); p.textContent='Each example shows its code on the left and runs it live on the right. Copy the code into your own files to experiment.';
+    head.append(eb,h,p); sec.append(head);
+    var list=document.createElement('div'); list.className='ex-list';
+    groups[ch].forEach(function(d,n){
+      var item=document.createElement('div'); item.className='ex-item';
+      var code=document.createElement('div'); code.className='ex-code';
+      var num=document.createElement('div'); num.className='n'; num.textContent='EXAMPLE '+(n+1);
+      var h3=document.createElement('h3'); h3.textContent=d.dataset.title;
+      var desc=document.createElement('p'); desc.textContent=d.dataset.desc;
+      code.append(num,h3,desc);
+      var src={};
+      [].forEach.call(d.querySelectorAll('textarea'),function(t){
+        src[t.dataset.lang]=t.value;
+        var c=document.createElement('div'); c.className='cfg';
+        var lab=document.createElement('span'); lab.className='t'; lab.textContent=LANG[t.dataset.lang];
+        var pre=document.createElement('pre'); pre.textContent=t.value;
+        c.append(lab,pre); code.append(c);
+      });
+      var live=document.createElement('div'); live.className='ex-live';
+      var bar=document.createElement('div'); bar.className='bar';
+      var lt=document.createElement('span'); lt.className='caption'; lt.textContent='LIVE RESULT';
+      var rb=document.createElement('button'); rb.type='button'; rb.textContent='↻ Re-run';
+      bar.append(lt,rb);
+      var fr=document.createElement('iframe'); fr.title='Live result: '+d.dataset.title;
+      fr.style.height=(d.dataset.h||240)+'px'; fr.loading='lazy';
+      fr._doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:12px;color:#152430;background:#fff}'+(src.css||'')+'</style></head><body>'+(src.html||'')+(src.js?'<scr'+'ipt>'+src.js+'</scr'+'ipt>':'')+'</body></html>';
+      rb.onclick=function(){fr.srcdoc=fr._doc};
+      live.append(bar,fr);
+      item.append(code,live); list.append(item);
+    });
+    sec.append(list);
+    chapter.after(sec);
+  });
+
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0, links={}, lastPart='', num=0;
+  pages.forEach(function(p,n){
+    if(p.dataset.example) return;              /* example pages share their chapter's tab */
+    var part=p.dataset.part||'';
+    if(part&&part!==lastPart){var s=document.createElement('span');s.className='part';s.textContent=part;tabs.appendChild(s);lastPart=part;}
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?(++num)+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a); links[p.id]=a;
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    var cur=pages[i].dataset.example||pages[i].id;
+    Object.keys(links).forEach(function(id){links[id].setAttribute('aria-current',id===cur?'true':'false')});
+    [].forEach.call(pages[i].querySelectorAll('iframe'),function(f){if(!f.srcdoc)f.srcdoc=f._doc});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+</body></html>

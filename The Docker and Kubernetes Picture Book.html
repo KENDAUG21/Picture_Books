@@ -1,0 +1,629 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Docker and Kubernetes Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Shipping containers on a cargo ship: each container is a packaged app, and the ship is a cluster of machines run by an orchestrator">
+      <rect x="30" y="250" width="420" height="50" rx="6" class="k fi"/><text x="240" y="281" text-anchor="middle" class="lbl on">Cluster · nodes (machines)</text>
+      <path d="M30 300 L60 330 H420 L450 300" class="k s1"/>
+      <g>
+        <rect x="50" y="190" width="70" height="60" class="k fc"/><text x="85" y="226" text-anchor="middle" class="lbl on">web</text>
+        <rect x="125" y="190" width="70" height="60" class="k fg"/><text x="160" y="226" text-anchor="middle" class="lbl on">api</text>
+        <rect x="200" y="190" width="70" height="60" class="k fm"/><text x="235" y="226" text-anchor="middle" class="lbl">db</text>
+        <rect x="275" y="190" width="70" height="60" class="k fv"/><text x="310" y="226" text-anchor="middle" class="lbl on">cache</text>
+        <rect x="350" y="190" width="70" height="60" class="k fr"/><text x="385" y="226" text-anchor="middle" class="lbl on">queue</text>
+        <rect x="88" y="130" width="70" height="60" class="k fc"/><text x="123" y="166" text-anchor="middle" class="lbl on">web</text>
+        <rect x="163" y="130" width="70" height="60" class="k fg"/><text x="198" y="166" text-anchor="middle" class="lbl on">api</text>
+      </g>
+      <text x="240" y="60" text-anchor="middle" class="lbl">Same box, runs anywhere</text>
+      <text x="240" y="82" text-anchor="middle" class="sm">Docker packs it · Kubernetes runs lots of them</text>
+    </svg>
+    <div class="caption">PLATE 0 — A container is a standard box. Kubernetes is the port that manages thousands.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Docker and Kubernetes, Unboxed</h1>
+    <p class="lede">Nine spreads. Each has a picture, the idea, and the commands and YAML you'd actually use, from your first container to a running cluster.</p>
+    <div class="say"><b>Say it like a pro</b><p>"We package the app as an immutable image, and Kubernetes keeps the desired number of replicas running, healthy, and reachable."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 WHY CONTAINERS -->
+<section class="spread" id="why" data-name="Containers">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Virtual machines each carry a full guest OS on a hypervisor; containers share one host kernel and carry only the app and its libraries">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Virtual machines</text>
+      <g>
+        <rect x="30" y="40" width="80" height="50" class="k fc"/><text x="70" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app A</text><text x="70" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">guest OS</text>
+        <rect x="120" y="40" width="80" height="50" class="k fc"/><text x="160" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app B</text><text x="160" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">guest OS</text>
+        <rect x="30" y="94" width="170" height="30" class="k fm"/><text x="115" y="114" text-anchor="middle" class="lbl">Hypervisor</text>
+        <rect x="30" y="128" width="170" height="30" class="k fi"/><text x="115" y="148" text-anchor="middle" class="lbl on">Host hardware</text>
+      </g>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Containers</text>
+      <g>
+        <rect x="270" y="40" width="54" height="50" class="k fg"/><text x="297" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app A</text>
+        <rect x="330" y="40" width="54" height="50" class="k fg"/><text x="357" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app B</text>
+        <rect x="390" y="40" width="54" height="50" class="k fg"/><text x="417" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app C</text>
+        <rect x="270" y="94" width="174" height="30" class="k fm"/><text x="357" y="114" text-anchor="middle" class="lbl">Container engine</text>
+        <rect x="270" y="128" width="174" height="30" class="k fi"/><text x="357" y="148" text-anchor="middle" class="lbl on">Host OS + kernel</text>
+      </g>
+      <rect x="30" y="190" width="420" height="152" rx="6" class="k fpa"/>
+      <text x="46" y="216" class="lbl">What makes a container</text>
+      <text x="46" y="240" class="sm">namespaces: its own view of processes, network, files</text>
+      <text x="46" y="260" class="sm">cgroups: limits on CPU and memory</text>
+      <text x="46" y="280" class="sm">image layers: read-only, shared, cached</text>
+      <text x="46" y="308" class="sm">starts in under a second · megabytes, not gigabytes</text>
+      <text x="46" y="328" class="sm">"works on my machine" → works on every machine</text>
+    </svg>
+    <div class="caption">PLATE 1 — Containers share the host's kernel, so they're light and fast.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Why containers</div>
+    <h2>Ship the app and everything it needs</h2>
+    <p>A container is an ordinary process with walls around it. An <b>image</b> is the recipe and files; a <b>container</b> is a running instance of an image, like a program versus a process.</p>
+    <div class="cfg"><span class="t">Your first containers</span>
+<pre><span class="p">$</span> docker version
+<span class="p">$</span> docker run hello-world
+<span class="p">$</span> docker run -d -p 8080:80 --name web nginx   <span class="c"># host 8080 → container 80</span>
+<span class="p">$</span> curl localhost:8080
+<span class="p">$</span> docker ps ; docker ps -a
+<span class="p">$</span> docker logs -f web
+<span class="p">$</span> docker exec -it web sh                  <span class="c"># shell inside it</span>
+<span class="p">$</span> docker stop web ; docker rm web</pre></div>
+    <dl class="terms">
+      <dt>image</dt><dd>read-only template, built in layers</dd>
+      <dt>registry</dt><dd>image storage: Docker Hub, GHCR, ECR</dd>
+      <dt>-d / -p / --rm</dt><dd>background / publish a port / delete on exit</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Containers are isolated processes sharing the host kernel, not tiny VMs."</p></div>
+  </div>
+</section>
+
+<!-- 2 DOCKERFILE -->
+<section class="spread" id="dockerfile" data-name="Dockerfile">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Dockerfile instructions stacking into image layers: base image, dependencies, source code, start command; unchanged layers are cached">
+      <rect x="20" y="30" width="200" height="190" rx="6" class="k fp"/>
+      <text x="34" y="54" class="sm">FROM node:20-slim</text>
+      <text x="34" y="80" class="sm">WORKDIR /app</text>
+      <text x="34" y="106" class="sm">COPY package*.json ./</text>
+      <text x="34" y="132" class="sm">RUN npm ci</text>
+      <text x="34" y="158" class="sm">COPY . .</text>
+      <text x="34" y="184" class="sm">USER node</text>
+      <text x="34" y="210" class="sm">CMD ["node","server.js"]</text>
+      <path d="M220 125 H260" class="k nf flow"/><text x="240" y="116" text-anchor="middle" class="sm">build</text>
+      <g>
+        <rect x="260" y="30" width="200" height="38" class="k fv"/><text x="360" y="54" text-anchor="middle" class="lbl on">CMD · metadata</text>
+        <rect x="260" y="72" width="200" height="38" class="k fm"/><text x="360" y="96" text-anchor="middle" class="lbl">app source  (changes often)</text>
+        <rect x="260" y="114" width="200" height="38" class="k fg"/><text x="360" y="138" text-anchor="middle" class="lbl on">node_modules  (cached)</text>
+        <rect x="260" y="156" width="200" height="38" class="k fc"/><text x="360" y="180" text-anchor="middle" class="lbl on">node:20-slim  (cached)</text>
+      </g>
+      <rect x="20" y="246" width="440" height="96" rx="6" class="k s3"/>
+      <text x="34" y="272" class="lbl">Order matters for speed</text>
+      <text x="34" y="296" class="sm">put rarely-changing steps first (deps), often-changing last (code)</text>
+      <text x="34" y="316" class="sm">a changed layer invalidates every layer after it</text>
+    </svg>
+    <div class="caption">PLATE 2 — Each instruction is a layer. Docker reuses layers it has already built.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Building images</div>
+    <h2>The Dockerfile: a recipe for your app</h2>
+    <div class="cfg"><span class="t">Dockerfile</span>
+<pre>FROM node:20-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+ENV NODE_ENV=production
+EXPOSE 3000
+USER node
+HEALTHCHECK CMD node -e "fetch('http://localhost:3000/health').then(r=&gt;process.exit(r.ok?0:1))"
+CMD ["node", "server.js"]</pre></div>
+    <div class="cfg"><span class="t">.dockerignore</span>
+<pre>node_modules
+.git
+.env
+*.log</pre></div>
+<pre><span class="p">$</span> docker build -t myapp:1.0 .
+<span class="p">$</span> docker images ; docker history myapp:1.0
+<span class="p">$</span> docker run --rm -p 3000:3000 --env-file .env myapp:1.0
+<span class="p">$</span> docker tag myapp:1.0 ghcr.io/you/myapp:1.0 ; docker push ghcr.io/you/myapp:1.0</pre>
+    <dl class="terms">
+      <dt>multi-stage</dt><dd>build in a big image, copy only the output into a small one</dd>
+      <dt>never</dt><dd>bake secrets into an image. Pass them at runtime.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Small base image, non-root user, deps cached before code, and no secrets in layers."</p></div>
+  </div>
+</section>
+
+<!-- 3 DATA & NETWORK -->
+<section class="spread" id="vol" data-name="Volumes &amp; Networks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A container's writable layer disappears when removed, while a named volume persists; two containers talk over a user-defined network by name">
+      <rect x="20" y="30" width="200" height="130" rx="8" class="k fpa"/>
+      <rect x="36" y="46" width="168" height="54" rx="6" class="k fc"/><text x="120" y="78" text-anchor="middle" class="lbl on">db container</text>
+      <path d="M120 100 V124" class="k nf"/>
+      <rect x="60" y="124" width="120" height="26" rx="4" class="k fg"/><text x="120" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">volume: pgdata</text>
+      <text x="120" y="22" text-anchor="middle" class="sm">data survives container removal</text>
+      <rect x="260" y="30" width="200" height="130" rx="8" class="k s2 dash"/><text x="360" y="22" text-anchor="middle" class="sm">network: appnet</text>
+      <rect x="276" y="52" width="80" height="40" rx="6" class="k fm"/><text x="316" y="77" text-anchor="middle" class="lbl">api</text>
+      <rect x="370" y="52" width="76" height="40" rx="6" class="k fc"/><text x="408" y="77" text-anchor="middle" class="lbl on">db</text>
+      <path d="M356 72 H370" class="k nf flow"/><text x="360" y="124" text-anchor="middle" class="sm">api reaches "db:5432" by name</text>
+      <rect x="20" y="190" width="440" height="152" rx="6" class="k fpa"/>
+      <text x="34" y="216" class="lbl">Three ways to keep or share files</text>
+      <text x="34" y="240" class="sm">volume   managed by Docker · best for databases</text>
+      <text x="34" y="260" class="sm">bind     a host folder mounted in · best for dev code</text>
+      <text x="34" y="280" class="sm">tmpfs    memory only · temporary secrets</text>
+      <text x="34" y="312" class="sm">containers are disposable: anything not in a volume is lost</text>
+    </svg>
+    <div class="caption">PLATE 3 — Treat containers as disposable. Keep the state outside.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Data &amp; networking</div>
+    <h2>Volumes keep data, networks let containers talk</h2>
+<pre><span class="p">$</span> docker volume create pgdata
+<span class="p">$</span> docker network create appnet
+<span class="p">$</span> docker run -d --name db --network appnet \
+    -e POSTGRES_PASSWORD=devpass -v pgdata:/var/lib/postgresql/data postgres:16
+<span class="p">$</span> docker run -d --name api --network appnet -p 3000:3000 \
+    -e DATABASE_URL=postgres://postgres:devpass@db:5432/postgres myapp:1.0
+<span class="p">$</span> docker run -v "$PWD":/app -p 3000:3000 myapp:dev   <span class="c"># bind mount for live edits</span>
+<span class="p">$</span> docker volume ls ; docker network ls ; docker inspect api</pre>
+    <dl class="terms">
+      <dt>DNS by name</dt><dd>on a user-defined network, <code>db</code> resolves to its container</dd>
+      <dt>-p 3000:3000</dt><dd>only publish ports that the outside world needs</dd>
+      <dt>cleanup</dt><dd><code>docker system prune</code> removes stopped containers and dangling images</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"State lives in volumes, services find each other by name, and only the edge is published."</p></div>
+  </div>
+</section>
+
+<!-- 4 COMPOSE -->
+<section class="spread" id="compose" data-name="Compose">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One compose file defines web, api and database services plus a volume; a single command brings the whole stack up">
+      <rect x="20" y="30" width="190" height="190" rx="6" class="k fp"/>
+      <text x="34" y="54" class="sm">services:</text>
+      <text x="44" y="76" class="sm">web:  build: ./web</text>
+      <text x="44" y="98" class="sm">api:  build: ./api</text>
+      <text x="44" y="120" class="sm">db:   image: postgres</text>
+      <text x="34" y="150" class="sm">volumes:</text>
+      <text x="44" y="172" class="sm">pgdata:</text>
+      <text x="34" y="204" class="sm">$ docker compose up</text>
+      <path d="M210 125 H250" class="k nf flow"/>
+      <g>
+        <rect x="250" y="50" width="100" height="44" rx="6" class="k fc"/><text x="300" y="77" text-anchor="middle" class="lbl on">web</text>
+        <rect x="360" y="50" width="100" height="44" rx="6" class="k fg"/><text x="410" y="77" text-anchor="middle" class="lbl on">api</text>
+        <rect x="360" y="130" width="100" height="44" rx="6" class="k fm"/><text x="410" y="157" text-anchor="middle" class="lbl">db</text>
+        <rect x="360" y="190" width="100" height="30" rx="6" class="k fv"/><text x="410" y="210" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pgdata</text>
+      </g>
+      <path d="M350 72 H360 M410 94 V130 M410 174 V190" class="k nf"/>
+      <rect x="20" y="248" width="440" height="94" rx="6" class="k s3"/>
+      <text x="34" y="274" class="lbl">Great for local dev and small deployments</text>
+      <text x="34" y="298" class="sm">one file describes the whole stack · one command starts it</text>
+      <text x="34" y="318" class="sm">for many machines and self-healing, graduate to Kubernetes</text>
+    </svg>
+    <div class="caption">PLATE 4 — A stack as a file: write it once, start it anywhere.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Docker Compose</div>
+    <h2>Run a whole app with one command</h2>
+    <div class="cfg"><span class="t">compose.yaml</span>
+<pre>services:
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [api]
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db:5432/app
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: app
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+volumes:
+  pgdata:</pre></div>
+<pre><span class="p">$</span> docker compose up -d --build ; docker compose ps
+<span class="p">$</span> docker compose logs -f api
+<span class="p">$</span> docker compose down            <span class="c"># add -v to also delete volumes</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Compose for local dev and CI, with secrets in a <code>.env</code> file that never gets committed."</p></div>
+  </div>
+</section>
+
+<!-- 5 K8S ARCHITECTURE -->
+<section class="spread" id="arch" data-name="K8s Architecture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Kubernetes architecture: a control plane with API server, etcd, scheduler and controllers manages worker nodes each running kubelet and pods">
+      <rect x="20" y="20" width="440" height="116" rx="8" class="k s1"/><text x="34" y="42" class="lbl">Control plane (the brain)</text>
+      <rect x="34" y="54" width="92" height="64" rx="6" class="k fc"/><text x="80" y="80" text-anchor="middle" class="lbl on">API server</text><text x="80" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">front door</text>
+      <rect x="136" y="54" width="92" height="64" rx="6" class="k fv"/><text x="182" y="80" text-anchor="middle" class="lbl on">etcd</text><text x="182" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">state store</text>
+      <rect x="238" y="54" width="92" height="64" rx="6" class="k fg"/><text x="284" y="80" text-anchor="middle" class="lbl on">scheduler</text><text x="284" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">picks a node</text>
+      <rect x="340" y="54" width="110" height="64" rx="6" class="k fm"/><text x="395" y="80" text-anchor="middle" class="lbl">controllers</text><text x="395" y="98" text-anchor="middle" class="sm">make it so</text>
+      <path d="M240 136 V164 M110 164 H370 M110 164 V180 M370 164 V180" class="k nf flow"/>
+      <rect x="20" y="180" width="210" height="130" rx="8" class="k s2"/><text x="34" y="202" class="lbl">Worker node 1</text>
+      <rect x="34" y="214" width="84" height="30" rx="4" class="k fg"/><text x="76" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">kubelet</text>
+      <rect x="126" y="214" width="92" height="30" rx="4" class="k fm"/><text x="172" y="234" text-anchor="middle" class="sm">kube-proxy</text>
+      <rect x="34" y="256" width="52" height="40" rx="4" class="k fc"/><text x="60" y="280" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pod</text>
+      <rect x="94" y="256" width="52" height="40" rx="4" class="k fc"/><text x="120" y="280" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pod</text>
+      <rect x="250" y="180" width="210" height="130" rx="8" class="k s2"/><text x="264" y="202" class="lbl">Worker node 2</text>
+      <rect x="264" y="214" width="84" height="30" rx="4" class="k fg"/><text x="306" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">kubelet</text>
+      <rect x="356" y="214" width="92" height="30" rx="4" class="k fm"/><text x="402" y="234" text-anchor="middle" class="sm">kube-proxy</text>
+      <rect x="264" y="256" width="52" height="40" rx="4" class="k fc"/><text x="290" y="280" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pod</text>
+      <text x="240" y="340" text-anchor="middle" class="sm">you tell it the desired state · controllers close the gap</text>
+    </svg>
+    <div class="caption">PLATE 5 — Declare what you want. Kubernetes works out how to get there and keeps it there.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Kubernetes architecture</div>
+    <h2>A cluster that heals itself</h2>
+    <p>Docker runs containers on one machine. Kubernetes (K8s) runs them across many: scheduling, restarting, scaling, and routing traffic. You describe the <b>desired state</b> in YAML, and it reconciles reality to match.</p>
+    <dl class="terms">
+      <dt>pod</dt><dd>smallest unit: one or more containers sharing an IP</dd>
+      <dt>node</dt><dd>a machine (VM or physical) that runs pods</dd>
+      <dt>API server</dt><dd>every command, including <code>kubectl</code>, goes through it</dd>
+      <dt>etcd</dt><dd>the cluster's source of truth</dd>
+      <dt>kubelet</dt><dd>node agent that starts and watches containers</dd>
+    </dl>
+    <div class="cfg"><span class="t">A local cluster to learn on</span>
+<pre><span class="p">$</span> kind create cluster          <span class="c"># or: minikube start</span>
+<span class="p">$</span> kubectl cluster-info
+<span class="p">$</span> kubectl get nodes
+<span class="p">$</span> kubectl get pods -A          <span class="c"># -A = all namespaces</span>
+<span class="p">$</span> kubectl config get-contexts  <span class="c"># which cluster am I pointing at?</span></pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"It's a control loop: observe actual state, compare with desired state, act."</p></div>
+  </div>
+</section>
+
+<!-- 6 DEPLOYMENTS -->
+<section class="spread" id="deploy" data-name="Pods &amp; Deployments">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A Deployment manages a ReplicaSet which keeps three pod replicas running; a rolling update gradually replaces v1 pods with v2 pods">
+      <rect x="150" y="20" width="180" height="44" rx="8" class="k fi"/><text x="240" y="47" text-anchor="middle" class="lbl on">Deployment · replicas: 3</text>
+      <path d="M240 64 V84" class="k nf"/>
+      <rect x="170" y="84" width="140" height="36" rx="6" class="k fc"/><text x="240" y="107" text-anchor="middle" class="lbl on">ReplicaSet</text>
+      <path d="M240 120 V136 M100 136 H380 M100 136 V150 M240 136 V150 M380 136 V150" class="k nf"/>
+      <rect x="50" y="150" width="100" height="44" rx="6" class="k fg"/><text x="100" y="177" text-anchor="middle" class="lbl on">pod · v1</text>
+      <rect x="190" y="150" width="100" height="44" rx="6" class="k fg"/><text x="240" y="177" text-anchor="middle" class="lbl on">pod · v1</text>
+      <rect x="330" y="150" width="100" height="44" rx="6" class="k fg"/><text x="380" y="177" text-anchor="middle" class="lbl on">pod · v1</text>
+      <text x="240" y="226" text-anchor="middle" class="lbl">Rolling update to v2</text>
+      <g>
+        <rect x="50" y="240" width="100" height="40" rx="6" class="k fm"/><text x="100" y="265" text-anchor="middle" class="lbl">v2 ✔</text>
+        <rect x="190" y="240" width="100" height="40" rx="6" class="k fm"/><text x="240" y="265" text-anchor="middle" class="lbl">v2 ✔</text>
+        <rect x="330" y="240" width="100" height="40" rx="6" class="k s1 dash"/><text x="380" y="265" text-anchor="middle" class="sm">v1 → v2…</text>
+      </g>
+      <rect x="30" y="300" width="420" height="42" rx="6" class="k fpa"/><text x="46" y="326" class="sm">a pod dies? the ReplicaSet starts another. Bad release? rollout undo.</text>
+    </svg>
+    <div class="caption">PLATE 6 — You never run pods by hand. A Deployment keeps the right number alive and updates them gradually.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Deployments</div>
+    <h2>Run N copies, update without downtime</h2>
+    <div class="cfg"><span class="t">deployment.yaml</span>
+<pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: myapp }
+  template:
+    metadata:
+      labels: { app: myapp }
+    spec:
+      containers:
+        - name: myapp
+          image: ghcr.io/you/myapp:1.0
+          ports: [{ containerPort: 3000 }]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }</pre></div>
+<pre><span class="p">$</span> kubectl apply -f deployment.yaml
+<span class="p">$</span> kubectl get deploy,pods -l app=myapp
+<span class="p">$</span> kubectl scale deploy myapp --replicas=5
+<span class="p">$</span> kubectl set image deploy/myapp myapp=ghcr.io/you/myapp:1.1
+<span class="p">$</span> kubectl rollout status deploy/myapp ; kubectl rollout undo deploy/myapp</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Three replicas, resource requests, readiness and liveness probes, and a rolling update with one-command rollback."</p></div>
+  </div>
+</section>
+
+<!-- 7 SERVICES & INGRESS -->
+<section class="spread" id="svc" data-name="Services &amp; Ingress">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Traffic from the internet enters an Ingress, routes by path to Services, which load-balance across pods selected by label">
+      <use href="#cloudp" x="60" y="70"/><text x="60" y="74" text-anchor="middle" class="lbl">Users</text>
+      <rect x="130" y="48" width="100" height="44" rx="6" class="k fr"/><text x="180" y="68" text-anchor="middle" class="lbl on">Ingress</text><text x="180" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">host / path rules</text>
+      <path d="M100 70 H130" class="k nf flow"/>
+      <path d="M230 62 H260 M230 78 H260" class="k nf flow"/>
+      <rect x="260" y="30" width="110" height="44" rx="6" class="k fc"/><text x="315" y="50" text-anchor="middle" class="lbl on">Service web</text><text x="315" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stable IP+DNS</text>
+      <rect x="260" y="88" width="110" height="44" rx="6" class="k fg"/><text x="315" y="108" text-anchor="middle" class="lbl on">Service api</text><text x="315" y="124" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stable IP+DNS</text>
+      <path d="M370 52 H400 M370 110 H400" class="k nf flow"/>
+      <rect x="400" y="22" width="60" height="30" rx="4" class="k fc"/><rect x="400" y="58" width="60" height="30" rx="4" class="k fc"/><text x="430" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pods</text>
+      <rect x="400" y="94" width="60" height="30" rx="4" class="k fg"/><rect x="400" y="130" width="60" height="30" rx="4" class="k fg"/><text x="430" y="148" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pods</text>
+      <rect x="20" y="190" width="440" height="152" rx="6" class="k fpa"/>
+      <text x="34" y="216" class="lbl">Why Services exist</text>
+      <text x="34" y="240" class="sm">pods come and go and change IPs; a Service gives them one stable address</text>
+      <text x="34" y="264" class="sm">ClusterIP  inside the cluster only (default)</text>
+      <text x="34" y="284" class="sm">NodePort   a port on every node</text>
+      <text x="34" y="304" class="sm">LoadBalancer  cloud-provided public IP</text>
+      <text x="34" y="328" class="sm">Ingress  one entry point, many sites by host or path</text>
+    </svg>
+    <div class="caption">PLATE 7 — Pods are temporary. Services and Ingress are the permanent doors.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Services &amp; Ingress</div>
+    <h2>Stable addresses for moving targets</h2>
+    <div class="cfg"><span class="t">service.yaml + ingress.yaml</span>
+<pre>apiVersion: v1
+kind: Service
+metadata: { name: myapp }
+spec:
+  selector: { app: myapp }          # matches pod labels
+  ports: [{ port: 80, targetPort: 3000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: myapp }
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: myapp, port: { number: 80 } }</pre></div>
+<pre><span class="p">$</span> kubectl get svc,ingress
+<span class="p">$</span> kubectl port-forward svc/myapp 8080:80   <span class="c"># test locally</span>
+<span class="p">$</span> kubectl run tmp --rm -it --image=busybox -- wget -qO- myapp</pre>
+    <dl class="terms">
+      <dt>labels</dt><dd>key/value tags; Services find pods by matching them</dd>
+      <dt>DNS</dt><dd><code>myapp.default.svc.cluster.local</code>, or just <code>myapp</code> in the same namespace</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Ingress routes by host and path to ClusterIP Services, which select pods by label."</p></div>
+  </div>
+</section>
+
+<!-- 8 CONFIG & STORAGE -->
+<section class="spread" id="config" data-name="Config &amp; Storage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="ConfigMap and Secret inject settings into pods as environment variables or files; a PersistentVolumeClaim attaches durable storage">
+      <rect x="20" y="30" width="130" height="50" rx="6" class="k fg"/><text x="85" y="60" text-anchor="middle" class="lbl on">ConfigMap</text>
+      <rect x="20" y="96" width="130" height="50" rx="6" class="k fr"/><text x="85" y="126" text-anchor="middle" class="lbl on">Secret</text>
+      <rect x="20" y="162" width="130" height="50" rx="6" class="k fv"/><text x="85" y="192" text-anchor="middle" class="lbl on">PVC</text>
+      <path d="M150 55 H230 M150 121 H230 M150 187 H230" class="k nf flow"/>
+      <rect x="230" y="30" width="230" height="182" rx="8" class="k fc"/>
+      <text x="345" y="60" text-anchor="middle" class="lbl on">Pod</text>
+      <text x="345" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">env: LOG_LEVEL=info</text>
+      <text x="345" y="116" text-anchor="middle" class="sm on" style="fill:var(--leaf)">env: DB_PASSWORD=••••</text>
+      <text x="345" y="140" text-anchor="middle" class="sm on" style="fill:var(--leaf)">mount: /var/lib/data</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k fpa"/>
+      <text x="34" y="264" class="lbl">Same image everywhere, different config per environment</text>
+      <text x="34" y="288" class="sm">Secrets are base64, not encrypted by default: restrict RBAC,</text>
+      <text x="34" y="308" class="sm">enable encryption at rest, or use an external secrets manager</text>
+      <text x="34" y="328" class="sm">StatefulSet for databases that need stable identity + storage</text>
+    </svg>
+    <div class="caption">PLATE 8 — Keep config and state out of the image.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Config, secrets &amp; storage</div>
+    <h2>One image, many environments</h2>
+<pre><span class="p">$</span> kubectl create configmap app-config --from-literal=LOG_LEVEL=info
+<span class="p">$</span> kubectl create secret generic db-secret --from-literal=password='s3cr3t'
+<span class="p">$</span> kubectl get secret db-secret -o yaml      <span class="c"># base64 ≠ encryption</span></pre>
+    <div class="cfg"><span class="t">Use them in a pod spec</span>
+<pre>containers:
+  - name: myapp
+    image: ghcr.io/you/myapp:1.0
+    envFrom:
+      - configMapRef: { name: app-config }
+    env:
+      - name: DB_PASSWORD
+        valueFrom:
+          secretKeyRef: { name: db-secret, key: password }
+    volumeMounts:
+      - { name: data, mountPath: /var/lib/data }
+volumes:
+  - name: data
+    persistentVolumeClaim: { claimName: app-data }</pre></div>
+    <dl class="terms">
+      <dt>namespace</dt><dd>a virtual cluster section: <code>dev</code>, <code>staging</code>, <code>prod</code></dd>
+      <dt>HPA</dt><dd>autoscaler: <code>kubectl autoscale deploy myapp --min=3 --max=10 --cpu-percent=70</code></dd>
+      <dt>Helm</dt><dd>package manager that templates YAML for you</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Config in ConfigMaps, secrets from a vault, persistent data on PVCs, and an HPA for load."</p></div>
+  </div>
+</section>
+
+<!-- 9 DEBUGGING -->
+<section class="spread" id="debug" data-name="Debugging">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Pod status troubleshooting: Pending means no node fits, ImagePullBackOff means image problem, CrashLoopBackOff means app crashing, Running but not Ready means probe failing">
+      <g>
+        <rect x="20" y="24" width="440" height="58" rx="6" class="k fm"/><text x="34" y="48" class="lbl">Pending</text><text x="34" y="68" class="sm">can't be scheduled → describe pod: not enough CPU/memory, or PVC unbound</text>
+        <rect x="20" y="92" width="440" height="58" rx="6" class="k fr"/><text x="34" y="116" class="lbl on">ImagePullBackOff</text><text x="34" y="136" class="sm on" style="fill:var(--leaf)">wrong image name/tag, or missing registry credentials</text>
+        <rect x="20" y="160" width="440" height="58" rx="6" class="k fv"/><text x="34" y="184" class="lbl on">CrashLoopBackOff</text><text x="34" y="204" class="sm on" style="fill:var(--leaf)">the app exits → logs --previous shows why</text>
+        <rect x="20" y="228" width="440" height="58" rx="6" class="k fc"/><text x="34" y="252" class="lbl on">Running · 0/1 Ready</text><text x="34" y="272" class="sm on" style="fill:var(--leaf)">readiness probe failing → wrong path/port, or slow start</text>
+        <rect x="20" y="296" width="440" height="50" rx="6" class="k fg"/><text x="34" y="318" class="lbl on">OOMKilled</text><text x="34" y="336" class="sm on" style="fill:var(--leaf)">out of memory → raise the limit or fix the leak</text>
+      </g>
+    </svg>
+    <div class="caption">PLATE 9 — The status word tells you where to look first.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Debugging</div>
+    <h2>Describe, then logs, then events</h2>
+<pre><span class="p">$</span> kubectl get pods -o wide
+<span class="p">$</span> kubectl describe pod myapp-7d9f-abc12     <span class="c"># read the Events at the bottom</span>
+<span class="p">$</span> kubectl logs myapp-7d9f-abc12
+<span class="p">$</span> kubectl logs myapp-7d9f-abc12 --previous  <span class="c"># the crashed container</span>
+<span class="p">$</span> kubectl logs -l app=myapp -f --tail=50
+<span class="p">$</span> kubectl exec -it myapp-7d9f-abc12 -- sh
+<span class="p">$</span> kubectl get events --sort-by=.lastTimestamp
+<span class="p">$</span> kubectl top pods                          <span class="c"># needs metrics-server</span>
+<span class="p">$</span> kubectl get endpoints myapp               <span class="c"># empty? labels don't match</span>
+<span class="p">$</span> kubectl delete pod myapp-7d9f-abc12        <span class="c"># Deployment recreates it</span></pre>
+    <ol>
+      <li><b>Which layer?</b> Pod, Service, Ingress, or the node itself.</li>
+      <li><b>Describe</b> shows scheduling and event errors.</li>
+      <li><b>Logs</b> show the application's side of the story.</li>
+      <li><b>Endpoints</b> empty means the Service selector doesn't match any ready pod.</li>
+      <li><b>Reproduce in Docker</b> locally if the image itself is suspect.</li>
+    </ol>
+    <dl class="terms">
+      <dt>next steps</dt><dd>Helm, GitOps (Argo CD / Flux), RBAC, network policies, then CKA/CKAD</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Describe the pod, check previous logs, verify the Service has endpoints, and compare against the same image under plain Docker."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

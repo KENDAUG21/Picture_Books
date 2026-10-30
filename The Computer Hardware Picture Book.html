@@ -1,0 +1,562 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Computer Hardware Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A computer as a kitchen: the CPU is the chef, RAM is the counter, storage is the pantry, the GPU is a specialist station, the power supply is the gas line, the motherboard is the floor plan">
+      <rect x="30" y="40" width="420" height="270" rx="10" class="k s2"/>
+      <text x="46" y="62" class="sm">motherboard = the kitchen floor plan</text>
+      <rect x="60" y="80" width="110" height="80" rx="8" class="k fc"/><text x="115" y="114" text-anchor="middle" class="lbl on">CPU</text><text x="115" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the chef</text>
+      <rect x="200" y="80" width="110" height="80" rx="8" class="k fg"/><text x="255" y="114" text-anchor="middle" class="lbl on">RAM</text><text x="255" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the counter</text>
+      <rect x="340" y="80" width="90" height="80" rx="8" class="k fm"/><text x="385" y="114" text-anchor="middle" class="lbl">SSD</text><text x="385" y="134" text-anchor="middle" class="sm">the pantry</text>
+      <rect x="60" y="190" width="110" height="80" rx="8" class="k fv"/><text x="115" y="224" text-anchor="middle" class="lbl on">GPU</text><text x="115" y="244" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the specialist</text>
+      <rect x="200" y="190" width="110" height="80" rx="8" class="k fr"/><text x="255" y="224" text-anchor="middle" class="lbl on">PSU</text><text x="255" y="244" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the gas line</text>
+      <rect x="340" y="190" width="90" height="80" rx="8" class="k s1"/><text x="385" y="224" text-anchor="middle" class="lbl">Fans</text><text x="385" y="244" text-anchor="middle" class="sm">ventilation</text>
+      <path d="M170 120 H200 M310 120 H340 M115 160 V190" class="k nf flow"/>
+      <text x="240" y="340" text-anchor="middle" class="sm">the chef works fast, but only on what's on the counter</text>
+    </svg>
+    <div class="caption">PLATE 0 — Every part has one job. Speed comes from keeping the right data close to the chef.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Computer Hardware, Part by Part</h1>
+    <p class="lede">Nine spreads on what's inside a computer: CPU, memory, storage, motherboard, GPU, power, cooling, ports, and how to build and troubleshoot one.</p>
+    <div class="say"><b>Say it like a pro</b><p>"It's a 12-core CPU, 32 GB of dual-channel DDR5, a PCIe 4.0 NVMe SSD, and a 750 W gold PSU. The bottleneck is the GPU."</p></div>
+    <p>Commands for Linux and Windows show how to inspect your own machine. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 HOW IT WORKS -->
+<section class="spread" id="big" data-name="Big Picture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Von Neumann model: input devices, CPU with control unit and ALU, memory, and output devices, connected by buses; the fetch-decode-execute cycle loops">
+      <rect x="20" y="40" width="90" height="50" rx="6" class="k fm"/><text x="65" y="70" text-anchor="middle" class="lbl">Input</text>
+      <rect x="370" y="40" width="90" height="50" rx="6" class="k fm"/><text x="415" y="70" text-anchor="middle" class="lbl">Output</text>
+      <rect x="150" y="30" width="180" height="90" rx="8" class="k fc"/><text x="240" y="54" text-anchor="middle" class="lbl on">CPU</text>
+      <rect x="164" y="64" width="72" height="42" rx="4" class="k fg"/><text x="200" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">control</text>
+      <rect x="244" y="64" width="72" height="42" rx="4" class="k fv"/><text x="280" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ALU (math)</text>
+      <path d="M110 65 H150 M330 65 H370" class="k nf flow"/>
+      <path d="M240 120 V160" class="k nf flow lg"/><path d="M256 160 V120" class="k nf flow lr"/>
+      <rect x="150" y="160" width="180" height="50" rx="8" class="k fg"/><text x="240" y="190" text-anchor="middle" class="lbl on">Memory (RAM)</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">The cycle that runs everything, billions of times a second</text>
+      <text x="34" y="286" class="sm">1 · FETCH the next instruction from memory</text>
+      <text x="34" y="306" class="sm">2 · DECODE what it means  ·  3 · EXECUTE it (math, move data, jump)</text>
+      <text x="34" y="326" class="sm">4 · STORE the result · repeat · all data is bits: 0s and 1s</text>
+    </svg>
+    <div class="caption">PLATE 1 — Instructions and data live in memory. The CPU fetches, decodes and executes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The big picture</div>
+    <h2>Bits, bytes, and the parts list</h2>
+    <div class="tbl"><table>
+      <tr><th>Unit</th><th>Size</th><th>Think of it as</th></tr>
+      <tr><td>bit</td><td>0 or 1</td><td>one switch</td></tr>
+      <tr><td>byte</td><td>8 bits</td><td>one character</td></tr>
+      <tr><td>KB / MB / GB / TB</td><td>×1,000 each (KiB… ×1,024)</td><td>page / song / movie / library</td></tr>
+      <tr><td>Hz / GHz</td><td>cycles per second</td><td>the clock's tick rate</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>CPU</dt><dd>runs instructions</dd>
+      <dt>RAM</dt><dd>fast, temporary working memory (lost at power off)</dd>
+      <dt>storage</dt><dd>slower, permanent (SSD, HDD)</dd>
+      <dt>motherboard</dt><dd>connects everything and routes power and data</dd>
+      <dt>PSU / cooling</dt><dd>feed and de-heat it all</dd>
+    </dl>
+<pre><span class="c"># see your machine's inventory</span>
+<span class="p">$</span> lscpu ; free -h ; lsblk ; lspci ; lsusb ; sudo dmidecode -t baseboard   <span class="c"># Linux</span>
+<span class="p">PS&gt;</span> Get-ComputerInfo | Select CsProcessors,CsTotalPhysicalMemory,BiosVersion   <span class="c"># Windows</span>
+<span class="p">PS&gt;</span> Get-CimInstance Win32_Processor, Win32_BaseBoard, Win32_PhysicalMemory</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Fetch, decode, execute. Everything else is about feeding the CPU faster."</p></div>
+  </div>
+</section>
+
+<!-- 2 CPU -->
+<section class="spread" id="cpu" data-name="CPU">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A CPU die with several cores, each having its own L1 and L2 cache, sharing a larger L3 cache and a memory controller; threads shown per core">
+      <rect x="30" y="30" width="420" height="230" rx="10" class="k fpa"/><text x="46" y="52" class="lbl">CPU package</text>
+      <g>
+        <rect x="50" y="66" width="86" height="84" rx="6" class="k fc"/><text x="93" y="90" text-anchor="middle" class="lbl on">Core 0</text><text x="93" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 threads</text><rect x="62" y="120" width="62" height="20" rx="3" class="k fg"/><text x="93" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">L1+L2</text>
+        <rect x="146" y="66" width="86" height="84" rx="6" class="k fc"/><text x="189" y="90" text-anchor="middle" class="lbl on">Core 1</text><text x="189" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 threads</text><rect x="158" y="120" width="62" height="20" rx="3" class="k fg"/><text x="189" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">L1+L2</text>
+        <rect x="242" y="66" width="86" height="84" rx="6" class="k fc"/><text x="285" y="90" text-anchor="middle" class="lbl on">Core 2</text><text x="285" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 threads</text><rect x="254" y="120" width="62" height="20" rx="3" class="k fg"/><text x="285" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">L1+L2</text>
+        <rect x="338" y="66" width="86" height="84" rx="6" class="k fc"/><text x="381" y="90" text-anchor="middle" class="lbl on">Core 3</text><text x="381" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 threads</text><rect x="350" y="120" width="62" height="20" rx="3" class="k fg"/><text x="381" y="134" text-anchor="middle" class="sm on" style="fill:var(--leaf)">L1+L2</text>
+      </g>
+      <rect x="50" y="162" width="374" height="40" rx="6" class="k fm"/><text x="237" y="187" text-anchor="middle" class="lbl">L3 cache · shared</text>
+      <rect x="50" y="212" width="180" height="36" rx="6" class="k fv"/><text x="140" y="235" text-anchor="middle" class="lbl on">memory controller</text>
+      <rect x="244" y="212" width="180" height="36" rx="6" class="k fi"/><text x="334" y="235" text-anchor="middle" class="lbl on">PCIe lanes · iGPU</text>
+      <rect x="20" y="276" width="440" height="66" rx="6" class="k s3"/>
+      <text x="34" y="302" class="lbl">Speed ≠ just GHz</text>
+      <text x="34" y="324" class="sm">cores × threads × clock × instructions-per-cycle × cache</text>
+    </svg>
+    <div class="caption">PLATE 2 — Several cores, each with private caches, sharing a bigger cache and the road to memory.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The CPU</div>
+    <h2>The chef: cores, threads, cache</h2>
+    <dl class="terms">
+      <dt>core</dt><dd>an independent processor; more cores help parallel work (video export, compiling, servers)</dd>
+      <dt>thread</dt><dd>a stream of instructions; SMT/Hyper-Threading runs two per core</dd>
+      <dt>clock</dt><dd>GHz; boost clock is the short-burst maximum</dd>
+      <dt>cache</dt><dd>tiny, ultra-fast memory on the chip: L1 (fastest, ~KB) → L3 (largest, ~MB)</dd>
+      <dt>TDP</dt><dd>rough heat to cool in watts</dd>
+      <dt>socket</dt><dd>physical + electrical fit: AM5, LGA1700… must match the motherboard</dd>
+      <dt>ISA</dt><dd>x86-64 (Intel/AMD) vs ARM (phones, Apple Silicon): different instruction sets</dd>
+    </dl>
+<pre><span class="p">$</span> lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core|Socket|MHz|L[123]'
+<span class="p">$</span> nproc ; watch -n1 "grep MHz /proc/cpuinfo | head -4"
+<span class="p">$</span> sensors                       <span class="c"># temperatures (lm-sensors)</span>
+<span class="p">PS&gt;</span> (Get-CimInstance Win32_Processor | Select Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed)</pre>
+    <div class="tbl"><table>
+      <tr><th>Workload</th><th>Cares about</th></tr>
+      <tr><td>gaming</td><td>single-core speed + GPU</td></tr>
+      <tr><td>video, compile, VMs</td><td>many cores, more RAM</td></tr>
+      <tr><td>office, web</td><td>almost any modern CPU</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"8 cores, 16 threads, 4.7 GHz boost, and a big L3. The workload is lightly threaded, so clocks matter most."</p></div>
+  </div>
+</section>
+
+<!-- 3 MEMORY -->
+<section class="spread" id="mem" data-name="RAM &amp; Cache">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The memory hierarchy as a pyramid: registers and L1 cache are tiny and fastest, then L2 and L3, then RAM, then SSD, then HDD and network, getting bigger and slower going down">
+      <path d="M240 24 L290 80 H190 Z" class="k fr"/><text x="240" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">regs</text>
+      <path d="M190 80 H290 L330 130 H150 Z" class="k fm"/><text x="240" y="112" text-anchor="middle" class="sm">L1 · ~1 ns</text>
+      <path d="M150 130 H330 L370 180 H110 Z" class="k fg"/><text x="240" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">L2/L3 · ~5–15 ns</text>
+      <path d="M110 180 H370 L410 230 H70 Z" class="k fc"/><text x="240" y="212" text-anchor="middle" class="sm on" style="fill:var(--leaf)">RAM · ~80 ns</text>
+      <path d="M70 230 H410 L450 280 H30 Z" class="k fv"/><text x="240" y="262" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SSD · ~100 µs</text>
+      <path d="M30 280 H450 L476 330 H4 Z" class="k s2"/><text x="240" y="312" text-anchor="middle" class="sm">HDD / network · ms</text>
+      <text x="40" y="60" class="sm">faster, smaller, pricier ↑</text><text x="40" y="352" class="sm">slower, bigger, cheaper ↓</text>
+    </svg>
+    <div class="caption">PLATE 3 — The closer to the CPU, the faster and tinier. Computers hide this with caching.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Memory</div>
+    <h2>The counter: RAM and cache</h2>
+    <p>RAM holds what's running right now. When it fills, the OS pushes data to disk (swap / pagefile), and everything slows down. Adding RAM helps when you're running out, not otherwise.</p>
+    <div class="tbl"><table>
+      <tr><th>Spec</th><th>Meaning</th></tr>
+      <tr><td>DDR4 / DDR5</td><td>generation; not interchangeable (different notch)</td></tr>
+      <tr><td>capacity</td><td>8 GB basic · 16 GB comfortable · 32 GB+ pro work</td></tr>
+      <tr><td>speed (MT/s)</td><td>3200–3600 (DDR4) · 4800–7200 (DDR5)</td></tr>
+      <tr><td>latency (CL)</td><td>fewer clock cycles of delay = better</td></tr>
+      <tr><td>dual channel</td><td>two matched sticks in the right slots ≈ double bandwidth</td></tr>
+      <tr><td>ECC</td><td>detects/corrects bit errors; servers and workstations</td></tr>
+    </table></div>
+<pre><span class="p">$</span> free -h ; vmstat 1 5              <span class="c"># used, cache, swap activity (si/so)</span>
+<span class="p">$</span> sudo dmidecode -t memory | grep -E 'Size|Speed|Type:|Locator'
+<span class="p">$</span> sudo memtester 1G 1                  <span class="c"># basic RAM test (or run MemTest86 from USB)</span>
+<span class="p">PS&gt;</span> Get-CimInstance Win32_PhysicalMemory | Select Capacity,Speed,Manufacturer</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Two 16 GB sticks in dual channel, XMP/EXPO enabled in the BIOS so it runs at rated speed."</p></div>
+  </div>
+</section>
+
+<!-- 4 STORAGE -->
+<section class="spread" id="storage" data-name="Storage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three storage types compared: HDD with a spinning platter and moving head, SATA SSD with flash chips, and NVMe SSD connected directly to PCIe, with typical speeds">
+      <rect x="20" y="30" width="140" height="150" rx="8" class="k s2"/><text x="90" y="52" text-anchor="middle" class="lbl">HDD</text>
+      <circle cx="90" cy="110" r="42" class="k fp"/><circle cx="90" cy="110" r="10" class="k fi"/><path d="M130 76 L96 108" class="k nf"/>
+      <text x="90" y="170" text-anchor="middle" class="sm">~150 MB/s · cheap · moving parts</text>
+      <rect x="170" y="30" width="140" height="150" rx="8" class="k s1"/><text x="240" y="52" text-anchor="middle" class="lbl">SATA SSD</text>
+      <rect x="200" y="76" width="80" height="50" rx="4" class="k fc"/><rect x="210" y="86" width="14" height="14" class="k fg"/><rect x="230" y="86" width="14" height="14" class="k fg"/><rect x="250" y="86" width="14" height="14" class="k fg"/>
+      <text x="240" y="170" text-anchor="middle" class="sm">~550 MB/s · no moving parts</text>
+      <rect x="320" y="30" width="140" height="150" rx="8" class="k s3"/><text x="390" y="52" text-anchor="middle" class="lbl">NVMe SSD</text>
+      <rect x="338" y="86" width="104" height="26" rx="3" class="k fv"/><rect x="346" y="92" width="16" height="14" class="k fg"/><rect x="368" y="92" width="16" height="14" class="k fg"/><rect x="390" y="92" width="20" height="14" class="k fm"/>
+      <text x="390" y="170" text-anchor="middle" class="sm">3,500–12,000 MB/s · via PCIe</text>
+      <rect x="20" y="200" width="440" height="142" rx="6" class="k fpa"/>
+      <text x="34" y="226" class="lbl">Choosing</text>
+      <text x="34" y="250" class="sm">boot drive + apps → NVMe SSD (the biggest everyday speed-up)</text>
+      <text x="34" y="270" class="sm">bulk archives, backups → large HDD (cheapest per TB)</text>
+      <text x="34" y="290" class="sm">important data → RAID is not a backup; keep 3-2-1 copies</text>
+      <text x="34" y="320" class="sm">flash wears with writes (TBW rating) · HDDs fail from age and shocks</text>
+    </svg>
+    <div class="caption">PLATE 4 — Flash is thousands of times quicker than spinning disks for random access.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Storage</div>
+    <h2>The pantry: SSD, HDD, and RAID</h2>
+    <dl class="terms">
+      <dt>form factors</dt><dd>2.5″ and 3.5″ drives (SATA) · M.2 sticks (SATA or NVMe) · check the slot's keying and protocol</dd>
+      <dt>IOPS</dt><dd>small reads/writes per second; what makes a system feel snappy</dd>
+      <dt>RAID 0 / 1 / 5 / 6 / 10</dt><dd>stripe (fast, no safety) · mirror · parity (1 or 2 disks may fail) · mirror+stripe</dd>
+      <dt>filesystem</dt><dd>NTFS / ext4 / APFS / exFAT: how files are laid out on the drive</dd>
+    </dl>
+<pre><span class="p">$</span> lsblk -o NAME,SIZE,TYPE,MODEL,ROTA,MOUNTPOINT      <span class="c"># ROTA 1 = spinning</span>
+<span class="p">$</span> sudo smartctl -a /dev/nvme0         <span class="c"># health: wear %, errors, temps (smartmontools)</span>
+<span class="p">$</span> sudo hdparm -t /dev/sda            <span class="c"># quick read speed</span>
+<span class="p">$</span> df -h ; sudo fio --name=t --rw=randread --bs=4k --size=1G --runtime=10 --filename=/tmp/f
+<span class="p">PS&gt;</span> Get-PhysicalDisk | Select FriendlyName,MediaType,Size,HealthStatus
+<span class="p">PS&gt;</span> Get-Disk ; Get-Volume</pre>
+    <div class="say"><b>Say it like a pro</b><p>"NVMe for the OS and apps, an HDD mirror for bulk, SMART monitoring, and a real backup, since RAID doesn't protect against deletion."</p></div>
+  </div>
+</section>
+
+<!-- 5 MOTHERBOARD -->
+<section class="spread" id="board" data-name="Motherboard">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Motherboard map: CPU socket, RAM slots, PCIe x16 slot for the GPU, M.2 slots, chipset, SATA ports, rear I/O, VRM and power connectors, BIOS chip">
+      <rect x="40" y="20" width="400" height="320" rx="10" class="k fg"/>
+      <rect x="60" y="40" width="110" height="20" rx="3" class="k fr"/><text x="115" y="55" text-anchor="middle" class="sm on" style="fill:var(--leaf)">rear I/O · USB · LAN · audio</text>
+      <rect x="64" y="72" width="100" height="100" rx="6" class="k fc"/><text x="114" y="118" text-anchor="middle" class="lbl on">CPU socket</text><text x="114" y="138" text-anchor="middle" class="sm on" style="fill:var(--leaf)">+ VRM</text>
+      <g class="sm">
+        <rect x="190" y="70" width="14" height="110" class="k fm"/><rect x="210" y="70" width="14" height="110" class="k fm"/><rect x="230" y="70" width="14" height="110" class="k fm"/><rect x="250" y="70" width="14" height="110" class="k fm"/>
+      </g>
+      <text x="227" y="196" text-anchor="middle" class="sm">RAM slots</text>
+      <rect x="290" y="70" width="130" height="26" rx="3" class="k fv"/><text x="355" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">24-pin ATX power</text>
+      <rect x="290" y="106" width="130" height="26" rx="3" class="k fv"/><text x="355" y="124" text-anchor="middle" class="sm on" style="fill:var(--leaf)">8-pin CPU power</text>
+      <rect x="64" y="212" width="250" height="20" rx="3" class="k fi"/><text x="190" y="226" text-anchor="middle" class="sm on" style="fill:var(--leaf)">PCIe x16 · graphics card</text>
+      <rect x="64" y="244" width="140" height="18" rx="3" class="k s1"/><text x="134" y="257" text-anchor="middle" class="sm">PCIe x1 · cards</text>
+      <rect x="64" y="274" width="120" height="22" rx="3" class="k fm"/><text x="124" y="289" text-anchor="middle" class="sm">M.2 NVMe</text>
+      <rect x="220" y="260" width="90" height="46" rx="6" class="k fr"/><text x="265" y="288" text-anchor="middle" class="lbl on">Chipset</text>
+      <rect x="330" y="250" width="90" height="56" rx="3" class="k s2"/><text x="375" y="274" text-anchor="middle" class="sm">SATA ports</text><text x="375" y="292" text-anchor="middle" class="sm">+ front panel</text>
+      <text x="240" y="326" text-anchor="middle" class="sm on" style="fill:var(--leaf)">BIOS/UEFI chip + CMOS battery</text>
+    </svg>
+    <div class="caption">PLATE 5 — The motherboard decides what fits: CPU socket, RAM type, expansion, and connectors.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · The motherboard</div>
+    <h2>The floor plan and the highways</h2>
+    <dl class="terms">
+      <dt>form factor</dt><dd>ATX (full) · micro-ATX · mini-ITX (small); the case must match</dd>
+      <dt>chipset</dt><dd>decides how many USB, SATA, M.2 and PCIe lanes you get, and overclocking support</dd>
+      <dt>PCIe</dt><dd>the expansion highway; lanes (x1–x16) × generation (3.0/4.0/5.0) set bandwidth</dd>
+      <dt>VRM</dt><dd>voltage regulators that turn 12 V into the CPU's ~1 V</dd>
+      <dt>BIOS / UEFI</dt><dd>firmware that starts the machine; set boot order, RAM profile, Secure Boot, virtualization</dd>
+      <dt>TPM</dt><dd>security chip for disk encryption and Windows 11</dd>
+    </dl>
+    <div class="tbl"><table>
+      <tr><th>Compatibility check</th><th>Must match</th></tr>
+      <tr><td>CPU ↔ board</td><td>socket + chipset (and BIOS version)</td></tr>
+      <tr><td>RAM ↔ board</td><td>DDR generation, max speed and capacity</td></tr>
+      <tr><td>board ↔ case</td><td>form factor, standoffs</td></tr>
+      <tr><td>GPU ↔ case/PSU</td><td>length, slots, power connectors</td></tr>
+    </table></div>
+<pre><span class="p">$</span> sudo dmidecode -t bios -t baseboard
+<span class="p">$</span> sudo lspci -vv | grep -E 'LnkCap|LnkSta'      <span class="c"># PCIe link speed/width actually negotiated</span>
+<span class="p">PS&gt;</span> Get-CimInstance Win32_BIOS | Select Manufacturer,SMBIOSBIOSVersion,ReleaseDate</pre>
+    <div class="say"><b>Say it like a pro</b><p>"AM5 socket, B650 chipset, DDR5, one PCIe 5.0 x16 slot, and two M.2 slots, so it fits the plan."</p></div>
+  </div>
+</section>
+
+<!-- 6 GPU -->
+<section class="spread" id="gpu" data-name="GPU">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A CPU with a few powerful cores compared with a GPU with thousands of small cores working in parallel; the GPU has its own fast VRAM">
+      <rect x="20" y="30" width="200" height="140" rx="8" class="k s1"/><text x="120" y="52" text-anchor="middle" class="lbl">CPU · few, smart cores</text>
+      <rect x="40" y="68" width="70" height="40" rx="4" class="k fc"/><rect x="130" y="68" width="70" height="40" rx="4" class="k fc"/><rect x="40" y="116" width="70" height="40" rx="4" class="k fc"/><rect x="130" y="116" width="70" height="40" rx="4" class="k fc"/>
+      <rect x="260" y="30" width="200" height="140" rx="8" class="k s3"/><text x="360" y="52" text-anchor="middle" class="lbl">GPU · thousands of simple cores</text>
+      <g class="k">
+        <rect x="274" y="64" width="12" height="12" class="k fv"/><rect x="292" y="64" width="12" height="12" class="k fv"/><rect x="310" y="64" width="12" height="12" class="k fv"/><rect x="328" y="64" width="12" height="12" class="k fv"/><rect x="346" y="64" width="12" height="12" class="k fv"/><rect x="364" y="64" width="12" height="12" class="k fv"/><rect x="382" y="64" width="12" height="12" class="k fv"/><rect x="400" y="64" width="12" height="12" class="k fv"/><rect x="418" y="64" width="12" height="12" class="k fv"/><rect x="436" y="64" width="12" height="12" class="k fv"/>
+        <rect x="274" y="82" width="12" height="12" class="k fv"/><rect x="292" y="82" width="12" height="12" class="k fv"/><rect x="310" y="82" width="12" height="12" class="k fv"/><rect x="328" y="82" width="12" height="12" class="k fv"/><rect x="346" y="82" width="12" height="12" class="k fv"/><rect x="364" y="82" width="12" height="12" class="k fv"/><rect x="382" y="82" width="12" height="12" class="k fv"/><rect x="400" y="82" width="12" height="12" class="k fv"/><rect x="418" y="82" width="12" height="12" class="k fv"/><rect x="436" y="82" width="12" height="12" class="k fv"/>
+        <rect x="274" y="100" width="12" height="12" class="k fv"/><rect x="292" y="100" width="12" height="12" class="k fv"/><rect x="310" y="100" width="12" height="12" class="k fv"/><rect x="328" y="100" width="12" height="12" class="k fv"/><rect x="346" y="100" width="12" height="12" class="k fv"/><rect x="364" y="100" width="12" height="12" class="k fv"/><rect x="382" y="100" width="12" height="12" class="k fv"/><rect x="400" y="100" width="12" height="12" class="k fv"/><rect x="418" y="100" width="12" height="12" class="k fv"/><rect x="436" y="100" width="12" height="12" class="k fv"/>
+      </g>
+      <rect x="274" y="126" width="174" height="30" rx="4" class="k fm"/><text x="361" y="146" text-anchor="middle" class="sm">VRAM (GDDR6/7) · very wide bus</text>
+      <rect x="20" y="190" width="440" height="152" rx="6" class="k fpa"/>
+      <text x="34" y="216" class="lbl">Good at: the same math on lots of data</text>
+      <text x="34" y="240" class="sm">3D graphics · video encode · AI training/inference · simulations</text>
+      <text x="34" y="266" class="lbl">What to compare</text>
+      <text x="34" y="290" class="sm">VRAM size (textures, models) · memory bandwidth · power draw (watts)</text>
+      <text x="34" y="310" class="sm">integrated GPU (shares RAM, fine for office) vs discrete card</text>
+      <text x="34" y="330" class="sm">needs the right PSU connectors and case clearance</text>
+    </svg>
+    <div class="caption">PLATE 6 — A CPU is a few experts. A GPU is a stadium of workers doing the same task.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · The GPU</div>
+    <h2>The specialist: graphics and parallel math</h2>
+    <p>A GPU renders images, but its parallel design also powers video editing, scientific computing and machine learning. For AI work, <b>VRAM capacity</b> usually decides what models you can run.</p>
+    <dl class="terms">
+      <dt>iGPU</dt><dd>built into the CPU; fine for desktop use and video playback</dd>
+      <dt>dGPU</dt><dd>separate card with its own VRAM and power; for games, 3D and AI</dd>
+      <dt>ray tracing / upscaling</dt><dd>lighting simulation / rendering fewer pixels then reconstructing (DLSS, FSR)</dd>
+      <dt>bottleneck</dt><dd>the slowest part limits the whole; balance CPU, GPU, and RAM</dd>
+    </dl>
+<pre><span class="p">$</span> lspci | grep -iE 'vga|3d'
+<span class="p">$</span> nvidia-smi                          <span class="c"># NVIDIA: temp, power, VRAM use, processes</span>
+<span class="p">$</span> nvidia-smi --query-gpu=name,memory.total,memory.used,temperature.gpu --format=csv
+<span class="p">$</span> glxinfo -B ; radeontop                <span class="c"># Mesa / AMD</span>
+<span class="p">PS&gt;</span> Get-CimInstance Win32_VideoController | Select Name,AdapterRAM,DriverVersion</pre>
+    <div class="say"><b>Say it like a pro</b><p>"24 GB of VRAM matters for the model size, and I'll check the PSU has the 12 V high-power connector."</p></div>
+  </div>
+</section>
+
+<!-- 7 POWER & COOLING -->
+<section class="spread" id="power" data-name="Power &amp; Cooling">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Wall AC power enters the PSU which outputs DC rails to components; every watt used becomes heat, which fans and heatsinks carry out of the case with front-intake and rear-exhaust airflow">
+      <rect x="20" y="40" width="80" height="50" rx="6" class="k s2"/><text x="60" y="70" text-anchor="middle" class="lbl">Wall AC</text>
+      <path d="M100 65 H130" class="k nf flow"/>
+      <rect x="130" y="30" width="100" height="70" rx="8" class="k fr"/><text x="180" y="62" text-anchor="middle" class="lbl on">PSU</text><text x="180" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">AC → 12 V, 5 V, 3.3 V</text>
+      <path d="M230 50 H280 M230 65 H280 M230 80 H280" class="k nf flow"/>
+      <rect x="280" y="30" width="180" height="70" rx="8" class="k fpa"/><text x="370" y="56" text-anchor="middle" class="sm">board · CPU · GPU</text><text x="370" y="76" text-anchor="middle" class="sm">drives · fans</text>
+      <rect x="20" y="124" width="440" height="130" rx="6" class="k fi"/>
+      <rect x="40" y="144" width="30" height="90" rx="3" class="k fc"/><text x="55" y="194" text-anchor="middle" class="sm on" style="fill:var(--leaf)">intake</text>
+      <path d="M80 189 H400" class="k nf flow lc" style="stroke-width:5"/>
+      <rect x="410" y="144" width="30" height="90" rx="3" class="k fr"/><text x="425" y="194" text-anchor="middle" class="sm on" style="fill:var(--leaf)">exhaust</text>
+      <text x="240" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)">cool air in front/bottom → hot air out back/top</text>
+      <text x="240" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">watts in = heat out</text>
+      <rect x="20" y="272" width="440" height="70" rx="6" class="k s3"/>
+      <text x="34" y="298" class="lbl">Throttling</text>
+      <text x="34" y="320" class="sm">too hot → the CPU/GPU slows itself to survive → low performance, not damage</text>
+    </svg>
+    <div class="caption">PLATE 7 — Power comes in, heat goes out. Both need headroom.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Power &amp; cooling</div>
+    <h2>The gas line and the ventilation</h2>
+    <dl class="terms">
+      <dt>wattage</dt><dd>add CPU + GPU peak power, plus ~100 W for the rest, then ×1.3 headroom</dd>
+      <dt>80 Plus</dt><dd>efficiency rating: Bronze · Gold · Platinum · Titanium (less wasted as heat)</dd>
+      <dt>rails &amp; cables</dt><dd>24-pin motherboard · 4/8-pin CPU · PCIe 6/8-pin or 12VHPWR for GPUs · SATA/Molex</dd>
+      <dt>modular</dt><dd>detachable cables = tidier airflow</dd>
+      <dt>cooling</dt><dd>stock cooler · tower air cooler · AIO liquid (240/280/360 mm radiator)</dd>
+      <dt>thermal paste</dt><dd>a thin layer fills microscopic gaps between chip and cooler</dd>
+      <dt>UPS</dt><dd>battery backup that rides out outages and surges</dd>
+    </dl>
+<pre><span class="p">$</span> sudo apt install lm-sensors &amp;&amp; sudo sensors-detect &amp;&amp; sensors
+<span class="p">$</span> watch -n1 sensors
+<span class="p">$</span> stress-ng --cpu 0 --timeout 120s &amp;&amp; sensors        <span class="c"># load test, then check temps</span>
+<span class="p">PS&gt;</span> powercfg /batteryreport ; powercfg /energy      <span class="c"># laptop battery + power diagnostics</span></pre>
+    <ul>
+      <li>Target under ~80 °C CPU and ~85 °C GPU under sustained load.</li>
+      <li>Never run a hot PC in a closed cabinet; clean dust filters every few months.</li>
+      <li>Don't skimp on the PSU: a bad one can take other parts with it.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"A 750 W Gold PSU with headroom, front intake and rear exhaust, and temps hold at 70 °C under load."</p></div>
+  </div>
+</section>
+
+<!-- 8 I/O -->
+<section class="spread" id="io" data-name="Ports &amp; Peripherals">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Common ports compared by speed and purpose: USB-A, USB-C, Thunderbolt, HDMI, DisplayPort, Ethernet, audio jack, with a speed ladder">
+      <g>
+        <rect x="20" y="30" width="215" height="46" rx="6" class="k fc"/><text x="34" y="58" class="lbl on">USB-C</text><text x="104" y="58" class="sm on" style="fill:var(--leaf)">reversible · data+power+video</text>
+        <rect x="245" y="30" width="215" height="46" rx="6" class="k fg"/><text x="259" y="58" class="lbl on">Thunderbolt 4/5</text><text x="370" y="58" class="sm on" style="fill:var(--leaf)">40–80 Gb/s docks</text>
+        <rect x="20" y="86" width="215" height="46" rx="6" class="k fm"/><text x="34" y="114" class="lbl">USB-A</text><text x="94" y="114" class="sm">keyboards, drives (older)</text>
+        <rect x="245" y="86" width="215" height="46" rx="6" class="k fv"/><text x="259" y="114" class="lbl on">HDMI / DisplayPort</text><text x="390" y="114" class="sm on" style="fill:var(--leaf)">video</text>
+        <rect x="20" y="142" width="215" height="46" rx="6" class="k fr"/><text x="34" y="170" class="lbl on">Ethernet RJ45</text><text x="140" y="170" class="sm on" style="fill:var(--leaf)">1–10 Gb/s wired</text>
+        <rect x="245" y="142" width="215" height="46" rx="6" class="k s1"/><text x="259" y="170" class="lbl">Wi-Fi / Bluetooth</text><text x="380" y="170" class="sm">wireless</text>
+      </g>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">USB speeds, roughly</text>
+      <text x="34" y="256" class="sm">USB 2.0  480 Mb/s  ·  USB 3.0  5 Gb/s  ·  3.1 Gen 2  10 Gb/s</text>
+      <text x="34" y="276" class="sm">USB 3.2 Gen 2×2  20 Gb/s  ·  USB4 / Thunderbolt  40 Gb/s</text>
+      <text x="34" y="306" class="sm">the port shape doesn't tell you the speed: check the spec, the cable, and the device</text>
+      <text x="34" y="326" class="sm">Mb = megabits · MB = megabytes (÷ 8)</text>
+    </svg>
+    <div class="caption">PLATE 8 — The same plug can carry very different speeds. Cable and port both matter.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Ports &amp; peripherals</div>
+    <h2>Connecting to the world</h2>
+    <dl class="terms">
+      <dt>monitor</dt><dd>resolution (1080p/1440p/4K) · refresh rate (60–240 Hz) · panel (IPS, VA, OLED) · response time</dd>
+      <dt>keyboard / mouse</dt><dd>mechanical switches, DPI/polling rate, wired vs wireless</dd>
+      <dt>NIC</dt><dd>network interface (Ethernet/Wi-Fi) with a unique MAC address</dd>
+      <dt>sound</dt><dd>DAC/amp on the board or external; 3.5 mm, USB, optical</dd>
+      <dt>printer / scanner</dt><dd>usually USB or network; driver support matters</dd>
+    </dl>
+<pre><span class="p">$</span> lsusb -t                         <span class="c"># USB tree with negotiated speeds (480M / 5000M / 10000M)</span>
+<span class="p">$</span> ip -br link ; ethtool eth0 | grep -E 'Speed|Duplex'
+<span class="p">$</span> xrandr --verbose | head -30        <span class="c"># monitors, modes, refresh rate</span>
+<span class="p">$</span> bluetoothctl devices ; iw dev
+<span class="p">PS&gt;</span> Get-PnpDevice -PresentOnly | Where Status -ne OK       <span class="c"># devices with problems</span>
+<span class="p">PS&gt;</span> Get-NetAdapter | Select Name,LinkSpeed,Status</pre>
+    <div class="say"><b>Say it like a pro</b><p>"A Gen 2 USB-C cable only gives 10 Gb/s, so I need a Thunderbolt cable for the 40 Gb/s dock."</p></div>
+  </div>
+</section>
+
+<!-- 9 BUILD & TROUBLESHOOT -->
+<section class="spread" id="build" data-name="Build &amp; Fix">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="PC build order: standoffs and I/O shield, CPU into socket, cooler, RAM, M.2 SSD, board into case, PSU, GPU, cables; and a no-boot troubleshooting flow: power, display, RAM, CPU, GPU">
+      <g>
+        <rect x="20" y="30" width="86" height="40" rx="6" class="k fc"/><text x="63" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1 CPU</text>
+        <rect x="112" y="30" width="86" height="40" rx="6" class="k fg"/><text x="155" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 cooler</text>
+        <rect x="204" y="30" width="86" height="40" rx="6" class="k fm"/><text x="247" y="54" text-anchor="middle" class="sm">3 RAM</text>
+        <rect x="296" y="30" width="86" height="40" rx="6" class="k fv"/><text x="339" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">4 M.2 SSD</text>
+        <rect x="388" y="30" width="72" height="40" rx="6" class="k fr"/><text x="424" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">5 board</text>
+      </g>
+      <text x="240" y="92" text-anchor="middle" class="sm">do 1–4 on the board, outside the case, then:</text>
+      <g>
+        <rect x="20" y="102" width="90" height="40" rx="6" class="k s1"/><text x="65" y="126" text-anchor="middle" class="sm">6 PSU</text>
+        <rect x="120" y="102" width="90" height="40" rx="6" class="k s1"/><text x="165" y="126" text-anchor="middle" class="sm">7 GPU</text>
+        <rect x="220" y="102" width="110" height="40" rx="6" class="k s1"/><text x="275" y="126" text-anchor="middle" class="sm">8 cables+fans</text>
+        <rect x="340" y="102" width="120" height="40" rx="6" class="k fg"/><text x="400" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">9 BIOS + OS</text>
+      </g>
+      <rect x="20" y="162" width="440" height="180" rx="6" class="k fpa"/>
+      <text x="34" y="188" class="lbl">It won't turn on, in this order</text>
+      <text x="34" y="212" class="sm">1 · power: PSU switch, wall, 24-pin + 8-pin seated, front-panel pins</text>
+      <text x="34" y="232" class="sm">2 · display: monitor on the GPU's port (not the motherboard's)</text>
+      <text x="34" y="252" class="sm">3 · RAM: reseat, try one stick, try each slot</text>
+      <text x="34" y="272" class="sm">4 · CPU power and cooler contact · 5 · GPU power + reseat</text>
+      <text x="34" y="292" class="sm">6 · clear CMOS · update BIOS · read the debug LEDs / beep codes</text>
+      <text x="34" y="322" class="sm">ground yourself · handle by the edges · no force: parts slot in gently</text>
+    </svg>
+    <div class="caption">PLATE 9 — Build on a table, test before you close the case, and change one thing at a time.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Building &amp; troubleshooting</div>
+    <h2>Put it together, and find what's wrong</h2>
+    <ol>
+      <li><b>Plan with a parts checker</b> (PCPartPicker) for socket, RAM, size and power compatibility.</li>
+      <li><b>Prepare:</b> anti-static care, a clear table, the board's manual, and a magnetic screwdriver.</li>
+      <li><b>Assemble</b> CPU, cooler, RAM and SSD on the board first. Then install in the case, PSU, GPU and cables.</li>
+      <li><b>First boot:</b> enter BIOS, enable XMP/EXPO, check all RAM and drives are detected, then install the OS.</li>
+      <li><b>Stress test and watch temps</b> before you trust it.</li>
+    </ol>
+<pre><span class="p">$</span> sudo smartctl -H /dev/sda                    <span class="c"># drive health PASS/FAIL</span>
+<span class="p">$</span> sudo journalctl -k -p err --since today    <span class="c"># kernel hardware errors</span>
+<span class="p">$</span> dmesg -T | grep -iE 'error|fail|thermal|usb|nvme'
+<span class="p">$</span> sudo badblocks -sv /dev/sdX                <span class="c"># surface scan (read-only default)</span>
+<span class="p">PS&gt;</span> mdsched.exe                                  <span class="c"># Windows Memory Diagnostic</span>
+<span class="p">PS&gt;</span> Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2} -MaxEvents 20
+<span class="p">PS&gt;</span> sfc /scannow ; chkdsk C: /scan</pre>
+    <dl class="terms">
+      <dt>symptoms</dt><dd>random reboots → PSU or heat · blue screens → RAM or drivers · slow with disk at 100% → failing HDD · artifacts on screen → GPU or its cable</dd>
+      <dt>next steps</dt><dd>read your motherboard manual, build one, then learn BIOS tuning, RAID, and virtualization</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I narrowed it down by reseating RAM, testing one stick at a time, and checking the SMART data and temperatures."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

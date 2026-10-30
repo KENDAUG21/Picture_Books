@@ -1,0 +1,642 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>How to Build a Frontend Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A house as a web page: HTML is the frame, CSS is the paint and layout, JavaScript is the electricity that makes things happen">
+      <path d="M70 170 L240 50 L410 170 Z" class="k fr"/>
+      <rect x="100" y="170" width="280" height="150" class="k fp"/>
+      <rect x="130" y="200" width="70" height="60" class="k s1"/><rect x="280" y="200" width="70" height="60" class="k s1"/>
+      <rect x="205" y="240" width="70" height="80" class="k fm"/>
+      <path d="M165 200 V260 M130 230 H200 M315 200 V260 M280 230 H350" class="k nf"/>
+      <text x="240" y="150" text-anchor="middle" class="lbl on">CSS · paint &amp; layout</text>
+      <text x="240" y="296" text-anchor="middle" class="sm">HTML · the structure</text>
+      <path d="M385 300 H430 M410 280 V300 M430 300 L440 270" class="k nf flow lc"/>
+      <text x="410" y="330" text-anchor="middle" class="sm">JavaScript · power</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">three languages, three jobs</text>
+    </svg>
+    <div class="caption">PLATE 0 — Structure, style, behaviour. Keep them separate and everything is easier.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How to Build a Frontend</h1>
+    <p class="lede">Nine spreads, from a blank HTML file to a deployed, accessible, fast React app that talks to an API.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Semantic HTML, mobile-first CSS, components with a single source of state, data fetched with loading and error states, tested, accessible, and built by Vite."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 HTML -->
+<section class="spread" id="html" data-name="HTML">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Semantic page layout: header with nav, main containing article and aside, and footer, rather than a pile of divs">
+      <rect x="40" y="30" width="400" height="50" rx="4" class="k fc"/><text x="56" y="60" class="lbl on">&lt;header&gt; · &lt;nav&gt;</text>
+      <rect x="40" y="92" width="270" height="170" rx="4" class="k fg"/><text x="56" y="116" class="lbl on">&lt;main&gt;</text>
+      <rect x="56" y="128" width="238" height="56" rx="4" class="k fp"/><text x="68" y="152" class="sm">&lt;article&gt;  &lt;h1&gt; &lt;p&gt; …</text>
+      <rect x="56" y="196" width="238" height="52" rx="4" class="k fp"/><text x="68" y="226" class="sm">&lt;section&gt;  &lt;form&gt; …</text>
+      <rect x="322" y="92" width="118" height="170" rx="4" class="k fm"/><text x="336" y="116" class="lbl">&lt;aside&gt;</text>
+      <rect x="40" y="274" width="400" height="40" rx="4" class="k fv"/><text x="56" y="299" class="lbl on">&lt;footer&gt;</text>
+      <text x="240" y="346" text-anchor="middle" class="sm">meaning, not just boxes: screen readers and search engines use it</text>
+    </svg>
+    <div class="caption">PLATE 1 — Use the element that says what the content is.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · HTML</div>
+    <h2>Structure first</h2>
+    <p>HTML describes <i>what</i> things are. Browsers, assistive tech and search engines all read it, so choose elements for meaning.</p>
+<pre>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Tasks&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;My Tasks&lt;/h1&gt;&lt;nav&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/nav&gt;&lt;/header&gt;
+  &lt;main&gt;
+    &lt;form id="add"&gt;
+      &lt;label for="title"&gt;New task&lt;/label&gt;
+      &lt;input id="title" name="title" required maxlength="200"&gt;
+      &lt;button type="submit"&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;ul id="list"&gt;&lt;/ul&gt;
+  &lt;/main&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</pre>
+    <dl class="terms">
+      <dt>&lt;label for&gt;</dt><dd>every input needs one; it also enlarges the tap target</dd>
+      <dt>&lt;button&gt;</dt><dd>for actions · <code>&lt;a&gt;</code> for navigation. Never a clickable <code>&lt;div&gt;</code>.</dd>
+      <dt>alt text</dt><dd><code>&lt;img src alt="Tom's red bike"&gt;</code>; empty <code>alt=""</code> if decorative</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Landmarks, real buttons and links, labelled inputs. Accessibility starts in the markup."</p></div>
+  </div>
+</section>
+
+<!-- 2 CSS BOX & LAYOUT -->
+<section class="spread" id="css" data-name="CSS Layout">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The CSS box model with content, padding, border and margin; and a flexbox row beside a grid of cards">
+      <rect x="20" y="30" width="200" height="170" rx="4" class="k s2"/><text x="30" y="46" class="sm">margin</text>
+      <rect x="44" y="54" width="152" height="122" rx="4" class="k fm"/><text x="54" y="70" class="sm">border</text>
+      <rect x="64" y="76" width="112" height="78" rx="4" class="k s1"/><text x="74" y="92" class="sm">padding</text>
+      <rect x="84" y="98" width="72" height="36" rx="3" class="k fc"/><text x="120" y="121" text-anchor="middle" class="sm on" style="fill:var(--leaf)">content</text>
+      <text x="120" y="222" text-anchor="middle" class="sm">box-sizing: border-box</text>
+      <rect x="250" y="30" width="210" height="60" rx="4" class="k fpa"/>
+      <rect x="260" y="42" width="50" height="36" class="k fc"/><rect x="318" y="42" width="50" height="36" class="k fg"/><rect x="376" y="42" width="74" height="36" class="k fm"/>
+      <text x="355" y="108" text-anchor="middle" class="lbl">Flexbox: one direction</text>
+      <rect x="250" y="124" width="210" height="96" rx="4" class="k fpa"/>
+      <rect x="260" y="134" width="60" height="34" class="k fc"/><rect x="326" y="134" width="60" height="34" class="k fg"/><rect x="392" y="134" width="58" height="34" class="k fm"/>
+      <rect x="260" y="176" width="60" height="34" class="k fv"/><rect x="326" y="176" width="60" height="34" class="k fr"/><rect x="392" y="176" width="58" height="34" class="k fc"/>
+      <text x="355" y="240" text-anchor="middle" class="lbl">Grid: rows and columns</text>
+      <rect x="20" y="256" width="440" height="86" rx="6" class="k s3"/>
+      <text x="34" y="282" class="lbl">Pick the tool</text>
+      <text x="34" y="306" class="sm">flexbox: a row or column of things (navbar, button group, centering)</text>
+      <text x="34" y="326" class="sm">grid: a page or card layout in two dimensions</text>
+    </svg>
+    <div class="caption">PLATE 2 — Every element is a box. Flexbox and grid arrange the boxes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · CSS</div>
+    <h2>Style, spacing, and layout</h2>
+<pre>:root {
+  --bg: #fff; --text: #1a1a1a; --brand: #2f5bea;
+  --space: 1rem; --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --text: #eee; --brand: #7b9bff; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+.card { padding: var(--space); border: 1px solid #8884; border-radius: var(--radius); }
+.row  { display: flex; gap: var(--space); align-items: center; justify-content: space-between; }
+.grid { display: grid; gap: var(--space);
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }   /* responsive, no media query */
+button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }</pre>
+    <dl class="terms">
+      <dt>rem</dt><dd>relative to root font size; scales with user settings</dd>
+      <dt>custom props</dt><dd><code>--brand</code>: one place to change a theme</dd>
+      <dt>specificity</dt><dd>class selectors, not IDs or <code>!important</code></dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Design tokens as custom properties, flex for one dimension, grid for two."</p></div>
+  </div>
+</section>
+
+<!-- 3 RESPONSIVE -->
+<section class="spread" id="resp" data-name="Responsive">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One layout adapts across three widths: phone single column, tablet two columns, desktop three columns with a sidebar">
+      <rect x="30" y="40" width="80" height="150" rx="10" class="k fp"/>
+      <rect x="40" y="52" width="60" height="24" class="k fc"/><rect x="40" y="82" width="60" height="30" class="k fg"/><rect x="40" y="118" width="60" height="30" class="k fg"/><rect x="40" y="154" width="60" height="24" class="k fm"/>
+      <text x="70" y="212" text-anchor="middle" class="sm">phone</text><text x="70" y="228" text-anchor="middle" class="sm">1 column</text>
+      <rect x="140" y="60" width="130" height="130" rx="8" class="k fp"/>
+      <rect x="150" y="70" width="110" height="20" class="k fc"/><rect x="150" y="96" width="52" height="40" class="k fg"/><rect x="208" y="96" width="52" height="40" class="k fg"/><rect x="150" y="142" width="52" height="40" class="k fg"/><rect x="208" y="142" width="52" height="40" class="k fg"/>
+      <text x="205" y="212" text-anchor="middle" class="sm">tablet</text><text x="205" y="228" text-anchor="middle" class="sm">2 columns</text>
+      <rect x="300" y="70" width="160" height="120" rx="6" class="k fp"/>
+      <rect x="308" y="78" width="144" height="16" class="k fc"/><rect x="308" y="100" width="36" height="82" class="k fm"/><rect x="350" y="100" width="48" height="38" class="k fg"/><rect x="404" y="100" width="48" height="38" class="k fg"/><rect x="350" y="144" width="48" height="38" class="k fg"/><rect x="404" y="144" width="48" height="38" class="k fg"/>
+      <text x="380" y="212" text-anchor="middle" class="sm">desktop</text><text x="380" y="228" text-anchor="middle" class="sm">sidebar + 2 cols</text>
+      <rect x="20" y="254" width="440" height="88" rx="6" class="k fpa"/>
+      <text x="34" y="280" class="lbl">Mobile first</text>
+      <text x="34" y="304" class="sm">write the phone layout as the default, then add min-width rules</text>
+      <text x="34" y="324" class="sm">breakpoints follow where your content breaks, not device names</text>
+    </svg>
+    <div class="caption">PLATE 3 — One codebase, every screen size.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Responsive design</div>
+    <h2>Start with the phone, grow from there</h2>
+<pre>/* default: phone, one column */
+.layout { display: grid; gap: 1rem; padding: 1rem; }
+
+@media (min-width: 40rem) {      /* ~640px */
+  .layout { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 64rem) {      /* ~1024px */
+  .layout { grid-template-columns: 16rem 1fr 1fr; }
+}
+
+img { max-width: 100%; height: auto; }
+.container { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+h1 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }   /* fluid type */</pre>
+    <ul>
+      <li>Always include the viewport meta tag, or phones show a shrunken desktop page.</li>
+      <li>Tap targets at least ~44×44 px, with space between them.</li>
+      <li>Test in browser DevTools device mode, then on a real phone.</li>
+      <li>Respect <code>prefers-reduced-motion</code> and <code>prefers-color-scheme</code>.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Mobile-first, fluid type, content-driven breakpoints, and no horizontal scroll at any width."</p></div>
+  </div>
+</section>
+
+<!-- 4 JS & DOM -->
+<section class="spread" id="js" data-name="JavaScript &amp; DOM">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The DOM as a tree; a click event travels to a handler that updates state, and the page re-renders">
+      <rect x="190" y="26" width="100" height="30" rx="4" class="k fi"/><text x="240" y="46" text-anchor="middle" class="sm on" style="fill:var(--leaf)">document</text>
+      <path d="M240 56 V72 M130 72 H350 M130 72 V86 M350 72 V86" class="k nf"/>
+      <rect x="80" y="86" width="100" height="30" rx="4" class="k fc"/><text x="130" y="106" text-anchor="middle" class="sm on" style="fill:var(--leaf)">header</text>
+      <rect x="300" y="86" width="100" height="30" rx="4" class="k fg"/><text x="350" y="106" text-anchor="middle" class="sm on" style="fill:var(--leaf)">main</text>
+      <path d="M350 116 V132 M300 132 H400 M300 132 V146 M400 132 V146" class="k nf"/>
+      <rect x="260" y="146" width="80" height="30" rx="4" class="k fm"/><text x="300" y="166" text-anchor="middle" class="sm">form</text>
+      <rect x="360" y="146" width="80" height="30" rx="4" class="k fm"/><text x="400" y="166" text-anchor="middle" class="sm">ul</text>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">The event loop of a UI</text>
+      <rect x="34" y="244" width="90" height="34" rx="4" class="k fr"/><text x="79" y="266" text-anchor="middle" class="sm on" style="fill:var(--leaf)">user click</text>
+      <path d="M124 261 H146" class="k nf flow"/>
+      <rect x="146" y="244" width="90" height="34" rx="4" class="k fc"/><text x="191" y="266" text-anchor="middle" class="sm on" style="fill:var(--leaf)">handler</text>
+      <path d="M236 261 H258" class="k nf flow"/>
+      <rect x="258" y="244" width="90" height="34" rx="4" class="k fg"/><text x="303" y="266" text-anchor="middle" class="sm on" style="fill:var(--leaf)">new state</text>
+      <path d="M348 261 H370" class="k nf flow"/>
+      <rect x="370" y="244" width="76" height="34" rx="4" class="k fm"/><text x="408" y="266" text-anchor="middle" class="sm">re-render</text>
+      <text x="34" y="312" class="sm">events: click, input, submit, keydown · state: the data the UI is a picture of</text>
+    </svg>
+    <div class="caption">PLATE 4 — The browser turns HTML into a tree (the DOM). JavaScript edits the tree in response to events.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · JavaScript &amp; the DOM</div>
+    <h2>Make the page respond</h2>
+<pre>// app.js: plain JavaScript, no framework
+const form = document.querySelector('#add');
+const list = document.querySelector('#list');
+let tasks = [];
+
+function render() {
+  list.replaceChildren(...tasks.map(t =&gt; {
+    const li = document.createElement('li');
+    li.textContent = t.title;                 // textContent, not innerHTML (XSS!)
+    return li;
+  }));
+}
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+  const title = new FormData(form).get('title').trim();
+  if (!title) return;
+  tasks.push({ id: crypto.randomUUID(), title });
+  form.reset();
+  render();
+});
+
+render();</pre>
+    <dl class="terms">
+      <dt>state → UI</dt><dd>change data, then redraw from it, rather than patching the DOM by hand</dd>
+      <dt>innerHTML</dt><dd>with user text it runs scripts. Prefer <code>textContent</code>.</dd>
+      <dt>async</dt><dd><code>fetch</code> returns a promise: <code>await</code> it, handle failure</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"UI is a function of state: update the data, re-render, and never inject untrusted HTML."</p></div>
+  </div>
+</section>
+
+<!-- 5 REACT COMPONENTS -->
+<section class="spread" id="react" data-name="Components">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A component tree where App holds state and passes props down to child components, which send events up through callbacks">
+      <rect x="170" y="24" width="140" height="40" rx="6" class="k fi"/><text x="240" y="49" text-anchor="middle" class="lbl on">App · state</text>
+      <path d="M240 64 V84 M110 84 H370 M110 84 V104 M370 84 V104" class="k nf"/>
+      <rect x="50" y="104" width="120" height="40" rx="6" class="k fc"/><text x="110" y="129" text-anchor="middle" class="lbl on">TaskForm</text>
+      <rect x="310" y="104" width="120" height="40" rx="6" class="k fg"/><text x="370" y="129" text-anchor="middle" class="lbl on">TaskList</text>
+      <path d="M370 144 V164 M310 164 H430 M310 164 V180 M430 164 V180" class="k nf"/>
+      <rect x="260" y="180" width="100" height="36" rx="6" class="k fm"/><text x="310" y="203" text-anchor="middle" class="lbl">TaskItem</text>
+      <rect x="380" y="180" width="80" height="36" rx="6" class="k fm"/><text x="420" y="203" text-anchor="middle" class="lbl">TaskItem</text>
+      <path d="M200 70 V230" class="k nf flow lg"/><text x="190" y="150" text-anchor="end" class="sm">props ↓</text>
+      <path d="M222 230 V70" class="k nf flow lr"/><text x="228" y="244" class="sm">callbacks ↑</text>
+      <rect x="20" y="262" width="440" height="80" rx="6" class="k fpa"/>
+      <text x="34" y="288" class="lbl">Component = a function that returns UI</text>
+      <text x="34" y="312" class="sm">same inputs → same output · small, reusable, one job each</text>
+      <text x="34" y="330" class="sm">lift state up to the nearest common parent</text>
+    </svg>
+    <div class="caption">PLATE 5 — Data flows down as props. Events flow up as callbacks.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Components &amp; state (React)</div>
+    <h2>Build the UI from small pieces</h2>
+<pre><span class="p">$</span> npm create vite@latest my-app -- --template react
+<span class="p">$</span> cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</pre>
+<pre>// App.jsx
+import { useState } from 'react';
+
+export default function App() {
+  const [tasks, setTasks] = useState([]);
+  const add = (title) =&gt; setTasks(t =&gt; [...t, { id: crypto.randomUUID(), title, done: false }]);
+  const toggle = (id) =&gt; setTasks(t =&gt; t.map(x =&gt; x.id === id ? { ...x, done: !x.done } : x));
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;My Tasks&lt;/h1&gt;
+      &lt;TaskForm onAdd={add} /&gt;
+      &lt;TaskList tasks={tasks} onToggle={toggle} /&gt;
+    &lt;/main&gt;
+  );
+}
+
+function TaskForm({ onAdd }) {
+  const [title, setTitle] = useState('');
+  return (
+    &lt;form onSubmit={e =&gt; { e.preventDefault(); if (title.trim()) { onAdd(title.trim()); setTitle(''); } }}&gt;
+      &lt;label&gt;New task &lt;input value={title} onChange={e =&gt; setTitle(e.target.value)} /&gt;&lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+function TaskList({ tasks, onToggle }) {
+  return &lt;ul&gt;{tasks.map(t =&gt; (
+    &lt;li key={t.id}&gt;&lt;label&gt;&lt;input type="checkbox" checked={t.done} onChange={() =&gt; onToggle(t.id)} /&gt; {t.title}&lt;/label&gt;&lt;/li&gt;
+  ))}&lt;/ul&gt;;
+}</pre>
+    <dl class="terms">
+      <dt>immutable</dt><dd>make new arrays/objects; never mutate state directly</dd>
+      <dt>key</dt><dd>a stable ID per list item, not the array index</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Small components, state lifted to the owner, immutable updates, stable keys."</p></div>
+  </div>
+</section>
+
+<!-- 6 DATA FETCHING -->
+<section class="spread" id="data" data-name="Talking to the API">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A data-fetching state machine: idle to loading to success or error, with retry; the UI renders a different view for each state">
+      <rect x="20" y="40" width="90" height="44" rx="6" class="k s1"/><text x="65" y="67" text-anchor="middle" class="lbl">idle</text>
+      <path d="M110 62 H140" class="k nf flow"/>
+      <rect x="140" y="40" width="100" height="44" rx="6" class="k fm"/><text x="190" y="67" text-anchor="middle" class="lbl">loading</text>
+      <path d="M240 52 H280 M240 74 H280" class="k nf flow"/>
+      <rect x="280" y="30" width="90" height="32" rx="6" class="k fg"/><text x="325" y="51" text-anchor="middle" class="lbl on">success</text>
+      <rect x="280" y="68" width="90" height="32" rx="6" class="k fr"/><text x="325" y="89" text-anchor="middle" class="lbl on">error</text>
+      <path d="M370 84 H400 V120 H190 V84" class="k nf dash"/><text x="290" y="136" text-anchor="middle" class="sm">retry</text>
+      <rect x="20" y="164" width="440" height="178" rx="6" class="k fpa"/>
+      <text x="34" y="190" class="lbl">Every screen that loads data has four views</text>
+      <rect x="34" y="204" width="96" height="40" rx="4" class="k fm"/><text x="82" y="229" text-anchor="middle" class="sm">skeleton</text>
+      <rect x="140" y="204" width="96" height="40" rx="4" class="k s2"/><text x="188" y="229" text-anchor="middle" class="sm">empty state</text>
+      <rect x="246" y="204" width="96" height="40" rx="4" class="k fr"/><text x="294" y="229" text-anchor="middle" class="sm on" style="fill:var(--leaf)">error + retry</text>
+      <rect x="352" y="204" width="94" height="40" rx="4" class="k fg"/><text x="399" y="229" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the data</text>
+      <text x="34" y="276" class="sm">design all four · never leave the user staring at a blank page</text>
+      <text x="34" y="298" class="sm">cancel stale requests when inputs change (AbortController)</text>
+      <text x="34" y="320" class="sm">never trust a response shape: handle non-2xx and bad JSON</text>
+    </svg>
+    <div class="caption">PLATE 6 — The network is slow and sometimes broken. Plan for it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Fetching data</div>
+    <h2>Loading, error, empty, success</h2>
+<pre>// api.js
+const BASE = import.meta.env.VITE_API_URL;       // set in .env, e.g. http://localhost:3000/api/v1
+export async function api(path, opts = {}) {
+  const res = await fetch(BASE + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json',
+               Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`, ...opts.headers },
+    body: opts.body && JSON.stringify(opts.body),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() =&gt; ({}))).error?.message ?? res.statusText);
+  return res.status === 204 ? null : res.json();
+}</pre>
+<pre>// useTasks.js: a custom hook
+import { useEffect, useState } from 'react';
+export function useTasks() {
+  const [state, setState] = useState({ status: 'loading', data: [], error: null });
+  useEffect(() =&gt; {
+    const ctrl = new AbortController();
+    api('/tasks', { signal: ctrl.signal })
+      .then(data =&gt; setState({ status: 'ok', data, error: null }))
+      .catch(e =&gt; e.name !== 'AbortError' &amp;&amp; setState({ status: 'error', data: [], error: e.message }));
+    return () =&gt; ctrl.abort();
+  }, []);
+  return state;
+}
+// in the component:  loading → &lt;Skeleton/&gt; · error → retry · data.length===0 → &lt;Empty/&gt; · else the list</pre>
+    <dl class="terms">
+      <dt>CORS</dt><dd>the browser blocks cross-origin calls unless the API allows your origin</dd>
+      <dt>libraries</dt><dd>TanStack Query adds caching, retries and refetching for free</dd>
+      <dt>tokens</dt><dd>an httpOnly cookie is safer than localStorage against XSS</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"One API wrapper, a status for every fetch, abort stale requests, and a designed empty and error state."</p></div>
+  </div>
+</section>
+
+<!-- 7 ROUTING & FORMS -->
+<section class="spread" id="routes" data-name="Routing &amp; Forms">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Client-side routing: URL paths map to page components without reloading; a form with validation shows an inline error message tied to its field">
+      <rect x="20" y="30" width="440" height="32" rx="16" class="k fpa"/><text x="40" y="52" class="sm">https://app.example.com/tasks/42</text>
+      <path d="M240 62 V84" class="k nf flow"/>
+      <rect x="20" y="84" width="130" height="40" rx="6" class="k fc"/><text x="85" y="109" text-anchor="middle" class="lbl on">/ → Home</text>
+      <rect x="175" y="84" width="130" height="40" rx="6" class="k fg"/><text x="240" y="109" text-anchor="middle" class="lbl on">/tasks → List</text>
+      <rect x="330" y="84" width="130" height="40" rx="6" class="k fm"/><text x="395" y="109" text-anchor="middle" class="lbl">/tasks/:id</text>
+      <text x="240" y="148" text-anchor="middle" class="sm">swap components; the page never reloads</text>
+      <rect x="20" y="170" width="440" height="172" rx="6" class="k fp"/>
+      <text x="34" y="196" class="lbl">Email</text>
+      <rect x="34" y="204" width="260" height="32" rx="4" class="k fr" style="fill:none;stroke:var(--coral)"/><text x="44" y="225" class="sm">ama@</text>
+      <text x="34" y="256" class="sm" style="fill:var(--coral)">⚠ Enter a full email, like name@example.com</text>
+      <rect x="34" y="272" width="90" height="34" rx="4" class="k fc"/><text x="79" y="294" text-anchor="middle" class="lbl on">Sign up</text>
+      <text x="34" y="330" class="sm">error text is next to the field, linked with aria-describedby</text>
+    </svg>
+    <div class="caption">PLATE 7 — The URL picks the screen. Forms explain exactly what went wrong.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Routing &amp; forms</div>
+    <h2>Multiple pages, one app</h2>
+<pre><span class="p">$</span> npm install react-router-dom</pre>
+<pre>// main.jsx
+import { createBrowserRouter, RouterProvider, Link, useParams } from 'react-router-dom';
+
+const router = createBrowserRouter([
+  { path: '/',          element: &lt;Home /&gt; },
+  { path: '/tasks',     element: &lt;TaskList /&gt; },
+  { path: '/tasks/:id', element: &lt;TaskDetail /&gt; },
+  { path: '*',          element: &lt;NotFound /&gt; },
+]);
+// &lt;RouterProvider router={router} /&gt;     link with &lt;Link to="/tasks"&gt;, not &lt;a href&gt;
+
+function TaskDetail() { const { id } = useParams(); /* fetch task `id` */ }</pre>
+<pre>// An accessible, validated form field
+function Field({ label, error, ...props }) {
+  const id = useId();
+  return (&lt;div&gt;
+    &lt;label htmlFor={id}&gt;{label}&lt;/label&gt;
+    &lt;input id={id} aria-invalid={!!error} aria-describedby={error ? id + '-err' : undefined} {...props} /&gt;
+    {error &amp;&amp; &lt;p id={id + '-err'} role="alert"&gt;{error}&lt;/p&gt;}
+  &lt;/div&gt;);
+}</pre>
+    <dl class="terms">
+      <dt>history fallback</dt><dd>host must serve <code>index.html</code> for unknown paths, or deep links 404</dd>
+      <dt>validation</dt><dd>validate in the browser for speed, and again on the server for safety</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Client-side routing with a 404 route, and accessible inline validation on every form."</p></div>
+  </div>
+</section>
+
+<!-- 8 ACCESSIBILITY & PERFORMANCE -->
+<section class="spread" id="quality" data-name="A11y &amp; Speed">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Accessibility checklist icons for keyboard, contrast, labels and screen reader; and performance targets for loading, interactivity and layout stability">
+      <rect x="20" y="30" width="215" height="170" rx="6" class="k s3"/>
+      <text x="34" y="54" class="lbl">Accessible (a11y)</text>
+      <text x="34" y="80" class="sm">✔ works with keyboard only</text>
+      <text x="34" y="102" class="sm">✔ visible focus ring</text>
+      <text x="34" y="124" class="sm">✔ contrast ≥ 4.5 : 1</text>
+      <text x="34" y="146" class="sm">✔ labels, alt text, headings</text>
+      <text x="34" y="168" class="sm">✔ not colour alone</text>
+      <text x="34" y="190" class="sm">✔ respects reduced motion</text>
+      <rect x="245" y="30" width="215" height="170" rx="6" class="k s2"/>
+      <text x="259" y="54" class="lbl">Fast (Core Web Vitals)</text>
+      <text x="259" y="82" class="sm">LCP  ≤ 2.5 s   main content shown</text>
+      <text x="259" y="106" class="sm">INP  ≤ 200 ms  taps feel instant</text>
+      <text x="259" y="130" class="sm">CLS  ≤ 0.1     nothing jumps</text>
+      <text x="259" y="164" class="sm">images sized · code split</text>
+      <text x="259" y="184" class="sm">cache static assets</text>
+      <rect x="20" y="222" width="440" height="120" rx="6" class="k fpa"/>
+      <text x="34" y="248" class="lbl">Measure, don't guess</text>
+      <text x="34" y="272" class="sm">Lighthouse in Chrome DevTools · axe DevTools extension</text>
+      <text x="34" y="292" class="sm">tab through your page with the mouse unplugged</text>
+      <text x="34" y="312" class="sm">throttle the network to "Slow 4G" and reload</text>
+    </svg>
+    <div class="caption">PLATE 8 — A frontend that's slow or unusable for some people isn't finished.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Accessibility &amp; performance</div>
+    <h2>Build it for everyone, and keep it quick</h2>
+    <ol>
+      <li><b>Semantics:</b> real buttons, links, headings in order, landmarks.</li>
+      <li><b>Keyboard:</b> everything reachable and operable; never remove focus outlines without a replacement.</li>
+      <li><b>Contrast and size:</b> text readable on every theme; respect user font size with <code>rem</code>.</li>
+      <li><b>Images:</b> <code>width</code>/<code>height</code> set, <code>loading="lazy"</code>, modern formats (WebP/AVIF).</li>
+      <li><b>JavaScript:</b> split by route, drop unused libraries, defer what isn't needed at first paint.</li>
+    </ol>
+<pre>// code-split a route so it loads only when visited
+import { lazy, Suspense } from 'react';
+const Settings = lazy(() =&gt; import('./Settings'));
+// &lt;Suspense fallback={&lt;Skeleton/&gt;}&gt;&lt;Settings/&gt;&lt;/Suspense&gt;</pre>
+<pre><span class="p">$</span> npm run build &amp;&amp; npm run preview      <span class="c"># measure the production build, not dev</span>
+<span class="p">$</span> npx lighthouse http://localhost:4173 --view</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Keyboard and screen-reader tested, Core Web Vitals in the green, and routes code-split."</p></div>
+  </div>
+</section>
+
+<!-- 9 TEST & SHIP -->
+<section class="spread" id="ship" data-name="Test &amp; Ship">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Build pipeline: source code is bundled by Vite into hashed static files, tested, and deployed to a CDN near users, with the API on a separate origin">
+      <rect x="20" y="50" width="100" height="56" rx="8" class="k fm"/><text x="70" y="82" text-anchor="middle" class="lbl">src/</text>
+      <path d="M120 78 H150" class="k nf flow"/>
+      <rect x="150" y="50" width="100" height="56" rx="8" class="k fc"/><text x="200" y="76" text-anchor="middle" class="lbl on">Vite build</text><text x="200" y="94" text-anchor="middle" class="sm on" style="fill:var(--leaf)">bundle+minify</text>
+      <path d="M250 78 H280" class="k nf flow"/>
+      <rect x="280" y="50" width="90" height="56" rx="8" class="k fg"/><text x="325" y="76" text-anchor="middle" class="lbl on">dist/</text><text x="325" y="94" text-anchor="middle" class="sm on" style="fill:var(--leaf)">hashed files</text>
+      <path d="M370 78 H390" class="k nf flow"/>
+      <use href="#cloudp" x="425" y="84"/><text x="425" y="88" text-anchor="middle" class="lbl">CDN</text>
+      <path d="M425 112 V150" class="k nf flow"/><use href="#box" x="425" y="176"/>
+      <rect x="20" y="150" width="340" height="100" rx="6" class="k fpa"/>
+      <text x="34" y="176" class="lbl">CI on every push</text>
+      <text x="34" y="200" class="sm">lint → unit tests → build → (optional) e2e → deploy</text>
+      <text x="34" y="220" class="sm">preview URL per pull request · cache-forever hashed assets</text>
+      <rect x="20" y="268" width="440" height="74" rx="6" class="k s3"/>
+      <text x="34" y="294" class="lbl">Testing pyramid, frontend edition</text>
+      <text x="34" y="318" class="sm">many component tests · a few end-to-end flows (login, checkout)</text>
+    </svg>
+    <div class="caption">PLATE 9 — The build turns your code into a few small static files that a CDN serves.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Testing &amp; deploying</div>
+    <h2>Prove it works, then publish it</h2>
+<pre><span class="p">$</span> npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom</pre>
+<pre>// TaskForm.test.jsx
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { vi, test, expect } from 'vitest';
+import { TaskForm } from './App';
+
+test('submits a trimmed title and clears the field', async () =&gt; {
+  const onAdd = vi.fn();
+  render(&lt;TaskForm onAdd={onAdd} /&gt;);
+  await userEvent.type(screen.getByLabelText(/new task/i), '  Buy milk ');
+  await userEvent.click(screen.getByRole('button', { name: /add/i }));
+  expect(onAdd).toHaveBeenCalledWith('Buy milk');
+  expect(screen.getByLabelText(/new task/i)).toHaveValue('');
+});</pre>
+<pre><span class="p">$</span> npm run build                       <span class="c"># → dist/</span>
+<span class="p">$</span> npx vercel --prod                    <span class="c"># or Netlify, Cloudflare Pages, GitHub Pages</span>
+<span class="c"># set VITE_API_URL for production; allow your site's origin in the API's CORS list</span></pre>
+    <dl class="terms">
+      <dt>query by role</dt><dd>test like a user: find things by label and role, not CSS class</dd>
+      <dt>next steps</dt><dd>TypeScript, TanStack Query, a design system, Playwright e2e, and Next.js if you need SSR/SEO</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Tested like a user would use it, built by Vite, deployed to a CDN, and wired to the API through env config."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

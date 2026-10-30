@@ -1,0 +1,639 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Full-Stack Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate on the left, text leaf on the right; a tab strip of chapters across the top */
+:root{
+  --paper:#EEF2EC; --leaf:#FBFCF8; --ink:#18222E; --muted:#5A6672; --rule:#CBD3CB;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#3BAA86; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D5EFE4;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11171E; --leaf:#19212A; --ink:#E8EDF2; --muted:#9AA6B2; --rule:#2E3945;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1D3A31; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#11171E; --leaf:#19212A; --ink:#E8EDF2; --muted:#9AA6B2; --rule:#2E3945;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1D3A31; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+
+.spread{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.no-js-gap{height:0}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.02em}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,72px)}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:62ch}
+.lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--ink);color:var(--leaf);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* svg palette */
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .w{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none}
+.fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:820px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A website drawn as a three-layer cake: the frontend on top, the backend in the middle, the database at the bottom, sitting on a server plate">
+      <ellipse cx="240" cy="338" rx="210" ry="26" class="k s1"/>
+      <rect x="70" y="250" width="340" height="80" rx="6" class="k fv"/>
+      <text x="240" y="296" text-anchor="middle" class="lbl w" style="fill:var(--leaf)">DATABASE · remembers</text>
+      <rect x="100" y="172" width="280" height="78" rx="6" class="k fg"/>
+      <text x="240" y="216" text-anchor="middle" class="lbl" style="fill:var(--leaf)">BACKEND · thinks</text>
+      <rect x="130" y="96" width="220" height="76" rx="6" class="k fm"/>
+      <text x="240" y="139" text-anchor="middle" class="lbl">FRONTEND · shows</text>
+      <path d="M150 96 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0 q10 16 20 0" class="k fp"/>
+      <rect x="232" y="40" width="16" height="50" class="k fr"/>
+      <path d="M240 18 q14 12 0 22 q-14 -10 0 -22z" class="k fm"/>
+      <rect x="18" y="300" width="70" height="40" rx="4" class="k fc"/>
+      <text x="53" y="324" text-anchor="middle" class="sm" style="fill:var(--leaf)">SERVER</text>
+      <path d="M418 160 l30 -10 M418 200 h34 M418 240 l30 10" class="k nf"/>
+      <text x="456" y="130" text-anchor="end" class="sm">🔒 = icing of security</text>
+    </svg>
+    <div class="caption">PLATE 0 — Every website is a three-layer cake on a plate.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups</div>
+    <h1>How Websites Work</h1>
+    <p class="lede">Nine spreads. One picture each. By the last page you can explain, in an interview or a meeting, how a click on a button turns into a row in a database and back into pixels.</p>
+    <div class="say"><b>Say it like a pro</b><p>"It's a three-tier app: a React frontend, a REST API on Node, Postgres underneath, all containerized and deployed behind a reverse proxy with TLS."</p></div>
+    <p>Every word in that sentence gets its own page. Use the tabs above or the arrow keys.</p>
+  </div>
+</section>
+
+<!-- 1 BIG PICTURE -->
+<section class="spread" id="map" data-name="The Map">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Request journey: browser asks DNS for an address, then sends a request across the internet to a server, which talks to a database and returns a response">
+      <rect x="16" y="140" width="104" height="80" rx="6" class="k fp"/>
+      <rect x="16" y="140" width="104" height="18" rx="6" class="k fm"/>
+      <circle cx="28" cy="149" r="3" class="fi"/><circle cx="38" cy="149" r="3" class="fi"/>
+      <text x="68" y="196" text-anchor="middle" class="lbl">Browser</text>
+      <rect x="170" y="24" width="140" height="58" rx="29" class="k s2"/>
+      <text x="240" y="50" text-anchor="middle" class="lbl">DNS</text>
+      <text x="240" y="68" text-anchor="middle" class="sm">shop.com → 93.184.x.x</text>
+      <path d="M90 140 C110 80 140 60 170 54" class="k nf dash"/>
+      <text x="96" y="92" class="sm">1. where is it?</text>
+      <ellipse cx="240" cy="190" rx="70" ry="40" class="k s1"/>
+      <text x="240" y="186" text-anchor="middle" class="lbl">Internet</text>
+      <text x="240" y="202" text-anchor="middle" class="sm">TCP + TLS</text>
+      <path d="M120 180 H170" class="k nf flow"/>
+      <path d="M310 180 H350" class="k nf flow"/>
+      <text x="124" y="172" class="sm">2. HTTPS</text>
+      <rect x="350" y="130" width="112" height="110" rx="6" class="k fg"/>
+      <rect x="362" y="146" width="88" height="10" rx="2" class="fp"/>
+      <rect x="362" y="164" width="88" height="10" rx="2" class="fp"/>
+      <rect x="362" y="182" width="88" height="10" rx="2" class="fp"/>
+      <text x="406" y="224" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Server</text>
+      <path d="M406 240 V282" class="k nf flow"/>
+      <path d="M366 290 a40 12 0 0 1 80 0 v50 a40 12 0 0 1 -80 0z" class="k fv"/>
+      <ellipse cx="406" cy="290" rx="40" ry="12" class="k fv"/>
+      <text x="406" y="326" text-anchor="middle" class="sm" style="fill:var(--leaf)">DB</text>
+      <text x="300" y="268" class="sm">3. query</text>
+      <path d="M350 225 C260 300 140 300 80 222" class="k nf dash"/>
+      <text x="140" y="300" class="sm">4. response: HTML / JSON</text>
+    </svg>
+    <div class="caption">PLATE 1 — The round trip. Memorize these four arrows.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The map</div>
+    <h2>What actually happens when you type a URL</h2>
+    <ol>
+      <li><b>DNS lookup.</b> The browser asks "where is shop.com?" and gets back an IP address.</li>
+      <li><b>Connection.</b> It opens a TCP connection, then a TLS handshake makes it HTTPS (encrypted).</li>
+      <li><b>Request.</b> It sends <code>GET /products HTTP/1.1</code> with headers and cookies.</li>
+      <li><b>Server work.</b> The backend runs code, maybe asks the database, builds a response.</li>
+      <li><b>Response.</b> Status code (<code>200</code>, <code>404</code>, <code>500</code>) plus HTML or JSON.</li>
+      <li><b>Render.</b> The browser parses HTML, applies CSS, runs JavaScript, paints pixels.</li>
+    </ol>
+    <dl class="terms">
+      <dt>client</dt><dd>whatever asks (the browser, a phone app)</dd>
+      <dt>server</dt><dd>whatever answers</dd>
+      <dt>HTTP verbs</dt><dd>GET read · POST create · PUT/PATCH update · DELETE remove</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 2 FRONTEND -->
+<section class="spread" id="frontend" data-name="Frontend">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A house: HTML is the frame, CSS is the paint and furniture, JavaScript is the electricity and plumbing">
+      <path d="M60 170 L240 50 L420 170" class="k nf"/>
+      <rect x="80" y="170" width="320" height="180" class="k fp"/>
+      <path d="M80 170 V350 M400 170 V350 M80 260 H400 M240 170 V350" class="k nf dash"/>
+      <rect x="96" y="186" width="128" height="60" rx="4" class="k fm"/>
+      <rect x="256" y="186" width="128" height="60" rx="4" class="k s1"/>
+      <rect x="110" y="290" width="40" height="60" class="k fr"/>
+      <rect x="270" y="280" width="56" height="40" rx="3" class="k fc"/>
+      <path d="M352 272 l-10 22 h12 l-10 22" class="k nf" style="stroke:var(--marigold);stroke-width:3"/>
+      <circle cx="140" cy="140" r="0"/>
+      <rect x="10" y="92" width="96" height="30" rx="15" class="k s2"/><text x="58" y="112" text-anchor="middle" class="lbl">HTML</text>
+      <text x="58" y="138" text-anchor="middle" class="sm">the frame</text>
+      <rect x="374" y="92" width="96" height="30" rx="15" class="k s1"/><text x="422" y="112" text-anchor="middle" class="lbl">CSS</text>
+      <text x="422" y="138" text-anchor="middle" class="sm">paint + layout</text>
+      <rect x="300" y="352" width="140" height="24" rx="12" class="k s3"/><text x="370" y="369" text-anchor="middle" class="lbl">JavaScript</text>
+      <text x="200" y="372" text-anchor="end" class="sm">wiring: clicks, data, life</text>
+    </svg>
+    <div class="caption">PLATE 2 — Structure, style, behavior. Never mix them up in conversation.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Frontend (client side)</div>
+    <h2>The part people see and touch</h2>
+    <p>The frontend runs <i>inside the user's browser</i>. Its job: show data and collect input. It never holds secrets.</p>
+<pre>&lt;form id="signup"&gt;
+  &lt;input name="email" type="email" required&gt;
+  &lt;button&gt;Join&lt;/button&gt;
+&lt;/form&gt;
+&lt;script&gt;
+signup.onsubmit = async (e) =&gt; {
+  e.preventDefault();
+  await fetch("/api/users", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ email: e.target.email.value })
+  });
+};
+&lt;/script&gt;</pre>
+    <h3>How to build it</h3>
+    <ol>
+      <li>Sketch screens (wireframes), then write semantic HTML.</li>
+      <li>Style with CSS: Flexbox and Grid for layout, media queries for phones.</li>
+      <li>Add JS that calls your API with <code>fetch</code> and updates the page.</li>
+      <li>Grow into a framework (React, Vue, Svelte) when state gets messy.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"It's a responsive SPA; components fetch from the API and we keep accessibility in mind with semantic markup."</p></div>
+  </div>
+</section>
+
+<!-- 3 BACKEND -->
+<section class="spread" id="backend" data-name="Backend">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A restaurant kitchen: the order ticket is a request, the router is the head chef sending it to stations, middleware checks it, the controller cooks, and the response goes back through the window">
+      <rect x="20" y="40" width="440" height="300" rx="8" class="k fpa"/>
+      <rect x="30" y="150" width="70" height="90" rx="4" class="k s2"/>
+      <text x="65" y="180" text-anchor="middle" class="lbl">Order</text>
+      <text x="65" y="200" text-anchor="middle" class="sm">POST</text>
+      <text x="65" y="214" text-anchor="middle" class="sm">/orders</text>
+      <path d="M100 195 H135" class="k nf flow"/>
+      <rect x="135" y="160" width="80" height="70" rx="6" class="k fm"/>
+      <text x="175" y="192" text-anchor="middle" class="lbl">Router</text>
+      <text x="175" y="210" text-anchor="middle" class="sm">which dish?</text>
+      <path d="M215 195 H245" class="k nf flow"/>
+      <rect x="245" y="70" width="90" height="56" rx="6" class="k s1"/>
+      <text x="290" y="96" text-anchor="middle" class="lbl">Middleware</text>
+      <text x="290" y="112" text-anchor="middle" class="sm">auth · logging</text>
+      <path d="M260 160 V126" class="k nf dash"/>
+      <rect x="245" y="160" width="90" height="70" rx="6" class="k fg"/>
+      <text x="290" y="192" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Controller</text>
+      <text x="290" y="210" text-anchor="middle" class="sm" style="fill:var(--leaf)">business logic</text>
+      <path d="M290 230 V270" class="k nf flow"/>
+      <rect x="245" y="270" width="90" height="50" rx="6" class="k fv"/>
+      <text x="290" y="300" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Pantry/DB</text>
+      <path d="M335 195 H370" class="k nf flow"/>
+      <rect x="370" y="150" width="80" height="90" rx="4" class="k fp"/>
+      <text x="410" y="182" text-anchor="middle" class="lbl">Response</text>
+      <text x="410" y="202" text-anchor="middle" class="sm">201 Created</text>
+      <text x="410" y="216" text-anchor="middle" class="sm">{"id":42}</text>
+      <text x="240" y="30" text-anchor="middle" class="lbl">THE KITCHEN · nobody sees inside</text>
+    </svg>
+    <div class="caption">PLATE 3 — Ticket in, router, guards, cook, plate out.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Backend (server side)</div>
+    <h2>The kitchen behind the counter</h2>
+    <p>The backend runs on <i>your</i> machine, not the user's. It validates input, enforces rules, talks to the database, and holds the secrets (API keys, DB passwords).</p>
+<pre>// Node + Express
+import express from "express";
+const app = express();
+app.use(express.json());           // middleware
+
+app.post("/api/users", async (req, res) =&gt; {
+  const { email } = req.body;
+  if (!email?.includes("@"))
+    return res.status(400).json({ error: "bad email" });
+  const user = await db.user.create({ data: { email } });
+  res.status(201).json(user);
+});
+
+app.listen(3000);</pre>
+    <h3>How to build it</h3>
+    <ol>
+      <li>Pick a language + framework (Node/Express, Python/FastAPI, Go, C#/.NET).</li>
+      <li>Design your API: resources and routes (<code>/users</code>, <code>/orders/:id</code>).</li>
+      <li>Validate every input. Return correct status codes.</li>
+      <li>Keep config in environment variables, never in code.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"The API is stateless and RESTful; auth is a middleware, and controllers stay thin with logic in a service layer."</p></div>
+  </div>
+</section>
+
+<!-- 4 DATABASE -->
+<section class="spread" id="database" data-name="Database">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two filing systems: a SQL cabinet of tables with rows and columns linked by foreign keys, and a NoSQL shelf of flexible document folders">
+      <text x="130" y="34" text-anchor="middle" class="lbl">SQL · tables</text>
+      <rect x="20" y="50" width="200" height="120" rx="4" class="k fp"/>
+      <rect x="20" y="50" width="200" height="26" rx="4" class="k fc"/>
+      <text x="30" y="68" class="sm" style="fill:var(--leaf)">users</text>
+      <path d="M20 100 H220 M20 124 H220 M20 148 H220 M70 76 V170" class="k nf"/>
+      <text x="30" y="92" class="sm">id</text><text x="80" y="92" class="sm">email</text>
+      <text x="30" y="116" class="sm">1</text><text x="80" y="116" class="sm">ana@x.io</text>
+      <text x="30" y="140" class="sm">2</text><text x="80" y="140" class="sm">bo@y.com</text>
+      <rect x="20" y="210" width="200" height="120" rx="4" class="k fp"/>
+      <rect x="20" y="210" width="200" height="26" rx="4" class="k fr"/>
+      <text x="30" y="228" class="sm" style="fill:var(--leaf)">orders</text>
+      <path d="M20 260 H220 M20 284 H220 M20 308 H220 M70 236 V330 M140 236 V330" class="k nf"/>
+      <text x="30" y="252" class="sm">id</text><text x="80" y="252" class="sm">user_id</text><text x="150" y="252" class="sm">total</text>
+      <text x="30" y="276" class="sm">7</text><text x="80" y="276" class="sm">1</text><text x="150" y="276" class="sm">49.00</text>
+      <path d="M45 116 C-10 160 -10 230 75 272" class="k nf" style="stroke:var(--coral)"/>
+      <text x="236" y="200" class="sm">foreign key →</text>
+      <text x="360" y="34" text-anchor="middle" class="lbl">NoSQL · documents</text>
+      <rect x="270" y="56" width="180" height="140" rx="8" class="k s3"/>
+      <text x="284" y="84" class="sm">{ "_id": 1,</text>
+      <text x="284" y="102" class="sm">  "email": "ana@x.io",</text>
+      <text x="284" y="120" class="sm">  "orders": [</text>
+      <text x="284" y="138" class="sm">    { "total": 49 }</text>
+      <text x="284" y="156" class="sm">  ] }</text>
+      <path d="M300 220 a60 16 0 0 1 120 0 v80 a60 16 0 0 1 -120 0z" class="k fv"/>
+      <ellipse cx="360" cy="220" rx="60" ry="16" class="k fv"/>
+      <path d="M300 250 a60 16 0 0 0 120 0 M300 280 a60 16 0 0 0 120 0" class="k nf"/>
+      <text x="360" y="356" text-anchor="middle" class="sm">stored on disk, survives restarts</text>
+    </svg>
+    <div class="caption">PLATE 4 — Strict cabinet or flexible folders. Know when to use each.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Database</div>
+    <h2>The memory that outlives the page</h2>
+    <p>Servers restart; data must not vanish. The database is the permanent store. Only the backend talks to it.</p>
+<pre>CREATE TABLE users (
+  id         SERIAL PRIMARY KEY,
+  email      TEXT UNIQUE NOT NULL,
+  pw_hash    TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+SELECT u.email, SUM(o.total)
+FROM users u JOIN orders o ON o.user_id = u.id
+GROUP BY u.email;</pre>
+    <h3>How to build it</h3>
+    <ol>
+      <li>Model your nouns (users, products, orders) and how they relate.</li>
+      <li>Default to relational (PostgreSQL). Reach for MongoDB when shapes really vary, Redis for cache.</li>
+      <li>Use migrations so schema changes are versioned like code.</li>
+      <li>Index columns you search on. Back up daily, and test the restore.</li>
+    </ol>
+    <dl class="terms">
+      <dt>ORM</dt><dd>code library that maps tables to objects (Prisma, SQLAlchemy)</dd>
+      <dt>ACID</dt><dd>transactions are all-or-nothing and safe</dd>
+      <dt>CRUD</dt><dd>Create, Read, Update, Delete</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 5 SECURITY -->
+<section class="spread" id="security" data-name="Security">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A castle with layered defenses: moat for HTTPS, gate guard for authentication, inner keys for authorization, vault with hashed passwords, and a wall stopping injection attacks">
+      <ellipse cx="240" cy="300" rx="225" ry="60" class="k s1"/>
+      <text x="40" y="350" class="sm">moat: HTTPS / TLS</text>
+      <rect x="90" y="140" width="300" height="170" class="k fp"/>
+      <path d="M90 140 v-24 h30 v24 M150 140 v-24 h30 v24 M210 140 v-24 h60 v24 M300 140 v-24 h30 v24 M360 140 v-24 h30 v24" class="k fp"/>
+      <path d="M210 310 v-70 a30 30 0 0 1 60 0 v70" class="k fm"/>
+      <text x="240" y="290" text-anchor="middle" class="lbl">AuthN</text>
+      <text x="240" y="304" text-anchor="middle" class="sm">who are you?</text>
+      <rect x="110" y="170" width="80" height="56" rx="4" class="k fg"/>
+      <text x="150" y="196" text-anchor="middle" class="lbl" style="fill:var(--leaf)">AuthZ</text>
+      <text x="150" y="212" text-anchor="middle" class="sm" style="fill:var(--leaf)">may you?</text>
+      <rect x="290" y="170" width="80" height="56" rx="4" class="k fv"/>
+      <circle cx="330" cy="198" r="12" class="k fp"/>
+      <text x="330" y="244" text-anchor="middle" class="sm">vault: bcrypt hashes</text>
+      <path d="M20 200 l50 0" class="k nf" style="stroke:var(--coral);stroke-width:3"/>
+      <path d="M60 192 l12 8 l-12 8" class="k nf" style="stroke:var(--coral);stroke-width:3"/>
+      <text x="14" y="186" class="sm" style="fill:var(--coral)">' OR 1=1 --</text>
+      <path d="M78 186 l10 28 M88 186 l-10 28" class="k nf" style="stroke:var(--coral);stroke-width:3"/>
+      <text x="18" y="232" class="sm">blocked by</text>
+      <text x="18" y="246" class="sm">validation</text>
+      <path d="M430 60 l-14 24 h28z" class="k fm"/>
+      <text x="430" y="80" text-anchor="middle" class="lbl">!</text>
+      <text x="440" y="104" text-anchor="end" class="sm">rate limit + logs</text>
+      <text x="240" y="40" text-anchor="middle" class="lbl">DEFENSE IN DEPTH</text>
+    </svg>
+    <div class="caption">PLATE 5 — No single wall. Layers, so one failure isn't the end.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Security</div>
+    <h2>Lock every door, not just the front one</h2>
+    <p>Rule zero: <b>never trust the client.</b> Anything from the browser can be faked. Re-check it all on the server.</p>
+    <ol>
+      <li><b>HTTPS everywhere.</b> Free certs from Let's Encrypt; redirect all HTTP.</li>
+      <li><b>Hash passwords</b> with bcrypt or Argon2. Never store or log plain text.</li>
+      <li><b>Authentication</b> (who you are): sessions in <code>HttpOnly; Secure; SameSite</code> cookies, or JWTs, or OAuth "Sign in with Google".</li>
+      <li><b>Authorization</b> (what you may do): check ownership on every request. "User 2 can't read order 7."</li>
+      <li><b>Stop injection:</b> parameterized queries, never string-built SQL.</li>
+      <li><b>Stop XSS:</b> escape output, set a Content-Security-Policy.</li>
+      <li><b>Stop CSRF:</b> SameSite cookies or CSRF tokens on forms.</li>
+      <li>Secrets in env vars / a vault, rate-limit logins, update dependencies, log and monitor.</li>
+    </ol>
+<pre>// ✗ injectable
+db.query(`SELECT * FROM users WHERE email='${email}'`)
+// ✓ parameterized
+db.query("SELECT * FROM users WHERE email=$1", [email])</pre>
+    <div class="say"><b>Say it like a pro</b><p>"We follow the OWASP Top 10: parameterized queries, hashed creds, least privilege, CSP headers, and secrets out of the repo."</p></div>
+  </div>
+</section>
+
+<!-- 6 FRAMEWORKS -->
+<section class="spread" id="frameworks" data-name="Frameworks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A toolbox with three drawers: frontend frameworks, backend frameworks, and full-stack meta-frameworks that span both">
+      <rect x="40" y="50" width="400" height="290" rx="8" class="k fp"/>
+      <path d="M190 50 v-20 h100 v20" class="k nf"/>
+      <rect x="56" y="70" width="368" height="80" rx="4" class="k fm"/>
+      <text x="72" y="96" class="lbl">FRONTEND drawer</text>
+      <g class="sm"><text x="72" y="122" class="sm" style="fill:var(--ink)">React · Vue · Svelte · Angular</text>
+      <text x="72" y="138" class="sm" style="fill:var(--ink)">+ Tailwind for styling · Vite to bundle</text></g>
+      <rect x="56" y="162" width="368" height="80" rx="4" class="k fg"/>
+      <text x="72" y="188" class="lbl" style="fill:var(--leaf)">BACKEND drawer</text>
+      <text x="72" y="214" class="sm" style="fill:var(--leaf)">Express/Nest (JS) · Django/FastAPI (Py)</text>
+      <text x="72" y="230" class="sm" style="fill:var(--leaf)">Spring (Java) · ASP.NET (C#) · Laravel (PHP)</text>
+      <rect x="56" y="254" width="368" height="70" rx="4" class="k fc"/>
+      <text x="72" y="280" class="lbl" style="fill:var(--leaf)">FULL-STACK drawer</text>
+      <text x="72" y="304" class="sm" style="fill:var(--leaf)">Next.js · Nuxt · SvelteKit · Remix · Rails</text>
+      <circle cx="400" cy="110" r="6" class="k fp"/><circle cx="400" cy="202" r="6" class="k fp"/><circle cx="400" cy="289" r="6" class="k fp"/>
+    </svg>
+    <div class="caption">PLATE 6 — Frameworks are pre-built drawers of tools. Pick one per drawer.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Frameworks &amp; stacks</div>
+    <h2>Don't build the hammer. Use the toolbox.</h2>
+    <p>A framework hands you routing, structure, and conventions so you write only the parts unique to your app. A <b>stack</b> is the combo you pick.</p>
+    <dl class="terms">
+      <dt>MERN</dt><dd>MongoDB · Express · React · Node</dd>
+      <dt>PERN</dt><dd>same with PostgreSQL</dd>
+      <dt>LAMP</dt><dd>Linux · Apache · MySQL · PHP (the classic)</dd>
+      <dt>T3 / Next</dt><dd>Next.js + TypeScript + Prisma + Postgres</dd>
+      <dt>Django</dt><dd>Python, "batteries included": admin, ORM, auth built in</dd>
+    </dl>
+    <h3>How to choose</h3>
+    <ol>
+      <li>Use the language you or your team already know.</li>
+      <li>One person, shipping fast? A full-stack framework (Next.js, Django, Rails).</li>
+      <li>Separate mobile + web clients? A standalone API backend plus a frontend framework.</li>
+      <li>Check community size and docs. Boring and popular beats new and shiny.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"We went with Next.js for SSR and SEO, Prisma as the ORM, Postgres on a managed host. It keeps the team in TypeScript end to end."</p></div>
+  </div>
+</section>
+
+<!-- 7 SERVERS -->
+<section class="spread" id="servers" data-name="Servers &amp; Deploy">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Deployment pipeline: code pushed to Git, CI tests and builds a container, deployed to cloud servers behind a load balancer and reverse proxy, with a CDN serving static files">
+      <rect x="14" y="30" width="80" height="50" rx="6" class="k s2"/><text x="54" y="60" text-anchor="middle" class="lbl">git push</text>
+      <path d="M94 55 H130" class="k nf flow"/>
+      <rect x="130" y="30" width="100" height="50" rx="6" class="k fm"/><text x="180" y="52" text-anchor="middle" class="lbl">CI/CD</text><text x="180" y="68" text-anchor="middle" class="sm">test · build</text>
+      <path d="M230 55 H266" class="k nf flow"/>
+      <rect x="266" y="26" width="90" height="58" rx="4" class="k fc"/>
+      <path d="M266 45 H356 M266 64 H356" class="k nf"/>
+      <text x="311" y="100" text-anchor="middle" class="sm">Docker image</text>
+      <path d="M356 55 H420 V120" class="k nf flow"/>
+      <rect x="380" y="120" width="88" height="40" rx="20" class="k s3"/><text x="424" y="145" text-anchor="middle" class="lbl">CDN</text>
+      <text x="424" y="176" text-anchor="middle" class="sm">static files</text>
+      <rect x="20" y="140" width="110" height="50" rx="6" class="k fp"/><text x="75" y="170" text-anchor="middle" class="lbl">Users</text>
+      <path d="M130 165 H170" class="k nf flow"/>
+      <rect x="170" y="140" width="130" height="50" rx="6" class="k fr"/><text x="235" y="162" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Load balancer</text><text x="235" y="178" text-anchor="middle" class="sm" style="fill:var(--leaf)">Nginx · TLS</text>
+      <path d="M200 190 L110 240 M235 190 V240 M270 190 L360 240" class="k nf flow"/>
+      <g>
+        <rect x="60" y="240" width="100" height="56" rx="4" class="k fg"/><text x="110" y="273" text-anchor="middle" class="lbl" style="fill:var(--leaf)">app #1</text>
+        <rect x="185" y="240" width="100" height="56" rx="4" class="k fg"/><text x="235" y="273" text-anchor="middle" class="lbl" style="fill:var(--leaf)">app #2</text>
+        <rect x="310" y="240" width="100" height="56" rx="4" class="k fg"/><text x="360" y="273" text-anchor="middle" class="lbl" style="fill:var(--leaf)">app #3</text>
+      </g>
+      <path d="M110 296 L220 322 M235 296 V322 M360 296 L250 322" class="k nf"/>
+      <rect x="180" y="322" width="110" height="40" rx="6" class="k fv"/><text x="235" y="347" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Managed DB</text>
+      <text x="420" y="350" text-anchor="end" class="sm">scale out = add boxes</text>
+    </svg>
+    <div class="caption">PLATE 7 — From your laptop to the world, automatically, every push.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Servers, hosting &amp; deployment</div>
+    <h2>Getting it off your laptop</h2>
+    <p>A server is just a computer that's always on and reachable. You rent one; you don't buy one.</p>
+    <dl class="terms">
+      <dt>Static host</dt><dd>Netlify, Vercel, GitHub Pages, S3+CloudFront: plain HTML/CSS/JS</dd>
+      <dt>PaaS</dt><dd>Render, Railway, Heroku, Fly.io: push code, they run it</dd>
+      <dt>VPS / IaaS</dt><dd>DigitalOcean, AWS EC2, Azure VM: a Linux box, you manage it</dd>
+      <dt>Serverless</dt><dd>AWS Lambda, Cloudflare Workers: functions billed per call</dd>
+      <dt>Containers</dt><dd>Docker packages app + deps; Kubernetes runs many of them</dd>
+    </dl>
+<pre># Dockerfile
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]</pre>
+    <h3>How to deploy (VPS route)</h3>
+    <ol>
+      <li>Buy a domain; point an <code>A</code> record at your server's IP.</li>
+      <li>SSH in, install Docker, harden SSH (keys only, firewall ports 22/80/443).</li>
+      <li>Run your container; put Nginx in front as a reverse proxy.</li>
+      <li>Get HTTPS with Certbot. Set up CI (GitHub Actions) to redeploy on push.</li>
+      <li>Add monitoring, logs, and uptime alerts.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"CI builds a Docker image on merge to main, pushes to a registry, and we roll it out behind a load balancer with zero-downtime deploys."</p></div>
+  </div>
+</section>
+
+<!-- 8 TOGETHER -->
+<section class="spread" id="together" data-name="All Together">
+  <div class="plate">
+    <svg viewBox="0 0 480 400" role="img" aria-label="Sequence diagram of a login: browser, CDN, API, database. Numbered steps show the request and response flowing between each layer">
+      <g>
+        <rect x="14" y="14" width="96" height="34" rx="4" class="k fm"/><text x="62" y="36" text-anchor="middle" class="lbl">Browser</text>
+        <rect x="132" y="14" width="96" height="34" rx="4" class="k s3"/><text x="180" y="36" text-anchor="middle" class="lbl">CDN</text>
+        <rect x="250" y="14" width="96" height="34" rx="4" class="k fg"/><text x="298" y="36" text-anchor="middle" class="lbl" style="fill:var(--leaf)">API</text>
+        <rect x="368" y="14" width="96" height="34" rx="4" class="k fv"/><text x="416" y="36" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Postgres</text>
+      </g>
+      <path d="M62 48 V390 M180 48 V390 M298 48 V390 M416 48 V390" class="k nf dash" style="stroke-width:1.2"/>
+      <g class="k nf">
+        <path d="M62 76 H176"/><path d="M168 70 l8 6 l-8 6"/>
+        <path d="M180 104 H66"/><path d="M74 98 l-8 6 l8 6"/>
+        <path d="M62 152 H294"/><path d="M286 146 l8 6 l-8 6"/>
+        <path d="M298 196 H412"/><path d="M404 190 l8 6 l-8 6"/>
+        <path d="M416 224 H302"/><path d="M310 218 l-8 6 l8 6"/>
+        <path d="M298 290 H66"/><path d="M74 284 l-8 6 l8 6"/>
+        <path d="M62 350 H294"/><path d="M286 344 l8 6 l-8 6"/>
+      </g>
+      <text x="70" y="70" class="sm">① GET /login</text>
+      <text x="70" y="98" class="sm">② HTML, CSS, JS</text>
+      <text x="70" y="146" class="sm">③ POST /api/login {email,pw}</text>
+      <rect x="292" y="160" width="12" height="110" class="k fp"/>
+      <text x="306" y="190" class="sm">④ SELECT</text>
+      <text x="306" y="218" class="sm">⑤ row</text>
+      <text x="310" y="252" class="sm">⑥ bcrypt.compare</text>
+      <text x="310" y="266" class="sm">   ✓ make session</text>
+      <text x="70" y="284" class="sm">⑦ 200 + Set-Cookie</text>
+      <text x="70" y="344" class="sm">⑧ GET /api/me (cookie)</text>
+      <text x="70" y="378" class="sm">→ React renders "Hi, Ana"</text>
+    </svg>
+    <div class="caption">PLATE 8 — A login, end to end. Every chapter shows up once.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · How it all comes together</div>
+    <h2>One login, every layer</h2>
+    <ol>
+      <li><b>DNS + CDN</b> serve the frontend bundle fast from a nearby edge.</li>
+      <li><b>Frontend</b> renders the form and <code>POST</code>s JSON over <b>HTTPS</b>.</li>
+      <li><b>Load balancer / Nginx</b> terminates TLS, forwards to one app container.</li>
+      <li><b>Backend middleware</b> rate-limits and validates; the <b>controller</b> runs.</li>
+      <li><b>Database</b> is queried with a parameterized statement.</li>
+      <li><b>Security</b>: bcrypt compares the hash; a session cookie is issued.</li>
+      <li><b>Response</b> flows back; the frontend updates state and shows the dashboard.</li>
+      <li><b>CI/CD + monitoring</b> made sure this exact code was tested and is being watched.</li>
+    </ol>
+    <h3>Project folder, for real</h3>
+<pre>my-app/
+├─ frontend/      React (Vite) → built to static files
+├─ backend/       Express API, routes/, services/
+│  └─ prisma/     schema + migrations
+├─ docker-compose.yml   api + postgres locally
+├─ .env.example   DATABASE_URL, SESSION_SECRET
+└─ .github/workflows/deploy.yml</pre>
+  </div>
+</section>
+
+<!-- 9 ROADMAP -->
+<section class="spread" id="roadmap" data-name="Your Build Order">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A winding road with eight milestones from planning to launch">
+      <path d="M40 340 C140 340 120 260 220 260 S340 300 400 230 S330 140 240 150 S80 110 140 50 L420 50" class="k nf" style="stroke-width:14;stroke:var(--rule)"/>
+      <path d="M40 340 C140 340 120 260 220 260 S340 300 400 230 S330 140 240 150 S80 110 140 50 L420 50" class="nf dash" style="stroke:var(--leaf);stroke-width:2"/>
+      <g>
+        <circle cx="40" cy="340" r="14" class="k fm"/><text x="40" y="345" text-anchor="middle" class="lbl">1</text><text x="60" y="372" class="sm">plan + wireframe</text>
+        <circle cx="160" cy="292" r="14" class="k fm"/><text x="160" y="297" text-anchor="middle" class="lbl">2</text><text x="122" y="324" class="sm">static frontend</text>
+        <circle cx="300" cy="275" r="14" class="k fg"/><text x="300" y="280" text-anchor="middle" class="lbl">3</text><text x="270" y="308" class="sm">API + routes</text>
+        <circle cx="398" cy="232" r="14" class="k fv"/><text x="398" y="237" text-anchor="middle" class="lbl" style="fill:var(--leaf)">4</text><text x="408" y="268" text-anchor="middle" class="sm">database</text>
+        <circle cx="300" cy="150" r="14" class="k fr"/><text x="300" y="155" text-anchor="middle" class="lbl" style="fill:var(--leaf)">5</text><text x="322" y="128" class="sm">auth + security</text>
+        <circle cx="150" cy="128" r="14" class="k s3"/><text x="150" y="133" text-anchor="middle" class="lbl">6</text><text x="20" y="160" class="sm">tests + Docker</text>
+        <circle cx="240" cy="50" r="14" class="k fc"/><text x="240" y="55" text-anchor="middle" class="lbl" style="fill:var(--leaf)">7</text><text x="200" y="86" class="sm">CI/CD deploy</text>
+        <circle cx="420" cy="50" r="14" class="k fm"/><text x="420" y="55" text-anchor="middle" class="lbl">8</text><text x="440" y="86" text-anchor="end" class="sm">launch + monitor</text>
+      </g>
+      <path d="M420 36 V10 l24 8 l-24 8" class="k fr"/>
+    </svg>
+    <div class="caption">PLATE 9 — The order real teams follow. Ship small, then layer up.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Your build order</div>
+    <h2>The road from idea to live site</h2>
+    <ol>
+      <li><b>Plan.</b> Write user stories ("as a shopper I can…"), sketch screens, list your data nouns.</li>
+      <li><b>Static frontend.</b> HTML/CSS pages with fake data. Deploy it to a static host on day one.</li>
+      <li><b>API.</b> Stand up the backend with one route returning JSON. Wire <code>fetch</code> to it.</li>
+      <li><b>Database.</b> Add Postgres via Docker Compose, define the schema, run migrations.</li>
+      <li><b>Auth + security.</b> Signup/login, hashed passwords, ownership checks, HTTPS.</li>
+      <li><b>Tests + container.</b> Unit and API tests; a Dockerfile so it runs the same everywhere.</li>
+      <li><b>CI/CD.</b> GitHub Actions: test → build → deploy on every merge to main.</li>
+      <li><b>Launch + watch.</b> Domain, TLS, logging, error tracking (Sentry), backups, uptime alerts.</li>
+    </ol>
+    <div class="say"><b>The cheat sentence</b><p>"Frontend shows, backend thinks, database remembers, security guards, servers host, frameworks speed it up, and CI/CD ships it."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name.replace('&amp;','&');
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

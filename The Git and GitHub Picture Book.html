@@ -1,0 +1,548 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Git and GitHub Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A git history as a line of commits on main with a feature branch that merges back, and a remote copy on GitHub">
+      <path d="M40 130 H440" class="k nf lc" style="stroke-width:4"/>
+      <g>
+        <circle cx="60" cy="130" r="11" class="k fc"/><circle cx="130" cy="130" r="11" class="k fc"/><circle cx="200" cy="130" r="11" class="k fc"/><circle cx="360" cy="130" r="11" class="k fc"/><circle cx="430" cy="130" r="11" class="k fm"/>
+      </g>
+      <path d="M130 130 C150 200 170 200 200 200 H290 C330 200 340 160 360 130" class="k nf lg" style="stroke-width:4"/>
+      <circle cx="220" cy="200" r="11" class="k fg"/><circle cx="280" cy="200" r="11" class="k fg"/>
+      <text x="60" y="108" text-anchor="middle" class="sm">first</text><text x="430" y="108" text-anchor="middle" class="sm">HEAD</text>
+      <text x="40" y="162" class="lbl">main</text><text x="250" y="236" text-anchor="middle" class="lbl">feature/login</text>
+      <rect x="150" y="280" width="180" height="58" rx="8" class="k fi"/><text x="240" y="306" text-anchor="middle" class="lbl on">GitHub · origin</text><text x="240" y="324" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the shared copy</text>
+      <path d="M430 142 V260 H330" class="k nf flow"/><text x="436" y="210" class="sm">push</text>
+    </svg>
+    <div class="caption">PLATE 0 — History is a chain of snapshots. Branches are just labels on it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Git and GitHub, Finally Making Sense</h1>
+    <p class="lede">Nine spreads. Each has a picture, the idea, and the exact commands, from your first commit to pull requests and fixing mistakes.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Small commits on a branch, a pull request for review, rebase or merge into main, and I can always get back to a known-good state."</p></div>
+    <p>Git is the tool on your computer. GitHub is a website that hosts Git repositories and adds collaboration. Use the tabs or ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 MENTAL MODEL -->
+<section class="spread" id="model" data-name="The Model">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four areas: working directory, staging area, local repository, remote repository, with git add, commit and push moving changes along">
+      <g>
+        <rect x="14" y="60" width="100" height="90" rx="8" class="k fm"/><text x="64" y="98" text-anchor="middle" class="lbl">Working</text><text x="64" y="118" text-anchor="middle" class="sm">files you edit</text>
+        <rect x="132" y="60" width="100" height="90" rx="8" class="k fg"/><text x="182" y="98" text-anchor="middle" class="lbl on">Staging</text><text x="182" y="118" text-anchor="middle" class="sm on" style="fill:var(--leaf)">next commit</text>
+        <rect x="250" y="60" width="100" height="90" rx="8" class="k fc"/><text x="300" y="98" text-anchor="middle" class="lbl on">Local repo</text><text x="300" y="118" text-anchor="middle" class="sm on" style="fill:var(--leaf)">.git history</text>
+        <rect x="368" y="60" width="100" height="90" rx="8" class="k fi"/><text x="418" y="98" text-anchor="middle" class="lbl on">Remote</text><text x="418" y="118" text-anchor="middle" class="sm on" style="fill:var(--leaf)">GitHub</text>
+      </g>
+      <path d="M114 105 H132 M232 105 H250 M350 105 H368" class="k nf flow"/>
+      <text x="123" y="170" text-anchor="middle" class="sm">add</text><text x="241" y="170" text-anchor="middle" class="sm">commit</text><text x="359" y="170" text-anchor="middle" class="sm">push</text>
+      <path d="M418 190 H300 M300 190 H64" class="k nf flow lg"/><text x="240" y="212" text-anchor="middle" class="sm">pull = fetch + merge · checkout/restore</text>
+      <rect x="30" y="246" width="420" height="96" rx="6" class="k fpa"/>
+      <text x="46" y="272" class="lbl">A commit is a snapshot, not a diff</text>
+      <text x="46" y="296" class="sm">each has an ID (hash), author, message, and a parent</text>
+      <text x="46" y="316" class="sm">a branch is a movable label · HEAD is "where you are now"</text>
+    </svg>
+    <div class="caption">PLATE 1 — Edit, stage what you want, commit it, then share it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The mental model</div>
+    <h2>Four places your changes live</h2>
+    <p>The staging area lets you build a commit deliberately: choose which changes go together, even from the same file.</p>
+    <div class="cfg"><span class="t">First-time setup, then a repo</span>
+<pre><span class="p">$</span> git config --global user.name  "Your Name"
+<span class="p">$</span> git config --global user.email "you@example.com"
+<span class="p">$</span> git config --global init.defaultBranch main
+<span class="p">$</span> git init                    <span class="c"># start tracking this folder</span>
+<span class="p">$</span> git status                  <span class="c"># what's changed? (use it constantly)</span>
+<span class="p">$</span> git add index.html          <span class="c"># stage one file (git add -p: by chunk)</span>
+<span class="p">$</span> git commit -m "Add homepage"
+<span class="p">$</span> git log --oneline --graph --all</pre></div>
+    <dl class="terms">
+      <dt>.gitignore</dt><dd>files git should skip: <code>node_modules/</code>, <code>.env</code>, build output</dd>
+      <dt>good message</dt><dd>imperative and specific: "Fix login redirect loop"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"One logical change per commit, with a message that explains why."</p></div>
+  </div>
+</section>
+
+<!-- 2 DAILY COMMANDS -->
+<section class="spread" id="daily" data-name="Daily Commands">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The daily loop: check status, edit, view diff, stage, commit, and repeat, with log and diff as inspection tools">
+      <circle cx="240" cy="150" r="104" class="k nf dash"/>
+      <g>
+        <rect x="190" y="30" width="100" height="36" rx="6" class="k fi"/><text x="240" y="53" text-anchor="middle" class="lbl on">status</text>
+        <rect x="320" y="100" width="100" height="36" rx="6" class="k fc"/><text x="370" y="123" text-anchor="middle" class="lbl on">edit</text>
+        <rect x="320" y="170" width="100" height="36" rx="6" class="k fg"/><text x="370" y="193" text-anchor="middle" class="lbl on">diff</text>
+        <rect x="190" y="232" width="100" height="36" rx="6" class="k fm"/><text x="240" y="255" text-anchor="middle" class="lbl">add</text>
+        <rect x="60" y="170" width="100" height="36" rx="6" class="k fv"/><text x="110" y="193" text-anchor="middle" class="lbl on">commit</text>
+        <rect x="60" y="100" width="100" height="36" rx="6" class="k fr"/><text x="110" y="123" text-anchor="middle" class="lbl on">push</text>
+      </g>
+      <text x="240" y="156" text-anchor="middle" class="sm">repeat</text>
+      <rect x="30" y="290" width="420" height="52" rx="6" class="k fpa"/><text x="46" y="312" class="lbl">When unsure, run:</text><text x="46" y="332" class="sm">git status · git diff · git log --oneline -5</text>
+    </svg>
+    <div class="caption">PLATE 2 — Most days are just this loop.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Daily commands</div>
+    <h2>Look before you leap</h2>
+<pre><span class="p">$</span> git status -s                 <span class="c"># short status</span>
+<span class="p">$</span> git diff                      <span class="c"># unstaged changes</span>
+<span class="p">$</span> git diff --staged             <span class="c"># what the next commit will contain</span>
+<span class="p">$</span> git add -p                    <span class="c"># review each chunk, stage or skip</span>
+<span class="p">$</span> git commit -m "Validate email on signup"
+<span class="p">$</span> git commit --amend            <span class="c"># fix the last commit (unpushed only)</span>
+<span class="p">$</span> git log --oneline -10
+<span class="p">$</span> git show a1b2c3d             <span class="c"># one commit in detail</span>
+<span class="p">$</span> git blame app.js             <span class="c"># who changed each line, and when</span>
+<span class="p">$</span> git rm old.txt ; git mv a.js b.js</pre>
+    <dl class="terms">
+      <dt>HEAD~1</dt><dd>the commit before the current one</dd>
+      <dt>hash</dt><dd>the first 7 characters are enough: <code>a1b2c3d</code></dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I always read <code>git diff --staged</code> before I commit."</p></div>
+  </div>
+</section>
+
+<!-- 3 BRANCHES -->
+<section class="spread" id="branch" data-name="Branches &amp; Merging">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A feature branch splits from main, gets commits, then merges back with a merge commit; below, a rebase replays the commits on top of main in a straight line">
+      <text x="30" y="30" class="lbl">merge</text>
+      <path d="M30 60 H450" class="k nf lc" style="stroke-width:4"/>
+      <circle cx="70" cy="60" r="9" class="k fc"/><circle cx="150" cy="60" r="9" class="k fc"/><circle cx="330" cy="60" r="9" class="k fc"/><circle cx="410" cy="60" r="11" class="k fm"/>
+      <path d="M150 60 C170 110 180 110 200 110 H280 C310 110 320 90 330 60" class="k nf lg" style="stroke-width:4"/>
+      <circle cx="220" cy="110" r="9" class="k fg"/><circle cx="270" cy="110" r="9" class="k fg"/>
+      <path d="M270 110 C330 110 380 100 410 70" class="k nf lg dash"/>
+      <text x="415" y="92" class="sm">merge commit</text>
+      <text x="30" y="188" class="lbl">rebase</text>
+      <path d="M30 218 H450" class="k nf lc" style="stroke-width:4"/>
+      <circle cx="70" cy="218" r="9" class="k fc"/><circle cx="150" cy="218" r="9" class="k fc"/><circle cx="230" cy="218" r="9" class="k fc"/>
+      <circle cx="310" cy="218" r="9" class="k fg"/><circle cx="370" cy="218" r="9" class="k fg"/>
+      <text x="340" y="246" text-anchor="middle" class="sm">your commits, replayed on top</text>
+      <rect x="30" y="274" width="420" height="68" rx="6" class="k fpa"/>
+      <text x="46" y="300" class="sm">merge keeps the true history · rebase makes it a straight line</text>
+      <text x="46" y="322" class="sm">never rebase commits other people already pulled</text>
+    </svg>
+    <div class="caption">PLATE 3 — Two ways to bring a branch's work back together.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Branches &amp; merging</div>
+    <h2>Work in parallel without stepping on each other</h2>
+    <p>A branch is cheap: just a pointer. Make one for every feature or fix, and keep <code>main</code> always working.</p>
+<pre><span class="p">$</span> git branch                      <span class="c"># list (git branch -a for remotes too)</span>
+<span class="p">$</span> git switch -c feature/login      <span class="c"># create and move to it</span>
+<span class="p">$</span> git switch main
+<span class="p">$</span> git merge feature/login         <span class="c"># bring it into main</span>
+<span class="p">$</span> git branch -d feature/login      <span class="c"># delete after merging</span>
+<span class="p">$</span> git switch feature/login ; git rebase main   <span class="c"># replay onto latest main</span></pre>
+    <h3>Resolving a conflict</h3>
+    <p>Two branches edited the same lines. Git marks the file; you choose the final text.</p>
+<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const limit = 10;
+=======
+const limit = 25;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/login</pre>
+<pre><span class="c"># edit the file, delete the markers, keep the right code, then:</span>
+<span class="p">$</span> git add file.js ; git merge --continue   <span class="c"># or: git rebase --continue</span>
+<span class="p">$</span> git merge --abort                         <span class="c"># bail out safely</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Short-lived branches, rebase onto main before the PR, and resolve conflicts in the editor, then re-run the tests."</p></div>
+  </div>
+</section>
+
+<!-- 4 REMOTES -->
+<section class="spread" id="remote" data-name="Remotes &amp; GitHub">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Your laptop's local repo syncs with the origin repo on GitHub using push, fetch and pull; a teammate's laptop does the same">
+      <use href="#box" x="80" y="150"/><text x="80" y="196" text-anchor="middle" class="lbl">You</text>
+      <rect x="170" y="110" width="140" height="80" rx="8" class="k fi"/><text x="240" y="146" text-anchor="middle" class="lbl on">GitHub</text><text x="240" y="166" text-anchor="middle" class="sm on" style="fill:var(--leaf)">origin/main</text>
+      <use href="#box" x="400" y="150"/><text x="400" y="196" text-anchor="middle" class="lbl">Teammate</text>
+      <path d="M114 135 H170" class="k nf flow"/><text x="142" y="126" text-anchor="middle" class="sm">push</text>
+      <path d="M170 165 H114" class="k nf flow lg"/><text x="142" y="184" text-anchor="middle" class="sm">pull</text>
+      <path d="M366 135 H310" class="k nf flow"/><path d="M310 165 H366" class="k nf flow lg"/>
+      <rect x="30" y="236" width="420" height="106" rx="6" class="k fpa"/>
+      <text x="46" y="262" class="lbl">origin is just a nickname for the URL</text>
+      <text x="46" y="286" class="sm">fetch = download, don't change my files</text>
+      <text x="46" y="306" class="sm">pull = fetch + merge into my branch</text>
+      <text x="46" y="326" class="sm">push rejected? someone pushed first: pull, then push</text>
+    </svg>
+    <div class="caption">PLATE 4 — The remote is a meeting point. Everyone syncs through it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Remotes &amp; GitHub</div>
+    <h2>Put your work somewhere shared</h2>
+    <div class="cfg"><span class="t">Connect a local repo to GitHub</span>
+<pre><span class="c"># 1. create an empty repo on github.com (or: gh repo create)</span>
+<span class="p">$</span> git remote add origin https://github.com/you/project.git
+<span class="p">$</span> git branch -M main
+<span class="p">$</span> git push -u origin main        <span class="c"># -u remembers the upstream</span>
+<span class="p">$</span> git remote -v</pre></div>
+    <div class="cfg"><span class="t">Get someone else's repo, and stay in sync</span>
+<pre><span class="p">$</span> git clone https://github.com/org/project.git
+<span class="p">$</span> git fetch ; git pull --rebase
+<span class="p">$</span> git push</pre></div>
+    <h3>Logging in</h3>
+    <p>GitHub no longer accepts account passwords for git. Use HTTPS with the GitHub CLI or a credential manager, or SSH keys.</p>
+<pre><span class="p">$</span> gh auth login
+<span class="c"># or SSH:</span>
+<span class="p">$</span> ssh-keygen -t ed25519 -C "you@example.com"
+<span class="p">$</span> cat ~/.ssh/id_ed25519.pub         <span class="c"># paste into GitHub → Settings → SSH keys</span>
+<span class="p">$</span> ssh -T git@github.com</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Pull with rebase before pushing, and never commit secrets or tokens."</p></div>
+  </div>
+</section>
+
+<!-- 5 PRs -->
+<section class="spread" id="pr" data-name="Pull Requests">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Pull request flow: push a branch, open a PR, checks run, reviewers comment, you update, then merge">
+      <g>
+        <rect x="14" y="40" width="100" height="50" rx="6" class="k fc"/><text x="64" y="70" text-anchor="middle" class="lbl on">1 push</text>
+        <rect x="130" y="40" width="100" height="50" rx="6" class="k fg"/><text x="180" y="70" text-anchor="middle" class="lbl on">2 open PR</text>
+        <rect x="246" y="40" width="100" height="50" rx="6" class="k fm"/><text x="296" y="70" text-anchor="middle" class="lbl">3 checks</text>
+        <rect x="362" y="40" width="104" height="50" rx="6" class="k fv"/><text x="414" y="70" text-anchor="middle" class="lbl on">4 review</text>
+      </g>
+      <path d="M114 65 H130 M230 65 H246 M346 65 H362" class="k nf flow"/>
+      <path d="M414 90 V130 H64 V160" class="k nf dash"/><text x="240" y="124" text-anchor="middle" class="sm">changes requested → push more commits to the same branch</text>
+      <rect x="14" y="160" width="100" height="50" rx="6" class="k fc"/><text x="64" y="190" text-anchor="middle" class="lbl on">5 update</text>
+      <rect x="290" y="160" width="170" height="50" rx="6" class="k fi"/><text x="375" y="190" text-anchor="middle" class="lbl on">6 approve + merge</text>
+      <path d="M114 185 H290" class="k nf flow"/>
+      <rect x="30" y="240" width="420" height="102" rx="6" class="k fpa"/>
+      <text x="46" y="266" class="lbl">A good PR is small and explained</text>
+      <text x="46" y="290" class="sm">title says what · description says why · link the issue</text>
+      <text x="46" y="310" class="sm">"Closes #42" auto-closes the issue when merged</text>
+      <text x="46" y="330" class="sm">under ~400 changed lines gets reviewed properly</text>
+    </svg>
+    <div class="caption">PLATE 5 — A pull request is a conversation about a change before it lands.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Pull requests</div>
+    <h2>Propose, review, merge</h2>
+<pre><span class="p">$</span> git switch -c fix/cart-total
+<span class="p">$</span> git commit -am "Fix rounding in cart total"
+<span class="p">$</span> git push -u origin fix/cart-total
+<span class="p">$</span> gh pr create --fill --body "Closes #42"
+<span class="p">$</span> gh pr status ; gh pr checks
+<span class="p">$</span> gh pr checkout 57          <span class="c"># try someone's PR locally</span>
+<span class="p">$</span> gh pr merge --squash --delete-branch</pre>
+    <div class="tbl"><table>
+      <tr><th>Merge button</th><th>Result</th></tr>
+      <tr><td>Merge commit</td><td>keeps every commit plus a merge commit</td></tr>
+      <tr><td>Squash and merge</td><td>one tidy commit on main (popular)</td></tr>
+      <tr><td>Rebase and merge</td><td>straight line, commits replayed</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>fork</dt><dd>your own copy of someone else's repo, for contributing to projects you can't push to</dd>
+      <dt>draft PR</dt><dd>"work in progress, not ready for review"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Small PR, clear description, green checks, and one approval before I squash-merge."</p></div>
+  </div>
+</section>
+
+<!-- 6 UNDO -->
+<section class="spread" id="undo" data-name="Undoing Things">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Decision chart for undoing: unstaged change use restore; staged use restore --staged; last commit unpushed use amend or reset; pushed commit use revert">
+      <rect x="150" y="20" width="180" height="44" rx="6" class="k fi"/><text x="240" y="47" text-anchor="middle" class="lbl on">I made a mistake…</text>
+      <path d="M240 64 V84 M70 84 H410 M70 84 V104 M190 84 V104 M310 84 V104 M410 84 V104" class="k nf"/>
+      <g>
+        <rect x="20" y="104" width="100" height="70" rx="6" class="k fm"/><text x="70" y="130" text-anchor="middle" class="lbl">not staged</text><text x="70" y="152" text-anchor="middle" class="sm">restore</text>
+        <rect x="140" y="104" width="100" height="70" rx="6" class="k fg"/><text x="190" y="130" text-anchor="middle" class="lbl on">staged</text><text x="190" y="152" text-anchor="middle" class="sm on" style="fill:var(--leaf)">restore --staged</text>
+        <rect x="260" y="104" width="100" height="70" rx="6" class="k fc"/><text x="310" y="130" text-anchor="middle" class="lbl on">committed</text><text x="310" y="152" text-anchor="middle" class="sm on" style="fill:var(--leaf)">amend / reset</text>
+        <rect x="380" y="104" width="90" height="70" rx="6" class="k fr"/><text x="425" y="130" text-anchor="middle" class="lbl on">pushed</text><text x="425" y="152" text-anchor="middle" class="sm on" style="fill:var(--leaf)">revert</text>
+      </g>
+      <rect x="30" y="206" width="420" height="136" rx="6" class="k s3"/>
+      <text x="46" y="232" class="lbl">The safety net: reflog</text>
+      <text x="46" y="256" class="sm">git remembers where HEAD has been for ~90 days</text>
+      <text x="46" y="276" class="sm">"lost" commits after a bad reset are almost always recoverable</text>
+      <text x="46" y="306" class="sm">pushed to shared history? add a new commit that undoes it</text>
+      <text x="46" y="326" class="sm">(revert) instead of rewriting what others already pulled</text>
+    </svg>
+    <div class="caption">PLATE 6 — Pick the undo by asking: how far did the mistake travel?</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Undoing things</div>
+    <h2>Almost nothing in git is truly lost</h2>
+<pre><span class="p">$</span> git restore file.js                 <span class="c"># discard unstaged edits (permanent!)</span>
+<span class="p">$</span> git restore --staged file.js        <span class="c"># unstage, keep the edits</span>
+<span class="p">$</span> git commit --amend -m "Better msg"  <span class="c"># fix last commit, unpushed only</span>
+<span class="p">$</span> git reset --soft HEAD~1            <span class="c"># undo commit, keep changes staged</span>
+<span class="p">$</span> git reset --hard HEAD~1            <span class="c"># undo commit AND delete the changes</span>
+<span class="p">$</span> git revert a1b2c3d               <span class="c"># new commit that reverses it (safe)</span>
+<span class="p">$</span> git stash ; git stash pop         <span class="c"># shelve work, bring it back</span>
+<span class="p">$</span> git reflog                        <span class="c"># find a "lost" commit</span>
+<span class="p">$</span> git switch -c rescue a1b2c3d      <span class="c"># give it a branch again</span></pre>
+    <dl class="terms">
+      <dt>--hard</dt><dd>the dangerous one. It throws away uncommitted work.</dd>
+      <dt>force push</dt><dd>rewrites the remote; use <code>--force-with-lease</code>, and never on shared branches</dd>
+      <dt>leaked secret</dt><dd>revoke and rotate it first. Deleting the commit doesn't un-leak it.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"On shared branches I revert. I only rewrite history on my own unpushed work."</p></div>
+  </div>
+</section>
+
+<!-- 7 WORKFLOWS -->
+<section class="spread" id="flow" data-name="Team Workflows">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two workflows compared: trunk-based with short branches into main, and release branches with long-lived develop and release lines">
+      <text x="20" y="30" class="lbl">Trunk-based (most teams)</text>
+      <path d="M20 60 H460" class="k nf lc" style="stroke-width:4"/>
+      <g><circle cx="60" cy="60" r="8" class="k fc"/><circle cx="180" cy="60" r="8" class="k fc"/><circle cx="300" cy="60" r="8" class="k fc"/><circle cx="420" cy="60" r="8" class="k fc"/></g>
+      <path d="M60 60 C80 100 100 100 120 100 H140 C160 100 170 80 180 60 M180 60 C200 100 220 100 240 100 H260 C280 100 290 80 300 60 M300 60 C320 100 340 100 360 100 H380 C400 100 410 80 420 60" class="k nf lg" style="stroke-width:3"/>
+      <text x="240" y="132" text-anchor="middle" class="sm">short branches, merge daily, deploy from main</text>
+      <text x="20" y="190" class="lbl">Release branches (versioned software)</text>
+      <path d="M20 216 H460" class="k nf lc" style="stroke-width:4"/><text x="460" y="208" text-anchor="end" class="sm">main = released</text>
+      <path d="M20 256 H460" class="k nf lm" style="stroke-width:4"/><text x="460" y="248" text-anchor="end" class="sm">develop</text>
+      <path d="M150 256 C170 296 180 296 200 296 H300 C330 296 340 236 370 216" class="k nf lv" style="stroke-width:3"/><text x="260" y="316" text-anchor="middle" class="sm">release/2.1 → tag v2.1.0</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">more ceremony; fits slow, supported releases</text>
+    </svg>
+    <div class="caption">PLATE 7 — Pick the lightest workflow that fits how you ship.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Team workflows</div>
+    <h2>Agree on a few rules, then keep them</h2>
+    <ol>
+      <li><b>main is always deployable.</b> Protect it: require PRs, reviews and passing checks.</li>
+      <li><b>Branch names say what and why:</b> <code>feature/…</code>, <code>fix/…</code>, <code>chore/…</code>.</li>
+      <li><b>Commit messages</b> follow a convention, like <code>feat: add search</code> or <code>fix: handle empty cart</code>.</li>
+      <li><b>Tag releases</b> so you can find or roll back to them.</li>
+    </ol>
+<pre><span class="p">$</span> git tag -a v1.2.0 -m "Release 1.2.0"
+<span class="p">$</span> git push origin v1.2.0
+<span class="p">$</span> git log v1.1.0..v1.2.0 --oneline     <span class="c"># what shipped</span>
+<span class="p">$</span> git cherry-pick a1b2c3d            <span class="c"># copy one commit onto this branch</span>
+<span class="p">$</span> git bisect start ; git bisect bad ; git bisect good v1.1.0   <span class="c"># find the commit that broke it</span></pre>
+    <dl class="terms">
+      <dt>semver</dt><dd>MAJOR.MINOR.PATCH: breaking · feature · fix</dd>
+      <dt>CODEOWNERS</dt><dd>auto-requests review from the right people</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Protected main, conventional commits, tagged releases, and bisect when something regresses."</p></div>
+  </div>
+</section>
+
+<!-- 8 GITHUB FEATURES -->
+<section class="spread" id="ghfeat" data-name="GitHub Features">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="GitHub features around a repository: issues, projects, actions, pages, security scanning, releases">
+      <rect x="170" y="150" width="140" height="70" rx="10" class="k fi"/><text x="240" y="182" text-anchor="middle" class="lbl on">Repository</text><text x="240" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">code + history</text>
+      <g>
+        <rect x="170" y="30" width="140" height="50" rx="6" class="k fc"/><text x="240" y="60" text-anchor="middle" class="lbl on">Issues</text>
+        <rect x="350" y="80" width="110" height="50" rx="6" class="k fg"/><text x="405" y="110" text-anchor="middle" class="lbl on">Actions</text>
+        <rect x="350" y="240" width="110" height="50" rx="6" class="k fm"/><text x="405" y="270" text-anchor="middle" class="lbl">Pages</text>
+        <rect x="170" y="290" width="140" height="50" rx="6" class="k fr"/><text x="240" y="320" text-anchor="middle" class="lbl on">Security</text>
+        <rect x="20" y="240" width="110" height="50" rx="6" class="k fv"/><text x="75" y="270" text-anchor="middle" class="lbl on">Releases</text>
+        <rect x="20" y="80" width="110" height="50" rx="6" class="k s2"/><text x="75" y="110" text-anchor="middle" class="lbl">Projects</text>
+      </g>
+      <path d="M240 80 V150 M350 110 L310 165 M350 265 L310 205 M240 290 V220 M130 265 L170 205 M130 105 L170 165" class="k nf"/>
+    </svg>
+    <div class="caption">PLATE 8 — GitHub wraps your repo with planning, automation, and safety tools.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · GitHub's extras</div>
+    <h2>More than a place to store code</h2>
+    <dl class="terms">
+      <dt>Issues</dt><dd>bugs and tasks; label, assign, link to PRs</dd>
+      <dt>Projects</dt><dd>kanban boards over issues and PRs</dd>
+      <dt>Actions</dt><dd>automation that runs on push or PR: tests, builds, deploys</dd>
+      <dt>Pages</dt><dd>free static site hosting from a repo</dd>
+      <dt>Releases</dt><dd>tagged versions with notes and downloads</dd>
+      <dt>Dependabot</dt><dd>opens PRs to update vulnerable dependencies</dd>
+      <dt>Secret scanning</dt><dd>warns when a token is committed</dd>
+    </dl>
+    <div class="cfg"><span class="t">.github/workflows/ci.yml</span>
+<pre>name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test</pre></div>
+<pre><span class="p">$</span> gh issue create --title "Search is slow" --label bug
+<span class="p">$</span> gh issue list ; gh run list ; gh release create v1.2.0 --generate-notes
+<span class="p">$</span> gh repo view --web</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Every change links to an issue, CI must pass, and Dependabot keeps the dependencies fresh."</p></div>
+  </div>
+</section>
+
+<!-- 9 TROUBLESHOOTING -->
+<section class="spread" id="fix" data-name="Fix-It Guide">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A troubleshooting table of common git error messages and the command that fixes each">
+      <g>
+        <rect x="20" y="24" width="440" height="56" rx="6" class="k fr"/><text x="34" y="48" class="lbl on">rejected: non-fast-forward</text><text x="34" y="68" class="sm on" style="fill:var(--leaf)">remote has commits you don't → git pull --rebase</text>
+        <rect x="20" y="90" width="440" height="56" rx="6" class="k fm"/><text x="34" y="114" class="lbl">CONFLICT (content)</text><text x="34" y="134" class="sm">edit markers → git add → --continue</text>
+        <rect x="20" y="156" width="440" height="56" rx="6" class="k fg"/><text x="34" y="180" class="lbl on">detached HEAD</text><text x="34" y="200" class="sm on" style="fill:var(--leaf)">not on a branch → git switch -c my-work</text>
+        <rect x="20" y="222" width="440" height="56" rx="6" class="k fc"/><text x="34" y="246" class="lbl on">Permission denied (publickey)</text><text x="34" y="266" class="sm on" style="fill:var(--leaf)">SSH key missing → add key to GitHub, ssh -T git@github.com</text>
+        <rect x="20" y="288" width="440" height="56" rx="6" class="k fv"/><text x="34" y="312" class="lbl on">file too large / secret committed</text><text x="34" y="332" class="sm on" style="fill:var(--leaf)">rotate the secret · git filter-repo · use .gitignore / LFS</text>
+      </g>
+    </svg>
+    <div class="caption">PLATE 9 — Read the error. Git usually tells you the fix.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · The fix-it guide</div>
+    <h2>When git yells at you</h2>
+<pre><span class="c"># "I committed to main by mistake"</span>
+<span class="p">$</span> git branch fix/oops ; git reset --hard origin/main ; git switch fix/oops
+
+<span class="c"># "I need to undo a bad merge that's not pushed"</span>
+<span class="p">$</span> git reset --hard ORIG_HEAD
+
+<span class="c"># "I want to see what's different from main"</span>
+<span class="p">$</span> git diff main...HEAD ; git log main..HEAD --oneline
+
+<span class="c"># "Stop tracking a file but keep it on disk"</span>
+<span class="p">$</span> git rm --cached .env ; echo ".env" &gt;&gt; .gitignore
+
+<span class="c"># "Clean untracked files" (preview first!)</span>
+<span class="p">$</span> git clean -nd ; git clean -fd</pre>
+    <ol>
+      <li><b>Stop</b> and run <code>git status</code>. Don't guess.</li>
+      <li><b>Read</b> the error; it often names the command.</li>
+      <li><b>Branch</b> before doing anything risky: <code>git branch backup</code> is free insurance.</li>
+      <li><b>Reflog</b> if you think you lost work.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"I made a backup branch, then reset. If it goes wrong, the reflog has my old HEAD."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,560 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The App-Building Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The app lifecycle as a loop: plan, design, build, test, ship, observe, and back to plan">
+      <circle cx="240" cy="180" r="118" class="k nf dash"/>
+      <g>
+        <rect x="190" y="26" width="100" height="40" rx="6" class="k fi"/><text x="240" y="51" text-anchor="middle" class="lbl on">1 Plan</text>
+        <rect x="318" y="96" width="100" height="40" rx="6" class="k fc"/><text x="368" y="121" text-anchor="middle" class="lbl on">2 Design</text>
+        <rect x="318" y="224" width="100" height="40" rx="6" class="k fg"/><text x="368" y="249" text-anchor="middle" class="lbl on">3 Build</text>
+        <rect x="190" y="294" width="100" height="40" rx="6" class="k fm"/><text x="240" y="319" text-anchor="middle" class="lbl">4 Test</text>
+        <rect x="62" y="224" width="100" height="40" rx="6" class="k fv"/><text x="112" y="249" text-anchor="middle" class="lbl on">5 Ship</text>
+        <rect x="62" y="96" width="100" height="40" rx="6" class="k fr"/><text x="112" y="121" text-anchor="middle" class="lbl on">6 Observe</text>
+      </g>
+      <use href="#box" x="240" y="172"/><text x="240" y="218" text-anchor="middle" class="sm">your app, version n+1</text>
+    </svg>
+    <div class="caption">PLATE 0 — An app is never finished. It goes around this loop again and again.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How Apps Get Built, from Idea to Production</h1>
+    <p class="lede">Nine spreads. Each has a picture, the idea, and the commands or code you'd use. It's language-neutral, with small examples in JavaScript, SQL, and shell.</p>
+    <div class="say"><b>Say it like a pro</b><p>"We scoped the smallest useful version, modeled the data, built the API and UI, tested it, shipped through CI, and watch it in production."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 PLAN -->
+<section class="spread" id="plan" data-name="Plan">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A user story card and a priority grid separating must-have from later features, producing a small MVP">
+      <rect x="30" y="30" width="230" height="110" rx="6" class="k fp"/>
+      <text x="44" y="56" class="lbl">User story</text>
+      <text x="44" y="80" class="sm">As a  shopper,</text>
+      <text x="44" y="98" class="sm">I want  to save items to a list,</text>
+      <text x="44" y="116" class="sm">so that  I can buy them later.</text>
+      <rect x="280" y="30" width="170" height="110" rx="6" class="k s3"/>
+      <text x="294" y="56" class="lbl">Done when…</text>
+      <text x="294" y="80" class="sm">□ add / remove item</text>
+      <text x="294" y="98" class="sm">□ list survives reload</text>
+      <text x="294" y="116" class="sm">□ works on phone</text>
+      <rect x="30" y="170" width="200" height="86" rx="6" class="k fg"/><text x="130" y="206" text-anchor="middle" class="lbl on">Must have</text><text x="130" y="226" text-anchor="middle" class="sm on" style="fill:var(--leaf)">sign up · list · checkout</text>
+      <rect x="250" y="170" width="200" height="86" rx="6" class="k s2"/><text x="350" y="206" text-anchor="middle" class="lbl">Later</text><text x="350" y="226" text-anchor="middle" class="sm">wishlists · sharing · badges</text>
+      <path d="M130 256 V290 H240" class="k nf flow"/>
+      <rect x="140" y="290" width="200" height="50" rx="6" class="k fc"/><text x="240" y="320" text-anchor="middle" class="lbl on">MVP · ship in weeks</text>
+    </svg>
+    <div class="caption">PLATE 1 — Decide what it must do first, and say what it won't do yet.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Plan</div>
+    <h2>Start with the problem, not the framework</h2>
+    <p>Most failed apps solved a problem nobody had. Write down who the user is, what they're trying to do, and how you'll know it works, before choosing any tools.</p>
+    <ol>
+      <li>Name the user and their one painful task.</li>
+      <li>Write user stories with acceptance criteria.</li>
+      <li>Split into <b>must have</b> and <b>later</b>. Ship the smallest useful version (MVP).</li>
+      <li>Sketch screens on paper or in Figma. It's cheaper to erase a line than a feature.</li>
+    </ol>
+    <dl class="terms">
+      <dt>functional</dt><dd>what it does: "user can reset a password"</dd>
+      <dt>non-functional</dt><dd>how well: fast, secure, accessible, available</dd>
+      <dt>scope creep</dt><dd>features sneaking in unplanned. Say no, or trade something out.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"What's the smallest thing a real user would pay for or use daily?"</p></div>
+  </div>
+</section>
+
+<!-- 2 ARCHITECTURE -->
+<section class="spread" id="arch" data-name="Architecture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three-tier architecture: browser client, API server with business logic, and database, plus a cache and background worker">
+      <use href="#box" x="70" y="120"/><text x="70" y="168" text-anchor="middle" class="lbl">Client</text><text x="70" y="186" text-anchor="middle" class="sm">web · mobile</text>
+      <rect x="170" y="90" width="140" height="60" rx="8" class="k fc"/><text x="240" y="116" text-anchor="middle" class="lbl on">API server</text><text x="240" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">rules · auth</text>
+      <ellipse cx="410" cy="100" rx="40" ry="12" class="k fv"/><rect x="370" y="100" width="80" height="40" class="k fv"/><ellipse cx="410" cy="140" rx="40" ry="12" class="k fv"/><ellipse cx="410" cy="100" rx="40" ry="12" class="k fv"/><text x="410" y="126" text-anchor="middle" class="lbl on">Database</text>
+      <path d="M104 120 H170 M310 120 H370" class="k nf flow"/>
+      <rect x="170" y="200" width="140" height="44" rx="6" class="k fm"/><text x="240" y="227" text-anchor="middle" class="lbl">Cache · Redis</text>
+      <rect x="330" y="200" width="120" height="44" rx="6" class="k fg"/><text x="390" y="227" text-anchor="middle" class="lbl on">Worker</text>
+      <path d="M240 150 V200 M280 150 L370 200" class="k nf"/>
+      <rect x="30" y="274" width="420" height="68" rx="6" class="k fpa"/>
+      <text x="46" y="300" class="lbl">Start as one deployable ("monolith")</text>
+      <text x="46" y="322" class="sm">split into services only when team or scale truly forces it</text>
+    </svg>
+    <div class="caption">PLATE 2 — Client asks, server decides, database remembers.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Architecture</div>
+    <h2>Who does what, and where the data lives</h2>
+    <p>Keep responsibilities apart: the client shows things, the server enforces rules, the database stores truth. Never trust the client for security checks.</p>
+    <div class="tbl"><table>
+      <tr><th>Piece</th><th>Job</th><th>Common picks</th></tr>
+      <tr><td>Client</td><td>UI, input</td><td>React, Vue, Swift, Kotlin</td></tr>
+      <tr><td>Server</td><td>logic, auth, API</td><td>Node, Python, Go, Java</td></tr>
+      <tr><td>Database</td><td>durable data</td><td>PostgreSQL, MySQL, SQLite</td></tr>
+      <tr><td>Cache</td><td>fast repeats</td><td>Redis</td></tr>
+      <tr><td>Queue/worker</td><td>slow jobs: emails, reports</td><td>BullMQ, Celery</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>stateless</dt><dd>servers keep nothing between requests, so you can run many copies</dd>
+      <dt>monolith</dt><dd>one codebase and deploy. Simple, and right for most starts.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Boring tech, a single deployable, and a clean boundary between the UI and the API."</p></div>
+  </div>
+</section>
+
+<!-- 3 DATA -->
+<section class="spread" id="data" data-name="Data">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Entity diagram: users have many orders, orders have many order items, each item points to one product">
+      <rect x="20" y="40" width="120" height="100" rx="6" class="k fc"/><text x="80" y="64" text-anchor="middle" class="lbl on">users</text><text x="30" y="88" class="sm on" style="fill:var(--leaf)">id (PK)</text><text x="30" y="106" class="sm on" style="fill:var(--leaf)">email</text><text x="30" y="124" class="sm on" style="fill:var(--leaf)">pw_hash</text>
+      <rect x="180" y="40" width="120" height="100" rx="6" class="k fg"/><text x="240" y="64" text-anchor="middle" class="lbl on">orders</text><text x="190" y="88" class="sm on" style="fill:var(--leaf)">id (PK)</text><text x="190" y="106" class="sm on" style="fill:var(--leaf)">user_id (FK)</text><text x="190" y="124" class="sm on" style="fill:var(--leaf)">created_at</text>
+      <rect x="340" y="40" width="120" height="100" rx="6" class="k fm"/><text x="400" y="64" text-anchor="middle" class="lbl">products</text><text x="350" y="88" class="sm">id (PK)</text><text x="350" y="106" class="sm">name</text><text x="350" y="124" class="sm">price_cents</text>
+      <path d="M140 90 H180" class="k nf"/><text x="160" y="82" text-anchor="middle" class="sm">1:N</text>
+      <rect x="180" y="190" width="120" height="86" rx="6" class="k fv"/><text x="240" y="214" text-anchor="middle" class="lbl on">order_items</text><text x="190" y="238" class="sm on" style="fill:var(--leaf)">order_id (FK)</text><text x="190" y="256" class="sm on" style="fill:var(--leaf)">product_id (FK)</text>
+      <path d="M240 140 V190 M300 233 H400 V140" class="k nf"/>
+      <rect x="30" y="300" width="420" height="50" rx="6" class="k fpa"/><text x="46" y="330" class="sm">PK identifies a row · FK points at another table · index = fast lookup</text>
+    </svg>
+    <div class="caption">PLATE 3 — Tables are nouns. Foreign keys are the relationships between them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Data</div>
+    <h2>Model the nouns, then keep them consistent</h2>
+    <p>List the things your app knows about, and how they relate. A relational database enforces those rules for you.</p>
+<pre>CREATE TABLE users (
+  id         SERIAL PRIMARY KEY,
+  email      TEXT UNIQUE NOT NULL,
+  pw_hash    TEXT NOT NULL
+);
+CREATE TABLE orders (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE INDEX ON orders (user_id);
+
+SELECT u.email, count(o.id) AS orders
+FROM users u LEFT JOIN orders o ON o.user_id = u.id
+GROUP BY u.email ORDER BY orders DESC;</pre>
+    <dl class="terms">
+      <dt>migration</dt><dd>a versioned script that changes the schema, so every environment matches</dd>
+      <dt>money</dt><dd>store integer cents, never floats</dd>
+      <dt>transaction</dt><dd>all-or-nothing group of writes</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Constraints in the database, migrations in git, and an index on every foreign key I query by."</p></div>
+  </div>
+</section>
+
+<!-- 4 API -->
+<section class="spread" id="api" data-name="API">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A client sends a request with method, path, headers and body; the server returns a status code, headers and JSON body">
+      <rect x="30" y="30" width="200" height="150" rx="6" class="k fc"/>
+      <text x="44" y="54" class="lbl on">Request</text>
+      <text x="44" y="82" class="sm on" style="fill:var(--leaf)">POST /api/orders</text>
+      <text x="44" y="102" class="sm on" style="fill:var(--leaf)">Authorization: Bearer …</text>
+      <text x="44" y="122" class="sm on" style="fill:var(--leaf)">Content-Type: application/json</text>
+      <text x="44" y="152" class="sm on" style="fill:var(--leaf)">{"productId": 7, "qty": 2}</text>
+      <rect x="250" y="30" width="200" height="150" rx="6" class="k fg"/>
+      <text x="264" y="54" class="lbl on">Response</text>
+      <text x="264" y="82" class="sm on" style="fill:var(--leaf)">201 Created</text>
+      <text x="264" y="102" class="sm on" style="fill:var(--leaf)">Content-Type: application/json</text>
+      <text x="264" y="152" class="sm on" style="fill:var(--leaf)">{"id": 91, "total": 2400}</text>
+      <path d="M230 80 H250" class="k nf flow"/>
+      <g>
+        <rect x="30" y="210" width="90" height="40" rx="4" class="k fg"/><text x="75" y="235" text-anchor="middle" class="lbl on">2xx ok</text>
+        <rect x="130" y="210" width="90" height="40" rx="4" class="k fm"/><text x="175" y="235" text-anchor="middle" class="lbl">3xx moved</text>
+        <rect x="230" y="210" width="110" height="40" rx="4" class="k fr"/><text x="285" y="235" text-anchor="middle" class="lbl on">4xx your bad</text>
+        <rect x="350" y="210" width="100" height="40" rx="4" class="k fv"/><text x="400" y="235" text-anchor="middle" class="lbl on">5xx our bad</text>
+      </g>
+      <text x="240" y="300" text-anchor="middle" class="sm">verbs: GET read · POST create · PUT/PATCH change · DELETE remove</text>
+    </svg>
+    <div class="caption">PLATE 4 — An API is a contract: send this, get that.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · The API</div>
+    <h2>Endpoints: the doors into your app</h2>
+<pre>// Node + Express
+const app = require('express')();
+app.use(require('express').json());
+
+app.post('/api/orders', requireAuth, async (req, res) =&gt; {
+  const { productId, qty } = req.body;
+  if (!Number.isInteger(qty) || qty &lt; 1)
+    return res.status(400).json({ error: 'qty must be &gt;= 1' });
+  const order = await db.createOrder(req.user.id, productId, qty);
+  res.status(201).json(order);
+});
+app.listen(3000);</pre>
+<pre><span class="p">$</span> curl -s -X POST localhost:3000/api/orders \
+    -H 'Authorization: Bearer $TOKEN' -H 'Content-Type: application/json' \
+    -d '{"productId":7,"qty":2}'</pre>
+    <dl class="terms">
+      <dt>validate</dt><dd>every input, on the server, always</dd>
+      <dt>idempotent</dt><dd>repeating it is safe (GET, PUT, DELETE)</dd>
+      <dt>version</dt><dd><code>/v1/…</code>, so you can change without breaking clients</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Nouns in the path, verbs in the method, honest status codes, validated input."</p></div>
+  </div>
+</section>
+
+<!-- 5 FRONTEND -->
+<section class="spread" id="ui" data-name="Frontend">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="UI as a tree of components: App contains Header and TodoList, which contains TodoItems; state flows down as props and events flow up">
+      <rect x="170" y="24" width="140" height="40" rx="6" class="k fi"/><text x="240" y="49" text-anchor="middle" class="lbl on">&lt;App&gt; state</text>
+      <path d="M240 64 V84 M110 84 H370 M110 84 V104 M370 84 V104" class="k nf"/>
+      <rect x="50" y="104" width="120" height="40" rx="6" class="k fc"/><text x="110" y="129" text-anchor="middle" class="lbl on">&lt;Header&gt;</text>
+      <rect x="310" y="104" width="120" height="40" rx="6" class="k fg"/><text x="370" y="129" text-anchor="middle" class="lbl on">&lt;TodoList&gt;</text>
+      <path d="M370 144 V170 M300 170 H440 M300 170 V190 M440 170 V190" class="k nf"/>
+      <rect x="250" y="190" width="100" height="40" rx="6" class="k fm"/><text x="300" y="215" text-anchor="middle" class="lbl">&lt;Item&gt;</text>
+      <rect x="390" y="190" width="80" height="40" rx="6" class="k fm"/><text x="430" y="215" text-anchor="middle" class="lbl">&lt;Item&gt;</text>
+      <path d="M200 70 V250" class="k nf flow lg"/><text x="190" y="160" text-anchor="end" class="sm">props ↓</text>
+      <path d="M220 250 V70" class="k nf flow lr"/><text x="226" y="262" class="sm">events ↑</text>
+      <rect x="30" y="290" width="420" height="54" rx="6" class="k fpa"/><text x="46" y="314" class="lbl">Every screen has four states</text><text x="46" y="334" class="sm">loading · empty · error · success. Design all four.</text>
+    </svg>
+    <div class="caption">PLATE 5 — A screen is a tree of small parts. Data flows down, events flow up.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · The frontend</div>
+    <h2>Components, state, and talking to the API</h2>
+<pre>// React
+function TodoList() {
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading');
+
+  useEffect(() =&gt; {
+    fetch('/api/todos')
+      .then(r =&gt; r.ok ? r.json() : Promise.reject(r.status))
+      .then(d =&gt; { setItems(d); setStatus('ok'); })
+      .catch(() =&gt; setStatus('error'));
+  }, []);
+
+  if (status === 'loading') return &lt;p&gt;Loading…&lt;/p&gt;;
+  if (status === 'error')   return &lt;p&gt;Couldn't load. Retry?&lt;/p&gt;;
+  if (!items.length)        return &lt;p&gt;Nothing yet.&lt;/p&gt;;
+  return &lt;ul&gt;{items.map(i =&gt; &lt;li key={i.id}&gt;{i.text}&lt;/li&gt;)}&lt;/ul&gt;;
+}</pre>
+    <dl class="terms">
+      <dt>responsive</dt><dd>design for a phone first, then widen</dd>
+      <dt>a11y</dt><dd>labels, keyboard focus, contrast: usable by everyone</dd>
+      <dt>never trust</dt><dd>hiding a button isn't security; the server must check</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"State lives in one place, the UI is a function of it, and every fetch handles loading and failure."</p></div>
+  </div>
+</section>
+
+<!-- 6 AUTH & SECURITY -->
+<section class="spread" id="auth" data-name="Auth &amp; Security">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Login flow: password is checked against a salted hash, server issues a session token, and each later request carries the token which the server verifies">
+      <use href="#box" x="60" y="100"/><text x="60" y="148" text-anchor="middle" class="lbl">User</text>
+      <rect x="170" y="74" width="140" height="56" rx="8" class="k fc"/><text x="240" y="98" text-anchor="middle" class="lbl on">Server</text><text x="240" y="116" text-anchor="middle" class="sm on" style="fill:var(--leaf)">verify hash</text>
+      <rect x="370" y="80" width="90" height="44" rx="6" class="k fm"/><text x="415" y="107" text-anchor="middle" class="lbl">token</text>
+      <path d="M94 100 H170" class="k nf flow"/><text x="132" y="92" text-anchor="middle" class="sm">1 login</text>
+      <path d="M310 102 H370" class="k nf flow lg"/><text x="340" y="94" text-anchor="middle" class="sm">2 issue</text>
+      <path d="M415 124 V170 H240 V134" class="k nf"/><text x="330" y="188" text-anchor="middle" class="sm">3 sent with every request</text>
+      <rect x="30" y="214" width="420" height="128" rx="6" class="k fpa"/>
+      <text x="46" y="240" class="lbl">The short list that stops most breaches</text>
+      <text x="46" y="264" class="sm">hash passwords (argon2/bcrypt) · HTTPS only · parameterized SQL</text>
+      <text x="46" y="284" class="sm">authorize every request server-side · escape output (XSS)</text>
+      <text x="46" y="304" class="sm">secrets in env vars, never in git · rate-limit logins</text>
+      <text x="46" y="324" class="sm">keep dependencies patched · least privilege everywhere</text>
+    </svg>
+    <div class="caption">PLATE 6 — Authentication asks "who are you?" Authorization asks "may you?"</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Auth &amp; security</div>
+    <h2>Prove who they are, then check what they may do</h2>
+<pre>const bcrypt = require('bcrypt');
+
+// signup: store only the hash
+const pw_hash = await bcrypt.hash(password, 12);
+
+// login: compare, then issue a session
+const ok = await bcrypt.compare(password, user.pw_hash);
+if (!ok) return res.status(401).json({ error: 'bad credentials' });
+
+// authorization: is this order theirs?
+if (order.user_id !== req.user.id) return res.sendStatus(403);
+
+// SQL: parameters, never string concatenation
+db.query('SELECT * FROM users WHERE email = $1', [email]);</pre>
+    <dl class="terms">
+      <dt>401 vs 403</dt><dd>401: not logged in · 403: logged in but not allowed</dd>
+      <dt>.env</dt><dd>config and secrets live here; add it to <code>.gitignore</code></dd>
+      <dt>OAuth</dt><dd>"Sign in with Google": let someone else handle passwords</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Hashed passwords, HTTPS, parameterized queries, and an authorization check on every endpoint."</p></div>
+  </div>
+</section>
+
+<!-- 7 TESTING -->
+<section class="spread" id="test" data-name="Testing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The testing pyramid: many fast unit tests at the base, fewer integration tests in the middle, a few end-to-end tests at the top">
+      <path d="M240 30 L370 120 H110 Z" class="k fr"/><text x="240" y="100" text-anchor="middle" class="lbl on">E2E</text>
+      <path d="M110 120 H370 L430 200 H50 Z" class="k fm"/><text x="240" y="168" text-anchor="middle" class="lbl">Integration</text>
+      <path d="M50 200 H430 L490 280 H-10 Z" class="k fg"/><text x="240" y="248" text-anchor="middle" class="lbl on">Unit</text>
+      <text x="240" y="150" text-anchor="middle" class="sm" style="fill:var(--ink)">few · slow · whole app</text>
+      <text x="240" y="224" text-anchor="middle" class="sm" style="fill:var(--leaf)">many · fast · one function</text>
+      <rect x="30" y="296" width="420" height="50" rx="6" class="k fpa"/><text x="46" y="318" class="lbl">A red test is information, not an insult</text><text x="46" y="336" class="sm">write one for every bug you fix so it never returns</text>
+    </svg>
+    <div class="caption">PLATE 7 — Lots of small fast tests, a few big slow ones.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Testing</div>
+    <h2>Make change safe</h2>
+    <p>Tests let you change code without fear. They also document what the code is meant to do.</p>
+<pre>// total.test.js  (Jest)
+const { orderTotal } = require('./total');
+
+test('adds line items in cents', () =&gt; {
+  expect(orderTotal([{ cents: 1200, qty: 2 }])).toBe(2400);
+});
+test('empty cart is zero', () =&gt; {
+  expect(orderTotal([])).toBe(0);
+});
+test('rejects negative quantity', () =&gt; {
+  expect(() =&gt; orderTotal([{ cents: 100, qty: -1 }])).toThrow();
+});</pre>
+<pre><span class="p">$</span> npm test                  <span class="c"># run everything</span>
+<span class="p">$</span> npm test -- --watch       <span class="c"># rerun on save</span>
+<span class="p">$</span> npm test -- --coverage    <span class="c"># what's untested?</span></pre>
+    <dl class="terms">
+      <dt>arrange-act-assert</dt><dd>set up, do the thing, check the result</dd>
+      <dt>mock</dt><dd>fake the slow or external parts (email, payment)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"The bug gets a failing test first, then the fix, so it stays fixed."</p></div>
+  </div>
+</section>
+
+<!-- 8 GIT & CI/CD -->
+<section class="spread" id="cicd" data-name="Git &amp; CI/CD">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Feature branch merged to main through a pull request, then an automated pipeline runs lint, test and build before deploying">
+      <path d="M30 80 H450" class="k nf lc" style="stroke-width:4"/><text x="30" y="64" class="lbl">main</text>
+      <path d="M120 80 C140 140 160 140 180 140 H300 C320 140 340 120 360 80" class="k nf lg" style="stroke-width:4"/>
+      <circle cx="200" cy="140" r="8" class="k fg"/><circle cx="260" cy="140" r="8" class="k fg"/><text x="230" y="170" text-anchor="middle" class="sm">feature/wishlist</text>
+      <circle cx="360" cy="80" r="9" class="k fm"/><text x="360" y="108" text-anchor="middle" class="sm">PR merged</text>
+      <g>
+        <rect x="20" y="220" width="80" height="44" rx="6" class="k fc"/><text x="60" y="247" text-anchor="middle" class="lbl on">lint</text>
+        <rect x="120" y="220" width="80" height="44" rx="6" class="k fg"/><text x="160" y="247" text-anchor="middle" class="lbl on">test</text>
+        <rect x="220" y="220" width="80" height="44" rx="6" class="k fm"/><text x="260" y="247" text-anchor="middle" class="lbl">build</text>
+        <rect x="320" y="220" width="130" height="44" rx="6" class="k fv"/><text x="385" y="247" text-anchor="middle" class="lbl on">deploy</text>
+      </g>
+      <path d="M100 242 H120 M200 242 H220 M300 242 H320" class="k nf flow"/>
+      <text x="240" y="300" text-anchor="middle" class="sm">red at any step → stop. Nothing broken reaches users.</text>
+      <text x="240" y="324" text-anchor="middle" class="sm">CI = integrate often · CD = deliver automatically</text>
+    </svg>
+    <div class="caption">PLATE 8 — Small changes, checked by a robot before anyone sees them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Git &amp; CI/CD</div>
+    <h2>Ship small, ship often, let the pipeline check</h2>
+<pre><span class="p">$</span> git switch -c feature/wishlist
+<span class="p">$</span> git add -A &amp;&amp; git commit -m "Add wishlist endpoint"
+<span class="p">$</span> git push -u origin feature/wishlist
+<span class="c"># open a pull request, get a review, merge to main</span></pre>
+    <div class="cfg"><span class="t">.github/workflows/ci.yml</span>
+<pre>name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build</pre></div>
+    <dl class="terms">
+      <dt>.gitignore</dt><dd>node_modules, .env, build output</dd>
+      <dt>review</dt><dd>a second pair of eyes catches what tests can't</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Trunk-based, short-lived branches, required checks on main, auto-deploy on green."</p></div>
+  </div>
+</section>
+
+<!-- 9 DEPLOY & OBSERVE -->
+<section class="spread" id="deploy" data-name="Deploy &amp; Observe">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An app packaged in a container image, run behind a load balancer on a server, with logs, metrics and alerts flowing to a dashboard">
+      <rect x="20" y="40" width="110" height="70" rx="6" class="k fm"/><text x="75" y="70" text-anchor="middle" class="lbl">Image</text><text x="75" y="90" text-anchor="middle" class="sm">app + deps</text>
+      <path d="M130 75 H170" class="k nf flow"/>
+      <rect x="170" y="40" width="130" height="70" rx="6" class="k fc"/><text x="235" y="70" text-anchor="middle" class="lbl on">Load balancer</text><text x="235" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">HTTPS</text>
+      <use href="#srvr" x="355" y="75"/><use href="#srvr" x="415" y="75"/>
+      <path d="M300 75 H329 M300 70 L329 70" class="k nf"/>
+      <path d="M385 110 V150 M385 150 H235 V170" class="k nf"/>
+      <rect x="150" y="170" width="170" height="60" rx="6" class="k fv"/><text x="235" y="196" text-anchor="middle" class="lbl on">Logs · Metrics · Traces</text><text x="235" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">what is it doing?</text>
+      <path d="M235 230 V256" class="k nf flow"/>
+      <rect x="150" y="256" width="170" height="44" rx="6" class="k fr"/><text x="235" y="283" text-anchor="middle" class="lbl on">Alert → on-call</text>
+      <text x="240" y="336" text-anchor="middle" class="sm">rollback plan ready before every deploy</text>
+    </svg>
+    <div class="caption">PLATE 9 — Shipping isn't the end. Watching it run is half the job.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Deploy &amp; observe</div>
+    <h2>Package it, run it, watch it</h2>
+    <div class="cfg"><span class="t">Dockerfile</span>
+<pre>FROM node:20-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+USER node
+CMD ["node", "server.js"]</pre></div>
+<pre><span class="p">$</span> docker build -t myapp:1.0 .
+<span class="p">$</span> docker run -d -p 3000:3000 --env-file .env --name myapp myapp:1.0
+<span class="p">$</span> docker logs -f myapp
+<span class="p">$</span> curl -f localhost:3000/health || echo "unhealthy"</pre>
+    <dl class="terms">
+      <dt>12-factor</dt><dd>config in env vars, logs to stdout, stateless processes</dd>
+      <dt>health check</dt><dd>a cheap endpoint the platform pings</dd>
+      <dt>rollback</dt><dd>redeploy the last good image in one command</dd>
+      <dt>SLO</dt><dd>a target like "99.9% of requests under 500 ms"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Immutable image, config from the environment, health checks, and a one-step rollback."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

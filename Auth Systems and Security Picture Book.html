@@ -1,0 +1,618 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Auth Systems and Security Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A building entrance: a guard checks your ID at the door (authentication), then a keycard decides which rooms you can open (authorization)">
+      <rect x="30" y="60" width="130" height="220" rx="6" class="k s2"/><text x="95" y="48" text-anchor="middle" class="sm">outside</text>
+      <circle cx="95" cy="130" r="26" class="k fg"/><text x="95" y="135" text-anchor="middle" class="lbl on">You</text>
+      <rect x="180" y="100" width="60" height="150" rx="4" class="k fr"/><text x="210" y="170" text-anchor="middle" class="lbl on">Door</text><text x="210" y="190" text-anchor="middle" class="sm on" style="fill:var(--leaf)">authN</text>
+      <path d="M160 160 H180" class="k nf flow"/>
+      <rect x="260" y="60" width="190" height="220" rx="6" class="k s1"/><text x="355" y="48" text-anchor="middle" class="sm">inside · authZ per room</text>
+      <rect x="276" y="76" width="70" height="56" rx="4" class="k fg"/><text x="311" y="108" text-anchor="middle" class="lbl on">Lobby ✔</text>
+      <rect x="360" y="76" width="74" height="56" rx="4" class="k fm"/><text x="397" y="108" text-anchor="middle" class="lbl">Files ✔</text>
+      <rect x="276" y="148" width="70" height="56" rx="4" class="k fr"/><text x="311" y="180" text-anchor="middle" class="lbl on">Vault ✘</text>
+      <rect x="360" y="148" width="74" height="56" rx="4" class="k fr"/><text x="397" y="180" text-anchor="middle" class="lbl on">Admin ✘</text>
+      <path d="M240 160 H276" class="k nf flow"/>
+      <text x="240" y="320" text-anchor="middle" class="lbl">Who are you? · What may you do?</text>
+      <text x="240" y="342" text-anchor="middle" class="sm">two different questions, answered at two different steps</text>
+    </svg>
+    <div class="caption">PLATE 0 — Authentication checks identity. Authorization checks permission.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Auth Systems and Application Security</h1>
+    <p class="lede">Nine spreads on how logins, sessions, tokens, OAuth and permissions work, and the attacks that target them, with Node.js examples you can adapt.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Argon2id hashes, httpOnly session cookies, MFA, deny-by-default RBAC checked on the server, CSRF and CSP protections, and logs for every auth event."</p></div>
+    <p>Defensive focus: how to build it right and test your own apps. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 PASSWORDS -->
+<section class="spread" id="pw" data-name="Passwords">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Storing passwords: plaintext is a disaster, a fast hash is weak, a slow salted hash like argon2 or bcrypt is the right choice, shown as three tiers">
+      <rect x="20" y="30" width="440" height="70" rx="6" class="k fr"/><text x="34" y="58" class="lbl on">✘ plaintext</text><text x="34" y="80" class="sm on" style="fill:var(--leaf)">password = "hunter2" → one breach exposes everyone</text>
+      <rect x="20" y="112" width="440" height="70" rx="6" class="k fm"/><text x="34" y="140" class="lbl">✘ fast hash (MD5, SHA-256)</text><text x="34" y="162" class="sm">billions of guesses per second on a GPU</text>
+      <rect x="20" y="194" width="440" height="70" rx="6" class="k fg"/><text x="34" y="222" class="lbl on">✔ slow, salted hash</text><text x="34" y="244" class="sm on" style="fill:var(--leaf)">argon2id · bcrypt · scrypt: tuned to ~100–500 ms per check</text>
+      <rect x="20" y="282" width="440" height="60" rx="6" class="k fpa"/>
+      <text x="34" y="308" class="sm">stored: $argon2id$v=19$m=65536,t=3,p=4$&lt;salt&gt;$&lt;hash&gt;</text>
+      <text x="34" y="328" class="sm">salt is random per user and stored with the hash</text>
+    </svg>
+    <div class="caption">PLATE 1 — A good password hash is deliberately slow, so guessing is expensive.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Passwords</div>
+    <h2>Never store them, only prove you can verify them</h2>
+<pre>// npm i argon2
+const argon2 = require('argon2');
+
+// signup
+const hash = await argon2.hash(password, { type: argon2.argon2id });
+await db.query('INSERT INTO users (email, pw_hash) VALUES ($1,$2)', [email, hash]);
+
+// login
+const user = (await db.query('SELECT * FROM users WHERE email=$1', [email])).rows[0];
+const ok = user ? await argon2.verify(user.pw_hash, password) : await argon2.verify(DUMMY_HASH, password);
+if (!user || !ok) return res.status(401).json({ error: 'Invalid email or password' });  // same message either way
+if (argon2.needsRehash(user.pw_hash)) { /* upgrade the hash silently */ }</pre>
+    <ul>
+      <li><b>Length over complexity:</b> allow 12+ characters (and long passphrases, up to 64+). Drop forced symbols and rotation.</li>
+      <li><b>Check against breached passwords</b> (Have I Been Pwned's k-anonymity API).</li>
+      <li><b>Rate-limit</b> and lock out gently per account and per IP.</li>
+      <li><b>Reset flow:</b> single-use, short-lived, random token; email only the link; invalidate old sessions after.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Argon2id with a per-user salt, constant-time verify, identical error messages, and breach-checked passphrases."</p></div>
+  </div>
+</section>
+
+<!-- 2 SESSIONS VS TOKENS -->
+<section class="spread" id="session" data-name="Sessions vs Tokens">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Server sessions store state on the server with a cookie holding an opaque ID; JWTs carry signed claims in the token itself, trading easy revocation for statelessness">
+      <rect x="20" y="30" width="215" height="190" rx="8" class="k s3"/><text x="127" y="54" text-anchor="middle" class="lbl">Server session</text>
+      <rect x="36" y="68" width="80" height="34" rx="4" class="k fc"/><text x="76" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">cookie: sid=9f2…</text>
+      <path d="M116 85 H140" class="k nf flow"/>
+      <rect x="140" y="68" width="80" height="34" rx="4" class="k fv"/><text x="180" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">session store</text>
+      <text x="34" y="132" class="sm">ID is meaningless; data lives server-side</text>
+      <text x="34" y="152" class="sm">✔ revoke instantly (delete the row)</text>
+      <text x="34" y="172" class="sm">✔ small, simple, hard to misuse</text>
+      <text x="34" y="192" class="sm">✘ needs a shared store when scaled out</text>
+      <rect x="245" y="30" width="215" height="190" rx="8" class="k s2"/><text x="352" y="54" text-anchor="middle" class="lbl">JWT access token</text>
+      <rect x="258" y="68" width="190" height="34" rx="4" class="k fm"/><text x="353" y="90" text-anchor="middle" class="sm">header.payload.signature</text>
+      <text x="259" y="132" class="sm">claims are inside, signed (not hidden)</text>
+      <text x="259" y="152" class="sm">✔ any server can verify, no lookup</text>
+      <text x="259" y="172" class="sm">✘ hard to revoke before expiry</text>
+      <text x="259" y="192" class="sm">✘ easy to get wrong (alg, storage)</text>
+      <rect x="20" y="240" width="440" height="102" rx="6" class="k fpa"/>
+      <text x="34" y="266" class="lbl">A sound default for a normal web app</text>
+      <text x="34" y="290" class="sm">server-side session · cookie: HttpOnly; Secure; SameSite=Lax</text>
+      <text x="34" y="310" class="sm">tokens (short-lived JWT + rotating refresh) for APIs and mobile</text>
+      <text x="34" y="330" class="sm">rotate the session ID on login · expire idle and absolute</text>
+    </svg>
+    <div class="caption">PLATE 2 — After login, something has to prove "it's still me". Pick it deliberately.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Sessions &amp; tokens</div>
+    <h2>Staying logged in without staying hackable</h2>
+<pre>// npm i express-session connect-redis redis
+app.set('trust proxy', 1);
+app.use(session({
+  store: new RedisStore({ client: redis }),
+  name: 'sid',
+  secret: process.env.SESSION_SECRET,
+  resave: false, saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,          // JavaScript can't read it → XSS can't steal it
+    secure: true,            // HTTPS only
+    sameSite: 'lax',         // blunts CSRF
+    maxAge: 1000 * 60 * 30,  // 30 min idle
+  },
+}));
+
+// on successful login: new ID prevents session fixation
+req.session.regenerate(() =&gt; { req.session.userId = user.id; res.json({ ok: true }); });
+// logout: destroy server-side too
+req.session.destroy(() =&gt; res.clearCookie('sid').sendStatus(204));</pre>
+    <dl class="terms">
+      <dt>localStorage</dt><dd>readable by any script on the page; avoid storing long-lived tokens there</dd>
+      <dt>refresh token</dt><dd>long-lived, stored httpOnly, <b>rotated</b> on every use; revoke the family if reuse is detected</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"HttpOnly, Secure, SameSite cookies, regenerate on login, and server-side revocation."</p></div>
+  </div>
+</section>
+
+<!-- 3 JWT -->
+<section class="spread" id="jwt" data-name="JWT">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A JWT has three base64 parts: header with algorithm, payload with claims such as sub, exp, iss and aud, and a signature over both; the server verifies the signature and claims">
+      <rect x="20" y="30" width="130" height="64" rx="6" class="k fr"/><text x="85" y="56" text-anchor="middle" class="lbl on">header</text><text x="85" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">{"alg":"RS256"}</text>
+      <rect x="160" y="30" width="170" height="64" rx="6" class="k fc"/><text x="245" y="56" text-anchor="middle" class="lbl on">payload (claims)</text><text x="245" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">sub · exp · iss · aud</text>
+      <rect x="340" y="30" width="120" height="64" rx="6" class="k fg"/><text x="400" y="56" text-anchor="middle" class="lbl on">signature</text><text x="400" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">HMAC / RSA</text>
+      <text x="155" y="64" class="lbl">.</text><text x="335" y="64" class="lbl">.</text>
+      <rect x="20" y="118" width="440" height="224" rx="6" class="k fpa"/>
+      <text x="34" y="144" class="lbl">Verify, don't just decode</text>
+      <text x="34" y="168" class="sm">1 · signature valid with a key you trust</text>
+      <text x="34" y="188" class="sm">2 · alg is the one you expect (never accept "none")</text>
+      <text x="34" y="208" class="sm">3 · exp not passed · nbf ok</text>
+      <text x="34" y="228" class="sm">4 · iss is your issuer · aud is this API</text>
+      <text x="34" y="258" class="lbl">Classic mistakes</text>
+      <text x="34" y="282" class="sm">alg confusion (RS256 → HS256 with the public key as secret)</text>
+      <text x="34" y="302" class="sm">trusting unverified claims · very long expiry · secrets in payload</text>
+      <text x="34" y="322" class="sm">no way to revoke · weak HMAC secret</text>
+    </svg>
+    <div class="caption">PLATE 3 — A JWT is a signed note. Anyone can read it. Only the key holder can forge it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · JSON Web Tokens</div>
+    <h2>Use them carefully, or don't use them</h2>
+<pre>// npm i jose
+const { SignJWT, jwtVerify } = require('jose');
+const key = new TextEncoder().encode(process.env.JWT_SECRET);   // ≥ 32 random bytes
+
+const token = await new SignJWT({ role: user.role })
+  .setProtectedHeader({ alg: 'HS256' })
+  .setSubject(String(user.id))
+  .setIssuer('https://api.example.com')
+  .setAudience('example-web')
+  .setIssuedAt()
+  .setExpirationTime('10m')              // short!
+  .sign(key);
+
+// verify with explicit expectations
+try {
+  const { payload } = await jwtVerify(token, key, {
+    algorithms: ['HS256'],
+    issuer: 'https://api.example.com',
+    audience: 'example-web',
+  });
+  req.user = { id: payload.sub, role: payload.role };
+} catch { return res.sendStatus(401); }</pre>
+<pre><span class="p">$</span> openssl rand -base64 48        <span class="c"># generate a strong signing secret</span></pre>
+    <dl class="terms">
+      <dt>HS256 vs RS256</dt><dd>shared secret vs key pair; use asymmetric when many services verify but only one issues</dd>
+      <dt>JWKS</dt><dd>published public keys, so verifiers can rotate keys safely (<code>kid</code>)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Pinned algorithm, validated iss, aud and exp, ten-minute lifetime, and rotating refresh tokens."</p></div>
+  </div>
+</section>
+
+<!-- 4 OAUTH / OIDC -->
+<section class="spread" id="oauth" data-name="OAuth &amp; SSO">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Authorization code flow with PKCE: the app redirects to the identity provider, the user logs in and consents, the provider returns a code, and the app exchanges the code and verifier for tokens">
+      <use href="#box" x="50" y="70"/><text x="50" y="116" text-anchor="middle" class="lbl">App</text>
+      <rect x="190" y="46" width="100" height="56" rx="8" class="k fi"/><text x="240" y="70" text-anchor="middle" class="lbl on">Identity</text><text x="240" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Provider</text>
+      <use href="#srvr" x="430" y="70"/><text x="430" y="116" text-anchor="middle" class="lbl">App server</text>
+      <path d="M84 60 H190" class="k nf flow"/><text x="137" y="52" text-anchor="middle" class="sm">1 redirect + challenge</text>
+      <path d="M190 84 H84" class="k nf flow lg"/><text x="137" y="102" text-anchor="middle" class="sm">3 code</text>
+      <path d="M84 126 C200 150 320 150 404 100" class="k nf flow lc"/><text x="260" y="156" text-anchor="middle" class="sm">4 code + verifier → backend</text>
+      <path d="M290 60 H380" class="k nf dash"/><text x="335" y="52" text-anchor="middle" class="sm">5 token request</text>
+      <text x="240" y="130" text-anchor="middle" class="sm" style="fill:var(--muted)">2 user signs in + consents</text>
+      <rect x="20" y="184" width="440" height="158" rx="6" class="k fpa"/>
+      <text x="34" y="210" class="lbl">Vocabulary that gets mixed up</text>
+      <text x="34" y="234" class="sm">OAuth 2.0 → delegated authorization: "let this app read my calendar"</text>
+      <text x="34" y="254" class="sm">OpenID Connect → adds authentication: an ID token says who logged in</text>
+      <text x="34" y="274" class="sm">SAML → older enterprise SSO, XML-based</text>
+      <text x="34" y="304" class="sm">use a library or hosted provider (Auth0, Clerk, Keycloak, Cognito)</text>
+      <text x="34" y="324" class="sm">don't write your own OAuth server unless it's your product</text>
+    </svg>
+    <div class="caption">PLATE 4 — "Sign in with Google": your app never sees the user's password.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · OAuth 2.0, OIDC &amp; SSO</div>
+    <h2>Let someone else do the login</h2>
+    <ol>
+      <li>App redirects the user to the provider with <code>client_id</code>, <code>redirect_uri</code>, <code>scope</code>, a random <code>state</code>, and a PKCE <code>code_challenge</code>.</li>
+      <li>User authenticates (with MFA) and consents.</li>
+      <li>Provider redirects back with a one-time <code>code</code>.</li>
+      <li>Your backend swaps code + <code>code_verifier</code> for tokens, over TLS.</li>
+      <li>Validate the ID token (signature, <code>iss</code>, <code>aud</code>, <code>nonce</code>), then create your own session.</li>
+    </ol>
+<pre>// Express + openid-client (sketch)
+const { Issuer, generators } = require('openid-client');
+const issuer = await Issuer.discover('https://accounts.example-idp.com');
+const client = new issuer.Client({ client_id, client_secret, redirect_uris: [CB], response_types: ['code'] });
+
+app.get('/login', (req, res) =&gt; {
+  req.session.verifier = generators.codeVerifier();
+  req.session.state    = generators.state();
+  res.redirect(client.authorizationUrl({
+    scope: 'openid email profile', state: req.session.state,
+    code_challenge: generators.codeChallenge(req.session.verifier), code_challenge_method: 'S256',
+  }));
+});</pre>
+    <dl class="terms">
+      <dt>state</dt><dd>stops login-CSRF; must match on return</dd>
+      <dt>redirect_uri</dt><dd>exact-match allowlist, or codes leak to attackers</dd>
+      <dt>scopes</dt><dd>ask for the minimum</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Authorization code flow with PKCE, exact redirect URIs, state and nonce checked, minimal scopes."</p></div>
+  </div>
+</section>
+
+<!-- 5 MFA & PASSKEYS -->
+<section class="spread" id="mfa" data-name="MFA &amp; Passkeys">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Ranking of second factors from SMS at the bottom through authenticator app codes to passkeys and security keys at the top, with passkey flow showing a private key that never leaves the device">
+      <rect x="20" y="30" width="215" height="44" rx="6" class="k fg"/><text x="34" y="58" class="lbl on">Passkeys / FIDO2 keys</text>
+      <rect x="20" y="82" width="215" height="44" rx="6" class="k fc"/><text x="34" y="110" class="lbl on">Authenticator app (TOTP)</text>
+      <rect x="20" y="134" width="215" height="44" rx="6" class="k fm"/><text x="34" y="162" class="lbl">Push approval</text>
+      <rect x="20" y="186" width="215" height="44" rx="6" class="k fr"/><text x="34" y="214" class="lbl on">SMS / email codes</text>
+      <path d="M252 220 V40" class="k nf flow lg"/><text x="262" y="132" class="sm">stronger</text>
+      <rect x="290" y="30" width="170" height="200" rx="8" class="k fpa"/>
+      <text x="375" y="54" text-anchor="middle" class="lbl">Passkey login</text>
+      <use href="#box" x="330" y="108"/><text x="330" y="150" text-anchor="middle" class="sm">device</text>
+      <text x="404" y="100" text-anchor="middle" class="sm">private key</text><text x="404" y="116" text-anchor="middle" class="sm">stays here</text>
+      <path d="M355 160 H420 M420 160 L408 152 M420 160 L408 168" class="k nf flow"/>
+      <text x="375" y="190" text-anchor="middle" class="sm">signs a challenge</text>
+      <text x="375" y="210" text-anchor="middle" class="sm">bound to your domain</text>
+      <rect x="20" y="250" width="440" height="92" rx="6" class="k s3"/>
+      <text x="34" y="276" class="lbl">Why passkeys beat passwords</text>
+      <text x="34" y="300" class="sm">nothing to phish or reuse: the signature only works on the real site</text>
+      <text x="34" y="320" class="sm">nothing secret on your server to leak (only public keys)</text>
+    </svg>
+    <div class="caption">PLATE 5 — A second factor stops most account takeovers. Phishing-resistant ones stop nearly all.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · MFA &amp; passkeys</div>
+    <h2>Something you know, plus something you have</h2>
+<pre>// TOTP (authenticator app codes), npm i otplib qrcode
+const { authenticator } = require('otplib');
+
+// enrol: store the secret encrypted, show a QR once
+const secret = authenticator.generateSecret();
+const uri = authenticator.keyuri(user.email, 'MyApp', secret);   // → QR code
+// confirm setup by verifying a first code before enabling
+authenticator.check(codeFromUser, secret);                       // true/false
+
+// also: generate ~10 single-use recovery codes (store only their hashes)</pre>
+<pre>// Passkeys (WebAuthn) in the browser
+const cred = await navigator.credentials.create({ publicKey: optionsFromServer });
+// POST cred to the server; verify with @simplewebauthn/server and store the public key</pre>
+    <ul>
+      <li>Prefer <b>passkeys or security keys</b> for admins and high-value accounts.</li>
+      <li>Rate-limit code attempts; codes are 6 digits, so unlimited tries break them.</li>
+      <li>Plan <b>recovery</b> carefully; account recovery is a favourite attack path.</li>
+      <li>Require re-authentication for sensitive actions (change email, add payout).</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"TOTP minimum, passkeys preferred, hashed recovery codes, and step-up auth for sensitive actions."</p></div>
+  </div>
+</section>
+
+<!-- 6 AUTHORIZATION -->
+<section class="spread" id="authz" data-name="Authorization">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Authorization models: RBAC maps users to roles to permissions; ownership checks ensure a user only touches their own records; policies combine attributes">
+      <g>
+        <circle cx="50" cy="70" r="26" class="k fg"/><text x="50" y="75" text-anchor="middle" class="lbl on">Ama</text>
+        <rect x="130" y="50" width="90" height="40" rx="6" class="k fc"/><text x="175" y="75" text-anchor="middle" class="lbl on">role: editor</text>
+        <rect x="260" y="30" width="110" height="28" rx="4" class="k fm"/><text x="315" y="49" text-anchor="middle" class="sm">post:read</text>
+        <rect x="260" y="62" width="110" height="28" rx="4" class="k fm"/><text x="315" y="81" text-anchor="middle" class="sm">post:write</text>
+        <rect x="260" y="94" width="110" height="28" rx="4" class="k s1 dash"/><text x="315" y="113" text-anchor="middle" class="sm">user:delete ✘</text>
+      </g>
+      <path d="M76 70 H130 M220 70 H260" class="k nf flow"/>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">Check at three levels</text>
+      <text x="34" y="196" class="sm">1 · Function   may this role call this endpoint? (RBAC)</text>
+      <text x="34" y="216" class="sm">2 · Object      is this record theirs / their org's? (ownership)</text>
+      <text x="34" y="236" class="sm">3 · Field        may they see or set this column? (no mass assignment)</text>
+      <text x="34" y="270" class="lbl">Rules of thumb</text>
+      <text x="34" y="294" class="sm">deny by default · check on the server, every request</text>
+      <text x="34" y="314" class="sm">use unguessable IDs and still check ownership · centralize policy code</text>
+      <text x="34" y="334" class="sm">#1 web vulnerability: Broken Access Control (IDOR)</text>
+    </svg>
+    <div class="caption">PLATE 6 — Being logged in is not being allowed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Authorization</div>
+    <h2>Deny by default, check every object</h2>
+<pre>// middleware: function-level (RBAC)
+const can = (perm) =&gt; (req, res, next) =&gt;
+  (ROLE_PERMS[req.user.role] ?? []).includes(perm) ? next() : res.sendStatus(403);
+router.delete('/users/:id', requireAuth, can('user:delete'), handler);
+
+// object-level: scope the QUERY, so other people's rows simply don't exist
+router.get('/orders/:id', requireAuth, async (req, res) =&gt; {
+  const { rows } = await db.query(
+    'SELECT * FROM orders WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
+  if (!rows[0]) return res.sendStatus(404);        // 404, not 403: don't confirm it exists
+  res.json(rows[0]);
+});
+
+// field-level: allowlist what a client may set (stops mass assignment)
+const { name, bio } = req.body;                    // never: Object.assign(user, req.body)
+await db.query('UPDATE users SET name=$1, bio=$2 WHERE id=$3', [name, bio, req.user.id]);</pre>
+    <dl class="terms">
+      <dt>IDOR</dt><dd>changing <code>/orders/41</code> to <code>/orders/42</code> and seeing someone else's data</dd>
+      <dt>ABAC / ReBAC</dt><dd>rules over attributes or relationships ("editors of this doc"); tools: OPA, Cedar, OpenFGA</dd>
+      <dt>privilege</dt><dd>role/claims come from your database, never from the request body</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Role check at the route, ownership in the query, field allowlists, and 404 on someone else's object."</p></div>
+  </div>
+</section>
+
+<!-- 7 WEB ATTACKS -->
+<section class="spread" id="attacks" data-name="Web Attacks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four web attacks and their defences: XSS blocked by output encoding and CSP, CSRF blocked by SameSite and tokens, SQL injection blocked by parameters, clickjacking blocked by frame-ancestors">
+      <g>
+        <rect x="20" y="30" width="215" height="76" rx="6" class="k fr"/><text x="34" y="56" class="lbl on">XSS</text><text x="34" y="78" class="sm on" style="fill:var(--leaf)">attacker's script runs in your page</text><text x="34" y="96" class="sm on" style="fill:var(--leaf)">→ encode output · CSP</text>
+        <rect x="245" y="30" width="215" height="76" rx="6" class="k fm"/><text x="259" y="56" class="lbl">CSRF</text><text x="259" y="78" class="sm">another site makes your browser act</text><text x="259" y="96" class="sm">→ SameSite · CSRF token</text>
+        <rect x="20" y="116" width="215" height="76" rx="6" class="k fv"/><text x="34" y="142" class="lbl on">SQL injection</text><text x="34" y="164" class="sm on" style="fill:var(--leaf)">input becomes query code</text><text x="34" y="182" class="sm on" style="fill:var(--leaf)">→ parameterized queries</text>
+        <rect x="245" y="116" width="215" height="76" rx="6" class="k fc"/><text x="259" y="142" class="lbl on">Clickjacking</text><text x="259" y="164" class="sm on" style="fill:var(--leaf)">your site hidden in an iframe</text><text x="259" y="182" class="sm on" style="fill:var(--leaf)">→ frame-ancestors 'none'</text>
+      </g>
+      <rect x="20" y="212" width="440" height="130" rx="6" class="k fpa"/>
+      <text x="34" y="238" class="lbl">Also on the list</text>
+      <text x="34" y="262" class="sm">SSRF: server tricked into calling internal URLs → allowlist outbound hosts</text>
+      <text x="34" y="282" class="sm">open redirect: ?next= pointing offsite → validate against known paths</text>
+      <text x="34" y="302" class="sm">brute force / credential stuffing → rate limits, MFA, breached-password checks</text>
+      <text x="34" y="322" class="sm">unsafe file upload → type/size limits, random names, store outside web root</text>
+    </svg>
+    <div class="caption">PLATE 7 — Most attacks have one dependable defence each. Apply them everywhere.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Common web attacks</div>
+    <h2>The defences that belong in every app</h2>
+<pre>// npm i helmet cors express-rate-limit csurf-alternative (or double-submit token)
+const helmet = require('helmet');
+app.use(helmet({
+  contentSecurityPolicy: { directives: {
+    defaultSrc: ["'self'"], scriptSrc: ["'self'"],            // no inline scripts
+    frameAncestors: ["'none'"], objectSrc: ["'none'"], baseUri: ["'self'"],
+  }},
+}));
+app.use(require('cors')({ origin: ['https://app.example.com'], credentials: true }));   // never '*' with credentials
+app.use('/auth', require('express-rate-limit')({ windowMs: 15*60*1000, limit: 10 }));
+
+// XSS: render user text as text
+element.textContent = comment;               // not innerHTML
+// React escapes by default; avoid dangerouslySetInnerHTML (sanitize with DOMPurify if you must)
+
+// SQLi: always parameters
+db.query('SELECT * FROM users WHERE email = $1', [email]);
+
+// CSRF: SameSite=Lax cookies + a per-session token on state-changing requests
+// (or send tokens in an Authorization header, which cross-site forms can't set)</pre>
+    <dl class="terms">
+      <dt>CORS</dt><dd>relaxes the browser's rules; it is not a defence, so don't treat it as access control</dd>
+      <dt>CSP</dt><dd>the safety net if you miss an XSS hole</dd>
+      <dt>test your own</dt><dd>OWASP ZAP and Burp against a staging copy you own</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Encode output, parameterize queries, SameSite plus CSRF tokens, a tight CSP, and rate limits on auth routes."</p></div>
+  </div>
+</section>
+
+<!-- 8 SECRETS & TRANSPORT -->
+<section class="spread" id="secrets" data-name="Secrets &amp; TLS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Secrets flow from a vault into the running app through the environment, never through the git repository; TLS protects traffic between browser, proxy and app">
+      <rect x="20" y="40" width="110" height="60" rx="8" class="k fv"/><text x="75" y="76" text-anchor="middle" class="lbl on">Vault / KMS</text>
+      <path d="M130 70 H180" class="k nf flow"/>
+      <rect x="180" y="40" width="130" height="60" rx="8" class="k fc"/><text x="245" y="76" text-anchor="middle" class="lbl on">env at runtime</text>
+      <path d="M310 70 H350" class="k nf flow"/>
+      <rect x="350" y="40" width="110" height="60" rx="8" class="k fg"/><text x="405" y="76" text-anchor="middle" class="lbl on">App</text>
+      <rect x="20" y="116" width="440" height="40" rx="6" class="k fr dash" style="fill:none"/><text x="240" y="141" text-anchor="middle" class="sm" style="fill:var(--coral)">✘ never: git repo · Docker image layers · client-side bundle · logs</text>
+      <use href="#box" x="60" y="206"/><use href="#fw" x="190" y="206"/><use href="#srvr" x="330" y="206"/>
+      <path d="M94 206 H164 M216 206 H304" class="k nf flow lg" style="stroke-width:5"/>
+      <text x="130" y="190" text-anchor="middle" class="sm">TLS 1.2+</text><text x="260" y="190" text-anchor="middle" class="sm">TLS / mTLS</text>
+      <rect x="20" y="254" width="440" height="88" rx="6" class="k fpa"/>
+      <text x="34" y="280" class="lbl">Secrets hygiene</text>
+      <text x="34" y="304" class="sm">rotate on a schedule and instantly after any exposure</text>
+      <text x="34" y="324" class="sm">scan commits for them · separate keys per environment · least privilege</text>
+    </svg>
+    <div class="caption">PLATE 8 — A secret in git is a secret on the internet. Keep keys out of code and encrypt the wire.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Secrets, TLS &amp; headers</div>
+    <h2>Keep keys out of code and traffic out of sight</h2>
+<pre><span class="p">$</span> echo ".env" &gt;&gt; .gitignore ; git rm --cached .env
+<span class="p">$</span> gitleaks detect                       <span class="c"># find secrets already committed</span>
+<span class="p">$</span> gitleaks protect --staged              <span class="c"># run as a pre-commit hook</span>
+<span class="p">$</span> openssl rand -base64 48                 <span class="c"># generate keys properly</span>
+<span class="p">$</span> sudo certbot --nginx -d example.com     <span class="c"># free TLS certificate, auto-renew</span>
+<span class="p">$</span> curl -sI https://example.com | grep -iE 'strict-transport|content-security|x-content-type|referrer'</pre>
+<pre># nginx: HTTPS + security headers
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+ssl_protocols TLSv1.2 TLSv1.3;</pre>
+    <ul>
+      <li><b>Leaked a key?</b> Revoke and rotate first. Deleting the commit doesn't un-leak it.</li>
+      <li><b>Encrypt sensitive columns</b> (tokens, PII) with a key held outside the database.</li>
+      <li><b>Keep dependencies patched:</b> <code>npm audit</code>, Dependabot, lockfiles.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Secrets from a vault at runtime, TLS everywhere with HSTS, and a leaked key means rotate immediately."</p></div>
+  </div>
+</section>
+
+<!-- 9 MONITORING & CHECKLIST -->
+<section class="spread" id="watch" data-name="Monitor &amp; Checklist">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Auth events logged and monitored: failed logins, new device, password reset, privilege change, feeding alerts; and a final launch checklist">
+      <rect x="20" y="30" width="215" height="150" rx="6" class="k fi"/>
+      <text x="34" y="54" class="lbl on">Log every auth event</text>
+      <text x="34" y="80" class="sm on" style="fill:var(--leaf)">login ok / failed · logout</text>
+      <text x="34" y="100" class="sm on" style="fill:var(--leaf)">MFA enrol / disable · reset</text>
+      <text x="34" y="120" class="sm on" style="fill:var(--leaf)">role or permission change</text>
+      <text x="34" y="140" class="sm on" style="fill:var(--leaf)">access denied (403) spikes</text>
+      <text x="34" y="164" class="sm on" style="fill:var(--leaf)">who · what · when · IP · result</text>
+      <path d="M235 105 H255" class="k nf flow lr"/>
+      <rect x="255" y="30" width="205" height="150" rx="6" class="k fr"/>
+      <text x="269" y="54" class="lbl on">Alert on</text>
+      <text x="269" y="80" class="sm on" style="fill:var(--leaf)">50 failures for one account</text>
+      <text x="269" y="100" class="sm on" style="fill:var(--leaf)">many accounts from one IP</text>
+      <text x="269" y="120" class="sm on" style="fill:var(--leaf)">login from a new country</text>
+      <text x="269" y="140" class="sm on" style="fill:var(--leaf)">admin created at 3 a.m.</text>
+      <rect x="20" y="198" width="440" height="144" rx="6" class="k s3"/>
+      <text x="34" y="224" class="lbl">Launch checklist</text>
+      <text x="34" y="248" class="sm">☐ argon2id/bcrypt · breach check · rate limits</text>
+      <text x="34" y="268" class="sm">☐ HttpOnly+Secure+SameSite cookies · session regenerated on login</text>
+      <text x="34" y="288" class="sm">☐ MFA available (required for admins) · tested recovery path</text>
+      <text x="34" y="308" class="sm">☐ authZ on every route and object · CSP + HSTS + CORS allowlist</text>
+      <text x="34" y="328" class="sm">☐ secrets in a vault · logs without secrets · alerts wired up</text>
+    </svg>
+    <div class="caption">PLATE 9 — Assume something will get through. Make sure you notice.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Monitoring &amp; review</div>
+    <h2>Log it, alert on it, test it</h2>
+<pre>// an audit log helper (never log passwords, tokens, or full card numbers)
+function audit(req, event, extra = {}) {
+  req.log.info({ audit: true, event, userId: req.user?.id, ip: req.ip,
+                 ua: req.headers['user-agent'], ...extra });
+}
+audit(req, 'login.failed', { email: hashEmail(req.body.email) });
+audit(req, 'role.changed', { target: id, from: 'user', to: 'admin' });</pre>
+    <ol>
+      <li><b>Threat-model first:</b> who would attack this, what do they want, and where's the weakest door?</li>
+      <li><b>Test your own app:</b> a staging copy with OWASP ZAP, plus a manual check that user A can't read user B's data.</li>
+      <li><b>Automate:</b> dependency and secret scanning in CI; fail the build on high-severity findings.</li>
+      <li><b>Rehearse:</b> know how to revoke all sessions, rotate keys, and lock an account in minutes.</li>
+    </ol>
+    <dl class="terms">
+      <dt>reference</dt><dd>OWASP ASVS, Cheat Sheet Series (Authentication, Session, CSRF), and NIST SP 800-63B</dd>
+      <dt>next steps</dt><dd>add WebAuthn, then step-up auth, device trust, and anomaly detection</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"We log every auth event, alert on anomalies, test authorization with two users, and can revoke everything on demand."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

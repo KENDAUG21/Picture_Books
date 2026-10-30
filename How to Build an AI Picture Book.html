@@ -1,0 +1,616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>How to Build an AI Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three ways to build an AI feature, ordered by effort: call a hosted model, add your own data with retrieval, train or fine-tune your own model">
+      <rect x="40" y="260" width="400" height="70" rx="8" class="k fg"/><text x="60" y="290" class="lbl on">1 · Call a model API</text><text x="60" y="312" class="sm on" style="fill:var(--leaf)">hours · a prompt and a few lines of code</text>
+      <rect x="80" y="180" width="320" height="70" rx="8" class="k fc"/><text x="100" y="210" class="lbl on">2 · Add your data (RAG, tools)</text><text x="100" y="232" class="sm on" style="fill:var(--leaf)">days · retrieval, function calls, evals</text>
+      <rect x="120" y="100" width="240" height="70" rx="8" class="k fm"/><text x="140" y="130" class="lbl">3 · Fine-tune a model</text><text x="140" y="152" class="sm">weeks · labelled data, GPUs, evals</text>
+      <rect x="160" y="30" width="160" height="60" rx="8" class="k fr"/><text x="180" y="58" class="lbl on">4 · Train from scratch</text><text x="180" y="78" class="sm on" style="fill:var(--leaf)">millions of dollars</text>
+      <path d="M455 330 V40 M455 40 l-8 12 M455 40 l8 12" class="k nf flow"/><text x="462" y="190" class="sm" transform="rotate(90 462 190)">more cost, control, risk</text>
+    </svg>
+    <div class="caption">PLATE 0 — Start at the bottom of the ladder. Climb only when you must.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How to Build an AI</h1>
+    <p class="lede">Nine spreads, from how machines learn, to training a small model yourself, to building an app on a large language model with your own data, tools, and tests.</p>
+    <div class="say"><b>Say it like a pro</b><p>"We start with a hosted model and a clear task, ground it with retrieval and tools, measure it with an eval set, and only fine-tune if the numbers say we must."</p></div>
+    <p>Examples use Python. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 WHAT IS ML -->
+<section class="spread" id="ml" data-name="How Machines Learn">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Traditional programming takes rules and data to produce answers; machine learning takes data and answers to produce rules, called a model">
+      <rect x="20" y="30" width="440" height="100" rx="8" class="k s2"/><text x="34" y="54" class="lbl">Traditional programming</text>
+      <rect x="40" y="68" width="90" height="42" rx="6" class="k fc"/><text x="85" y="94" text-anchor="middle" class="lbl on">Rules</text>
+      <rect x="150" y="68" width="90" height="42" rx="6" class="k fg"/><text x="195" y="94" text-anchor="middle" class="lbl on">Data</text>
+      <path d="M240 89 H290" class="k nf flow"/><rect x="290" y="68" width="120" height="42" rx="6" class="k fm"/><text x="350" y="94" text-anchor="middle" class="lbl">Answers</text>
+      <rect x="20" y="146" width="440" height="100" rx="8" class="k s1"/><text x="34" y="170" class="lbl">Machine learning</text>
+      <rect x="40" y="184" width="90" height="42" rx="6" class="k fg"/><text x="85" y="210" text-anchor="middle" class="lbl on">Data</text>
+      <rect x="150" y="184" width="90" height="42" rx="6" class="k fm"/><text x="195" y="210" text-anchor="middle" class="lbl">Answers</text>
+      <path d="M240 205 H290" class="k nf flow"/><rect x="290" y="184" width="120" height="42" rx="6" class="k fc"/><text x="350" y="210" text-anchor="middle" class="lbl on">Rules (model)</text>
+      <rect x="20" y="262" width="440" height="80" rx="6" class="k fpa"/>
+      <text x="34" y="288" class="lbl">Three kinds of learning</text>
+      <text x="34" y="310" class="sm">supervised: labelled examples (spam / not spam, house price)</text>
+      <text x="34" y="328" class="sm">unsupervised: find structure (clusters) · reinforcement: learn from reward</text>
+    </svg>
+    <div class="caption">PLATE 1 — Instead of writing the rules, show examples and let the computer find them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · How machines learn</div>
+    <h2>A model is a function learned from examples</h2>
+    <p>A model has <b>parameters</b> (numbers). <b>Training</b> adjusts them to reduce a <b>loss</b>: how wrong the predictions are on known examples. Then you use the model on new data (<b>inference</b>).</p>
+    <div class="tbl"><table>
+      <tr><th>Task</th><th>Type</th><th>Example</th></tr>
+      <tr><td>predict a number</td><td>regression</td><td>house price</td></tr>
+      <tr><td>pick a category</td><td>classification</td><td>fraud / not fraud</td></tr>
+      <tr><td>group similar things</td><td>clustering</td><td>customer segments</td></tr>
+      <tr><td>generate text/images</td><td>generative</td><td>chat, summaries</td></tr>
+    </table></div>
+<pre><span class="p">$</span> python -m venv .venv &amp;&amp; source .venv/bin/activate
+<span class="p">$</span> pip install numpy pandas scikit-learn matplotlib jupyter</pre>
+    <dl class="terms">
+      <dt>feature</dt><dd>an input column the model can use</dd>
+      <dt>label</dt><dd>the answer you want it to predict</dd>
+      <dt>overfitting</dt><dd>memorizing training data instead of learning the pattern</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"It's supervised classification. We minimize loss on training data and judge it on held-out data."</p></div>
+  </div>
+</section>
+
+<!-- 2 DATA -->
+<section class="spread" id="data" data-name="Data">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A dataset split into train 70 percent, validation 15 percent and test 15 percent; the test set is locked away until the end">
+      <rect x="20" y="40" width="440" height="50" rx="6" class="k fpa"/><text x="240" y="70" text-anchor="middle" class="lbl">All your labelled data</text>
+      <path d="M240 90 V116" class="k nf flow"/>
+      <rect x="20" y="116" width="300" height="56" rx="6" class="k fc"/><text x="170" y="150" text-anchor="middle" class="lbl on">Train · 70%  (learn from)</text>
+      <rect x="326" y="116" width="62" height="56" rx="6" class="k fm"/><text x="357" y="140" text-anchor="middle" class="sm">Val</text><text x="357" y="158" text-anchor="middle" class="sm">15%</text>
+      <rect x="394" y="116" width="66" height="56" rx="6" class="k fr"/><text x="427" y="140" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Test</text><text x="427" y="158" text-anchor="middle" class="sm on" style="fill:var(--leaf)">15% 🔒</text>
+      <text x="357" y="192" text-anchor="middle" class="sm">tune choices</text><text x="427" y="192" text-anchor="middle" class="sm">final grade, once</text>
+      <rect x="20" y="214" width="440" height="128" rx="6" class="k s3"/>
+      <text x="34" y="240" class="lbl">Garbage in, garbage out</text>
+      <text x="34" y="264" class="sm">data quality matters more than model choice</text>
+      <text x="34" y="284" class="sm">leakage: test info sneaking into training makes scores a lie</text>
+      <text x="34" y="304" class="sm">bias: if the data under-represents a group, the model will too</text>
+      <text x="34" y="324" class="sm">privacy: remove or protect personal data before you train</text>
+    </svg>
+    <div class="caption">PLATE 2 — Keep an untouched test set. It's the only honest score.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Data</div>
+    <h2>Collect, clean, split</h2>
+<pre>import pandas as pd
+from sklearn.model_selection import train_test_split
+
+df = pd.read_csv("customers.csv")
+print(df.shape); print(df.head()); print(df.isna().sum())      # look at it first!
+
+df = df.dropna(subset=["churned"])                              # need labels
+X = df.drop(columns=["churned"])
+y = df["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)           # keep class balance
+print(y_train.mean(), y_test.mean())</pre>
+    <ol>
+      <li><b>Define the target</b> precisely: what exactly is being predicted, and when?</li>
+      <li><b>Explore:</b> distributions, missing values, duplicates, outliers.</li>
+      <li><b>Clean and encode:</b> fill or drop gaps; turn categories into numbers.</li>
+      <li><b>Split before</b> you scale or select features, to avoid leakage.</li>
+      <li><b>Version your data</b> (DVC, or dated files) so runs are reproducible.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"Stratified split, no leakage, a locked test set, and a baseline to beat."</p></div>
+  </div>
+</section>
+
+<!-- 3 TRAIN A MODEL -->
+<section class="spread" id="train" data-name="Train a Model">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The training loop: predict, measure loss, adjust parameters, repeat; and a chart showing training error falling while validation error rises when overfitting">
+      <circle cx="120" cy="100" r="76" class="k nf dash"/>
+      <rect x="70" y="26" width="100" height="34" rx="6" class="k fc"/><text x="120" y="48" text-anchor="middle" class="lbl on">1 predict</text>
+      <rect x="170" y="86" width="100" height="34" rx="6" class="k fm"/><text x="220" y="108" text-anchor="middle" class="lbl">2 loss</text>
+      <rect x="70" y="146" width="100" height="34" rx="6" class="k fg"/><text x="120" y="168" text-anchor="middle" class="lbl on">3 adjust</text>
+      <text x="120" y="108" text-anchor="middle" class="sm">repeat</text>
+      <path d="M30 330 V210 H210" class="k nf"/>
+      <path d="M40 220 C80 260 120 290 200 300" class="k nf lc" style="stroke-width:3"/><text x="205" y="304" class="sm">train</text>
+      <path d="M40 220 C80 262 110 280 140 278 C170 276 190 250 205 236" class="k nf lr" style="stroke-width:3"/><text x="208" y="236" class="sm">val</text>
+      <text x="120" y="350" text-anchor="middle" class="sm">gap opens → overfitting → stop earlier</text>
+      <rect x="250" y="30" width="210" height="312" rx="6" class="k fpa"/>
+      <text x="264" y="56" class="lbl">Fixing overfitting</text>
+      <text x="264" y="82" class="sm">more (or better) data</text>
+      <text x="264" y="102" class="sm">simpler model</text>
+      <text x="264" y="122" class="sm">regularization · dropout</text>
+      <text x="264" y="142" class="sm">early stopping</text>
+      <text x="264" y="162" class="sm">cross-validation</text>
+      <text x="264" y="198" class="lbl">Fixing underfitting</text>
+      <text x="264" y="224" class="sm">more features</text>
+      <text x="264" y="244" class="sm">bigger / smarter model</text>
+      <text x="264" y="264" class="sm">train longer</text>
+      <text x="264" y="300" class="lbl">Always</text>
+      <text x="264" y="324" class="sm">beat a dumb baseline first</text>
+    </svg>
+    <div class="caption">PLATE 3 — Learning is a loop: guess, check, nudge, repeat.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Train and evaluate</div>
+    <h2>Your first real model, in 15 lines</h2>
+<pre>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import classification_report, roc_auc_score
+
+baseline = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+print("baseline acc", baseline.score(X_test, y_test))       # the bar to beat
+
+model = make_pipeline(StandardScaler(), RandomForestClassifier(n_estimators=300, random_state=42))
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+print(classification_report(y_test, pred))                   # precision, recall, F1
+print("AUC", roc_auc_score(y_test, model.predict_proba(X_test)[:, 1]))
+
+import joblib; joblib.dump(model, "churn.joblib")            # save it</pre>
+    <dl class="terms">
+      <dt>accuracy</dt><dd>misleading when classes are imbalanced (99% "no fraud")</dd>
+      <dt>precision / recall</dt><dd>of flagged items, how many were right / of real ones, how many did you catch</dd>
+      <dt>cross-validation</dt><dd>average over several splits for a steadier score</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"We beat the baseline on held-out data, and we picked the metric that matches the cost of mistakes."</p></div>
+  </div>
+</section>
+
+<!-- 4 NEURAL NETS -->
+<section class="spread" id="nn" data-name="Neural Networks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A small neural network with input layer, two hidden layers and output layer, with arrows showing forward pass and backpropagation of error">
+      <g>
+        <circle cx="60" cy="100" r="16" class="k fg"/><circle cx="60" cy="160" r="16" class="k fg"/><circle cx="60" cy="220" r="16" class="k fg"/>
+        <circle cx="170" cy="70" r="16" class="k fc"/><circle cx="170" cy="130" r="16" class="k fc"/><circle cx="170" cy="190" r="16" class="k fc"/><circle cx="170" cy="250" r="16" class="k fc"/>
+        <circle cx="280" cy="100" r="16" class="k fc"/><circle cx="280" cy="160" r="16" class="k fc"/><circle cx="280" cy="220" r="16" class="k fc"/>
+        <circle cx="390" cy="130" r="16" class="k fm"/><circle cx="390" cy="190" r="16" class="k fm"/>
+      </g>
+      <path d="M76 100 L154 70 M76 100 L154 130 M76 160 L154 130 M76 160 L154 190 M76 220 L154 190 M76 220 L154 250 M186 70 L264 100 M186 130 L264 160 M186 190 L264 220 M186 250 L264 220 M296 100 L374 130 M296 160 L374 130 M296 160 L374 190 M296 220 L374 190" class="k nf" style="stroke-width:1.2;opacity:.6"/>
+      <text x="60" y="262" text-anchor="middle" class="sm">inputs</text><text x="225" y="290" text-anchor="middle" class="sm">hidden layers</text><text x="390" y="232" text-anchor="middle" class="sm">output</text>
+      <path d="M60 310 H400" class="k nf flow lg"/><text x="230" y="304" text-anchor="middle" class="sm">forward pass → prediction</text>
+      <path d="M400 330 H60" class="k nf flow lr"/><text x="230" y="350" text-anchor="middle" class="sm">← backpropagation: send the error back, nudge each weight</text>
+      <text x="240" y="30" text-anchor="middle" class="lbl">each neuron: weighted sum → activation</text>
+    </svg>
+    <div class="caption">PLATE 4 — Layers of simple units, trained by passing the error backwards.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Neural networks</div>
+    <h2>Stack simple units, learn by gradient descent</h2>
+    <p>A neuron computes <code>activation(w·x + b)</code>. Stack thousands of them in layers and the network can learn very complex patterns (images, speech, language). Training uses <b>gradient descent</b>: nudge every weight in the direction that lowers the loss.</p>
+<pre>pip install torch   # PyTorch
+
+import torch, torch.nn as nn
+Xt = torch.tensor(X_train.values, dtype=torch.float32)
+yt = torch.tensor(y_train.values, dtype=torch.float32).unsqueeze(1)
+
+net = nn.Sequential(nn.Linear(Xt.shape[1], 32), nn.ReLU(),
+                    nn.Linear(32, 16), nn.ReLU(),
+                    nn.Linear(16, 1))
+opt  = torch.optim.Adam(net.parameters(), lr=1e-3)
+loss_fn = nn.BCEWithLogitsLoss()
+
+for epoch in range(50):
+    opt.zero_grad()
+    loss = loss_fn(net(Xt), yt)       # forward + loss
+    loss.backward()                   # backpropagation
+    opt.step()                        # gradient descent step
+    if epoch % 10 == 0: print(epoch, loss.item())</pre>
+    <dl class="terms">
+      <dt>tabular data</dt><dd>gradient-boosted trees (XGBoost, LightGBM) usually beat neural nets</dd>
+      <dt>images / text / audio</dt><dd>neural nets win; start from a pretrained model, don't train from zero</dd>
+      <dt>GPU</dt><dd>does the matrix math in parallel; Colab and Kaggle give free ones</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Trees for tables, pretrained networks for perception and language, and transfer learning before training from scratch."</p></div>
+  </div>
+</section>
+
+<!-- 5 LLMs -->
+<section class="spread" id="llm" data-name="How LLMs Work">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A large language model: text is split into tokens, turned into vectors, processed by transformer layers with attention, and outputs a probability for the next token, which is sampled and appended, looping">
+      <g>
+        <rect x="14" y="40" width="92" height="50" rx="6" class="k fp"/><text x="60" y="62" text-anchor="middle" class="sm">"The cat</text><text x="60" y="78" text-anchor="middle" class="sm">sat on"</text>
+        <rect x="124" y="40" width="80" height="50" rx="6" class="k fg"/><text x="164" y="62" text-anchor="middle" class="lbl on">tokens</text><text x="164" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">[464, 2415…]</text>
+        <rect x="222" y="40" width="80" height="50" rx="6" class="k fc"/><text x="262" y="62" text-anchor="middle" class="lbl on">vectors</text><text x="262" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">embeddings</text>
+        <rect x="320" y="40" width="140" height="50" rx="6" class="k fv"/><text x="390" y="62" text-anchor="middle" class="lbl on">Transformer</text><text x="390" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">attention × N layers</text>
+      </g>
+      <path d="M106 65 H124 M204 65 H222 M302 65 H320" class="k nf flow"/>
+      <path d="M390 90 V120" class="k nf flow"/>
+      <rect x="260" y="120" width="200" height="86" rx="6" class="k fpa"/>
+      <text x="274" y="144" class="lbl">next-token odds</text>
+      <rect x="274" y="152" width="140" height="12" class="k fg"/><text x="420" y="162" class="sm">the 41%</text>
+      <rect x="274" y="170" width="70" height="12" class="k fm"/><text x="350" y="180" class="sm">a 20%</text>
+      <rect x="274" y="188" width="36" height="12" class="k fc"/><text x="316" y="198" class="sm">mat 9%…</text>
+      <path d="M260 163 H60 V92" class="k nf flow dash"/><text x="150" y="156" text-anchor="middle" class="sm">pick one, append, repeat</text>
+      <rect x="20" y="226" width="440" height="116" rx="6" class="k s3"/>
+      <text x="34" y="252" class="lbl">What that means in practice</text>
+      <text x="34" y="276" class="sm">it predicts likely text, so it can be fluent and wrong (hallucination)</text>
+      <text x="34" y="296" class="sm">attention lets every token look at every other token in the context window</text>
+      <text x="34" y="316" class="sm">temperature controls randomness: low = focused, high = creative</text>
+      <text x="34" y="334" class="sm">it knows only its training data plus what you put in the prompt</text>
+    </svg>
+    <div class="caption">PLATE 5 — An LLM is a very good next-token predictor, run in a loop.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Large language models</div>
+    <h2>How chatbots actually work</h2>
+    <p>An LLM is a transformer neural network trained on huge amounts of text to predict the next token. Then it's tuned to follow instructions and be helpful and safe. You rarely train one; you <b>use</b> one.</p>
+    <div class="tbl"><table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>token</td><td>a chunk of text, roughly ¾ of a word</td></tr>
+      <tr><td>context window</td><td>how many tokens it can read at once (prompt + reply)</td></tr>
+      <tr><td>system prompt</td><td>standing instructions for role, tone, rules</td></tr>
+      <tr><td>temperature</td><td>randomness of sampling</td></tr>
+      <tr><td>embedding</td><td>a vector that captures meaning; similar text → nearby vectors</td></tr>
+      <tr><td>fine-tuning</td><td>extra training on your examples to change style or skill</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>limits</dt><dd>can be confidently wrong, has a knowledge cutoff, can't see your private data unless you provide it</dd>
+      <dt>cost</dt><dd>billed per input and output token; shorter prompts and caching save money</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"It's a next-token predictor, so I give it the facts it needs in context and verify the output."</p></div>
+  </div>
+</section>
+
+<!-- 6 BUILD ON AN LLM API -->
+<section class="spread" id="api" data-name="Build with an LLM API">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Your app sends a system prompt and user message to the model API and receives a response; streaming returns tokens as they are generated; the API key stays on the server">
+      <use href="#box" x="60" y="80"/><text x="60" y="128" text-anchor="middle" class="lbl">Browser</text>
+      <rect x="150" y="54" width="120" height="56" rx="8" class="k fc"/><text x="210" y="80" text-anchor="middle" class="lbl on">Your server</text><text x="210" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">holds the API key 🔑</text>
+      <rect x="330" y="54" width="130" height="56" rx="8" class="k fv"/><text x="395" y="80" text-anchor="middle" class="lbl on">Model API</text><text x="395" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Claude · others</text>
+      <path d="M94 76 H150 M270 76 H330" class="k nf flow"/>
+      <path d="M330 98 H270 M150 98 H94" class="k nf flow lg dash"/>
+      <text x="300" y="130" text-anchor="middle" class="sm">stream tokens back</text>
+      <rect x="20" y="156" width="440" height="186" rx="6" class="k fpa"/>
+      <text x="34" y="182" class="lbl">A request has four parts</text>
+      <text x="34" y="206" class="sm">model · which model to use</text>
+      <text x="34" y="226" class="sm">system · role, rules, format ("You are a support agent for Acme…")</text>
+      <text x="34" y="246" class="sm">messages · the conversation so far (you resend it each time)</text>
+      <text x="34" y="266" class="sm">max_tokens · cap on the reply length</text>
+      <text x="34" y="298" class="lbl">Server-side only</text>
+      <text x="34" y="322" class="sm">never ship API keys to the browser · rate-limit and log per user</text>
+    </svg>
+    <div class="caption">PLATE 6 — The model is a service. Your code supplies the context and handles the answer.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Build with an LLM API</div>
+    <h2>A working assistant in minutes</h2>
+<pre><span class="p">$</span> pip install anthropic
+<span class="p">$</span> export ANTHROPIC_API_KEY="..."      <span class="c"># from console.anthropic.com; never commit it</span></pre>
+<pre>import anthropic
+client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY
+
+SYSTEM = "You are a concise support assistant for Acme. If unsure, say so. Answer in under 120 words."
+history = []
+
+def ask(user_text):
+    history.append({"role": "user", "content": user_text})
+    resp = client.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=500,
+        system=SYSTEM,
+        messages=history,
+    )
+    text = resp.content[0].text
+    history.append({"role": "assistant", "content": text})
+    return text
+
+print(ask("How do I reset my password?"))
+
+# streaming for a snappy UI
+with client.messages.stream(model="claude-sonnet-5-5", max_tokens=500,
+                            messages=[{"role": "user", "content": "Explain RAG in two lines"}]) as s:
+    for chunk in s.text_stream: print(chunk, end="", flush=True)</pre>
+    <dl class="terms">
+      <dt>prompting</dt><dd>be specific, give examples, say the output format, and put the task last in long inputs</dd>
+      <dt>structured output</dt><dd>ask for JSON matching a schema, then validate it before using it</dd>
+      <dt>costs</dt><dd>trim history, cache repeated prefixes, use a smaller model for simple steps</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"System prompt for behaviour, streamed responses, validated structured output, and the key stays on the server."</p></div>
+  </div>
+</section>
+
+<!-- 7 RAG -->
+<section class="spread" id="rag" data-name="RAG: Your Data">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Retrieval-augmented generation: documents are chunked and embedded into a vector store; a question is embedded, similar chunks are retrieved and placed in the prompt, and the model answers using them with citations">
+      <text x="20" y="24" class="lbl">Index (once)</text>
+      <rect x="20" y="34" width="90" height="44" rx="6" class="k fm"/><text x="65" y="60" text-anchor="middle" class="lbl">docs</text>
+      <path d="M110 56 H130" class="k nf flow"/><rect x="130" y="34" width="90" height="44" rx="6" class="k fg"/><text x="175" y="60" text-anchor="middle" class="lbl on">chunk</text>
+      <path d="M220 56 H240" class="k nf flow"/><rect x="240" y="34" width="90" height="44" rx="6" class="k fc"/><text x="285" y="60" text-anchor="middle" class="lbl on">embed</text>
+      <path d="M330 56 H350" class="k nf flow"/>
+      <ellipse cx="405" cy="44" rx="40" ry="10" class="k fv"/><rect x="365" y="44" width="80" height="26" class="k fv"/><ellipse cx="405" cy="70" rx="40" ry="10" class="k fv"/><ellipse cx="405" cy="44" rx="40" ry="10" class="k fv"/><text x="405" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">vector DB</text>
+      <text x="20" y="114" class="lbl">Answer (every question)</text>
+      <rect x="20" y="124" width="90" height="44" rx="6" class="k fp"/><text x="65" y="150" text-anchor="middle" class="lbl">question</text>
+      <path d="M110 146 H130" class="k nf flow"/><rect x="130" y="124" width="90" height="44" rx="6" class="k fc"/><text x="175" y="150" text-anchor="middle" class="lbl on">embed</text>
+      <path d="M220 146 H240 M240 146 L240 130 H400 V86" class="k nf flow"/><text x="320" y="122" text-anchor="middle" class="sm">top-k similar chunks</text>
+      <rect x="240" y="150" width="220" height="56" rx="6" class="k fi"/><text x="350" y="172" text-anchor="middle" class="lbl on">prompt = question + chunks</text><text x="350" y="192" text-anchor="middle" class="sm on" style="fill:var(--leaf)">"answer only from these sources"</text>
+      <path d="M350 206 V226" class="k nf flow"/>
+      <rect x="240" y="226" width="220" height="44" rx="6" class="k fg"/><text x="350" y="253" text-anchor="middle" class="lbl on">LLM → answer + citations</text>
+      <rect x="20" y="290" width="440" height="52" rx="6" class="k fpa"/><text x="34" y="314" class="sm">gives the model fresh, private facts without retraining · cites sources you can check</text><text x="34" y="332" class="sm">quality lives in chunking, retrieval, and the "say I don't know" instruction</text>
+    </svg>
+    <div class="caption">PLATE 7 — Don't retrain the model on your docs. Look the relevant bits up and hand them over.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Your data: embeddings &amp; RAG</div>
+    <h2>Make it answer from your documents</h2>
+<pre># minimal RAG with an in-memory index (swap in pgvector / Chroma / Qdrant at scale)
+import numpy as np
+from sentence_transformers import SentenceTransformer     # pip install sentence-transformers
+emb = SentenceTransformer("all-MiniLM-L6-v2")
+
+chunks = [c for doc in load_docs() for c in split(doc, size=800, overlap=100)]
+vecs = emb.encode(chunks, normalize_embeddings=True)
+
+def retrieve(q, k=4):
+    qv = emb.encode([q], normalize_embeddings=True)[0]
+    top = np.argsort(vecs @ qv)[::-1][:k]                  # cosine similarity
+    return [chunks[i] for i in top]
+
+def answer(q):
+    ctx = "\n\n".join(f"[{i+1}] {c}" for i, c in enumerate(retrieve(q)))
+    return client.messages.create(
+        model="claude-sonnet-5-5", max_tokens=600,
+        system="Answer ONLY from the sources. Cite like [1]. If they don't contain the answer, say you don't know.",
+        messages=[{"role": "user", "content": f"Sources:\n{ctx}\n\nQuestion: {q}"}],
+    ).content[0].text</pre>
+    <dl class="terms">
+      <dt>chunking</dt><dd>too big dilutes meaning; too small loses context; overlap helps</dd>
+      <dt>hybrid search</dt><dd>combine keyword (BM25) and vector search, then rerank</dd>
+      <dt>permissions</dt><dd>filter retrieved chunks by what the asking user may see</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Retrieval first, a grounded prompt that allows 'I don't know', citations, and per-user access filters."</p></div>
+  </div>
+</section>
+
+<!-- 8 AGENTS & TOOLS -->
+<section class="spread" id="agents" data-name="Tools &amp; Agents">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An agent loop: the model reads the goal, decides to call a tool, your code runs the tool and returns the result, and the loop repeats until the model gives a final answer">
+      <circle cx="170" cy="150" r="108" class="k nf dash"/>
+      <rect x="110" y="30" width="120" height="40" rx="6" class="k fc"/><text x="170" y="55" text-anchor="middle" class="lbl on">1 model thinks</text>
+      <rect x="248" y="120" width="130" height="40" rx="6" class="k fm"/><text x="313" y="145" text-anchor="middle" class="lbl">2 asks for tool</text>
+      <rect x="110" y="236" width="120" height="40" rx="6" class="k fg"/><text x="170" y="261" text-anchor="middle" class="lbl on">3 your code runs</text>
+      <text x="170" y="154" text-anchor="middle" class="sm">repeat until</text><text x="170" y="170" text-anchor="middle" class="sm">"final answer"</text>
+      <rect x="390" y="30" width="80" height="40" rx="6" class="k s1"/><text x="430" y="55" text-anchor="middle" class="sm">search</text>
+      <rect x="390" y="76" width="80" height="40" rx="6" class="k s1"/><text x="430" y="101" text-anchor="middle" class="sm">database</text>
+      <rect x="390" y="170" width="80" height="40" rx="6" class="k s1"/><text x="430" y="195" text-anchor="middle" class="sm">email</text>
+      <rect x="390" y="216" width="80" height="40" rx="6" class="k s1"/><text x="430" y="241" text-anchor="middle" class="sm">code</text>
+      <rect x="20" y="294" width="440" height="48" rx="6" class="k fr"/><text x="34" y="316" class="lbl on">The model proposes. Your code disposes.</text><text x="34" y="334" class="sm on" style="fill:var(--leaf)">validate arguments, limit permissions, confirm risky actions</text>
+    </svg>
+    <div class="caption">PLATE 8 — Give the model tools, run them yourself, feed back results.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Tools &amp; agents</div>
+    <h2>From answering to doing</h2>
+<pre>tools = [{
+  "name": "get_order_status",
+  "description": "Look up an order's status by its ID.",
+  "input_schema": {"type": "object",
+                   "properties": {"order_id": {"type": "string"}},
+                   "required": ["order_id"]},
+}]
+
+messages = [{"role": "user", "content": "Where is order A1042?"}]
+while True:
+    r = client.messages.create(model="claude-sonnet-5-5", max_tokens=800, tools=tools, messages=messages)
+    messages.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        print(r.content[0].text); break
+    results = []
+    for block in r.content:
+        if block.type == "tool_use":
+            out = get_order_status(block.input["order_id"])   # YOUR code, YOUR checks
+            results.append({"type": "tool_result", "tool_use_id": block.id, "content": str(out)})
+    messages.append({"role": "user", "content": results})</pre>
+    <ul>
+      <li><b>Least privilege:</b> read-only tools by default; require human approval for anything destructive.</li>
+      <li><b>Treat tool output and documents as untrusted:</b> text inside them may try to give the model instructions (prompt injection).</li>
+      <li><b>Cap the loop:</b> max steps, max tokens, timeouts, budgets.</li>
+      <li><b>Log every step</b> so you can replay what happened.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Narrow, validated tools, human approval for risky actions, a step budget, and full traces."</p></div>
+  </div>
+</section>
+
+<!-- 9 EVALS & SAFETY & SHIP -->
+<section class="spread" id="eval" data-name="Evals &amp; Safety">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An evaluation loop: a test set of questions and expected behaviours is run against the system, scored automatically and by humans, and results guide prompt and retrieval changes before release">
+      <rect x="20" y="40" width="110" height="60" rx="8" class="k fm"/><text x="75" y="68" text-anchor="middle" class="lbl">Eval set</text><text x="75" y="86" text-anchor="middle" class="sm">50–500 cases</text>
+      <path d="M130 70 H160" class="k nf flow"/>
+      <rect x="160" y="40" width="130" height="60" rx="8" class="k fc"/><text x="225" y="68" text-anchor="middle" class="lbl on">Your system</text><text x="225" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">prompt+RAG+tools</text>
+      <path d="M290 70 H320" class="k nf flow"/>
+      <rect x="320" y="40" width="140" height="60" rx="8" class="k fg"/><text x="390" y="68" text-anchor="middle" class="lbl on">Score</text><text x="390" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">rules · LLM judge · human</text>
+      <path d="M390 100 V124 H75 V100" class="k nf dash"/><text x="232" y="118" text-anchor="middle" class="sm">change → re-run → compare</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">Before you ship</text>
+      <text x="34" y="196" class="sm">☐ accuracy on a held-out eval set you wrote from real questions</text>
+      <text x="34" y="216" class="sm">☐ tested on edge cases: empty, hostile, off-topic, multi-language</text>
+      <text x="34" y="236" class="sm">☐ prompt-injection and data-leak tests · PII handling</text>
+      <text x="34" y="256" class="sm">☐ fallback when the model errors or is unsure</text>
+      <text x="34" y="276" class="sm">☐ cost per request, latency (p95), rate limits</text>
+      <text x="34" y="296" class="sm">☐ logging + a thumbs up/down to grow the eval set</text>
+      <text x="34" y="326" class="sm">☐ humans in the loop for high-stakes decisions</text>
+    </svg>
+    <div class="caption">PLATE 9 — If you can't measure it, you can't improve it, and you can't trust it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Evaluate, secure &amp; ship</div>
+    <h2>Test it like software, because it is</h2>
+<pre># a tiny eval harness: run, score, compare versions
+import json
+cases = json.load(open("evals.json"))      # [{"q": "...", "must_include": ["30 days"], "must_not": ["guarantee"]}]
+
+def run_eval(answer_fn):
+    passed = 0
+    for c in cases:
+        a = answer_fn(c["q"]).lower()
+        ok = all(s in a for s in c.get("must_include", [])) and not any(s in a for s in c.get("must_not", []))
+        passed += ok
+        if not ok: print("FAIL:", c["q"])
+    print(f"{passed}/{len(cases)} passed")
+run_eval(answer)                           # re-run after every prompt or retrieval change</pre>
+    <ol>
+      <li><b>Write the eval set first</b>, from real questions and known-bad cases.</li>
+      <li><b>Change one thing at a time</b> (prompt, chunk size, model) and re-score.</li>
+      <li><b>Guard the edges:</b> validate inputs and outputs, filter sensitive data, keep keys server-side.</li>
+      <li><b>Monitor in production:</b> sample real conversations, track failures, and feed them back into the eval set.</li>
+      <li><b>Be honest with users</b> that it's AI, and show sources where you can.</li>
+    </ol>
+    <dl class="terms">
+      <dt>next steps</dt><dd>fine-tuning only if evals show a gap prompts can't close · model routing · prompt caching · human review queues</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"An eval suite gates every change, we log and sample production, and risky actions keep a human in the loop."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

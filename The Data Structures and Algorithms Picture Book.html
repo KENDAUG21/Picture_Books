@@ -1,0 +1,675 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Data Structures and Algorithms Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A toolbox of data structures: array, linked list, stack, queue, hash map, tree, heap, graph, each drawn as a small shape">
+      <g>
+        <rect x="30" y="40" width="130" height="80" rx="8" class="k fc"/><rect x="42" y="64" width="22" height="22" class="k fp"/><rect x="66" y="64" width="22" height="22" class="k fp"/><rect x="90" y="64" width="22" height="22" class="k fp"/><rect x="114" y="64" width="22" height="22" class="k fp"/><text x="95" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">array</text>
+        <rect x="175" y="40" width="130" height="80" rx="8" class="k fg"/><circle cx="205" cy="74" r="10" class="k fp"/><circle cx="240" cy="74" r="10" class="k fp"/><circle cx="275" cy="74" r="10" class="k fp"/><path d="M215 74 H230 M250 74 H265" class="k nf"/><text x="240" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">linked list</text>
+        <rect x="320" y="40" width="130" height="80" rx="8" class="k fm"/><rect x="350" y="56" width="70" height="14" class="k fp"/><rect x="350" y="72" width="70" height="14" class="k fp"/><rect x="350" y="88" width="70" height="14" class="k fp"/><text x="385" y="112" text-anchor="middle" class="sm">stack</text>
+        <rect x="30" y="140" width="130" height="80" rx="8" class="k fv"/><path d="M95 160 L70 196 M95 160 L120 196" class="k nf" style="stroke:var(--leaf)"/><circle cx="95" cy="160" r="9" class="k fp"/><circle cx="70" cy="196" r="9" class="k fp"/><circle cx="120" cy="196" r="9" class="k fp"/><text x="95" y="214" text-anchor="middle" class="sm on" style="fill:var(--leaf)">tree</text>
+        <rect x="175" y="140" width="130" height="80" rx="8" class="k fr"/><text x="240" y="176" text-anchor="middle" class="lbl on">key → value</text><text x="240" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">hash map</text>
+        <rect x="320" y="140" width="130" height="80" rx="8" class="k s2"/><circle cx="350" cy="165" r="8" class="k fp"/><circle cx="420" cy="165" r="8" class="k fp"/><circle cx="385" cy="198" r="8" class="k fp"/><path d="M358 165 H412 M355 172 L380 192 M415 172 L392 192" class="k nf"/><text x="385" y="214" text-anchor="middle" class="sm">graph</text>
+      </g>
+      <rect x="30" y="246" width="420" height="96" rx="8" class="k fpa"/>
+      <text x="46" y="274" class="lbl">Choosing the structure is most of the algorithm</text>
+      <text x="46" y="298" class="sm">same problem: O(n²) with a list, O(n) with a hash map</text>
+      <text x="46" y="320" class="sm">learn the trade-offs, not just the code</text>
+    </svg>
+    <div class="caption">PLATE 0 — A programmer's toolbox. Each tool is fast at some things and slow at others.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Data Structures and Algorithms</h1>
+    <p class="lede">Nine spreads on how to store data and process it efficiently: Big-O, arrays, hash maps, stacks and queues, trees, graphs, sorting, and dynamic programming. Code is Python.</p>
+    <div class="say"><b>Say it like a pro</b><p>"A hash map makes the lookup O(1), so the whole thing drops from quadratic to linear time and linear space."</p></div>
+    <p>Use the tabs or the ← → keys. Run each snippet and change it.</p>
+  </div>
+</section>
+
+<!-- 1 BIG-O -->
+<section class="spread" id="bigo" data-name="Big-O">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Growth curves for O(1), O(log n), O(n), O(n log n), O(n squared) and O(2 to the n) on axes of input size versus time">
+      <path d="M50 330 V40 M50 330 H450" class="k nf"/>
+      <path d="M50 300 H440" class="k nf lg" style="stroke-width:3"/><text x="444" y="304" class="sm">1</text>
+      <path d="M50 300 C100 250 200 232 440 220" class="k nf lc" style="stroke-width:3"/><text x="444" y="224" class="sm">log n</text>
+      <path d="M50 300 L440 160" class="k nf lm" style="stroke-width:3"/><text x="444" y="164" class="sm">n</text>
+      <path d="M50 300 C150 280 250 200 400 70" class="k nf lv" style="stroke-width:3"/><text x="404" y="66" class="sm">n log n</text>
+      <path d="M50 300 C200 290 300 210 350 40" class="k nf lr" style="stroke-width:3"/><text x="354" y="36" class="sm">n²</text>
+      <text x="250" y="352" text-anchor="middle" class="sm">input size n →</text><text x="20" y="190" class="sm" transform="rotate(-90 20 190)">time ↑</text>
+    </svg>
+    <div class="caption">PLATE 1 — What matters is how the work grows as the input grows.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Big-O</div>
+    <h2>How cost grows with input</h2>
+    <p>Big-O describes the <i>shape</i> of growth, ignoring constants. It tells you whether code will survive 10× or 1,000× more data.</p>
+    <div class="tbl"><table>
+      <tr><th>Class</th><th>Example</th><th>n = 1,000,000</th></tr>
+      <tr><td>O(1)</td><td>dict lookup, array index</td><td>1 step</td></tr>
+      <tr><td>O(log n)</td><td>binary search</td><td>~20 steps</td></tr>
+      <tr><td>O(n)</td><td>scan a list</td><td>1 M</td></tr>
+      <tr><td>O(n log n)</td><td>good sorting</td><td>~20 M</td></tr>
+      <tr><td>O(n²)</td><td>nested loops over the same list</td><td>10¹²: too slow</td></tr>
+      <tr><td>O(2ⁿ)</td><td>naive recursion on subsets</td><td>impossible past ~40</td></tr>
+    </table></div>
+<pre># O(n²): for each item, scan the rest
+def has_dup_slow(xs):
+    return any(xs[i] == xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))
+
+# O(n) time, O(n) space: remember what you've seen
+def has_dup_fast(xs):
+    seen = set()
+    for x in xs:
+        if x in seen: return True
+        seen.add(x)
+    return False</pre>
+    <dl class="terms">
+      <dt>time vs space</dt><dd>you can often trade memory for speed</dd>
+      <dt>best / average / worst</dt><dd>usually quote the worst unless told otherwise</dd>
+      <dt>rule of thumb</dt><dd>~10⁸ simple operations per second in Python-ish speed is optimistic; aim for O(n log n) or better for large n</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"The nested loop is quadratic; a set makes it linear at the cost of O(n) extra memory."</p></div>
+  </div>
+</section>
+
+<!-- 2 ARRAYS & LINKED LISTS -->
+<section class="spread" id="arrays" data-name="Arrays &amp; Lists">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An array stores items contiguously with O(1) index access but O(n) insertion in the middle; a linked list stores nodes with pointers, O(1) insertion given a node but O(n) access; two-pointer and sliding-window patterns shown">
+      <text x="20" y="26" class="lbl">Array: contiguous</text>
+      <g><rect x="20" y="36" width="50" height="34" class="k fc"/><rect x="70" y="36" width="50" height="34" class="k fc"/><rect x="120" y="36" width="50" height="34" class="k fc"/><rect x="170" y="36" width="50" height="34" class="k fc"/><rect x="220" y="36" width="50" height="34" class="k fc"/>
+      <text x="45" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">7</text><text x="95" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3</text><text x="145" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">9</text><text x="195" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1</text><text x="245" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">5</text></g>
+      <text x="290" y="58" class="sm">xs[2] → O(1) · insert middle → O(n)</text>
+      <text x="20" y="110" class="lbl">Linked list: nodes + pointers</text>
+      <g><rect x="20" y="120" width="60" height="34" rx="4" class="k fg"/><rect x="110" y="120" width="60" height="34" rx="4" class="k fg"/><rect x="200" y="120" width="60" height="34" rx="4" class="k fg"/>
+      <text x="50" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">7 →</text><text x="140" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3 →</text><text x="230" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">9 → ∅</text>
+      <path d="M80 137 H110 M170 137 H200" class="k nf flow"/></g>
+      <text x="290" y="142" class="sm">find k-th → O(n) · insert after node → O(1)</text>
+      <rect x="20" y="178" width="440" height="164" rx="6" class="k fpa"/>
+      <text x="34" y="204" class="lbl">Two handy patterns</text>
+      <text x="34" y="228" class="sm">two pointers: l, r walk toward each other (sorted pairs, palindromes)</text>
+      <text x="34" y="248" class="sm">sliding window: grow right, shrink left (longest substring, max sum of k)</text>
+      <text x="34" y="278" class="sm">fast &amp; slow pointers: detect a cycle, find the middle</text>
+      <text x="34" y="302" class="sm">Python list = dynamic array; append is amortized O(1)</text>
+      <text x="34" y="322" class="sm">list.insert(0, x) and x in list are O(n)</text>
+    </svg>
+    <div class="caption">PLATE 2 — Arrays are fast to index. Linked lists are fast to splice. Most of the time you want arrays.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Arrays, lists &amp; two patterns</div>
+    <h2>Sequences and the pointer tricks</h2>
+<pre># two pointers: does a sorted list contain a pair summing to target? O(n)
+def pair_sum(xs, target):
+    l, r = 0, len(xs) - 1
+    while l &lt; r:
+        s = xs[l] + xs[r]
+        if s == target: return (xs[l], xs[r])
+        if s &lt; target: l += 1
+        else: r -= 1
+    return None
+
+# sliding window: max sum of any k consecutive items. O(n)
+def max_window(xs, k):
+    cur = best = sum(xs[:k])
+    for i in range(k, len(xs)):
+        cur += xs[i] - xs[i - k]
+        best = max(best, cur)
+    return best
+
+# linked list node + reverse in place
+class Node:
+    def __init__(self, val, nxt=None): self.val, self.next = val, nxt
+def reverse(head):
+    prev = None
+    while head:
+        head.next, prev, head = prev, head, head.next
+    return prev</pre>
+    <dl class="terms">
+      <dt>amortized</dt><dd>occasionally costly (resize), cheap on average</dd>
+      <dt>in place</dt><dd>O(1) extra memory</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Sorted input: two pointers. Contiguous subarray: a sliding window. Both cut a nested loop to one pass."</p></div>
+  </div>
+</section>
+
+<!-- 3 HASH MAPS -->
+<section class="spread" id="hash" data-name="Hash Maps &amp; Sets">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A hash function turns a key into a bucket index; collisions are handled by chaining items in the same bucket; lookup is O(1) on average">
+      <rect x="20" y="40" width="100" height="40" rx="6" class="k fm"/><text x="70" y="65" text-anchor="middle" class="lbl">"alice"</text>
+      <path d="M120 60 H160" class="k nf flow"/>
+      <rect x="160" y="40" width="100" height="40" rx="6" class="k fc"/><text x="210" y="65" text-anchor="middle" class="lbl on">hash() % 8</text>
+      <path d="M260 60 H300" class="k nf flow"/><text x="280" y="52" text-anchor="middle" class="sm">= 5</text>
+      <g>
+        <rect x="300" y="20" width="150" height="24" class="k fp"/><text x="310" y="37" class="sm">0</text>
+        <rect x="300" y="44" width="150" height="24" class="k fp"/><text x="310" y="61" class="sm">1  bob → 31</text>
+        <rect x="300" y="68" width="150" height="24" class="k fp"/><text x="310" y="85" class="sm">2</text>
+        <rect x="300" y="92" width="150" height="24" class="k fp"/><text x="310" y="109" class="sm">3</text>
+        <rect x="300" y="116" width="150" height="24" class="k fp"/><text x="310" y="133" class="sm">4</text>
+        <rect x="300" y="140" width="150" height="24" class="k fg"/><text x="310" y="157" class="sm on" style="fill:var(--leaf)">5  alice → 28 → eve → 40</text>
+      </g>
+      <text x="375" y="182" text-anchor="middle" class="sm">collision: two keys, one bucket (chain)</text>
+      <rect x="20" y="200" width="440" height="142" rx="6" class="k fpa"/>
+      <text x="34" y="226" class="lbl">Use a hash map when you ask…</text>
+      <text x="34" y="250" class="sm">"have I seen this?"  "how many times?"  "what's paired with this key?"</text>
+      <text x="34" y="280" class="lbl">Costs</text>
+      <text x="34" y="304" class="sm">average O(1) get/put/delete · worst O(n) with many collisions</text>
+      <text x="34" y="324" class="sm">keys must be hashable (immutable) · no order guarantees across languages</text>
+    </svg>
+    <div class="caption">PLATE 3 — Turn a key into an address and jump straight there.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Hash maps &amp; sets</div>
+    <h2>The most useful structure in interviews and in real code</h2>
+<pre># Two-sum: find indices i, j with xs[i] + xs[j] == target.  O(n) time
+def two_sum(xs, target):
+    idx = {}                              # value → index
+    for i, x in enumerate(xs):
+        if target - x in idx:
+            return idx[target - x], i
+        idx[x] = i
+
+# Count frequencies
+from collections import Counter, defaultdict
+Counter("mississippi")                    # {'i': 4, 's': 4, 'p': 2, 'm': 1}
+
+# Group anagrams
+groups = defaultdict(list)
+for w in ["eat", "tea", "tan", "ate", "nat", "bat"]:
+    groups["".join(sorted(w))].append(w)  # key = sorted letters
+print(list(groups.values()))              # [['eat','tea','ate'], ['tan','nat'], ['bat']]
+
+# Set operations
+a, b = {1, 2, 3}, {3, 4}
+a &amp; b, a | b, a - b                       # intersection, union, difference</pre>
+    <dl class="terms">
+      <dt>load factor</dt><dd>entries ÷ buckets; the table resizes when it gets high</dd>
+      <dt>bloom filter</dt><dd>a tiny "probably seen / definitely not" set, used at scale</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I trade O(n) memory for O(1) lookups with a hash map, which brings the whole algorithm to linear time."</p></div>
+  </div>
+</section>
+
+<!-- 4 STACKS & QUEUES -->
+<section class="spread" id="stackq" data-name="Stacks &amp; Queues">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A stack is last in first out: push and pop at the top; a queue is first in first out: enqueue at the back, dequeue at the front; a deque works at both ends; a priority queue always serves the smallest first">
+      <text x="30" y="26" class="lbl">Stack · LIFO</text>
+      <rect x="40" y="40" width="80" height="26" class="k fc"/><text x="80" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">c ← top</text>
+      <rect x="40" y="66" width="80" height="26" class="k fg"/><text x="80" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">b</text>
+      <rect x="40" y="92" width="80" height="26" class="k fm"/><text x="80" y="110" text-anchor="middle" class="sm">a</text>
+      <path d="M150 50 V90 M150 90 l-5 -8 M150 90 l5 -8" class="k nf flow"/><text x="164" y="74" class="sm">push / pop</text>
+      <text x="250" y="26" class="lbl">Queue · FIFO</text>
+      <rect x="250" y="50" width="50" height="34" class="k fm"/><rect x="300" y="50" width="50" height="34" class="k fg"/><rect x="350" y="50" width="50" height="34" class="k fc"/><text x="275" y="72" text-anchor="middle" class="sm">a</text><text x="325" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">b</text><text x="375" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">c</text>
+      <text x="275" y="104" text-anchor="middle" class="sm">front (out)</text><text x="375" y="104" text-anchor="middle" class="sm">back (in)</text>
+      <rect x="20" y="138" width="440" height="204" rx="6" class="k fpa"/>
+      <text x="34" y="164" class="lbl">Where each shows up</text>
+      <text x="34" y="188" class="sm">stack: undo, call stack, parentheses matching, DFS, expression parsing</text>
+      <text x="34" y="208" class="sm">queue: task scheduling, BFS, buffers, message queues</text>
+      <text x="34" y="228" class="sm">deque: sliding-window maximum, double-ended access</text>
+      <text x="34" y="248" class="sm">priority queue (heap): next-smallest task, Dijkstra, top-k</text>
+      <text x="34" y="278" class="lbl">Python</text>
+      <text x="34" y="302" class="sm">stack = list (append/pop) · queue = collections.deque (popleft is O(1))</text>
+      <text x="34" y="322" class="sm">list.pop(0) is O(n). Don't use a list as a queue.</text>
+    </svg>
+    <div class="caption">PLATE 4 — Stack: the last thing in is the first out. Queue: first in, first out.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Stacks, queues &amp; heaps</div>
+    <h2>Order of processing</h2>
+<pre># balanced brackets with a stack
+def balanced(s):
+    pairs = {')': '(', ']': '[', '}': '{'}
+    st = []
+    for ch in s:
+        if ch in "([{": st.append(ch)
+        elif ch in pairs:
+            if not st or st.pop() != pairs[ch]: return False
+    return not st
+balanced("{[()]}")   # True        balanced("(]")  # False
+
+# queue and priority queue
+from collections import deque
+import heapq
+q = deque([1, 2, 3]); q.append(4); q.popleft()     # O(1) both ends
+
+h = []
+for x in [5, 1, 8, 3]: heapq.heappush(h, x)        # O(log n)
+heapq.heappop(h)                                    # → 1, the smallest, O(log n)
+heapq.nlargest(2, [5, 1, 8, 3])                     # top-k → [8, 5]</pre>
+    <dl class="terms">
+      <dt>heap</dt><dd>a tree stored in an array where the parent is ≤ its children; peek-min is O(1)</dd>
+      <dt>top-k</dt><dd>keep a heap of size k: O(n log k)</dd>
+      <dt>monotonic stack</dt><dd>"next greater element" problems in O(n)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A min-heap gives me the next smallest in logarithmic time, so top-k is n log k."</p></div>
+  </div>
+</section>
+
+<!-- 5 TREES -->
+<section class="spread" id="trees" data-name="Trees &amp; Recursion">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A binary search tree where left is smaller and right is larger; traversal orders in-order, pre-order, post-order and level-order shown on the same tree with numbers">
+      <circle cx="240" cy="50" r="20" class="k fi"/><text x="240" y="55" text-anchor="middle" class="lbl on">8</text>
+      <path d="M226 66 L150 108 M254 66 L330 108" class="k nf"/>
+      <circle cx="140" cy="120" r="20" class="k fc"/><text x="140" y="125" text-anchor="middle" class="lbl on">3</text>
+      <circle cx="340" cy="120" r="20" class="k fc"/><text x="340" y="125" text-anchor="middle" class="lbl on">10</text>
+      <path d="M126 136 L86 176 M154 136 L194 176 M354 136 L394 176" class="k nf"/>
+      <circle cx="76" cy="190" r="18" class="k fg"/><text x="76" y="195" text-anchor="middle" class="lbl on">1</text>
+      <circle cx="204" cy="190" r="18" class="k fg"/><text x="204" y="195" text-anchor="middle" class="lbl on">6</text>
+      <circle cx="404" cy="190" r="18" class="k fg"/><text x="404" y="195" text-anchor="middle" class="lbl on">14</text>
+      <text x="30" y="40" class="sm">left &lt; node &lt; right</text>
+      <rect x="20" y="226" width="440" height="116" rx="6" class="k fpa"/>
+      <text x="34" y="250" class="lbl">Traversals of this tree</text>
+      <text x="34" y="272" class="sm">in-order    (L, node, R)   1 3 6 8 10 14   ← sorted for a BST</text>
+      <text x="34" y="292" class="sm">pre-order   (node, L, R)   8 3 1 6 10 14   ← copy a tree</text>
+      <text x="34" y="312" class="sm">post-order  (L, R, node)   1 6 3 14 10 8   ← delete / evaluate</text>
+      <text x="34" y="332" class="sm">level-order (BFS, row by row)  8 3 10 1 6 14</text>
+    </svg>
+    <div class="caption">PLATE 5 — A tree is a node with children. Most tree code is recursion.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Trees &amp; recursion</div>
+    <h2>Solve the small case, trust the rest</h2>
+    <p>Recursion = a base case plus a smaller version of the same problem. A balanced BST gives O(log n) search; an unbalanced one degrades to O(n) (so databases use B-trees, languages use red-black trees).</p>
+<pre>class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def height(n):                                  # O(n)
+    if n is None: return 0                      # base case
+    return 1 + max(height(n.left), height(n.right))
+
+def search(n, target):                          # O(h)
+    while n:
+        if target == n.val: return True
+        n = n.left if target &lt; n.val else n.right
+    return False
+
+def inorder(n):
+    return inorder(n.left) + [n.val] + inorder(n.right) if n else []
+
+from collections import deque
+def level_order(root):                          # BFS with a queue
+    out, q = [], deque([root] if root else [])
+    while q:
+        row = []
+        for _ in range(len(q)):
+            n = q.popleft(); row.append(n.val)
+            q.extend(c for c in (n.left, n.right) if c)
+        out.append(row)
+    return out</pre>
+    <dl class="terms">
+      <dt>recursion depth</dt><dd>Python's default limit is ~1000; use an explicit stack for deep trees</dd>
+      <dt>trie</dt><dd>a tree of characters for prefix search and autocomplete</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Base case, recurse on children, combine. It's O(n) since each node is visited once."</p></div>
+  </div>
+</section>
+
+<!-- 6 GRAPHS -->
+<section class="spread" id="graphs" data-name="Graphs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A graph with nodes A to F and edges; BFS explores in rings by distance from A, DFS dives deep along one path before backtracking">
+      <g>
+        <circle cx="90" cy="100" r="20" class="k fi"/><text x="90" y="105" text-anchor="middle" class="lbl on">A</text>
+        <circle cx="200" cy="50" r="20" class="k fc"/><text x="200" y="55" text-anchor="middle" class="lbl on">B</text>
+        <circle cx="200" cy="150" r="20" class="k fc"/><text x="200" y="155" text-anchor="middle" class="lbl on">C</text>
+        <circle cx="320" cy="50" r="20" class="k fg"/><text x="320" y="55" text-anchor="middle" class="lbl on">D</text>
+        <circle cx="320" cy="150" r="20" class="k fg"/><text x="320" y="155" text-anchor="middle" class="lbl on">E</text>
+        <circle cx="430" cy="100" r="20" class="k fm"/><text x="430" y="105" text-anchor="middle" class="lbl">F</text>
+      </g>
+      <path d="M108 92 L184 58 M108 108 L184 142 M218 50 H302 M218 150 H302 M338 56 L414 92 M338 144 L414 108 M200 70 V130" class="k nf"/>
+      <text x="240" y="196" text-anchor="middle" class="sm">BFS from A: A → B, C → D, E → F  (shortest path in an unweighted graph)</text>
+      <text x="240" y="216" text-anchor="middle" class="sm">DFS from A: A → B → D → F → E → C … (go deep, then backtrack)</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Representing a graph</text>
+      <text x="34" y="286" class="sm">adjacency list: {"A": ["B","C"], …}  → O(V+E) space, best for sparse graphs</text>
+      <text x="34" y="306" class="sm">adjacency matrix: V×V grid → O(V²) space, O(1) edge check</text>
+      <text x="34" y="326" class="sm">directed / undirected · weighted / not · cyclic / acyclic (DAG)</text>
+    </svg>
+    <div class="caption">PLATE 6 — Anything with "things connected to things" is a graph: maps, networks, dependencies.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Graphs</div>
+    <h2>BFS, DFS, and shortest paths</h2>
+<pre>from collections import deque
+import heapq
+
+graph = {"A": ["B","C"], "B": ["A","D"], "C": ["A","E"], "D": ["B","F"], "E": ["C","F"], "F": ["D","E"]}
+
+def bfs_shortest(g, start, goal):               # fewest hops. O(V+E)
+    q, seen = deque([(start, [start])]), {start}
+    while q:
+        node, path = q.popleft()
+        if node == goal: return path
+        for nb in g[node]:
+            if nb not in seen:
+                seen.add(nb); q.append((nb, path + [nb]))
+
+def dfs(g, node, seen=None):                    # O(V+E): connectivity, cycles, components
+    seen = seen or set()
+    seen.add(node)
+    for nb in g[node]:
+        if nb not in seen: dfs(g, nb, seen)
+    return seen
+
+def dijkstra(g, src):                           # weighted, non-negative. O((V+E) log V)
+    dist = {src: 0}; pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d &gt; dist.get(u, float("inf")): continue
+        for v, w in g[u]:                       # g[u] = [(neighbor, weight), …]
+            nd = d + w
+            if nd &lt; dist.get(v, float("inf")):
+                dist[v] = nd; heapq.heappush(pq, (nd, v))
+    return dist</pre>
+    <dl class="terms">
+      <dt>topological sort</dt><dd>order tasks so dependencies come first (build systems, course prerequisites)</dd>
+      <dt>union-find</dt><dd>fast "are these connected?" for components and Kruskal's MST</dd>
+      <dt>A*</dt><dd>Dijkstra with a heuristic, for maps and games</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"BFS for fewest hops, Dijkstra for weighted shortest paths, topological sort for dependencies."</p></div>
+  </div>
+</section>
+
+<!-- 7 SORTING & SEARCHING -->
+<section class="spread" id="sort" data-name="Sorting &amp; Searching">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Merge sort splits the array in halves recursively and merges sorted halves; binary search halves the search range each step">
+      <g class="sm">
+        <rect x="150" y="24" width="180" height="26" rx="4" class="k fc"/><text x="240" y="42" text-anchor="middle" class="sm on" style="fill:var(--leaf)">[5, 2, 9, 1, 7, 3]</text>
+        <rect x="90" y="64" width="130" height="26" rx="4" class="k fg"/><text x="155" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">[5, 2, 9]</text>
+        <rect x="260" y="64" width="130" height="26" rx="4" class="k fg"/><text x="325" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">[1, 7, 3]</text>
+        <rect x="90" y="104" width="130" height="26" rx="4" class="k fm"/><text x="155" y="122" text-anchor="middle" class="sm">[2, 5, 9] sorted</text>
+        <rect x="260" y="104" width="130" height="26" rx="4" class="k fm"/><text x="325" y="122" text-anchor="middle" class="sm">[1, 3, 7] sorted</text>
+        <rect x="150" y="144" width="180" height="26" rx="4" class="k fv"/><text x="240" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">[1, 2, 3, 5, 7, 9] merge</text>
+      </g>
+      <text x="240" y="190" text-anchor="middle" class="sm">split log n times · merge n work each level → O(n log n)</text>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">Binary search: sorted data, halve the range</text>
+      <text x="34" y="256" class="sm">[1 3 5 7 9 11 13] find 11 → mid 7 → go right → mid 11 ✔  (3 steps for 7 items)</text>
+      <text x="34" y="286" class="lbl">Sorting cheat sheet</text>
+      <text x="34" y="308" class="sm">merge O(n log n) stable · quick O(n log n) avg, O(n²) worst · heap O(n log n)</text>
+      <text x="34" y="328" class="sm">insertion O(n²) but great for tiny/nearly-sorted · Python's sorted() = Timsort</text>
+    </svg>
+    <div class="caption">PLATE 7 — Divide the problem in half, and you get a logarithm.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Sorting &amp; searching</div>
+    <h2>Divide and conquer</h2>
+<pre>def merge_sort(xs):
+    if len(xs) &lt;= 1: return xs
+    mid = len(xs) // 2
+    a, b = merge_sort(xs[:mid]), merge_sort(xs[mid:])
+    out, i, j = [], 0, 0
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] &lt;= b[j]: out.append(a[i]); i += 1      # &lt;= keeps it stable
+        else:            out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+
+def binary_search(xs, target):                       # O(log n), xs must be sorted
+    lo, hi = 0, len(xs) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if xs[mid] == target: return mid
+        if xs[mid] &lt; target: lo = mid + 1
+        else: hi = mid - 1
+    return -1
+
+import bisect
+bisect.bisect_left([1, 3, 5, 7], 5)                  # library version → 2
+
+people = [("Ama", 31), ("Kofi", 27), ("Esi", 31)]
+sorted(people, key=lambda p: (-p[1], p[0]))          # by age desc, then name</pre>
+    <dl class="terms">
+      <dt>stable sort</dt><dd>equal items keep their original order; handy for multi-key sorts</dd>
+      <dt>binary search on the answer</dt><dd>when "is x feasible?" flips from no to yes, search x's range in O(log range) checks</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Sort first, then binary search or sweep. The sort dominates at O(n log n)."</p></div>
+  </div>
+</section>
+
+<!-- 8 DP & GREEDY -->
+<section class="spread" id="dp" data-name="DP &amp; Greedy">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Naive Fibonacci recursion recomputes the same subproblems in a tree; memoization stores each result once; a DP table for coin change fills left to right">
+      <circle cx="240" cy="40" r="18" class="k fr"/><text x="240" y="45" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(5)</text>
+      <path d="M228 54 L170 84 M252 54 L310 84" class="k nf"/>
+      <circle cx="160" cy="96" r="18" class="k fc"/><text x="160" y="101" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(4)</text>
+      <circle cx="320" cy="96" r="18" class="k fm"/><text x="320" y="101" text-anchor="middle" class="sm">f(3)</text>
+      <path d="M148 110 L110 140 M172 110 L210 140 M308 110 L280 140 M332 110 L360 140" class="k nf"/>
+      <circle cx="100" cy="152" r="16" class="k fg"/><text x="100" y="157" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(3)</text>
+      <circle cx="220" cy="152" r="16" class="k fg"/><text x="220" y="157" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(2)</text>
+      <circle cx="280" cy="152" r="16" class="k fg"/><text x="280" y="157" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(2)</text>
+      <circle cx="360" cy="152" r="16" class="k fg"/><text x="360" y="157" text-anchor="middle" class="sm on" style="fill:var(--leaf)">f(1)</text>
+      <text x="240" y="196" text-anchor="middle" class="sm" style="fill:var(--coral)">f(3) and f(2) are computed again and again → O(2ⁿ)</text>
+      <rect x="20" y="214" width="440" height="128" rx="6" class="k fpa"/>
+      <text x="34" y="240" class="lbl">Dynamic programming = remember subproblem answers</text>
+      <text x="34" y="264" class="sm">1 · define the state ("best answer for the first i items")</text>
+      <text x="34" y="284" class="sm">2 · write the recurrence (how a state uses smaller states)</text>
+      <text x="34" y="304" class="sm">3 · base cases · 4 · compute in order (or memoize) → O(states × transitions)</text>
+      <text x="34" y="328" class="sm">greedy: take the locally best choice, when that is provably enough</text>
+    </svg>
+    <div class="caption">PLATE 8 — Don't solve the same small problem twice.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Dynamic programming &amp; greedy</div>
+    <h2>Trade memory for repeated work</h2>
+<pre>from functools import cache
+
+@cache                                   # memoization in one line
+def fib(n):                              # O(n) instead of O(2ⁿ)
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+def coin_change(coins, amount):          # fewest coins to make `amount`. O(amount × coins)
+    INF = float("inf")
+    dp = [0] + [INF] * amount            # dp[a] = fewest coins for amount a
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c &lt;= a: dp[a] = min(dp[a], dp[a - c] + 1)
+    return dp[amount] if dp[amount] != INF else -1
+coin_change([1, 5, 10, 25], 63)          # 6  (25+25+10+1+1+1)
+
+def lcs(a, b):                           # longest common subsequence. O(len(a) × len(b))
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            dp[i][j] = dp[i-1][j-1] + 1 if a[i-1] == b[j-1] else max(dp[i-1][j], dp[i][j-1])
+    return dp[-1][-1]
+
+def max_meetings(intervals):             # greedy: always take the one that ends earliest
+    end, count = float("-inf"), 0
+    for s, e in sorted(intervals, key=lambda x: x[1]):
+        if s &gt;= end: count += 1; end = e
+    return count</pre>
+    <dl class="terms">
+      <dt>top-down vs bottom-up</dt><dd>memoized recursion vs filling a table; same idea</dd>
+      <dt>greedy caution</dt><dd>coin change with arbitrary coins is not greedy; prove it or use DP</dd>
+      <dt>backtracking</dt><dd>try, recurse, undo: permutations, N-Queens, Sudoku; prune early</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Overlapping subproblems and optimal substructure, so DP: state, recurrence, base case."</p></div>
+  </div>
+</section>
+
+<!-- 9 PROBLEM-SOLVING -->
+<section class="spread" id="solve" data-name="Solving Problems">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A flowchart mapping problem clues to techniques: sorted input to binary search or two pointers, contiguous subarray to sliding window, shortest path to BFS, optimal with overlapping choices to DP, frequency or lookup to hash map, next greater to stack, top k to heap">
+      <g class="sm">
+        <rect x="20" y="30" width="200" height="38" rx="6" class="k fc"/><text x="34" y="54" class="lbl on">sorted / search</text><text x="226" y="54" class="sm">→ binary search · two pointers</text>
+        <rect x="20" y="76" width="200" height="38" rx="6" class="k fg"/><text x="34" y="100" class="lbl on">contiguous range</text><text x="226" y="100" class="sm">→ sliding window · prefix sums</text>
+        <rect x="20" y="122" width="200" height="38" rx="6" class="k fm"/><text x="34" y="146" class="lbl">seen before / count</text><text x="226" y="146" class="sm">→ hash map / set</text>
+        <rect x="20" y="168" width="200" height="38" rx="6" class="k fv"/><text x="34" y="192" class="lbl on">next greater / matching</text><text x="226" y="192" class="sm">→ stack</text>
+        <rect x="20" y="214" width="200" height="38" rx="6" class="k fr"/><text x="34" y="238" class="lbl on">top-k / min-max stream</text><text x="226" y="238" class="sm">→ heap</text>
+        <rect x="20" y="260" width="200" height="38" rx="6" class="k fi"/><text x="34" y="284" class="lbl on">shortest / connected</text><text x="226" y="284" class="sm">→ BFS · DFS · Dijkstra</text>
+        <rect x="20" y="306" width="200" height="38" rx="6" class="k s3"/><text x="34" y="330" class="lbl">best of many choices</text><text x="226" y="330" class="sm">→ DP · greedy · backtracking</text>
+      </g>
+    </svg>
+    <div class="caption">PLATE 9 — Most problems are a known pattern in disguise. Learn to spot the clue.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Solving problems</div>
+    <h2>A routine you can repeat</h2>
+    <ol>
+      <li><b>Restate</b> the problem and its constraints. How big is n? Sorted? Duplicates? Negatives?</li>
+      <li><b>Work a small example</b> by hand, including an edge case (empty, one item, all equal).</li>
+      <li><b>Brute force first</b> and state its Big-O. A correct slow answer beats a wrong fast one.</li>
+      <li><b>Find the bottleneck:</b> what repeated work can a hash map, sort, heap, or pointer remove?</li>
+      <li><b>Code it cleanly,</b> then <b>test</b> your examples and edge cases and state time and space.</li>
+    </ol>
+<pre># a tiny test harness
+def check(fn, cases):
+    for args, expected in cases:
+        got = fn(*args)
+        print("ok " if got == expected else "FAIL", fn.__name__, args, "→", got)
+check(two_sum, [(([2, 7, 11, 15], 9), (0, 1)), (([3, 3], 6), (0, 1))])</pre>
+    <dl class="terms">
+      <dt>practice</dt><dd>NeetCode 150 · LeetCode (easy → medium) · Advent of Code · Project Euler</dd>
+      <dt>read next</dt><dd>"Grokking Algorithms" (gentle) · "Introduction to Algorithms" (CLRS) · "The Algorithm Design Manual"</dd>
+      <dt>habit</dt><dd>after each problem, write the pattern name and the one clue that revealed it</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Brute force first, then I remove the repeated work with the right structure and state the complexity."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

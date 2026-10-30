@@ -1,0 +1,575 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The System Design Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A system design as a growing diagram: clients, load balancer, app servers, cache, database with replica, queue and workers, and CDN">
+      <use href="#box" x="50" y="80"/><text x="50" y="126" text-anchor="middle" class="lbl">Clients</text>
+      <use href="#cloudp" x="150" y="60"/><text x="150" y="64" text-anchor="middle" class="lbl">CDN</text>
+      <rect x="110" y="110" width="80" height="36" rx="6" class="k fr"/><text x="150" y="133" text-anchor="middle" class="lbl on">LB</text>
+      <path d="M84 80 H110 M84 90 L110 120" class="k nf flow"/>
+      <path d="M190 128 H230" class="k nf flow"/>
+      <rect x="230" y="70" width="90" height="30" rx="4" class="k fc"/><rect x="230" y="108" width="90" height="30" rx="4" class="k fc"/><rect x="230" y="146" width="90" height="30" rx="4" class="k fc"/><text x="275" y="196" text-anchor="middle" class="sm">app servers</text>
+      <path d="M320 85 H360 M320 123 H360 M320 161 H360" class="k nf"/>
+      <rect x="360" y="70" width="90" height="34" rx="6" class="k fm"/><text x="405" y="92" text-anchor="middle" class="lbl">Cache</text>
+      <ellipse cx="405" cy="130" rx="38" ry="10" class="k fv"/><rect x="367" y="130" width="76" height="30" class="k fv"/><ellipse cx="405" cy="160" rx="38" ry="10" class="k fv"/><ellipse cx="405" cy="130" rx="38" ry="10" class="k fv"/><text x="405" y="154" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DB primary</text>
+      <rect x="230" y="220" width="90" height="34" rx="6" class="k fg"/><text x="275" y="242" text-anchor="middle" class="lbl on">Queue</text>
+      <rect x="350" y="220" width="100" height="34" rx="6" class="k fi"/><text x="400" y="242" text-anchor="middle" class="lbl on">Workers</text>
+      <path d="M320 237 H350 M275 176 V220" class="k nf flow"/>
+      <rect x="40" y="280" width="400" height="62" rx="6" class="k fpa"/><text x="56" y="306" class="lbl">System design is trade-offs on purpose</text><text x="56" y="328" class="sm">every box buys something and costs something</text>
+    </svg>
+    <div class="caption">PLATE 0 — A big system is a few simple ideas combined: copy, split, cache, queue.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with numbers</div>
+    <h1>System Design: Scaling Past One Server</h1>
+    <p class="lede">Nine spreads on how real systems handle more users, more data and more failures, with the numbers and trade-offs behind each choice.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Stateless services behind a load balancer, a cache for hot reads, a replicated sharded database, a queue for slow work, and a CDN at the edge."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 FRAMEWORK -->
+<section class="spread" id="frame" data-name="The Method">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A five-step design process: requirements, estimates, API and data model, high-level design, then deep dives on bottlenecks">
+      <g>
+        <rect x="30" y="30" width="420" height="44" rx="6" class="k fc"/><text x="46" y="58" class="lbl on">1 · Requirements</text><text x="240" y="58" class="sm on" style="fill:var(--leaf)">what must it do? what scale?</text>
+        <rect x="50" y="84" width="400" height="44" rx="6" class="k fg"/><text x="66" y="112" class="lbl on">2 · Back-of-envelope</text><text x="270" y="112" class="sm on" style="fill:var(--leaf)">users, QPS, storage, bandwidth</text>
+        <rect x="70" y="138" width="380" height="44" rx="6" class="k fm"/><text x="86" y="166" class="lbl">3 · API + data model</text><text x="290" y="166" class="sm">endpoints and entities</text>
+        <rect x="90" y="192" width="360" height="44" rx="6" class="k fv"/><text x="106" y="220" class="lbl on">4 · High-level design</text><text x="310" y="220" class="sm on" style="fill:var(--leaf)">boxes and arrows</text>
+        <rect x="110" y="246" width="340" height="44" rx="6" class="k fr"/><text x="126" y="274" class="lbl on">5 · Deep dive</text><text x="260" y="274" class="sm on" style="fill:var(--leaf)">bottlenecks, failures</text>
+      </g>
+      <rect x="30" y="306" width="420" height="40" rx="6" class="k fpa"/><text x="46" y="331" class="sm">ask questions first · state assumptions · name the trade-off</text>
+    </svg>
+    <div class="caption">PLATE 1 — Don't start drawing boxes. Start by pinning down what you're building.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The method &amp; the numbers</div>
+    <h2>Estimate before you design</h2>
+    <p>Rough math tells you whether you need one server or a thousand.</p>
+    <div class="tbl"><table>
+      <tr><th>Latency</th><th>Roughly</th></tr>
+      <tr><td>CPU cache / RAM read</td><td>1 ns / 100 ns</td></tr>
+      <tr><td>SSD random read</td><td>100 µs</td></tr>
+      <tr><td>same-datacenter round trip</td><td>0.5 ms</td></tr>
+      <tr><td>cross-continent round trip</td><td>150 ms</td></tr>
+    </table></div>
+<pre>Example: a photo app, 10 M daily users, 2 uploads each, 2 MB per photo
+writes  = 20 M / 86,400 s        ≈ 230 uploads/s  (peak ×3 ≈ 700/s)
+reads   = 100× writes            ≈ 23,000 reads/s
+storage = 20 M × 2 MB × 365      ≈ 14.6 PB / year → object storage + CDN
+rule: 1 day ≈ 10^5 s · 1 M/day ≈ 12/s · ×2–3 for peak</pre>
+    <dl class="terms">
+      <dt>availability</dt><dd>99.9% = 8.8 h down/year · 99.99% = 53 min · 99.999% = 5 min</dd>
+      <dt>SLO / SLA</dt><dd>the target you aim for / the promise with penalties</dd>
+      <dt>read-heavy vs write-heavy</dt><dd>the ratio decides your whole architecture</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Before I choose anything: peak QPS, data size, read-to-write ratio, and the availability target."</p></div>
+  </div>
+</section>
+
+<!-- 2 LB & SCALING -->
+<section class="spread" id="lb" data-name="Load Balancing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Vertical scaling makes one server bigger; horizontal scaling adds more identical servers behind a load balancer that health-checks them and distributes requests">
+      <rect x="20" y="30" width="130" height="120" rx="8" class="k s2"/><text x="85" y="52" text-anchor="middle" class="lbl">Scale up</text>
+      <rect x="50" y="70" width="70" height="60" rx="4" class="k fc"/><text x="85" y="140" text-anchor="middle" class="sm">bigger box · limit</text>
+      <rect x="180" y="30" width="280" height="150" rx="8" class="k s3"/><text x="320" y="52" text-anchor="middle" class="lbl">Scale out</text>
+      <rect x="196" y="84" width="70" height="36" rx="6" class="k fr"/><text x="231" y="107" text-anchor="middle" class="lbl on">LB</text>
+      <path d="M266 90 L300 74 M266 102 H300 M266 114 L300 130" class="k nf flow"/>
+      <rect x="300" y="64" width="70" height="20" rx="3" class="k fc"/><rect x="300" y="92" width="70" height="20" rx="3" class="k fc"/><rect x="300" y="120" width="70" height="20" rx="3" class="k fc"/>
+      <rect x="380" y="92" width="70" height="20" rx="3" class="k fr dash" style="fill:none"/><text x="415" y="124" text-anchor="middle" class="sm">unhealthy, skipped</text>
+      <rect x="20" y="200" width="440" height="142" rx="6" class="k fpa"/>
+      <text x="34" y="226" class="lbl">Load-balancing algorithms</text>
+      <text x="34" y="250" class="sm">round robin · least connections · weighted · IP-hash / consistent hash (sticky)</text>
+      <text x="34" y="280" class="lbl">Layers</text>
+      <text x="34" y="304" class="sm">L4 (TCP, fast) vs L7 (HTTP: route by path/header, terminate TLS)</text>
+      <text x="34" y="324" class="sm">DNS / global (GeoDNS, anycast) → regional LB → servers</text>
+    </svg>
+    <div class="caption">PLATE 2 — Make servers identical and disposable, then add more of them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Scaling &amp; load balancing</div>
+    <h2>Stateless servers behind a balancer</h2>
+    <p>A server that keeps <b>no per-user state</b> can be cloned freely. Put sessions in Redis or a signed token, files in object storage, and the LB can send any request to any server and drop a dead one.</p>
+<pre># nginx as an L7 load balancer
+upstream app {
+    least_conn;
+    server 10.0.0.11:3000 max_fails=3 fail_timeout=10s;
+    server 10.0.0.12:3000 max_fails=3 fail_timeout=10s;
+    server 10.0.0.13:3000 backup;
+}
+server {
+    listen 443 ssl;
+    location / { proxy_pass http://app; proxy_set_header X-Forwarded-For $remote_addr; }
+}</pre>
+    <dl class="terms">
+      <dt>health check</dt><dd>LB probes <code>/health</code> and removes failing nodes</dd>
+      <dt>autoscaling</dt><dd>add/remove servers on CPU or queue depth; set min, max and cool-downs</dd>
+      <dt>single point of failure</dt><dd>the LB itself needs a pair (active-passive or anycast)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Scale out stateless tiers behind an L7 balancer with health checks and autoscaling."</p></div>
+  </div>
+</section>
+
+<!-- 3 CACHING -->
+<section class="spread" id="cache" data-name="Caching">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Cache-aside pattern: app checks the cache, on a miss reads the database and fills the cache; plus layers of caches from browser to CDN to app cache to database">
+      <rect x="20" y="40" width="90" height="50" rx="6" class="k fc"/><text x="65" y="70" text-anchor="middle" class="lbl on">App</text>
+      <rect x="190" y="30" width="110" height="40" rx="6" class="k fm"/><text x="245" y="55" text-anchor="middle" class="lbl">Cache</text>
+      <ellipse cx="415" cy="52" rx="38" ry="10" class="k fv"/><rect x="377" y="52" width="76" height="30" class="k fv"/><ellipse cx="415" cy="82" rx="38" ry="10" class="k fv"/><ellipse cx="415" cy="52" rx="38" ry="10" class="k fv"/><text x="415" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Database</text>
+      <path d="M110 55 H190" class="k nf flow"/><text x="150" y="46" text-anchor="middle" class="sm">1 get</text>
+      <path d="M110 80 C200 120 330 120 377 80" class="k nf flow lc"/><text x="245" y="122" text-anchor="middle" class="sm">2 miss → read DB</text>
+      <path d="M377 90 C320 150 220 150 150 96 M150 96 L140 90" class="k nf flow lg dash"/><text x="260" y="152" text-anchor="middle" class="sm">3 store with TTL</text>
+      <rect x="20" y="176" width="440" height="166" rx="6" class="k fpa"/>
+      <text x="34" y="202" class="lbl">Cache layers, nearest first</text>
+      <text x="34" y="226" class="sm">browser → CDN edge → reverse proxy → app (Redis/Memcached) → DB buffer pool</text>
+      <text x="34" y="256" class="lbl">The hard part: invalidation</text>
+      <text x="34" y="280" class="sm">TTL (simple) · delete/update on write · versioned keys (user:42:v7)</text>
+      <text x="34" y="304" class="sm">stampede: many misses at once → lock one refill, add jitter to TTLs</text>
+      <text x="34" y="324" class="sm">eviction: LRU / LFU when memory fills</text>
+    </svg>
+    <div class="caption">PLATE 3 — The fastest query is the one you never send to the database.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Caching &amp; CDNs</div>
+    <h2>Remember answers close to the user</h2>
+<pre>// cache-aside with Redis (Node)
+async function getUser(id) {
+  const key = `user:${id}`;
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);                       // fast path
+
+  const user = await db.one('SELECT * FROM users WHERE id=$1', [id]);
+  await redis.set(key, JSON.stringify(user), { EX: 300 + Math.floor(Math.random() * 60) });  // TTL + jitter
+  return user;
+}
+async function updateUser(id, data) {
+  await db.query('UPDATE users SET ... WHERE id=$1', [id]);
+  await redis.del(`user:${id}`);                          // invalidate on write
+}</pre>
+    <div class="tbl"><table>
+      <tr><th>Write policy</th><th>Behaviour</th></tr>
+      <tr><td>cache-aside</td><td>app fills on miss (most common)</td></tr>
+      <tr><td>write-through</td><td>write cache and DB together; consistent, slower writes</td></tr>
+      <tr><td>write-back</td><td>write cache, flush later; fast, risk of loss</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>CDN</dt><dd>caches static files and images near users; set <code>Cache-Control: public, max-age=31536000, immutable</code> on hashed assets</dd>
+      <dt>hit ratio</dt><dd>the number to watch; below ~80% rethink keys and TTLs</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Cache-aside with TTL jitter, invalidate on write, and a CDN for everything static."</p></div>
+  </div>
+</section>
+
+<!-- 4 DB SCALING -->
+<section class="spread" id="dbscale" data-name="Scaling Data">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Database scaling: a primary replicates to read replicas; sharding splits rows across shards by a key using hashing; with consistent hashing on a ring">
+      <ellipse cx="90" cy="54" rx="40" ry="10" class="k fv"/><rect x="50" y="54" width="80" height="32" class="k fv"/><ellipse cx="90" cy="86" rx="40" ry="10" class="k fv"/><ellipse cx="90" cy="54" rx="40" ry="10" class="k fv"/><text x="90" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">primary</text>
+      <path d="M130 70 H190" class="k nf flow"/><text x="160" y="62" text-anchor="middle" class="sm">replicate</text>
+      <rect x="190" y="40" width="80" height="26" rx="4" class="k fc"/><text x="230" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">replica 1</text>
+      <rect x="190" y="72" width="80" height="26" rx="4" class="k fc"/><text x="230" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">replica 2</text>
+      <text x="90" y="116" text-anchor="middle" class="sm">writes</text><text x="230" y="116" text-anchor="middle" class="sm">reads (may lag)</text>
+      <circle cx="390" cy="82" r="50" class="k nf dash"/>
+      <circle cx="390" cy="32" r="10" class="k fg"/><text x="390" y="36" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A</text>
+      <circle cx="436" cy="100" r="10" class="k fm"/><text x="436" y="104" text-anchor="middle" class="sm">B</text>
+      <circle cx="344" cy="100" r="10" class="k fr"/><text x="344" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">C</text>
+      <text x="390" y="150" text-anchor="middle" class="sm">consistent-hash ring</text>
+      <rect x="20" y="168" width="440" height="174" rx="6" class="k fpa"/>
+      <text x="34" y="194" class="lbl">In this order</text>
+      <text x="34" y="218" class="sm">1 · index and tune queries · 2 · cache · 3 · read replicas</text>
+      <text x="34" y="238" class="sm">4 · partition big tables · 5 · shard by key (user_id) · 6 · move hot data to specialized stores</text>
+      <text x="34" y="268" class="lbl">Sharding costs</text>
+      <text x="34" y="292" class="sm">cross-shard joins and transactions get hard · pick the key carefully</text>
+      <text x="34" y="312" class="sm">hot keys (celebrity user) · resharding pain → use consistent hashing</text>
+      <text x="34" y="332" class="sm">SQL for relations and transactions · NoSQL for scale, flexible shape</text>
+    </svg>
+    <div class="caption">PLATE 4 — Copy for reads, split for writes. Splitting is the last resort.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Scaling data</div>
+    <h2>Replication, sharding, and CAP</h2>
+    <dl class="terms">
+      <dt>replication</dt><dd>primary → replicas; reads scale, but replicas lag (replication lag → stale reads)</dd>
+      <dt>sharding</dt><dd>split rows across databases by a shard key (hash or range)</dd>
+      <dt>CAP</dt><dd>during a network partition choose consistency (refuse some requests) or availability (serve possibly stale data)</dd>
+      <dt>eventual consistency</dt><dd>replicas converge given time; fine for likes, not for balances</dd>
+      <dt>ACID vs BASE</dt><dd>strict transactions vs basically-available, soft-state, eventual</dd>
+    </dl>
+    <div class="tbl"><table>
+      <tr><th>Store type</th><th>Good for</th><th>Examples</th></tr>
+      <tr><td>relational</td><td>money, orders, relations</td><td>PostgreSQL, MySQL</td></tr>
+      <tr><td>key-value</td><td>sessions, cache</td><td>Redis, DynamoDB</td></tr>
+      <tr><td>document</td><td>flexible records</td><td>MongoDB</td></tr>
+      <tr><td>wide-column</td><td>huge write volume</td><td>Cassandra</td></tr>
+      <tr><td>search</td><td>full-text, filters</td><td>Elasticsearch</td></tr>
+      <tr><td>object</td><td>files, media</td><td>S3</td></tr>
+    </table></div>
+<pre>-- route by shard key
+shard = hash(user_id) % N          -- simple, but changing N moves almost everything
+-- consistent hashing moves only ~1/N of keys when you add a node</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Replicas for reads, shard by user_id only when a single primary can't keep up, and consistency chosen per feature."</p></div>
+  </div>
+</section>
+
+<!-- 5 QUEUES -->
+<section class="spread" id="queue" data-name="Queues &amp; Events">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Producers add messages to a queue; several workers consume them at their own pace; failed messages retry and then go to a dead-letter queue; an event stream fans out to many consumers">
+      <rect x="20" y="50" width="90" height="40" rx="6" class="k fc"/><text x="65" y="75" text-anchor="middle" class="lbl on">API</text>
+      <path d="M110 70 H150" class="k nf flow"/>
+      <rect x="150" y="50" width="170" height="40" rx="6" class="k fm"/><text x="235" y="75" text-anchor="middle" class="lbl">queue: ▮▮▮▮▮▯▯</text>
+      <path d="M320 60 L360 44 M320 70 H360 M320 80 L360 96" class="k nf flow"/>
+      <rect x="360" y="34" width="90" height="22" rx="3" class="k fg"/><rect x="360" y="60" width="90" height="22" rx="3" class="k fg"/><rect x="360" y="86" width="90" height="22" rx="3" class="k fg"/><text x="405" y="126" text-anchor="middle" class="sm">workers</text>
+      <path d="M235 90 V120" class="k nf lr dash"/><rect x="170" y="120" width="130" height="30" rx="6" class="k fr"/><text x="235" y="140" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dead-letter queue</text>
+      <rect x="20" y="170" width="440" height="172" rx="6" class="k fpa"/>
+      <text x="34" y="196" class="lbl">Why queue work</text>
+      <text x="34" y="220" class="sm">respond fast, process later (emails, thumbnails, reports)</text>
+      <text x="34" y="240" class="sm">absorb spikes: the queue is a shock absorber</text>
+      <text x="34" y="260" class="sm">decouple services: the sender doesn't wait for the receiver</text>
+      <text x="34" y="290" class="lbl">The rules</text>
+      <text x="34" y="314" class="sm">delivery is at-least-once → make handlers idempotent (dedupe by message ID)</text>
+      <text x="34" y="334" class="sm">retry with backoff · cap retries · alert on queue depth and age</text>
+    </svg>
+    <div class="caption">PLATE 5 — A queue turns a spike into a line, and a line into steady work.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Queues, streams &amp; events</div>
+    <h2>Do slow things later, and reliably</h2>
+<pre>// producer: enqueue and return immediately (BullMQ + Redis)
+await emailQueue.add('welcome', { userId }, { attempts: 5, backoff: { type: 'exponential', delay: 2000 } });
+res.status(202).json({ queued: true });
+
+// worker: idempotent, safe to run twice
+new Worker('email', async (job) =&gt; {
+  if (await alreadySent(job.id)) return;          // dedupe
+  await sendEmail(job.data.userId);
+  await markSent(job.id);
+}, { concurrency: 10 });</pre>
+    <dl class="terms">
+      <dt>queue</dt><dd>one consumer gets each message (SQS, RabbitMQ)</dd>
+      <dt>log / stream</dt><dd>ordered, replayable, many independent consumers (Kafka, Kinesis)</dd>
+      <dt>pub/sub</dt><dd>one event, many subscribers (SNS, Redis Pub/Sub)</dd>
+      <dt>outbox pattern</dt><dd>write the event in the same DB transaction, publish it after: no lost or phantom events</dd>
+      <dt>exactly-once</dt><dd>really "at-least-once + idempotency"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Return 202, queue the work, make consumers idempotent, and watch queue depth and age."</p></div>
+  </div>
+</section>
+
+<!-- 6 API & PROTOCOLS -->
+<section class="spread" id="apis" data-name="APIs &amp; Limits">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A token bucket rate limiter: tokens refill at a steady rate, each request spends one, and requests with no token are rejected with 429; plus an API gateway in front of services">
+      <rect x="20" y="30" width="130" height="90" rx="10" class="k fm"/><text x="85" y="58" text-anchor="middle" class="lbl">Bucket</text><text x="85" y="80" text-anchor="middle" class="sm">cap 10 tokens</text><text x="85" y="98" text-anchor="middle" class="sm">+2 / second</text>
+      <path d="M150 75 H190" class="k nf flow"/><text x="170" y="66" text-anchor="middle" class="sm">−1</text>
+      <rect x="190" y="50" width="100" height="50" rx="6" class="k fg"/><text x="240" y="80" text-anchor="middle" class="lbl on">200 ✔</text>
+      <rect x="300" y="50" width="160" height="50" rx="6" class="k fr"/><text x="380" y="80" text-anchor="middle" class="lbl on">429 Too Many ✘</text>
+      <rect x="20" y="140" width="440" height="66" rx="6" class="k fi"/><text x="34" y="166" class="lbl on">API gateway</text><text x="34" y="190" class="sm on" style="fill:var(--leaf)">auth · rate limit · routing · TLS · logging, in one front door</text>
+      <rect x="20" y="226" width="440" height="116" rx="6" class="k fpa"/>
+      <text x="34" y="252" class="lbl">Protocol choices</text>
+      <text x="34" y="276" class="sm">REST/JSON: universal · GraphQL: client picks fields · gRPC: fast, typed, internal</text>
+      <text x="34" y="296" class="sm">WebSocket / SSE: server pushes (chat, live data) · webhooks: server calls you</text>
+      <text x="34" y="324" class="sm">paginate with cursors · version the API · timeouts everywhere</text>
+    </svg>
+    <div class="caption">PLATE 6 — A limit protects the system from a single noisy client, or a bug.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · APIs, rate limiting &amp; gateways</div>
+    <h2>Protect the system from its callers</h2>
+<pre>// token bucket in Redis (Lua keeps it atomic), sketch
+local tokens = tonumber(redis.call('GET', KEYS[1]) or ARGV[1])        -- capacity
+local now = tonumber(ARGV[3])
+local last = tonumber(redis.call('GET', KEYS[2]) or now)
+tokens = math.min(ARGV[1], tokens + (now - last) * ARGV[2])           -- refill
+if tokens &lt; 1 then return 0 end
+redis.call('SET', KEYS[1], tokens - 1); redis.call('SET', KEYS[2], now); return 1</pre>
+    <dl class="terms">
+      <dt>429 + Retry-After</dt><dd>tell clients when to try again</dd>
+      <dt>idempotency key</dt><dd>client-sent ID so a retried POST doesn't double-charge</dd>
+      <dt>cursor pagination</dt><dd><code>?after=abc123&amp;limit=50</code>: stable and fast, unlike deep <code>OFFSET</code></dd>
+      <dt>timeouts + retries</dt><dd>retry with exponential backoff + jitter, only idempotent calls</dd>
+      <dt>circuit breaker</dt><dd>stop calling a failing dependency for a while so it can recover</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Rate-limit at the gateway, cursors for paging, idempotency keys for writes, and timeouts with circuit breakers on every call out."</p></div>
+  </div>
+</section>
+
+<!-- 7 RELIABILITY -->
+<section class="spread" id="rel" data-name="Reliability">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Redundancy across availability zones: users, global load balancer, two zones each with app and database replica, failover when one zone goes down">
+      <use href="#box" x="50" y="70"/>
+      <rect x="110" y="48" width="100" height="44" rx="6" class="k fr"/><text x="160" y="74" text-anchor="middle" class="lbl on">Global LB</text>
+      <path d="M84 70 H110" class="k nf flow"/>
+      <rect x="240" y="30" width="210" height="110" rx="8" class="k s3"/><text x="345" y="50" text-anchor="middle" class="sm">Zone A</text>
+      <rect x="254" y="60" width="80" height="30" rx="4" class="k fc"/><text x="294" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app</text>
+      <rect x="346" y="60" width="92" height="30" rx="4" class="k fv"/><text x="392" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DB primary</text>
+      <rect x="240" y="150" width="210" height="110" rx="8" class="k s2 dash"/><text x="345" y="170" text-anchor="middle" class="sm">Zone B (fails → traffic shifts)</text>
+      <rect x="254" y="180" width="80" height="30" rx="4" class="k fc"/><text x="294" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app</text>
+      <rect x="346" y="180" width="92" height="30" rx="4" class="k fv"/><text x="392" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DB replica</text>
+      <path d="M210 62 L240 80 M210 80 L240 200" class="k nf flow"/>
+      <rect x="20" y="276" width="440" height="66" rx="6" class="k fpa"/>
+      <text x="34" y="302" class="lbl">Assume everything fails</text>
+      <text x="34" y="324" class="sm">disks, servers, networks, zones, dependencies, deploys, and people</text>
+    </svg>
+    <div class="caption">PLATE 7 — Redundancy turns "a part broke" into "nobody noticed".</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Reliability</div>
+    <h2>Design for failure</h2>
+    <ul>
+      <li><b>Remove single points of failure:</b> at least two of everything, in separate zones.</li>
+      <li><b>Failover:</b> automatic promotion of replicas; practise it.</li>
+      <li><b>Degrade gracefully:</b> if recommendations are down, still show the page.</li>
+      <li><b>Bulkheads &amp; backpressure:</b> one slow dependency must not consume every thread.</li>
+      <li><b>Safe deploys:</b> canary or blue-green releases with fast rollback; feature flags.</li>
+      <li><b>Backups:</b> RPO (how much data you can lose) and RTO (how long you can be down) set the plan.</li>
+    </ul>
+    <div class="tbl"><table>
+      <tr><th>Term</th><th>Plain meaning</th></tr>
+      <tr><td>RPO</td><td>how far back you restore to</td></tr>
+      <tr><td>RTO</td><td>how long to be back up</td></tr>
+      <tr><td>MTTR</td><td>average time to recover (the one to drive down)</td></tr>
+      <tr><td>error budget</td><td>allowed unreliability; spend it on shipping faster</td></tr>
+    </table></div>
+<pre>1 − 0.999 = 0.1% budget ≈ 43 min/month at a 99.9% SLO
+two zones at 99.9% each, either one enough → ≈ 99.9999% in theory (ignoring shared faults)</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Multi-zone, graceful degradation, canary deploys, and tested restores against explicit RPO and RTO."</p></div>
+  </div>
+</section>
+
+<!-- 8 OBSERVABILITY -->
+<section class="spread" id="obs" data-name="Observability">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three pillars of observability: metrics, logs and traces, with a request trace showing spans across services and the four golden signals: latency, traffic, errors, saturation">
+      <rect x="20" y="30" width="140" height="70" rx="8" class="k fc"/><text x="90" y="58" text-anchor="middle" class="lbl on">Metrics</text><text x="90" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">numbers over time</text>
+      <rect x="170" y="30" width="140" height="70" rx="8" class="k fg"/><text x="240" y="58" text-anchor="middle" class="lbl on">Logs</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">what happened</text>
+      <rect x="320" y="30" width="140" height="70" rx="8" class="k fm"/><text x="390" y="58" text-anchor="middle" class="lbl">Traces</text><text x="390" y="80" text-anchor="middle" class="sm">one request's path</text>
+      <rect x="20" y="118" width="440" height="110" rx="6" class="k fpa"/>
+      <rect x="34" y="130" width="300" height="16" rx="3" class="k fc"/><text x="340" y="143" class="sm">gateway 240 ms</text>
+      <rect x="54" y="152" width="200" height="16" rx="3" class="k fg"/><text x="260" y="165" class="sm">orders 160 ms</text>
+      <rect x="74" y="174" width="90" height="16" rx="3" class="k fm"/><text x="170" y="187" class="sm">DB 70 ms</text>
+      <rect x="164" y="196" width="140" height="16" rx="3" class="k fr"/><text x="310" y="209" class="sm on" style="fill:var(--coral)">payments 110 ms ← slow</text>
+      <rect x="20" y="244" width="440" height="98" rx="6" class="k s3"/>
+      <text x="34" y="270" class="lbl">Four golden signals</text>
+      <text x="34" y="294" class="sm">latency (p50/p95/p99) · traffic (req/s) · errors (rate) · saturation (CPU, pool, queue)</text>
+      <text x="34" y="318" class="sm">alert on symptoms users feel, not every internal blip</text>
+    </svg>
+    <div class="caption">PLATE 8 — You can't fix what you can't see, and averages hide the pain.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Observability</div>
+    <h2>Metrics, logs, traces</h2>
+    <dl class="terms">
+      <dt>percentiles</dt><dd>p99 = the slowest 1% of requests. Average latency hides them.</dd>
+      <dt>correlation ID</dt><dd>one ID threaded through every service and log line</dd>
+      <dt>SLI → SLO → alert</dt><dd>measure a user-visible indicator, set a target, page on burn rate</dd>
+      <dt>tools</dt><dd>Prometheus + Grafana · OpenTelemetry · Loki/ELK · Jaeger/Tempo</dd>
+    </dl>
+<pre># Prometheus alert: error rate above 2% for 5 minutes
+- alert: HighErrorRate
+  expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) &gt; 0.02
+  for: 5m
+  labels: { severity: page }
+  annotations: { summary: "5xx rate above 2%" }</pre>
+    <ul>
+      <li>Dashboards per service: the four signals plus dependencies.</li>
+      <li>Runbooks linked from every alert: what it means, how to check, how to fix.</li>
+      <li>Blameless post-mortems; track action items to done.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Golden-signal dashboards, trace IDs end to end, alerts on SLO burn, and a runbook for each page."</p></div>
+  </div>
+</section>
+
+<!-- 9 CASE STUDY -->
+<section class="spread" id="case" data-name="Case Study">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A URL shortener design: write path generates a short ID and stores it; read path checks cache then database and returns a 301 redirect; CDN and rate limiting in front">
+      <use href="#box" x="50" y="70"/>
+      <rect x="110" y="50" width="80" height="40" rx="6" class="k fr"/><text x="150" y="75" text-anchor="middle" class="lbl on">LB + RL</text>
+      <path d="M84 70 H110 M190 70 H220" class="k nf flow"/>
+      <rect x="220" y="50" width="90" height="40" rx="6" class="k fc"/><text x="265" y="75" text-anchor="middle" class="lbl on">App ×N</text>
+      <path d="M310 60 H350 M310 80 H350" class="k nf flow"/>
+      <rect x="350" y="40" width="100" height="30" rx="6" class="k fm"/><text x="400" y="60" text-anchor="middle" class="lbl">Redis</text>
+      <ellipse cx="400" cy="90" rx="42" ry="10" class="k fv"/><rect x="358" y="90" width="84" height="26" class="k fv"/><ellipse cx="400" cy="116" rx="42" ry="10" class="k fv"/><ellipse cx="400" cy="90" rx="42" ry="10" class="k fv"/><text x="400" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">KV store</text>
+      <rect x="20" y="140" width="440" height="202" rx="6" class="k fpa"/>
+      <text x="34" y="166" class="lbl">tiny.link/aZ3k9Q → https://long.example/…</text>
+      <text x="34" y="192" class="sm">requirements: 100 M new links/month · 10:1 reads · 5 yrs retention · &lt;50 ms redirect</text>
+      <text x="34" y="214" class="sm">estimate: ~40 writes/s, ~400 reads/s, 6 B links ≈ 3 TB</text>
+      <text x="34" y="236" class="sm">ID: 7 chars base62 = 62^7 ≈ 3.5 T. Use a counter service or pre-generated key ranges.</text>
+      <text x="34" y="258" class="sm">read path: cache → DB → 301/302 (302 if you want analytics)</text>
+      <text x="34" y="280" class="sm">scale: shard by short_id hash · replicas · CDN for hot links</text>
+      <text x="34" y="302" class="sm">extras: expiry, custom aliases, abuse/spam detection, click analytics via queue</text>
+      <text x="34" y="326" class="sm">trade-off named: counter = no collisions, a coordination point; hashing = stateless, collisions</text>
+    </svg>
+    <div class="caption">PLATE 9 — Run the method on a real problem and say your trade-offs out loud.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Putting it together</div>
+    <h2>Worked example: a URL shortener</h2>
+<pre>POST /v1/links   { "url": "https://long.example/very/long/path" }  →  201 { "short": "aZ3k9Q" }
+GET  /aZ3k9Q                                                         →  302 Location: https://long.example/…
+
+CREATE TABLE links (
+  short_id   CHAR(7) PRIMARY KEY,
+  long_url   TEXT NOT NULL,
+  owner_id   BIGINT,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  expires_at TIMESTAMPTZ
+);</pre>
+    <ol>
+      <li><b>Requirements and numbers</b> (above) → read-heavy, tiny records, simple key lookups.</li>
+      <li><b>Storage:</b> key-value or sharded SQL; a cache absorbs hot links.</li>
+      <li><b>ID generation:</b> base62 of a distributed counter, or random with collision check.</li>
+      <li><b>Failure and abuse:</b> rate limits, URL validation, safe-browsing checks, expiry cleanup.</li>
+      <li><b>Operate:</b> golden-signal dashboards, canary deploys, tested restores.</li>
+    </ol>
+    <dl class="terms">
+      <dt>practise on</dt><dd>chat app · news feed · rate limiter · file storage · notification system</dd>
+      <dt>read next</dt><dd>"Designing Data-Intensive Applications" (Kleppmann) · the Google SRE book</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I'll confirm requirements, estimate the load, sketch read and write paths, then deep-dive the bottleneck and name the trade-offs."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

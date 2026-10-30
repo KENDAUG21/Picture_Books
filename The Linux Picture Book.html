@@ -1,0 +1,565 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Linux Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Linux as layers: hardware at the bottom, the kernel above it, then the shell and programs, then you at the top">
+      <rect x="60" y="300" width="360" height="52" rx="6" class="k s2"/><text x="240" y="332" text-anchor="middle" class="lbl">Hardware · CPU · RAM · disk · NIC</text>
+      <rect x="60" y="226" width="360" height="62" rx="6" class="k fc"/><text x="240" y="252" text-anchor="middle" class="lbl on">Kernel</text><text x="240" y="272" text-anchor="middle" class="sm on" style="fill:var(--leaf)">processes · memory · drivers · filesystems · network</text>
+      <rect x="60" y="152" width="170" height="62" rx="6" class="k fg"/><text x="145" y="178" text-anchor="middle" class="lbl on">Shell</text><text x="145" y="198" text-anchor="middle" class="sm on" style="fill:var(--leaf)">bash · zsh</text>
+      <rect x="250" y="152" width="170" height="62" rx="6" class="k fm"/><text x="335" y="178" text-anchor="middle" class="lbl">Programs</text><text x="335" y="198" text-anchor="middle" class="sm">ls · grep · nginx · python</text>
+      <circle cx="240" cy="72" r="30" class="k fv"/><text x="240" y="77" text-anchor="middle" class="lbl on">You</text>
+      <path d="M215 96 L160 150 M265 96 L320 150" class="k nf flow"/>
+      <path d="M145 214 L180 224 M335 214 L300 224" class="k nf"/>
+      <text x="240" y="130" text-anchor="middle" class="sm">type commands</text>
+    </svg>
+    <div class="caption">PLATE 0 — You never touch the hardware. You ask the shell, the shell asks the kernel.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>How Linux Works, and How to Drive It</h1>
+    <p class="lede">Nine spreads. Each has a picture, the idea, and the commands you'd actually type in a terminal. Every example works on Ubuntu, Debian, and most other distros.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Everything's a file. I pipe small tools together, lock things down with permissions and sudo, and run services under systemd."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 FILESYSTEM -->
+<section class="spread" id="fs" data-name="Filesystem">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The Linux directory tree: root with etc, home, var, usr, bin, tmp, dev, proc below it">
+      <rect x="210" y="20" width="60" height="32" rx="4" class="k fi"/><text x="240" y="42" text-anchor="middle" class="lbl on">/</text>
+      <path d="M240 52 V74 M60 74 H420 M60 74 V90 M130 74 V90 M200 74 V90 M270 74 V90 M340 74 V90 M410 74 V90" class="k nf"/>
+      <g>
+        <rect x="20" y="90" width="80" height="40" rx="4" class="k fc"/><text x="60" y="115" text-anchor="middle" class="lbl on">/etc</text>
+        <rect x="90" y="90" width="80" height="40" rx="4" class="k fg"/><text x="130" y="115" text-anchor="middle" class="lbl on">/home</text>
+        <rect x="160" y="90" width="80" height="40" rx="4" class="k fm"/><text x="200" y="115" text-anchor="middle" class="lbl">/var</text>
+        <rect x="230" y="90" width="80" height="40" rx="4" class="k fv"/><text x="270" y="115" text-anchor="middle" class="lbl on">/usr</text>
+        <rect x="300" y="90" width="80" height="40" rx="4" class="k fr"/><text x="340" y="115" text-anchor="middle" class="lbl on">/dev</text>
+        <rect x="370" y="90" width="80" height="40" rx="4" class="k s1"/><text x="410" y="115" text-anchor="middle" class="lbl">/tmp</text>
+      </g>
+      <text x="60" y="152" text-anchor="middle" class="sm">config</text>
+      <text x="130" y="152" text-anchor="middle" class="sm">your stuff</text>
+      <text x="200" y="152" text-anchor="middle" class="sm">logs, data</text>
+      <text x="270" y="152" text-anchor="middle" class="sm">programs</text>
+      <text x="340" y="152" text-anchor="middle" class="sm">devices</text>
+      <text x="410" y="152" text-anchor="middle" class="sm">scratch</text>
+      <rect x="40" y="190" width="400" height="150" rx="6" class="k fpa"/>
+      <text x="56" y="214" class="lbl">/home/ama/projects/site/index.html</text>
+      <text x="56" y="240" class="sm">absolute path: starts at /</text>
+      <text x="56" y="260" class="sm">relative path: starts where you are (pwd)</text>
+      <text x="56" y="290" class="sm">~ = /home/ama    . = here    .. = parent</text>
+      <text x="56" y="320" class="sm">/proc and /dev aren't on disk: the kernel fakes them</text>
+    </svg>
+    <div class="caption">PLATE 1 — One tree. No C: or D:. Disks get mounted somewhere inside it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The filesystem</div>
+    <h2>One tree, and everything hangs off /</h2>
+    <p>Linux has a single directory tree. Extra disks and USB sticks are <b>mounted</b> onto a folder. Even hardware shows up as files under <code>/dev</code>.</p>
+    <div class="cfg"><span class="t">Move around and look</span>
+<pre><span class="p">$</span> pwd                    <span class="c"># where am I?</span>
+<span class="p">$</span> ls -lah                <span class="c"># list, long, all, human sizes</span>
+<span class="p">$</span> cd /var/log; cd ~; cd -  <span class="c"># go there, home, back</span>
+<span class="p">$</span> mkdir -p a/b/c         <span class="c"># make nested dirs</span>
+<span class="p">$</span> cp -r src dst; mv old new; rm -r dir
+<span class="p">$</span> find / -name "*.conf" 2>/dev/null
+<span class="p">$</span> df -h; du -sh *        <span class="c"># disk free / usage</span></pre></div>
+    <dl class="terms">
+      <dt>/etc</dt><dd>system config (text files)</dd>
+      <dt>/var/log</dt><dd>logs</dd>
+      <dt>/usr/bin</dt><dd>most commands live here</dd>
+      <dt>/dev/null</dt><dd>the black hole; writes vanish</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Check <code>/var/log</code>, then diff the config in <code>/etc</code> against the package default."</p></div>
+  </div>
+</section>
+
+<!-- 2 SHELL & PIPES -->
+<section class="spread" id="shell" data-name="Shell &amp; Pipes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A pipeline: cat feeds grep feeds sort feeds uniq feeds head, with text flowing left to right through pipes">
+      <g>
+        <rect x="14" y="90" width="76" height="46" rx="6" class="k fc"/><text x="52" y="118" text-anchor="middle" class="lbl on">cat</text>
+        <rect x="104" y="90" width="76" height="46" rx="6" class="k fg"/><text x="142" y="118" text-anchor="middle" class="lbl on">grep</text>
+        <rect x="194" y="90" width="76" height="46" rx="6" class="k fm"/><text x="232" y="118" text-anchor="middle" class="lbl">sort</text>
+        <rect x="284" y="90" width="76" height="46" rx="6" class="k fv"/><text x="322" y="118" text-anchor="middle" class="lbl on">uniq -c</text>
+        <rect x="374" y="90" width="76" height="46" rx="6" class="k fr"/><text x="412" y="118" text-anchor="middle" class="lbl on">head</text>
+      </g>
+      <path d="M90 113 H104 M180 113 H194 M270 113 H284 M360 113 H374" class="k nf flow"/>
+      <text x="240" y="78" text-anchor="middle" class="sm">stdout of one → stdin of the next</text>
+      <text x="240" y="170" text-anchor="middle" class="lbl">cat access.log | grep 404 | sort | uniq -c | head</text>
+      <rect x="40" y="206" width="400" height="128" rx="6" class="k fpa"/>
+      <text x="56" y="232" class="lbl">Three streams per program</text>
+      <text x="56" y="256" class="sm">0 stdin  · keyboard or a pipe</text>
+      <text x="56" y="276" class="sm">1 stdout · normal output (screen)</text>
+      <text x="56" y="296" class="sm">2 stderr · errors (screen)</text>
+      <text x="56" y="320" class="sm">&gt; file  overwrite · &gt;&gt; append · 2&gt; errors · &lt; input</text>
+    </svg>
+    <div class="caption">PLATE 2 — Small tools, each doing one job, snapped together with |.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The shell</div>
+    <h2>Pipes: the Linux superpower</h2>
+    <p>The shell reads your line, expands wildcards and variables, then runs the program. Each program reads text in and writes text out, so you can chain them.</p>
+    <div class="cfg"><span class="t">The everyday text toolbox</span>
+<pre><span class="p">$</span> less file          <span class="c"># page through (q to quit)</span>
+<span class="p">$</span> head -n 5 f; tail -f log   <span class="c"># top lines / follow live</span>
+<span class="p">$</span> grep -rni "error" /var/log
+<span class="p">$</span> wc -l file         <span class="c"># count lines</span>
+<span class="p">$</span> cut -d: -f1 /etc/passwd
+<span class="p">$</span> sed 's/old/new/g' f ; awk '{print $1}' f
+<span class="p">$</span> ls *.txt &gt; list.txt ; cmd 2&gt;&amp;1 | tee out.log
+<span class="p">$</span> history | grep ssh ; !!   <span class="c"># Ctrl+R searches too</span></pre></div>
+    <dl class="terms">
+      <dt>man ls</dt><dd>the manual; <code>--help</code> is shorter</dd>
+      <dt>Tab</dt><dd>autocomplete; press twice for options</dd>
+      <dt>Ctrl+C</dt><dd>stop the running command</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I'll grep the logs, sort and count by IP, and tail the top ten."</p></div>
+  </div>
+</section>
+
+<!-- 3 PERMISSIONS -->
+<section class="spread" id="perms" data-name="Permissions">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The permission string -rwxr-xr-- split into type, owner, group and others, each with read, write and execute worth 4, 2 and 1">
+      <text x="240" y="44" text-anchor="middle" class="lbl" style="font-size:22px;font-family:var(--mono)">-rwxr-xr--</text>
+      <rect x="30" y="64" width="40" height="44" rx="4" class="k s1"/><text x="50" y="92" text-anchor="middle" class="lbl">-</text>
+      <rect x="82" y="64" width="110" height="44" rx="4" class="k fc"/><text x="137" y="92" text-anchor="middle" class="lbl on">rwx = 7</text>
+      <rect x="204" y="64" width="110" height="44" rx="4" class="k fg"/><text x="259" y="92" text-anchor="middle" class="lbl on">r-x = 5</text>
+      <rect x="326" y="64" width="110" height="44" rx="4" class="k fm"/><text x="381" y="92" text-anchor="middle" class="lbl">r-- = 4</text>
+      <text x="50" y="128" text-anchor="middle" class="sm">type</text>
+      <text x="137" y="128" text-anchor="middle" class="sm">owner (u)</text>
+      <text x="259" y="128" text-anchor="middle" class="sm">group (g)</text>
+      <text x="381" y="128" text-anchor="middle" class="sm">others (o)</text>
+      <g>
+        <rect x="60" y="164" width="100" height="70" rx="6" class="k fr"/><text x="110" y="194" text-anchor="middle" class="lbl on">r = 4</text><text x="110" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">read</text>
+        <rect x="190" y="164" width="100" height="70" rx="6" class="k fm"/><text x="240" y="194" text-anchor="middle" class="lbl">w = 2</text><text x="240" y="216" text-anchor="middle" class="sm">write</text>
+        <rect x="320" y="164" width="100" height="70" rx="6" class="k fg"/><text x="370" y="194" text-anchor="middle" class="lbl on">x = 1</text><text x="370" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">execute / enter</text>
+      </g>
+      <text x="240" y="276" text-anchor="middle" class="lbl">chmod 754 script.sh</text>
+      <text x="240" y="300" text-anchor="middle" class="sm">7 = 4+2+1 · 5 = 4+0+1 · 4 = 4+0+0</text>
+      <text x="240" y="336" text-anchor="middle" class="sm">on a directory, x means "may cd into it"</text>
+    </svg>
+    <div class="caption">PLATE 3 — Three people, three switches each. Add the numbers to get the digit.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Permissions &amp; ownership</div>
+    <h2>Who may read, write, and run</h2>
+    <p>Every file has an owner and a group. <code>ls -l</code> shows the nine permission bits. The kernel checks them on every access.</p>
+    <div class="cfg"><span class="t">Change them</span>
+<pre><span class="p">$</span> ls -l script.sh
+-rwxr-xr-- 1 ama devs 220 Oct 30 run.sh
+<span class="p">$</span> chmod 755 file        <span class="c"># numeric</span>
+<span class="p">$</span> chmod u+x,g-w file    <span class="c"># symbolic</span>
+<span class="p">$</span> chown ama:devs file
+<span class="p">$</span> chmod 600 ~/.ssh/id_ed25519   <span class="c"># private key: owner only</span>
+<span class="p">$</span> umask                 <span class="c"># default mask for new files</span></pre></div>
+    <dl class="terms">
+      <dt>755</dt><dd>programs and directories</dd>
+      <dt>644</dt><dd>normal files</dd>
+      <dt>600</dt><dd>secrets</dd>
+      <dt>777</dt><dd>everyone can do everything. Almost never right.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Permission denied? Check the owner, the mode, and whether the parent directory is searchable."</p></div>
+  </div>
+</section>
+
+<!-- 4 PROCESSES -->
+<section class="spread" id="proc" data-name="Processes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A process tree: systemd as PID 1 spawning sshd, nginx and a shell, which in turn spawns a running command; signals shown as arrows">
+      <rect x="190" y="20" width="100" height="40" rx="6" class="k fi"/><text x="240" y="45" text-anchor="middle" class="lbl on">systemd · PID 1</text>
+      <path d="M240 60 V80 M80 80 H400 M80 80 V100 M240 80 V100 M400 80 V100" class="k nf"/>
+      <rect x="30" y="100" width="100" height="40" rx="6" class="k fc"/><text x="80" y="125" text-anchor="middle" class="lbl on">sshd</text>
+      <rect x="190" y="100" width="100" height="40" rx="6" class="k fg"/><text x="240" y="125" text-anchor="middle" class="lbl on">nginx</text>
+      <rect x="350" y="100" width="100" height="40" rx="6" class="k fm"/><text x="400" y="125" text-anchor="middle" class="lbl">cron</text>
+      <path d="M80 140 V170" class="k nf"/>
+      <rect x="30" y="170" width="100" height="40" rx="6" class="k fc"/><text x="80" y="195" text-anchor="middle" class="lbl on">bash</text>
+      <path d="M80 210 V240" class="k nf"/>
+      <rect x="30" y="240" width="100" height="40" rx="6" class="k fv"/><text x="80" y="265" text-anchor="middle" class="lbl on">python app.py</text>
+      <rect x="200" y="200" width="250" height="130" rx="6" class="k fpa"/>
+      <text x="214" y="224" class="lbl">Signals</text>
+      <text x="214" y="248" class="sm">SIGINT  (2)  Ctrl+C, please stop</text>
+      <text x="214" y="268" class="sm">SIGTERM (15) polite shutdown (default)</text>
+      <text x="214" y="288" class="sm">SIGKILL (9)  cannot be caught. Last resort.</text>
+      <text x="214" y="308" class="sm">SIGHUP  (1)  reload config</text>
+      <path d="M130 260 L200 260" class="k nf flow lr"/>
+    </svg>
+    <div class="caption">PLATE 4 — Every process has a parent and a PID. Signals are how you talk to them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Processes</div>
+    <h2>What's running, and how to stop it</h2>
+    <p>A program that's running is a <b>process</b>. The kernel starts <code>systemd</code> first (PID 1), and everything else descends from it.</p>
+    <div class="cfg"><span class="t">Watch and control</span>
+<pre><span class="p">$</span> ps aux | grep nginx
+<span class="p">$</span> top      <span class="c"># or htop; q to quit</span>
+<span class="p">$</span> free -h  ;  uptime  ;  lsof -i :80
+<span class="p">$</span> kill 1234          <span class="c"># SIGTERM</span>
+<span class="p">$</span> kill -9 1234       <span class="c"># SIGKILL</span>
+<span class="p">$</span> pkill -f app.py
+<span class="p">$</span> sleep 300 &amp;       <span class="c"># background job</span>
+<span class="p">$</span> jobs; fg %1        <span class="c"># Ctrl+Z pauses, bg resumes</span>
+<span class="p">$</span> nohup ./job.sh &amp;   <span class="c"># survives logout</span></pre></div>
+    <dl class="terms">
+      <dt>load avg</dt><dd>in <code>uptime</code>; compare to your CPU count</dd>
+      <dt>zombie</dt><dd>finished, but its parent hasn't collected it</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I sent SIGTERM first. It ignored it, so I escalated to SIGKILL."</p></div>
+  </div>
+</section>
+
+<!-- 5 PACKAGES -->
+<section class="spread" id="pkg" data-name="Packages">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Your machine asks a package manager, which fetches signed packages from a repository and installs them with their dependencies">
+      <use href="#box" x="70" y="130"/><text x="70" y="190" text-anchor="middle" class="lbl">Your PC</text>
+      <rect x="170" y="100" width="130" height="60" rx="8" class="k fc"/><text x="235" y="126" text-anchor="middle" class="lbl on">apt / dnf</text><text x="235" y="146" text-anchor="middle" class="sm on" style="fill:var(--leaf)">package manager</text>
+      <use href="#cloudp" x="410" y="130"/><text x="410" y="132" text-anchor="middle" class="lbl">Repo</text>
+      <path d="M110 130 H170" class="k nf"/>
+      <path d="M300 118 H370" class="k nf flow"/><text x="335" y="108" text-anchor="middle" class="sm">request</text>
+      <path d="M370 142 H300" class="k nf flow lg"/><text x="335" y="162" text-anchor="middle" class="sm">.deb / .rpm</text>
+      <rect x="60" y="230" width="360" height="110" rx="6" class="k fpa"/>
+      <text x="76" y="256" class="lbl">install nginx</text>
+      <text x="76" y="280" class="sm">1 · check signature (GPG)</text>
+      <text x="76" y="298" class="sm">2 · pull dependencies too (libssl, pcre…)</text>
+      <text x="76" y="316" class="sm">3 · unpack files into /usr, /etc · run setup</text>
+    </svg>
+    <div class="caption">PLATE 5 — You never download installers. The package manager does the shopping.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Installing software</div>
+    <h2>Package managers and repositories</h2>
+    <p>Software comes from signed <b>repositories</b>. The package manager resolves dependencies, installs, and updates everything in one go.</p>
+    <div class="tbl"><table>
+      <tr><th>Task</th><th>Debian / Ubuntu</th><th>Fedora / RHEL</th></tr>
+      <tr><td>refresh</td><td>apt update</td><td>dnf check-update</td></tr>
+      <tr><td>upgrade</td><td>apt upgrade</td><td>dnf upgrade</td></tr>
+      <tr><td>install</td><td>apt install pkg</td><td>dnf install pkg</td></tr>
+      <tr><td>remove</td><td>apt remove pkg</td><td>dnf remove pkg</td></tr>
+      <tr><td>search</td><td>apt search word</td><td>dnf search word</td></tr>
+    </table></div>
+<pre><span class="p">$</span> sudo apt update &amp;&amp; sudo apt install -y nginx git curl
+<span class="p">$</span> apt show nginx ; dpkg -L nginx   <span class="c"># info / files it installed</span>
+<span class="p">$</span> which python3 ; type ls</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Update the index, install from the distro repo, and pin the version if prod can't drift."</p></div>
+  </div>
+</section>
+
+<!-- 6 USERS & SUDO -->
+<section class="spread" id="users" data-name="Users &amp; sudo">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A normal user asks sudo for permission to act as root, and the sudoers file decides yes or no">
+      <circle cx="90" cy="110" r="34" class="k fg"/><text x="90" y="115" text-anchor="middle" class="lbl on">ama</text>
+      <text x="90" y="164" text-anchor="middle" class="sm">UID 1000 · normal user</text>
+      <rect x="190" y="84" width="100" height="52" rx="8" class="k fm"/><text x="240" y="108" text-anchor="middle" class="lbl">sudo</text><text x="240" y="126" text-anchor="middle" class="sm">asks sudoers</text>
+      <circle cx="390" cy="110" r="34" class="k fr"/><text x="390" y="115" text-anchor="middle" class="lbl on">root</text>
+      <text x="390" y="164" text-anchor="middle" class="sm">UID 0 · can do anything</text>
+      <path d="M124 110 H190 M290 110 H356" class="k nf flow"/>
+      <rect x="40" y="206" width="400" height="136" rx="6" class="k fpa"/>
+      <text x="56" y="232" class="lbl">Where accounts live</text>
+      <text x="56" y="256" class="sm">/etc/passwd  name, UID, home, shell</text>
+      <text x="56" y="276" class="sm">/etc/shadow  password hashes (root only)</text>
+      <text x="56" y="296" class="sm">/etc/group   who's in which group</text>
+      <text x="56" y="322" class="sm">least privilege: use sudo per command, not a root shell</text>
+    </svg>
+    <div class="caption">PLATE 6 — Work as yourself. Borrow root for one command at a time.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Users, groups &amp; sudo</div>
+    <h2>Root is powerful, so you ask nicely</h2>
+    <p>Day to day you're a normal user. <code>sudo</code> runs one command as root if the sudoers policy says you may, and it logs the attempt.</p>
+    <div class="cfg"><span class="t">Manage accounts</span>
+<pre><span class="p">$</span> whoami ; id ; groups
+<span class="p">$</span> sudo adduser dev            <span class="c"># create user</span>
+<span class="p">$</span> sudo usermod -aG sudo,docker dev
+<span class="p">$</span> sudo passwd dev
+<span class="p">$</span> sudo userdel -r dev         <span class="c"># remove + home</span>
+<span class="p">$</span> sudo visudo                 <span class="c"># edit sudoers safely</span>
+<span class="p">$</span> su - dev                     <span class="c"># switch user</span></pre></div>
+    <dl class="terms">
+      <dt>-aG</dt><dd>append to groups. Without <code>-a</code> you replace them!</dd>
+      <dt>log out</dt><dd>group changes apply at next login</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Service accounts get no login shell and own only their own data directory."</p></div>
+  </div>
+</section>
+
+<!-- 7 NETWORK & SSH -->
+<section class="spread" id="net" data-name="Network &amp; SSH">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A laptop connects through an encrypted SSH tunnel across the internet to a remote Linux server on port 22">
+      <use href="#box" x="70" y="120"/><text x="70" y="176" text-anchor="middle" class="lbl">Laptop</text>
+      <use href="#cloudp" x="240" y="110"/><text x="240" y="114" text-anchor="middle" class="lbl">Internet</text>
+      <use href="#srvr" x="410" y="120"/><text x="410" y="176" text-anchor="middle" class="lbl">Server</text>
+      <path d="M104 120 H190 M290 120 H376" class="k nf"/>
+      <path d="M104 134 H376" class="k nf flow lg" style="stroke-width:5"/>
+      <text x="240" y="160" text-anchor="middle" class="sm">encrypted SSH tunnel · port 22</text>
+      <rect x="40" y="210" width="400" height="136" rx="6" class="k fpa"/>
+      <text x="56" y="236" class="lbl">Key login, no passwords</text>
+      <text x="56" y="260" class="sm">private key  ~/.ssh/id_ed25519   (stays on laptop)</text>
+      <text x="56" y="280" class="sm">public key   ~/.ssh/authorized_keys   (on server)</text>
+      <text x="56" y="306" class="sm">server proves itself via known_hosts fingerprint</text>
+      <text x="56" y="328" class="sm">scp / rsync ride the same tunnel</text>
+    </svg>
+    <div class="caption">PLATE 7 — SSH: a locked pipe straight into someone else's terminal.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Networking &amp; SSH</div>
+    <h2>Look at the network, then reach across it</h2>
+    <div class="cfg"><span class="t">Inspect</span>
+<pre><span class="p">$</span> ip addr ; ip route        <span class="c"># addresses, gateway</span>
+<span class="p">$</span> ping -c 3 1.1.1.1 ; ping -c 3 example.com
+<span class="p">$</span> ss -tulpn                 <span class="c"># who's listening</span>
+<span class="p">$</span> dig example.com ; curl -I https://example.com
+<span class="p">$</span> sudo ufw allow 22/tcp &amp;&amp; sudo ufw enable</pre></div>
+    <div class="cfg"><span class="t">Remote work</span>
+<pre><span class="p">$</span> ssh-keygen -t ed25519
+<span class="p">$</span> ssh-copy-id ama@203.0.113.9
+<span class="p">$</span> ssh ama@203.0.113.9
+<span class="p">$</span> scp file.txt ama@host:/tmp/
+<span class="p">$</span> rsync -avz ./site/ ama@host:/var/www/site/
+<span class="p">$</span> ssh -L 8080:localhost:80 ama@host   <span class="c"># port forward</span></pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"Ping works but curl fails, so DNS and routing are fine and the service or firewall is the suspect."</p></div>
+  </div>
+</section>
+
+<!-- 8 SYSTEMD -->
+<section class="spread" id="systemd" data-name="Services &amp; Logs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="systemctl commands control a service unit managed by systemd, whose output is collected by journald and read with journalctl">
+      <rect x="30" y="40" width="120" height="50" rx="8" class="k fm"/><text x="90" y="70" text-anchor="middle" class="lbl">systemctl</text>
+      <rect x="180" y="40" width="120" height="50" rx="8" class="k fc"/><text x="240" y="70" text-anchor="middle" class="lbl on">systemd</text>
+      <rect x="330" y="40" width="120" height="50" rx="8" class="k fg"/><text x="390" y="70" text-anchor="middle" class="lbl on">nginx.service</text>
+      <path d="M150 65 H180 M300 65 H330" class="k nf flow"/>
+      <path d="M390 90 V140 H240 V160" class="k nf"/>
+      <rect x="180" y="160" width="120" height="50" rx="8" class="k fv"/><text x="240" y="190" text-anchor="middle" class="lbl on">journald</text>
+      <path d="M180 185 H150" class="k nf"/>
+      <rect x="30" y="160" width="120" height="50" rx="8" class="k s2"/><text x="90" y="190" text-anchor="middle" class="lbl">journalctl</text>
+      <rect x="40" y="246" width="400" height="96" rx="6" class="k fpa"/>
+      <text x="56" y="272" class="lbl">A unit file says how to run it</text>
+      <text x="56" y="296" class="sm">ExecStart=…  User=…  Restart=on-failure</text>
+      <text x="56" y="316" class="sm">enable = start at boot · start = start now</text>
+    </svg>
+    <div class="caption">PLATE 8 — systemd starts services, restarts them if they die, and keeps their logs.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Services &amp; logs</div>
+    <h2>Keep it running, and find out why it didn't</h2>
+    <div class="cfg"><span class="t">Control a service</span>
+<pre><span class="p">$</span> systemctl status nginx
+<span class="p">$</span> sudo systemctl start|stop|restart nginx
+<span class="p">$</span> sudo systemctl reload nginx    <span class="c"># re-read config, no downtime</span>
+<span class="p">$</span> sudo systemctl enable --now nginx
+<span class="p">$</span> systemctl --failed ; systemctl list-units --type=service</pre></div>
+    <div class="cfg"><span class="t">Read the logs</span>
+<pre><span class="p">$</span> journalctl -u nginx -f          <span class="c"># follow one service</span>
+<span class="p">$</span> journalctl -p err -b            <span class="c"># errors since boot</span>
+<span class="p">$</span> journalctl --since "1 hour ago"
+<span class="p">$</span> dmesg | tail                   <span class="c"># kernel messages</span></pre></div>
+    <div class="cfg"><span class="t">/etc/systemd/system/myapp.service</span>
+<pre>[Unit]
+Description=My app
+After=network.target
+[Service]
+User=ama
+ExecStart=/usr/bin/python3 /opt/app/app.py
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target</pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"Status says failed, so I'll check journalctl for the exit code before I restart anything."</p></div>
+  </div>
+</section>
+
+<!-- 9 SCRIPTING -->
+<section class="spread" id="script" data-name="Scripts &amp; cron">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A shell script with a shebang line runs on a schedule from cron, whose five fields are minute, hour, day of month, month and day of week">
+      <rect x="30" y="30" width="200" height="150" rx="6" class="k fp"/>
+      <text x="44" y="56" class="sm">#!/usr/bin/env bash</text>
+      <text x="44" y="78" class="sm">set -euo pipefail</text>
+      <text x="44" y="100" class="sm">for f in *.log; do</text>
+      <text x="44" y="120" class="sm">  gzip "$f"</text>
+      <text x="44" y="140" class="sm">done</text>
+      <text x="44" y="164" class="sm">echo "done"</text>
+      <path d="M230 105 H280" class="k nf flow"/>
+      <circle cx="340" cy="105" r="56" class="k s2"/><path d="M340 105 V68 M340 105 L366 118" class="k nf"/>
+      <text x="340" y="176" text-anchor="middle" class="lbl">cron</text>
+      <g>
+        <rect x="40" y="226" width="80" height="40" rx="4" class="k fc"/><text x="80" y="251" text-anchor="middle" class="lbl on">30</text>
+        <rect x="124" y="226" width="80" height="40" rx="4" class="k fg"/><text x="164" y="251" text-anchor="middle" class="lbl on">2</text>
+        <rect x="208" y="226" width="80" height="40" rx="4" class="k fm"/><text x="248" y="251" text-anchor="middle" class="lbl">*</text>
+        <rect x="292" y="226" width="80" height="40" rx="4" class="k fv"/><text x="332" y="251" text-anchor="middle" class="lbl on">*</text>
+        <rect x="376" y="226" width="64" height="40" rx="4" class="k fr"/><text x="408" y="251" text-anchor="middle" class="lbl on">1-5</text>
+      </g>
+      <text x="80" y="286" text-anchor="middle" class="sm">minute</text>
+      <text x="164" y="286" text-anchor="middle" class="sm">hour</text>
+      <text x="248" y="286" text-anchor="middle" class="sm">day</text>
+      <text x="332" y="286" text-anchor="middle" class="sm">month</text>
+      <text x="408" y="286" text-anchor="middle" class="sm">weekday</text>
+      <text x="240" y="330" text-anchor="middle" class="sm">= 02:30, Monday to Friday</text>
+    </svg>
+    <div class="caption">PLATE 9 — Write the steps once. Let cron run them forever.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Automation</div>
+    <h2>Shell scripts and cron</h2>
+    <p>A script is just commands in a file. Add a shebang, make it executable, and it behaves like any other program.</p>
+<pre>#!/usr/bin/env bash
+set -euo pipefail            <span class="c"># stop on error / unset var / pipe fail</span>
+dir="${1:-/var/log}"          <span class="c"># arg 1, default /var/log</span>
+if [ ! -d "$dir" ]; then echo "no such dir" &gt;&amp;2; exit 1; fi
+for f in "$dir"/*.log; do
+  echo "$f: $(wc -l &lt; "$f") lines"
+done</pre>
+    <div class="cfg"><span class="t">Run it, schedule it</span>
+<pre><span class="p">$</span> chmod +x report.sh &amp;&amp; ./report.sh /var/log
+<span class="p">$</span> crontab -e
+30 2 * * 1-5 /home/ama/report.sh &gt;&gt; /tmp/report.log 2&gt;&amp;1
+<span class="p">$</span> crontab -l ; echo $?       <span class="c"># 0 = success</span></pre></div>
+    <dl class="terms">
+      <dt>quote</dt><dd>always <code>"$var"</code>, so spaces don't split it</dd>
+      <dt>cron PATH</dt><dd>minimal; use full paths in jobs</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Strict mode, quoted variables, full paths, and log both streams, or cron will fail silently."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

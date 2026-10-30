@@ -1,0 +1,573 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Cloud Computing Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The cloud as a utility: you rent compute, storage and networking by the hour from huge data centres, instead of owning servers">
+      <use href="#cloudp" x="240" y="90"/><use href="#cloudp" x="170" y="100"/>
+      <text x="240" y="98" text-anchor="middle" class="lbl">Cloud provider</text>
+      <path d="M240 130 V170" class="k nf flow"/>
+      <g>
+        <rect x="40" y="170" width="120" height="70" rx="8" class="k fc"/><text x="100" y="200" text-anchor="middle" class="lbl on">Compute</text><text x="100" y="220" text-anchor="middle" class="sm on" style="fill:var(--leaf)">VMs · containers</text>
+        <rect x="180" y="170" width="120" height="70" rx="8" class="k fg"/><text x="240" y="200" text-anchor="middle" class="lbl on">Storage</text><text x="240" y="220" text-anchor="middle" class="sm on" style="fill:var(--leaf)">objects · disks</text>
+        <rect x="320" y="170" width="120" height="70" rx="8" class="k fm"/><text x="380" y="200" text-anchor="middle" class="lbl">Network</text><text x="380" y="220" text-anchor="middle" class="sm">VPC · DNS · CDN</text>
+      </g>
+      <rect x="40" y="260" width="400" height="80" rx="8" class="k fpa"/>
+      <text x="56" y="288" class="lbl">Pay for what you use</text><text x="56" y="310" class="sm">no hardware to buy · scale in minutes · you own the security of what you put there</text><text x="56" y="328" class="sm">like electricity: always on, metered, shared</text>
+    </svg>
+    <div class="caption">PLATE 0 — Rent building blocks by the hour. Assemble them with code.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Cloud Computing, Explained</h1>
+    <p class="lede">Nine spreads on how the cloud works and how to use it: compute, storage, networking, identity, databases, serverless, cost and security. Examples use AWS with notes for Azure and GCP.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Infrastructure as code in private subnets across zones, least-privilege IAM roles, managed databases, autoscaling compute, and budgets with alerts."</p></div>
+    <p>Use the tabs or the ← → keys. Cloud services cost money. Set a budget alert first.</p>
+  </div>
+</section>
+
+<!-- 1 MODELS -->
+<section class="spread" id="models" data-name="Cloud Models">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The shared responsibility stack: on-premises you manage everything; IaaS you manage OS and up; PaaS you manage app and data; SaaS you manage only usage">
+      <g class="sm">
+        <rect x="20" y="30" width="100" height="30" class="k fi"/><text x="70" y="50" text-anchor="middle" class="lbl on">On-prem</text>
+        <rect x="130" y="30" width="100" height="30" class="k fc"/><text x="180" y="50" text-anchor="middle" class="lbl on">IaaS</text>
+        <rect x="240" y="30" width="100" height="30" class="k fg"/><text x="290" y="50" text-anchor="middle" class="lbl on">PaaS</text>
+        <rect x="350" y="30" width="100" height="30" class="k fm"/><text x="400" y="50" text-anchor="middle" class="lbl">SaaS</text>
+      </g>
+      <g>
+        <rect x="20" y="66" width="100" height="30" class="k fr"/><rect x="130" y="66" width="100" height="30" class="k fr"/><rect x="240" y="66" width="100" height="30" class="k fr"/><rect x="350" y="66" width="100" height="30" class="k fr"/><text x="240" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">application · data · you (rows 1–2 shaded = yours)</text>
+        <rect x="20" y="100" width="100" height="30" class="k fr"/><rect x="130" y="100" width="100" height="30" class="k fr"/><rect x="240" y="100" width="100" height="30" class="k s1"/><rect x="350" y="100" width="100" height="30" class="k s1"/><text x="70" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">runtime</text>
+        <rect x="20" y="134" width="100" height="30" class="k fr"/><rect x="130" y="134" width="100" height="30" class="k fr"/><rect x="240" y="134" width="100" height="30" class="k s1"/><rect x="350" y="134" width="100" height="30" class="k s1"/><text x="70" y="154" text-anchor="middle" class="sm on" style="fill:var(--leaf)">OS</text>
+        <rect x="20" y="168" width="100" height="30" class="k fr"/><rect x="130" y="168" width="100" height="30" class="k s1"/><rect x="240" y="168" width="100" height="30" class="k s1"/><rect x="350" y="168" width="100" height="30" class="k s1"/><text x="70" y="188" text-anchor="middle" class="sm on" style="fill:var(--leaf)">servers</text>
+        <rect x="20" y="202" width="100" height="30" class="k fr"/><rect x="130" y="202" width="100" height="30" class="k s1"/><rect x="240" y="202" width="100" height="30" class="k s1"/><rect x="350" y="202" width="100" height="30" class="k s1"/><text x="70" y="222" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data centre</text>
+      </g>
+      <text x="470" y="140" class="sm" transform="rotate(90 470 140)">red = you manage · grey = provider</text>
+      <rect x="20" y="252" width="440" height="90" rx="6" class="k fpa"/>
+      <text x="34" y="278" class="lbl">Examples</text>
+      <text x="34" y="302" class="sm">IaaS: EC2, Azure VMs, Compute Engine · PaaS: App Service, Cloud Run, Elastic Beanstalk</text>
+      <text x="34" y="322" class="sm">SaaS: Gmail, Salesforce · FaaS (serverless functions): Lambda, Azure Functions</text>
+    </svg>
+    <div class="caption">PLATE 1 — The higher up the stack, the less you manage and the less you control.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Cloud models</div>
+    <h2>IaaS, PaaS, SaaS, and who is responsible for what</h2>
+    <dl class="terms">
+      <dt>region</dt><dd>a geographic area (us-east-1, eu-west-2) with several data centres</dd>
+      <dt>availability zone</dt><dd>one or more isolated data centres inside a region; spread across 2–3 for resilience</dd>
+      <dt>public / private / hybrid / multi</dt><dd>shared provider / dedicated / on-prem + cloud / more than one provider</dd>
+      <dt>shared responsibility</dt><dd>provider secures the cloud itself; <b>you</b> secure your data, identities, configuration</dd>
+    </dl>
+    <div class="tbl"><table>
+      <tr><th>Idea</th><th>AWS</th><th>Azure</th><th>GCP</th></tr>
+      <tr><td>VM</td><td>EC2</td><td>Virtual Machines</td><td>Compute Engine</td></tr>
+      <tr><td>Object storage</td><td>S3</td><td>Blob Storage</td><td>Cloud Storage</td></tr>
+      <tr><td>Managed SQL</td><td>RDS / Aurora</td><td>Azure SQL / PG</td><td>Cloud SQL</td></tr>
+      <tr><td>Functions</td><td>Lambda</td><td>Functions</td><td>Cloud Functions</td></tr>
+      <tr><td>Kubernetes</td><td>EKS</td><td>AKS</td><td>GKE</td></tr>
+      <tr><td>Identity</td><td>IAM</td><td>Entra ID + RBAC</td><td>IAM</td></tr>
+    </table></div>
+<pre><span class="p">$</span> aws --version ; aws configure sso          <span class="c"># prefer SSO / short-lived credentials</span>
+<span class="p">$</span> aws sts get-caller-identity               <span class="c"># who am I, which account?</span>
+<span class="p">$</span> aws ec2 describe-regions --query 'Regions[].RegionName'</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Two or three AZs in one region, and we own IAM, data and configuration under the shared responsibility model."</p></div>
+  </div>
+</section>
+
+<!-- 2 COMPUTE -->
+<section class="spread" id="compute" data-name="Compute">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Compute options from most control to least: virtual machines, containers, serverless functions; with an autoscaling group launching more instances as load rises">
+      <rect x="20" y="30" width="140" height="100" rx="8" class="k fc"/><text x="90" y="62" text-anchor="middle" class="lbl on">VMs</text><text x="90" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">EC2</text><text x="90" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">full control</text>
+      <rect x="170" y="30" width="140" height="100" rx="8" class="k fg"/><text x="240" y="62" text-anchor="middle" class="lbl on">Containers</text><text x="240" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ECS · EKS · Cloud Run</text><text x="240" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">portable</text>
+      <rect x="320" y="30" width="140" height="100" rx="8" class="k fm"/><text x="390" y="62" text-anchor="middle" class="lbl">Serverless</text><text x="390" y="84" text-anchor="middle" class="sm">Lambda</text><text x="390" y="104" text-anchor="middle" class="sm">no servers to run</text>
+      <path d="M20 146 H460 M440 146 l-10 -6 M440 146 l-10 6" class="k nf flow"/><text x="240" y="166" text-anchor="middle" class="sm">more control ← → less operations work</text>
+      <rect x="20" y="186" width="440" height="156" rx="6" class="k fpa"/>
+      <text x="34" y="212" class="lbl">Autoscaling group</text>
+      <rect x="34" y="226" width="60" height="30" rx="4" class="k fc"/><rect x="100" y="226" width="60" height="30" rx="4" class="k fc"/><rect x="166" y="226" width="60" height="30" rx="4" class="k fc"/><rect x="232" y="226" width="60" height="30" rx="4" class="k fc dash" style="fill:none"/><rect x="298" y="226" width="60" height="30" rx="4" class="k fc dash" style="fill:none"/>
+      <text x="34" y="276" class="sm">min 3 · max 10 · scale on CPU 60% or request count · spread across zones</text>
+      <text x="34" y="306" class="sm">pricing: on-demand · reserved/savings plans (1–3 yr, ~30–70% off) · spot (cheap, can be reclaimed)</text>
+      <text x="34" y="326" class="sm">right-size: most instances are bigger than they need to be</text>
+    </svg>
+    <div class="caption">PLATE 2 — Pick the lowest-effort compute that meets your needs.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Compute</div>
+    <h2>VMs, containers, and functions</h2>
+<pre><span class="c"># launch a small VM (AWS CLI)</span>
+<span class="p">$</span> aws ec2 run-instances --image-id ami-0abcdef1234567890 --instance-type t3.micro \
+    --key-name mykey --security-group-ids sg-0123 --subnet-id subnet-0abc \
+    --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=web-1}]'
+<span class="p">$</span> aws ec2 describe-instances --filters Name=tag:Name,Values=web-1 \
+    --query 'Reservations[].Instances[].[InstanceId,State.Name,PublicIpAddress]'
+<span class="p">$</span> aws ec2 terminate-instances --instance-ids i-0123456789abcdef0   <span class="c"># stop paying</span></pre>
+<pre># a serverless function (Python, AWS Lambda)
+import json
+def handler(event, context):
+    name = (event.get("queryStringParameters") or {}).get("name", "world")
+    return {"statusCode": 200, "body": json.dumps({"hello": name})}</pre>
+    <dl class="terms">
+      <dt>AMI / image</dt><dd>the template a VM boots from</dd>
+      <dt>user data</dt><dd>a script run on first boot to install and start your app</dd>
+      <dt>cold start</dt><dd>delay when a function starts from idle</dd>
+      <dt>serverless fits</dt><dd>spiky, event-driven, short jobs; costly for steady heavy load</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Containers on a managed service for the web tier, Lambda for events, spot capacity for batch jobs."</p></div>
+  </div>
+</section>
+
+<!-- 3 STORAGE -->
+<section class="spread" id="store" data-name="Storage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three storage types: object storage with buckets and keys, block storage attached to a VM like a disk, and file storage shared across machines; plus storage classes from hot to archive">
+      <rect x="20" y="30" width="140" height="110" rx="8" class="k fc"/><text x="90" y="58" text-anchor="middle" class="lbl on">Object</text><text x="90" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">S3 · bucket/key</text><text x="90" y="100" text-anchor="middle" class="sm on" style="fill:var(--leaf)">files, backups, media</text><text x="90" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">via HTTP API</text>
+      <rect x="170" y="30" width="140" height="110" rx="8" class="k fg"/><text x="240" y="58" text-anchor="middle" class="lbl on">Block</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">EBS · a virtual disk</text><text x="240" y="100" text-anchor="middle" class="sm on" style="fill:var(--leaf)">databases, OS</text><text x="240" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">one VM at a time</text>
+      <rect x="320" y="30" width="140" height="110" rx="8" class="k fm"/><text x="390" y="58" text-anchor="middle" class="lbl">File</text><text x="390" y="80" text-anchor="middle" class="sm">EFS · NFS/SMB share</text><text x="390" y="100" text-anchor="middle" class="sm">many VMs at once</text><text x="390" y="120" text-anchor="middle" class="sm">shared content</text>
+      <rect x="20" y="160" width="440" height="182" rx="6" class="k fpa"/>
+      <text x="34" y="186" class="lbl">S3 storage classes: pay less for colder data</text>
+      <rect x="34" y="198" width="100" height="26" rx="4" class="k fr"/><text x="84" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Standard</text>
+      <rect x="140" y="198" width="100" height="26" rx="4" class="k fm"/><text x="190" y="216" text-anchor="middle" class="sm">Infrequent</text>
+      <rect x="246" y="198" width="100" height="26" rx="4" class="k fc"/><text x="296" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Glacier</text>
+      <rect x="352" y="198" width="94" height="26" rx="4" class="k fi"/><text x="399" y="216" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Deep archive</text>
+      <text x="34" y="252" class="sm">lifecycle rules move data down automatically after N days</text>
+      <text x="34" y="282" class="lbl">Durability ≠ availability ≠ backup</text>
+      <text x="34" y="306" class="sm">S3: 11 nines durable, but you can still delete or overwrite</text>
+      <text x="34" y="326" class="sm">turn on versioning, MFA-delete or object lock, and cross-region copies</text>
+    </svg>
+    <div class="caption">PLATE 3 — Objects for files, blocks for disks, file shares for sharing.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Storage</div>
+    <h2>Buckets, disks, and shares</h2>
+<pre><span class="p">$</span> aws s3 mb s3://my-unique-bucket-name
+<span class="p">$</span> aws s3 cp photo.jpg s3://my-unique-bucket-name/uploads/
+<span class="p">$</span> aws s3 sync ./site s3://my-unique-bucket-name --delete
+<span class="p">$</span> aws s3 ls s3://my-unique-bucket-name --recursive --human-readable
+<span class="p">$</span> aws s3api put-bucket-versioning --bucket my-unique-bucket-name \
+    --versioning-configuration Status=Enabled
+<span class="p">$</span> aws s3api put-public-access-block --bucket my-unique-bucket-name \
+    --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+<span class="p">$</span> aws s3 presign s3://my-unique-bucket-name/uploads/photo.jpg --expires-in 600   <span class="c"># temporary link</span></pre>
+    <ul>
+      <li><b>Block public access</b> by default. Most cloud data leaks are open buckets.</li>
+      <li><b>Encrypt</b> at rest (default on) with provider or customer-managed keys.</li>
+      <li><b>Let clients upload directly</b> with pre-signed URLs instead of through your server.</li>
+      <li><b>Lifecycle + versioning</b> keep costs low and recover from mistakes.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Private buckets with versioning and lifecycle rules, pre-signed URLs for access, and a CDN in front for public assets."</p></div>
+  </div>
+</section>
+
+<!-- 4 NETWORKING -->
+<section class="spread" id="vpc" data-name="Networking">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A VPC with public subnets holding a load balancer and NAT gateway, private subnets holding app servers, and isolated subnets holding the database, across two availability zones, with an internet gateway">
+      <use href="#cloudp" x="240" y="34"/><text x="240" y="38" text-anchor="middle" class="lbl">Internet</text>
+      <rect x="205" y="62" width="70" height="22" rx="4" class="k fr"/><text x="240" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">IGW</text>
+      <rect x="20" y="92" width="440" height="250" rx="10" class="k s1 dash"/><text x="34" y="112" class="sm">VPC 10.0.0.0/16</text>
+      <rect x="34" y="122" width="200" height="60" rx="6" class="k s2"/><text x="44" y="140" class="sm">public subnet · AZ-a</text><rect x="44" y="148" width="70" height="24" rx="3" class="k fm"/><text x="79" y="164" text-anchor="middle" class="sm">ALB</text><rect x="124" y="148" width="70" height="24" rx="3" class="k fm"/><text x="159" y="164" text-anchor="middle" class="sm">NAT</text>
+      <rect x="246" y="122" width="200" height="60" rx="6" class="k s2"/><text x="256" y="140" class="sm">public subnet · AZ-b</text><rect x="256" y="148" width="70" height="24" rx="3" class="k fm"/><text x="291" y="164" text-anchor="middle" class="sm">ALB</text>
+      <rect x="34" y="192" width="200" height="60" rx="6" class="k s3"/><text x="44" y="210" class="sm">private subnet · AZ-a</text><rect x="44" y="218" width="70" height="24" rx="3" class="k fc"/><text x="79" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app</text>
+      <rect x="246" y="192" width="200" height="60" rx="6" class="k s3"/><text x="256" y="210" class="sm">private subnet · AZ-b</text><rect x="256" y="218" width="70" height="24" rx="3" class="k fc"/><text x="291" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app</text>
+      <rect x="34" y="262" width="412" height="56" rx="6" class="k fpa"/><text x="44" y="280" class="sm">isolated subnets · no route to the internet</text><rect x="44" y="286" width="90" height="24" rx="3" class="k fv"/><text x="89" y="302" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DB primary</text><rect x="256" y="286" width="90" height="24" rx="3" class="k fv"/><text x="301" y="302" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DB standby</text>
+      <path d="M240 84 V122" class="k nf flow"/>
+    </svg>
+    <div class="caption">PLATE 4 — Only the load balancer faces the internet. Everything else hides in private layers.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Cloud networking</div>
+    <h2>Your private network in the cloud (VPC)</h2>
+    <dl class="terms">
+      <dt>VPC / VNet</dt><dd>your isolated virtual network with an IP range</dd>
+      <dt>subnet</dt><dd>a slice of that range inside one AZ; <b>public</b> = has a route to an internet gateway</dd>
+      <dt>NAT gateway</dt><dd>lets private instances call out (updates, APIs) without being reachable</dd>
+      <dt>security group</dt><dd>stateful firewall per instance; allow only the ports needed, from specific sources</dd>
+      <dt>NACL</dt><dd>stateless subnet-level filter, a second layer</dd>
+      <dt>peering / Transit Gateway / VPN / Direct Connect</dt><dd>connect VPCs and your office or data centre</dd>
+      <dt>Route 53 / DNS · CloudFront / CDN</dt><dd>names and edge caching</dd>
+    </dl>
+<pre><span class="p">$</span> aws ec2 create-security-group --group-name web-sg --description "web" --vpc-id vpc-0abc
+<span class="p">$</span> aws ec2 authorize-security-group-ingress --group-id sg-0123 --protocol tcp --port 443 --cidr 0.0.0.0/0
+<span class="p">$</span> aws ec2 authorize-security-group-ingress --group-id sg-app --protocol tcp --port 3000 --source-group sg-alb
+<span class="c">  # app only accepts traffic from the load balancer's group, not the world</span>
+<span class="p">$</span> aws ec2 describe-vpcs ; aws ec2 describe-route-tables</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Public subnets hold the load balancer, apps and databases sit in private subnets, and security groups reference each other."</p></div>
+  </div>
+</section>
+
+<!-- 5 IAM -->
+<section class="spread" id="iam" data-name="Identity (IAM)">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="IAM: a policy allows actions on resources; roles are assumed by services and people temporarily; evaluation defaults to deny, an explicit deny always wins">
+      <circle cx="60" cy="80" r="30" class="k fg"/><text x="60" y="85" text-anchor="middle" class="lbl on">User</text>
+      <rect x="150" y="56" width="110" height="48" rx="8" class="k fm"/><text x="205" y="86" text-anchor="middle" class="lbl">Role</text>
+      <rect x="310" y="40" width="150" height="80" rx="8" class="k fc"/><text x="385" y="64" text-anchor="middle" class="lbl on">Policy</text><text x="385" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Allow s3:GetObject</text><text x="385" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">on bucket/reports/*</text>
+      <path d="M90 80 H150 M260 80 H310" class="k nf flow"/><text x="120" y="70" text-anchor="middle" class="sm">assume</text><text x="285" y="70" text-anchor="middle" class="sm">has</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">The rules</text>
+      <text x="34" y="196" class="sm">1 · everything is denied unless a policy allows it</text>
+      <text x="34" y="216" class="sm">2 · an explicit Deny always beats any Allow</text>
+      <text x="34" y="236" class="sm">3 · prefer roles (temporary credentials) over long-lived access keys</text>
+      <text x="34" y="256" class="sm">4 · VMs and functions get an instance role. No keys on disk.</text>
+      <text x="34" y="286" class="lbl">Never</text>
+      <text x="34" y="310" class="sm">use the root account for daily work · commit keys to git · give "*" permissions</text>
+      <text x="34" y="330" class="sm">turn on MFA for root and every human user</text>
+    </svg>
+    <div class="caption">PLATE 5 — Identity is the real perimeter in the cloud.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Identity &amp; access (IAM)</div>
+    <h2>Least privilege, roles, and no long-lived keys</h2>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject", "s3:PutObject"],
+    "Resource": "arn:aws:s3:::my-unique-bucket-name/uploads/*"
+  }]
+}</pre>
+<pre><span class="p">$</span> aws iam create-policy --policy-name app-uploads --policy-document file://policy.json
+<span class="p">$</span> aws iam create-role --role-name app-role --assume-role-policy-document file://trust.json
+<span class="p">$</span> aws iam attach-role-policy --role-name app-role --policy-arn arn:aws:iam::123456789012:policy/app-uploads
+<span class="p">$</span> aws iam get-account-authorization-details &gt; iam.json     <span class="c"># audit who can do what</span>
+<span class="p">$</span> aws iam generate-credential-report</pre>
+    <dl class="terms">
+      <dt>principal</dt><dd>who: user, role, service</dd>
+      <dt>ARN</dt><dd>a resource's unique name</dd>
+      <dt>SSO / federation</dt><dd>log in with your company identity; short-lived sessions</dd>
+      <dt>tools</dt><dd>IAM Access Analyzer finds unintended public or cross-account access</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Workloads assume scoped roles, humans use SSO with MFA, and Access Analyzer reviews what's exposed."</p></div>
+  </div>
+</section>
+
+<!-- 6 DATABASES & SERVERLESS -->
+<section class="spread" id="managed" data-name="Managed Services">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A serverless web app: browser to CDN and object storage for the front end, API gateway to functions, which use a managed database and queue">
+      <use href="#box" x="50" y="60"/><text x="50" y="106" text-anchor="middle" class="lbl">Browser</text>
+      <rect x="130" y="30" width="110" height="36" rx="6" class="k fm"/><text x="185" y="53" text-anchor="middle" class="lbl">CDN + S3</text><text x="185" y="80" text-anchor="middle" class="sm">static front end</text>
+      <rect x="130" y="100" width="110" height="36" rx="6" class="k fr"/><text x="185" y="123" text-anchor="middle" class="lbl on">API Gateway</text>
+      <path d="M84 56 H130 M84 70 L130 114" class="k nf flow"/>
+      <path d="M240 118 H280" class="k nf flow"/>
+      <rect x="280" y="100" width="90" height="36" rx="6" class="k fc"/><text x="325" y="123" text-anchor="middle" class="lbl on">Lambda</text>
+      <path d="M370 112 H400 M370 126 H400" class="k nf flow"/>
+      <rect x="400" y="90" width="60" height="26" rx="4" class="k fv"/><text x="430" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DynamoDB</text>
+      <rect x="400" y="124" width="60" height="26" rx="4" class="k fg"/><text x="430" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SQS</text>
+      <rect x="20" y="170" width="440" height="172" rx="6" class="k fpa"/>
+      <text x="34" y="196" class="lbl">Let the provider run the undifferentiated stuff</text>
+      <text x="34" y="220" class="sm">managed DB (RDS/Aurora): backups, patching, Multi-AZ failover, read replicas</text>
+      <text x="34" y="240" class="sm">managed queues, caches (ElastiCache), search, identity (Cognito), email (SES)</text>
+      <text x="34" y="270" class="lbl">Trade-offs</text>
+      <text x="34" y="294" class="sm">+ less ops, built-in scaling and HA · − cost at scale, lock-in, less control</text>
+      <text x="34" y="314" class="sm">keep portability via standard interfaces (SQL, containers, S3 API) where it matters</text>
+    </svg>
+    <div class="caption">PLATE 6 — Stitch managed services together instead of running your own.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Managed databases &amp; serverless</div>
+    <h2>Rent the database, skip the servers</h2>
+<pre><span class="p">$</span> aws rds create-db-instance --db-instance-identifier shop-db --engine postgres \
+    --db-instance-class db.t4g.micro --allocated-storage 20 \
+    --master-username app --manage-master-user-password \
+    --multi-az --storage-encrypted --backup-retention-period 7 \
+    --no-publicly-accessible --db-subnet-group-name private-subnets \
+    --vpc-security-group-ids sg-db
+<span class="p">$</span> aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,Endpoint.Address]'
+<span class="p">$</span> aws rds create-db-snapshot --db-instance-identifier shop-db --db-snapshot-identifier before-upgrade</pre>
+<pre>// DynamoDB: key-value at any scale (Node SDK v3)
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, PutCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
+const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+await db.send(new PutCommand({ TableName: "Orders", Item: { pk: "USER#42", sk: "ORDER#1001", total: 2400 } }));
+const { Item } = await db.send(new GetCommand({ TableName: "Orders", Key: { pk: "USER#42", sk: "ORDER#1001" } }));</pre>
+    <dl class="terms">
+      <dt>Multi-AZ</dt><dd>a standby in another zone; automatic failover</dd>
+      <dt>read replica</dt><dd>scale reads; may lag</dd>
+      <dt>secrets</dt><dd>Secrets Manager / Parameter Store, not environment files in git</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Managed Postgres in private subnets with Multi-AZ, encryption and backups, secrets from Secrets Manager."</p></div>
+  </div>
+</section>
+
+<!-- 7 IaC -->
+<section class="spread" id="iac" data-name="Infrastructure as Code">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Infrastructure as code workflow: write config in git, plan shows the diff, review, apply creates resources, state file records what exists, and drift is detected">
+      <rect x="20" y="40" width="100" height="50" rx="6" class="k fm"/><text x="70" y="70" text-anchor="middle" class="lbl">code (git)</text>
+      <path d="M120 65 H150" class="k nf flow"/>
+      <rect x="150" y="40" width="100" height="50" rx="6" class="k fc"/><text x="200" y="70" text-anchor="middle" class="lbl on">plan</text>
+      <path d="M250 65 H280" class="k nf flow"/>
+      <rect x="280" y="40" width="80" height="50" rx="6" class="k fg"/><text x="320" y="70" text-anchor="middle" class="lbl on">review</text>
+      <path d="M360 65 H390" class="k nf flow"/>
+      <rect x="390" y="40" width="70" height="50" rx="6" class="k fr"/><text x="425" y="70" text-anchor="middle" class="lbl on">apply</text>
+      <rect x="20" y="116" width="440" height="96" rx="6" class="k fpa"/>
+      <text x="34" y="142" class="lbl">Why not click in the console?</text>
+      <text x="34" y="166" class="sm">repeatable · reviewable in a pull request · versioned · recreate whole environments</text>
+      <text x="34" y="186" class="sm">consoles drift: "who changed that setting?" has no answer</text>
+      <text x="34" y="204" class="sm">state file = what exists · store it remotely with locking</text>
+      <rect x="20" y="230" width="440" height="112" rx="6" class="k s3"/>
+      <text x="34" y="256" class="lbl">Tools</text>
+      <text x="34" y="280" class="sm">Terraform / OpenTofu (any cloud) · Pulumi (real languages)</text>
+      <text x="34" y="300" class="sm">CloudFormation / CDK (AWS) · Bicep (Azure) · Ansible (configuring servers)</text>
+      <text x="34" y="324" class="sm">CI runs plan on PRs and apply on merge</text>
+    </svg>
+    <div class="caption">PLATE 7 — Treat infrastructure like software: reviewed, tested, repeatable.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Infrastructure as code</div>
+    <h2>Describe it once, create it anywhere</h2>
+<pre># main.tf (Terraform): a private, versioned, encrypted bucket
+terraform {
+  required_providers { aws = { source = "hashicorp/aws", version = "~&gt; 5.0" } }
+  backend "s3" { bucket = "my-tf-state" key = "app/terraform.tfstate" region = "eu-west-2" dynamodb_table = "tf-locks" }
+}
+provider "aws" { region = "eu-west-2" }
+
+resource "aws_s3_bucket" "uploads" { bucket = "my-unique-bucket-name" }
+resource "aws_s3_bucket_versioning" "uploads" {
+  bucket = aws_s3_bucket.uploads.id
+  versioning_configuration { status = "Enabled" }
+}
+resource "aws_s3_bucket_public_access_block" "uploads" {
+  bucket = aws_s3_bucket.uploads.id
+  block_public_acls = true  block_public_policy = true
+  ignore_public_acls = true restrict_public_buckets = true
+}</pre>
+<pre><span class="p">$</span> terraform init
+<span class="p">$</span> terraform fmt &amp;&amp; terraform validate
+<span class="p">$</span> terraform plan -out tf.plan        <span class="c"># read this carefully</span>
+<span class="p">$</span> terraform apply tf.plan
+<span class="p">$</span> terraform destroy                  <span class="c"># tear down a lab to stop charges</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"All infrastructure in Terraform with remote locked state, plan in the pull request, apply from CI."</p></div>
+  </div>
+</section>
+
+<!-- 8 COST -->
+<section class="spread" id="cost" data-name="Cost (FinOps)">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Cloud bill drivers: compute, data transfer out, storage, managed services; and a bar chart showing savings from right-sizing, reserved capacity, shutting down idle resources and lifecycle rules">
+      <g>
+        <rect x="30" y="40" width="40" height="150" class="k fc"/><text x="50" y="210" text-anchor="middle" class="sm">compute</text>
+        <rect x="90" y="110" width="40" height="80" class="k fg"/><text x="110" y="210" text-anchor="middle" class="sm">storage</text>
+        <rect x="150" y="90" width="40" height="100" class="k fr"/><text x="170" y="210" text-anchor="middle" class="sm">egress</text>
+        <rect x="210" y="70" width="40" height="120" class="k fm"/><text x="230" y="210" text-anchor="middle" class="sm">managed</text>
+      </g>
+      <text x="140" y="30" text-anchor="middle" class="lbl">Where the bill comes from</text>
+      <rect x="290" y="40" width="170" height="170" rx="6" class="k fpa"/>
+      <text x="304" y="64" class="lbl">Cut it</text>
+      <text x="304" y="90" class="sm">☐ turn off idle dev/test at night</text>
+      <text x="304" y="112" class="sm">☐ right-size instances</text>
+      <text x="304" y="134" class="sm">☐ savings plans / reserved</text>
+      <text x="304" y="156" class="sm">☐ spot for batch work</text>
+      <text x="304" y="178" class="sm">☐ lifecycle rules, delete orphans</text>
+      <text x="304" y="200" class="sm">☐ keep traffic in-region, use CDN</text>
+      <rect x="20" y="232" width="440" height="110" rx="6" class="k fr"/>
+      <text x="34" y="258" class="lbl on">Set a budget alert on day one</text>
+      <text x="34" y="282" class="sm on" style="fill:var(--leaf)">forgotten GPUs, NAT gateways, load balancers and public IPs keep billing</text>
+      <text x="34" y="304" class="sm on" style="fill:var(--leaf)">tag every resource with owner + project so you can see who spends what</text>
+      <text x="34" y="326" class="sm on" style="fill:var(--leaf)">leaked keys are often used to mine crypto in minutes</text>
+    </svg>
+    <div class="caption">PLATE 8 — The cloud is cheap to start and expensive to forget.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Cost &amp; operations</div>
+    <h2>Know what you're paying for</h2>
+<pre><span class="p">$</span> aws budgets create-budget --account-id 123456789012 --budget file://budget.json \
+    --notifications-with-subscribers file://notify.json        <span class="c"># email at 80% and 100%</span>
+<span class="p">$</span> aws ce get-cost-and-usage --time-period Start=2026-10-01,End=2026-10-30 \
+    --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+<span class="p">$</span> aws ec2 describe-volumes --filters Name=status,Values=available      <span class="c"># orphaned disks costing money</span>
+<span class="p">$</span> aws ec2 describe-addresses --query 'Addresses[?AssociationId==null]' <span class="c"># unused elastic IPs</span></pre>
+    <dl class="terms">
+      <dt>egress</dt><dd>data leaving the provider or crossing regions is the surprise line item</dd>
+      <dt>tags</dt><dd><code>owner</code>, <code>project</code>, <code>env</code>: enforce them in IaC</dd>
+      <dt>free tier</dt><dd>great for learning; know its limits and expiry</dd>
+      <dt>CloudWatch / Azure Monitor / Cloud Monitoring</dt><dd>metrics, logs and alarms for ops</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Budgets with alerts, mandatory tags, right-sized instances, and non-prod shut down out of hours."</p></div>
+  </div>
+</section>
+
+<!-- 9 SECURITY & WELL-ARCHITECTED -->
+<section class="spread" id="wa" data-name="Secure &amp; Reliable">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Six pillars of a well-architected cloud workload: operational excellence, security, reliability, performance, cost, sustainability, held up as columns beneath a roof reading the workload">
+      <path d="M30 80 L240 28 L450 80 Z" class="k fi"/><text x="240" y="70" text-anchor="middle" class="lbl on">Your workload</text>
+      <g>
+        <rect x="40" y="90" width="58" height="150" class="k fc"/><text x="69" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)" transform="rotate(-90 69 170)">Operations</text>
+        <rect x="108" y="90" width="58" height="150" class="k fr"/><text x="137" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)" transform="rotate(-90 137 170)">Security</text>
+        <rect x="176" y="90" width="58" height="150" class="k fg"/><text x="205" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)" transform="rotate(-90 205 170)">Reliability</text>
+        <rect x="244" y="90" width="58" height="150" class="k fm"/><text x="273" y="170" text-anchor="middle" class="sm" transform="rotate(-90 273 170)">Performance</text>
+        <rect x="312" y="90" width="58" height="150" class="k fv"/><text x="341" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)" transform="rotate(-90 341 170)">Cost</text>
+        <rect x="380" y="90" width="58" height="150" class="k s3"/><text x="409" y="170" text-anchor="middle" class="sm" transform="rotate(-90 409 170)">Sustainability</text>
+      </g>
+      <rect x="30" y="256" width="420" height="86" rx="6" class="k fpa"/>
+      <text x="44" y="282" class="lbl">Security checklist</text>
+      <text x="44" y="304" class="sm">MFA + SSO · private subnets · encryption · CloudTrail logging on · GuardDuty alerts</text>
+      <text x="44" y="324" class="sm">patch images · scan IaC and containers · backups tested · separate accounts for prod/dev</text>
+    </svg>
+    <div class="caption">PLATE 9 — Good cloud design balances six concerns. Skipping one shows up later as an outage or a bill.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Secure &amp; reliable by design</div>
+    <h2>The habits that keep a cloud account healthy</h2>
+    <ol>
+      <li><b>Separate accounts</b> (or subscriptions) for prod, staging, and dev under one organization with guardrails (SCPs/policies).</li>
+      <li><b>Log everything:</b> CloudTrail (API calls), VPC flow logs, load balancer logs, to a protected log account.</li>
+      <li><b>Detect:</b> GuardDuty / Defender for Cloud / Security Command Center, and Config rules for drift.</li>
+      <li><b>Encrypt and rotate:</b> KMS keys, short-lived credentials, secrets in a manager.</li>
+      <li><b>Design for failure:</b> multi-AZ, health checks, backups, runbooks, game days.</li>
+    </ol>
+<pre><span class="p">$</span> aws cloudtrail describe-trails ; aws guardduty list-detectors
+<span class="p">$</span> aws configservice describe-compliance-by-config-rule
+<span class="p">$</span> aws iam get-account-summary | grep -i mfa
+<span class="p">$</span> npx checkov -d .            <span class="c"># scan Terraform for misconfigurations</span>
+<span class="p">$</span> prowler aws                  <span class="c"># security audit of your own account</span></pre>
+    <dl class="terms">
+      <dt>certifications</dt><dd>AWS Cloud Practitioner → Solutions Architect Associate; Azure AZ-900 → AZ-104; Google Associate Cloud Engineer</dd>
+      <dt>practise</dt><dd>free-tier labs, then rebuild the same small app with Terraform; always run <code>destroy</code> after</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Multi-account landing zone, everything logged and monitored, IaC-enforced guardrails, and tested recovery."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

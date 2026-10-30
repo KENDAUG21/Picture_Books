@@ -1,0 +1,674 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The TypeScript and Node Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="TypeScript as a safety net: code with types goes through the compiler which catches mistakes before running, then emits plain JavaScript that Node or the browser runs">
+      <rect x="20" y="60" width="130" height="80" rx="8" class="k fc"/><text x="85" y="94" text-anchor="middle" class="lbl on">app.ts</text><text x="85" y="116" text-anchor="middle" class="sm on" style="fill:var(--leaf)">code + types</text>
+      <path d="M150 100 H190" class="k nf flow"/>
+      <rect x="190" y="50" width="110" height="100" rx="8" class="k fm"/><text x="245" y="84" text-anchor="middle" class="lbl">tsc</text><text x="245" y="106" text-anchor="middle" class="sm">type checker</text><text x="245" y="126" text-anchor="middle" class="sm" style="fill:var(--coral)">✘ catches bugs</text>
+      <path d="M300 100 H340" class="k nf flow"/>
+      <rect x="340" y="60" width="120" height="80" rx="8" class="k fg"/><text x="400" y="94" text-anchor="middle" class="lbl on">app.js</text><text x="400" y="116" text-anchor="middle" class="sm on" style="fill:var(--leaf)">types erased</text>
+      <path d="M400 140 V176" class="k nf flow"/>
+      <rect x="340" y="176" width="120" height="44" rx="8" class="k fi"/><text x="400" y="203" text-anchor="middle" class="lbl on">Node / browser</text>
+      <rect x="20" y="248" width="440" height="94" rx="6" class="k fpa"/>
+      <text x="34" y="274" class="lbl">Types exist only at compile time</text>
+      <text x="34" y="298" class="sm">they never slow your program and vanish from the output</text>
+      <text x="34" y="320" class="sm">they're a spell-checker for your logic, plus autocomplete and safe refactoring</text>
+    </svg>
+    <div class="caption">PLATE 0 — JavaScript with a seatbelt. Mistakes show up in your editor, not in production.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>TypeScript and Node.js</h1>
+    <p class="lede">Nine spreads: the type system, functions and objects, generics, narrowing, modules, and then building a typed Node API with validation and tests.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Strict mode, types derived from validated schemas, discriminated unions for state, and no <code>any</code> at the boundaries."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 SETUP & BASICS -->
+<section class="spread" id="setup" data-name="Setup &amp; Basics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Primitive types string number boolean, arrays, tuples, and the special types any, unknown and never ranked by safety">
+      <g>
+        <rect x="20" y="30" width="100" height="40" rx="6" class="k fc"/><text x="70" y="55" text-anchor="middle" class="lbl on">string</text>
+        <rect x="130" y="30" width="100" height="40" rx="6" class="k fg"/><text x="180" y="55" text-anchor="middle" class="lbl on">number</text>
+        <rect x="240" y="30" width="100" height="40" rx="6" class="k fm"/><text x="290" y="55" text-anchor="middle" class="lbl">boolean</text>
+        <rect x="350" y="30" width="110" height="40" rx="6" class="k fv"/><text x="405" y="55" text-anchor="middle" class="lbl on">bigint</text>
+        <rect x="20" y="80" width="140" height="40" rx="6" class="k s1"/><text x="90" y="105" text-anchor="middle" class="sm">string[]  Array</text>
+        <rect x="170" y="80" width="150" height="40" rx="6" class="k s2"/><text x="245" y="105" text-anchor="middle" class="sm">[string, number] tuple</text>
+        <rect x="330" y="80" width="130" height="40" rx="6" class="k s3"/><text x="395" y="105" text-anchor="middle" class="sm">null · undefined</text>
+      </g>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">Three special types</text>
+      <rect x="34" y="184" width="130" height="34" rx="4" class="k fr"/><text x="99" y="206" text-anchor="middle" class="lbl on">any</text><text x="174" y="206" class="sm">switches checking off. Avoid.</text>
+      <rect x="34" y="226" width="130" height="34" rx="4" class="k fm"/><text x="99" y="248" text-anchor="middle" class="lbl">unknown</text><text x="174" y="248" class="sm">"could be anything": check before use</text>
+      <rect x="34" y="268" width="130" height="34" rx="4" class="k fg"/><text x="99" y="290" text-anchor="middle" class="lbl on">never</text><text x="174" y="290" class="sm">"can't happen": exhaustive checks</text>
+      <text x="34" y="328" class="sm">inference: let n = 5 is already number. Annotate where it can't infer.</text>
+    </svg>
+    <div class="caption">PLATE 1 — Let the compiler infer what it can. Write types where it matters: function edges.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Setup &amp; basic types</div>
+    <h2>Zero to a compiled file</h2>
+<pre><span class="p">$</span> mkdir ts-demo &amp;&amp; cd ts-demo &amp;&amp; npm init -y
+<span class="p">$</span> npm i -D typescript tsx @types/node
+<span class="p">$</span> npx tsc --init                       <span class="c"># creates tsconfig.json</span>
+<span class="p">$</span> npx tsx src/index.ts                 <span class="c"># run TS directly (dev)</span>
+<span class="p">$</span> npx tsc --noEmit                     <span class="c"># type-check only (CI)</span></pre>
+    <div class="cfg"><span class="t">tsconfig.json: turn on the safety</span>
+<pre>{
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "outDir": "dist", "rootDir": "src",
+    "strict": true,                       // the one switch that matters
+    "noUncheckedIndexedAccess": true,     // arr[i] may be undefined
+    "noImplicitOverride": true,
+    "esModuleInterop": true, "skipLibCheck": true, "sourceMap": true
+  },
+  "include": ["src"]
+}</pre></div>
+<pre>let name: string = "Ama";
+let age = 31;                           // inferred: number
+const tags: string[] = ["a", "b"];
+const pair: [string, number] = ["x", 1];
+let id: string | number = "u_42";       // union
+function parse(input: unknown): number {
+  if (typeof input === "string") return Number(input);   // narrowing
+  throw new Error("not a string");
+}</pre>
+    <div class="say"><b>Say it like a pro</b><p>"<code>strict: true</code> from day one, <code>unknown</code> instead of <code>any</code>, and let inference do the rest."</p></div>
+  </div>
+</section>
+
+<!-- 2 OBJECTS & INTERFACES -->
+<section class="spread" id="objects" data-name="Objects &amp; Types">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An interface describing an object shape, with optional and readonly fields, extended by another interface; structural typing means any object with the right shape fits">
+      <rect x="20" y="30" width="200" height="130" rx="8" class="k fc"/><text x="34" y="54" class="lbl on">interface User</text>
+      <text x="34" y="80" class="sm on" style="fill:var(--leaf)">readonly id: string</text>
+      <text x="34" y="100" class="sm on" style="fill:var(--leaf)">name: string</text>
+      <text x="34" y="120" class="sm on" style="fill:var(--leaf)">email?: string</text>
+      <text x="34" y="140" class="sm on" style="fill:var(--leaf)">role: "admin" | "user"</text>
+      <path d="M220 95 H260" class="k nf flow"/><text x="240" y="86" text-anchor="middle" class="sm">extends</text>
+      <rect x="260" y="30" width="200" height="130" rx="8" class="k fg"/><text x="274" y="54" class="lbl on">interface Admin</text>
+      <text x="274" y="80" class="sm on" style="fill:var(--leaf)">…everything in User</text>
+      <text x="274" y="100" class="sm on" style="fill:var(--leaf)">permissions: string[]</text>
+      <rect x="20" y="182" width="440" height="160" rx="6" class="k fpa"/>
+      <text x="34" y="208" class="lbl">Structural typing ("duck typing", checked)</text>
+      <text x="34" y="232" class="sm">if an object has the right fields, it fits. No "implements" ceremony.</text>
+      <text x="34" y="262" class="lbl">type vs interface</text>
+      <text x="34" y="286" class="sm">interface: object shapes, extendable · type: unions, tuples, mapped types, aliases</text>
+      <text x="34" y="306" class="sm">pick one style per codebase; both work for objects</text>
+      <text x="34" y="326" class="sm">excess property checks catch typos in object literals</text>
+    </svg>
+    <div class="caption">PLATE 2 — Describe the shape of your data once, and use it everywhere.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Objects, interfaces &amp; unions</div>
+    <h2>Shapes, optional fields, and "one of these"</h2>
+<pre>interface User {
+  readonly id: string;
+  name: string;
+  email?: string;                        // optional: string | undefined
+  role: "admin" | "user";                // literal union
+}
+type Admin = User &amp; { permissions: string[] };      // intersection
+
+const u: User = { id: "u1", name: "Ama", role: "user" };
+// u.id = "x";                            // ✘ readonly
+// const bad: User = { id: "u1", nme: "Ama", role: "user" };   // ✘ typo caught
+
+type Status = "idle" | "loading" | "error";           // union of literals
+type Id = string | number;
+type Point = { x: number; y: number };
+type Keys = keyof Point;                              // "x" | "y"
+
+const config = { port: 3000, host: "localhost" } as const;   // readonly literals
+type Config = typeof config;                                  // derive a type from a value
+
+// enum-free alternative:
+const Roles = ["admin", "user"] as const;
+type Role = (typeof Roles)[number];                   // "admin" | "user"</pre>
+    <dl class="terms">
+      <dt>?.</dt><dd>optional chaining: <code>user?.email?.length</code></dd>
+      <dt>??</dt><dd>nullish default: <code>port ?? 3000</code> (keeps 0 and "")</dd>
+      <dt>satisfies</dt><dd>check a value matches a type without widening it</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Literal unions instead of enums, <code>as const</code> to derive types from data, and shapes defined once."</p></div>
+  </div>
+</section>
+
+<!-- 3 FUNCTIONS & GENERICS -->
+<section class="spread" id="generics" data-name="Functions &amp; Generics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A generic function: the type T flows in with the argument and back out in the return value, like a labelled box that preserves what's inside">
+      <rect x="30" y="40" width="110" height="50" rx="6" class="k fm"/><text x="85" y="70" text-anchor="middle" class="lbl">number[]</text>
+      <path d="M140 65 H190" class="k nf flow"/>
+      <rect x="190" y="30" width="110" height="70" rx="8" class="k fc"/><text x="245" y="58" text-anchor="middle" class="lbl on">first&lt;T&gt;</text><text x="245" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T = number</text>
+      <path d="M300 65 H350" class="k nf flow"/>
+      <rect x="350" y="40" width="100" height="50" rx="6" class="k fg"/><text x="400" y="70" text-anchor="middle" class="lbl on">number</text>
+      <text x="240" y="126" text-anchor="middle" class="sm">same function, any type, type-safe: the type is a parameter</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">Utility types: transform types without rewriting them</text>
+      <text x="34" y="198" class="sm">Partial&lt;User&gt; all fields optional (update payloads)</text>
+      <text x="34" y="218" class="sm">Required&lt;T&gt; · Readonly&lt;T&gt; · Pick&lt;User,"id"|"name"&gt; · Omit&lt;User,"email"&gt;</text>
+      <text x="34" y="238" class="sm">Record&lt;string, number&gt; · ReturnType&lt;typeof fn&gt; · Awaited&lt;Promise&lt;T&gt;&gt;</text>
+      <text x="34" y="268" class="lbl">Mapped and conditional types</text>
+      <text x="34" y="292" class="sm">type Nullable&lt;T&gt; = { [K in keyof T]: T[K] | null }</text>
+      <text x="34" y="312" class="sm">type ElementOf&lt;T&gt; = T extends (infer E)[] ? E : never</text>
+    </svg>
+    <div class="caption">PLATE 3 — Generics let one definition work across many types without losing safety.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Functions &amp; generics</div>
+    <h2>Write it once for every type</h2>
+<pre>function add(a: number, b: number): number { return a + b; }
+const greet = (name: string, greeting = "Hello"): string =&gt; `${greeting}, ${name}`;
+function log(msg: string, ...tags: string[]): void {}
+
+function first&lt;T&gt;(xs: T[]): T | undefined { return xs[0]; }
+first([1, 2, 3]);          // number | undefined
+first(["a", "b"]);         // string | undefined
+
+// constrain what T can be
+function pluck&lt;T, K extends keyof T&gt;(items: T[], key: K): T[K][] {
+  return items.map(i =&gt; i[key]);
+}
+pluck([{ id: 1, name: "a" }], "name");     // string[]   · pluck(…, "oops") is a compile error
+
+// a typed result instead of throwing
+type Result&lt;T, E = Error&gt; = { ok: true; value: T } | { ok: false; error: E };
+function parseIntSafe(s: string): Result&lt;number&gt; {
+  const n = Number.parseInt(s, 10);
+  return Number.isNaN(n) ? { ok: false, error: new Error("NaN") } : { ok: true, value: n };
+}
+
+type UpdateUser = Partial&lt;Omit&lt;User, "id"&gt;&gt;;      // everything but id, all optional</pre>
+    <dl class="terms">
+      <dt>overloads</dt><dd>several call signatures for one function</dd>
+      <dt>don't over-engineer</dt><dd>if a generic needs a paragraph of explanation, simplify it</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A generic with a <code>keyof</code> constraint keeps the return type exact with no casts."</p></div>
+  </div>
+</section>
+
+<!-- 4 NARROWING & UNIONS -->
+<section class="spread" id="narrow" data-name="Narrowing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A discriminated union Shape with kind circle, square or rectangle; a switch narrows each case; a never check in default guarantees every case is handled">
+      <rect x="20" y="30" width="440" height="60" rx="6" class="k fc"/><text x="34" y="54" class="lbl on">type Shape =</text><text x="34" y="76" class="sm on" style="fill:var(--leaf)">{kind:"circle", r} | {kind:"square", side} | {kind:"rect", w, h}</text>
+      <path d="M240 90 V116" class="k nf flow"/>
+      <rect x="20" y="116" width="140" height="44" rx="6" class="k fg"/><text x="90" y="144" text-anchor="middle" class="lbl on">case "circle"</text>
+      <rect x="170" y="116" width="140" height="44" rx="6" class="k fg"/><text x="240" y="144" text-anchor="middle" class="lbl on">case "square"</text>
+      <rect x="320" y="116" width="140" height="44" rx="6" class="k fg"/><text x="390" y="144" text-anchor="middle" class="lbl on">case "rect"</text>
+      <rect x="20" y="174" width="440" height="44" rx="6" class="k fr"/><text x="34" y="202" class="lbl on">default: const _x: never = s  ← add a kind and this line fails to compile</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Narrowing tools</text>
+      <text x="34" y="286" class="sm">typeof x === "string" · x instanceof Date · "key" in obj · Array.isArray(x)</text>
+      <text x="34" y="306" class="sm">equality / truthiness checks · custom type guards (x is User)</text>
+      <text x="34" y="326" class="sm">inside the check, the compiler knows the narrower type</text>
+    </svg>
+    <div class="caption">PLATE 4 — Model states as a union with a tag. The compiler makes you handle every one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Narrowing &amp; discriminated unions</div>
+    <h2>Make illegal states unrepresentable</h2>
+<pre>type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "square"; side: number }
+  | { kind: "rect"; w: number; h: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle": return Math.PI * s.r ** 2;
+    case "square": return s.side ** 2;
+    case "rect":   return s.w * s.h;
+    default: { const _exhaustive: never = s; return _exhaustive; }
+  }
+}
+
+// async state that can't be half-loaded
+type Load&lt;T&gt; =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ok"; data: T }
+  | { status: "error"; message: string };
+
+// custom type guard
+function isUser(x: unknown): x is User {
+  return typeof x === "object" &amp;&amp; x !== null &amp;&amp; "id" in x &amp;&amp; "name" in x;
+}
+
+function len(x: string | string[]) {
+  return Array.isArray(x) ? x.length : x.trim().length;   // narrowed in each branch
+}</pre>
+    <dl class="terms">
+      <dt>avoid</dt><dd>casting with <code>as</code> to silence errors; it's a promise you must keep</dd>
+      <dt>!</dt><dd>non-null assertion: same risk; prefer a check</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A tagged union plus an exhaustive switch means a new state can't be forgotten."</p></div>
+  </div>
+</section>
+
+<!-- 5 MODULES & CLASSES -->
+<section class="spread" id="modules" data-name="Modules &amp; Classes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Files as ES modules exporting and importing; a project layout with src, tests and dist; a class with private fields implementing an interface">
+      <rect x="20" y="30" width="130" height="60" rx="6" class="k fc"/><text x="85" y="56" text-anchor="middle" class="lbl on">user.ts</text><text x="85" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">export type User</text>
+      <rect x="180" y="30" width="130" height="60" rx="6" class="k fg"/><text x="245" y="56" text-anchor="middle" class="lbl on">repo.ts</text><text x="245" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">export class Repo</text>
+      <rect x="340" y="30" width="120" height="60" rx="6" class="k fm"/><text x="400" y="56" text-anchor="middle" class="lbl">main.ts</text><text x="400" y="76" text-anchor="middle" class="sm">imports both</text>
+      <path d="M150 60 H180 M310 60 H340" class="k nf flow"/>
+      <rect x="20" y="116" width="440" height="226" rx="6" class="k fpa"/>
+      <text x="34" y="142" class="lbl">Class with the right amount of OOP</text>
+      <text x="34" y="168" class="sm">interface Store { get(id): User | undefined; add(u: User): void }</text>
+      <text x="34" y="188" class="sm">class MemoryStore implements Store { #users = new Map() … }</text>
+      <text x="34" y="218" class="lbl">Why program to an interface</text>
+      <text x="34" y="242" class="sm">swap the real database for a fake in tests · no rewrites</text>
+      <text x="34" y="272" class="lbl">Module rules</text>
+      <text x="34" y="296" class="sm">one concern per file · named exports · no circular imports</text>
+      <text x="34" y="316" class="sm">import type {…} for type-only imports (erased at build)</text>
+    </svg>
+    <div class="caption">PLATE 5 — Small modules with explicit exports, depending on interfaces, not implementations.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Modules, classes &amp; interfaces</div>
+    <h2>Organize code so it can change</h2>
+<pre>// src/types.ts
+export interface User { id: string; name: string }
+export interface UserStore {
+  get(id: string): Promise&lt;User | undefined&gt;;
+  add(u: User): Promise&lt;void&gt;;
+}
+
+// src/memoryStore.ts
+import type { User, UserStore } from "./types.js";     // NodeNext needs the .js extension
+export class MemoryStore implements UserStore {
+  #users = new Map&lt;string, User&gt;();                    // truly private (#)
+  async get(id: string) { return this.#users.get(id); }
+  async add(u: User)    { this.#users.set(u.id, u); }
+}
+
+// src/service.ts: depends on the interface
+export class UserService {
+  constructor(private readonly store: UserStore) {}      // parameter property
+  async rename(id: string, name: string) {
+    const u = await this.store.get(id);
+    if (!u) throw new Error(`user ${id} not found`);
+    await this.store.add({ ...u, name });
+  }
+}
+// production: new UserService(new PgStore(pool))   ·   test: new UserService(new MemoryStore())</pre>
+    <dl class="terms">
+      <dt>ESM vs CJS</dt><dd>use <code>"type": "module"</code> in package.json for ESM; match tsconfig <code>module</code> to it</dd>
+      <dt>declaration files</dt><dd><code>@types/express</code> etc. give types to JS libraries</dd>
+      <dt>composition</dt><dd>prefer small functions and composition over deep inheritance</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Services depend on interfaces, so tests inject in-memory fakes and production injects the real store."</p></div>
+  </div>
+</section>
+
+<!-- 6 NODE ASYNC -->
+<section class="spread" id="async" data-name="Async &amp; Node">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The Node event loop: call stack, Web APIs and libuv thread pool, callback and microtask queues; async functions yield at await while other work continues">
+      <rect x="20" y="30" width="120" height="110" rx="8" class="k fc"/><text x="80" y="56" text-anchor="middle" class="lbl on">Call stack</text><text x="80" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">runs JS, one</text><text x="80" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">thing at a time</text>
+      <rect x="180" y="30" width="130" height="50" rx="8" class="k fg"/><text x="245" y="60" text-anchor="middle" class="lbl on">libuv + OS</text>
+      <rect x="180" y="90" width="130" height="50" rx="8" class="k fm"/><text x="245" y="112" text-anchor="middle" class="lbl">timers · I/O</text><text x="245" y="128" text-anchor="middle" class="sm">done → callback</text>
+      <path d="M140 55 H180 M245 80 V90" class="k nf flow"/>
+      <rect x="350" y="30" width="110" height="50" rx="6" class="k fv"/><text x="405" y="52" text-anchor="middle" class="lbl on">microtasks</text><text x="405" y="68" text-anchor="middle" class="sm on" style="fill:var(--leaf)">promises, await</text>
+      <rect x="350" y="90" width="110" height="50" rx="6" class="k fr"/><text x="405" y="112" text-anchor="middle" class="lbl on">macrotasks</text><text x="405" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">timers, I/O</text>
+      <path d="M350 115 H310 M350 55 H140" class="k nf flow lr dash"/>
+      <rect x="20" y="160" width="440" height="182" rx="6" class="k fpa"/>
+      <text x="34" y="186" class="lbl">One thread, many waiting jobs</text>
+      <text x="34" y="210" class="sm">I/O is handed to the OS; the thread stays free to serve other requests</text>
+      <text x="34" y="232" class="sm">a CPU-heavy loop blocks everything → use worker_threads or another service</text>
+      <text x="34" y="262" class="lbl">Don't forget</text>
+      <text x="34" y="286" class="sm">await in a loop runs serially · Promise.all runs concurrently</text>
+      <text x="34" y="306" class="sm">always handle rejections · set timeouts · limit concurrency</text>
+    </svg>
+    <div class="caption">PLATE 6 — Node never waits. It starts the job, moves on, and comes back when it's done.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Async &amp; the Node runtime</div>
+    <h2>Promises, await, and typed I/O</h2>
+<pre>import { readFile } from "node:fs/promises";
+
+async function loadConfig(path: string): Promise&lt;{ port: number }&gt; {
+  const raw = await readFile(path, "utf8");
+  return JSON.parse(raw) as { port: number };          // ⚠ unchecked: see chapter 7
+}
+
+// run independent work concurrently, not one by one
+const [user, orders] = await Promise.all([fetchUser(id), fetchOrders(id)]);
+
+// timeout + cancellation (Node 18+)
+const ctrl = new AbortController();
+const timer = setTimeout(() =&gt; ctrl.abort(), 3000);
+try {
+  const res = await fetch("https://api.example.com/data", { signal: ctrl.signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data: unknown = await res.json();              // unknown until validated
+} finally { clearTimeout(timer); }
+
+// bounded concurrency without a library
+async function mapLimit&lt;T, R&gt;(xs: T[], n: number, fn: (x: T) =&gt; Promise&lt;R&gt;): Promise&lt;R[]&gt; {
+  const out: R[] = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () =&gt; {
+    while (i &lt; xs.length) { const k = i++; out[k] = await fn(xs[k]); }
+  }));
+  return out;
+}</pre>
+    <dl class="terms">
+      <dt>Promise.allSettled</dt><dd>wait for all, keep failures</dd>
+      <dt>node:</dt><dd>prefix for built-in modules: <code>node:fs</code>, <code>node:path</code>, <code>node:http</code></dd>
+      <dt>process.on('unhandledRejection')</dt><dd>log and exit; don't let it vanish</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Promise.all for independent calls, AbortController for timeouts, and bounded concurrency for bulk work."</p></div>
+  </div>
+</section>
+
+<!-- 7 VALIDATION -->
+<section class="spread" id="zod" data-name="Validation at the Edge">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The type gap: data from outside the program (HTTP, files, env) is unknown at runtime; a zod schema validates it and produces a trusted typed value; one schema gives both the check and the type">
+      <rect x="20" y="40" width="130" height="60" rx="8" class="k fr"/><text x="85" y="66" text-anchor="middle" class="lbl on">outside world</text><text x="85" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">JSON, env, forms</text>
+      <path d="M150 70 H190" class="k nf flow"/><text x="170" y="60" text-anchor="middle" class="sm">unknown</text>
+      <rect x="190" y="30" width="110" height="80" rx="8" class="k fg"/><text x="245" y="62" text-anchor="middle" class="lbl on">schema</text><text x="245" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zod .parse()</text>
+      <path d="M300 70 H340" class="k nf flow"/><text x="320" y="60" text-anchor="middle" class="sm">typed</text>
+      <rect x="340" y="40" width="120" height="60" rx="8" class="k fc"/><text x="400" y="66" text-anchor="middle" class="lbl on">your code</text><text x="400" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">trusted, typed</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">TypeScript can't see runtime data</text>
+      <text x="34" y="186" class="sm">types vanish at runtime: JSON.parse(x) as User checks nothing</text>
+      <text x="34" y="216" class="lbl">Fix: one schema, two jobs</text>
+      <text x="34" y="240" class="sm">validate at every boundary: HTTP bodies, query strings, env vars, files, API responses</text>
+      <text x="34" y="260" class="sm">infer the static type from the schema (z.infer), so they can't drift</text>
+      <text x="34" y="290" class="sm">alternatives: valibot · ArkType · typebox · io-ts</text>
+      <text x="34" y="320" class="sm">return a 400 with the issues, not a crash</text>
+    </svg>
+    <div class="caption">PLATE 7 — Types check your code. Schemas check the world.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Validation at the boundary</div>
+    <h2>Trust nothing that arrives from outside</h2>
+<pre><span class="p">$</span> npm i zod</pre>
+<pre>import { z } from "zod";
+
+export const CreateTask = z.object({
+  title: z.string().trim().min(1).max(200),
+  due:   z.coerce.date().optional(),
+  tags:  z.array(z.string()).max(10).default([]),
+}).strict();
+export type CreateTask = z.infer&lt;typeof CreateTask&gt;;     // type derived from the schema
+
+const parsed = CreateTask.safeParse(req.body);
+if (!parsed.success) return res.status(400).json({ issues: parsed.error.issues });
+const task: CreateTask = parsed.data;                    // now it's trustworthy
+
+// env vars, validated once at startup
+const Env = z.object({
+  PORT: z.coerce.number().default(3000),
+  DATABASE_URL: z.string().url(),
+  JWT_SECRET: z.string().min(32),
+});
+export const env = Env.parse(process.env);               // crash early with a clear message</pre>
+    <dl class="terms">
+      <dt>refine / transform</dt><dd>custom rules and reshaping while parsing</dd>
+      <dt>branded types</dt><dd><code>type UserId = string &amp; { __brand: "UserId" }</code> prevents mixing up IDs</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Zod at every boundary, with types inferred from the schemas and the environment validated at startup."</p></div>
+  </div>
+</section>
+
+<!-- 8 BUILD A TYPED API -->
+<section class="spread" id="api" data-name="Typed API">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A typed Express API: request flows through validation middleware, a typed handler, a service and a store; errors go to one handler; the same types are shared with the frontend">
+      <use href="#box" x="50" y="70"/><text x="50" y="116" text-anchor="middle" class="lbl">Client</text>
+      <rect x="110" y="48" width="90" height="44" rx="6" class="k fg"/><text x="155" y="70" text-anchor="middle" class="lbl on">validate</text><text x="155" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zod</text>
+      <rect x="210" y="48" width="90" height="44" rx="6" class="k fc"/><text x="255" y="70" text-anchor="middle" class="lbl on">handler</text><text x="255" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">typed</text>
+      <rect x="310" y="48" width="70" height="44" rx="6" class="k fm"/><text x="345" y="76" text-anchor="middle" class="lbl">service</text>
+      <rect x="390" y="48" width="70" height="44" rx="6" class="k fv"/><text x="425" y="76" text-anchor="middle" class="lbl on">store</text>
+      <path d="M84 70 H110 M200 70 H210 M300 70 H310 M380 70 H390" class="k nf flow"/>
+      <rect x="20" y="124" width="440" height="218" rx="6" class="k fpa"/>
+      <text x="34" y="150" class="lbl">Project scripts that keep it honest</text>
+      <text x="34" y="174" class="sm">"dev": tsx watch src/server.ts · "build": tsc · "start": node dist/server.js</text>
+      <text x="34" y="194" class="sm">"typecheck": tsc --noEmit · "lint": eslint . · "test": vitest run</text>
+      <text x="34" y="224" class="lbl">Share types with the frontend</text>
+      <text x="34" y="248" class="sm">export the zod schemas / inferred types from a shared package</text>
+      <text x="34" y="268" class="sm">or generate a typed client from OpenAPI, or use tRPC for end-to-end types</text>
+      <text x="34" y="298" class="lbl">CI gate</text>
+      <text x="34" y="322" class="sm">typecheck → lint → test → build must all pass</text>
+    </svg>
+    <div class="caption">PLATE 8 — Types from the request all the way to the database.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Build a typed API</div>
+    <h2>Express + zod + TypeScript</h2>
+<pre><span class="p">$</span> npm i express zod &amp;&amp; npm i -D @types/express vitest supertest @types/supertest</pre>
+<pre>// src/app.ts
+import express, { type Request, type Response, type NextFunction } from "express";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json({ limit: "100kb" }));
+
+const validate = &lt;S extends z.ZodTypeAny&gt;(schema: S) =&gt;
+  (req: Request, res: Response, next: NextFunction) =&gt; {
+    const r = schema.safeParse(req.body);
+    if (!r.success) return res.status(400).json({ error: "validation", issues: r.error.issues });
+    req.body = r.data; next();
+  };
+
+const NewTask = z.object({ title: z.string().min(1).max(200) }).strict();
+type Task = { id: number; title: string; done: boolean };
+const tasks: Task[] = [];                                       // swap for a real store
+
+app.post("/tasks", validate(NewTask), (req, res) =&gt; {
+  const t: Task = { id: tasks.length + 1, title: req.body.title, done: false };
+  tasks.push(t); res.status(201).json(t);
+});
+app.get("/tasks", (_req, res) =&gt; res.json(tasks));
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) =&gt; {   // one error handler
+  console.error(err); res.status(500).json({ error: "internal" });
+});
+export default app;
+
+// test/tasks.test.ts
+import request from "supertest"; import { test, expect } from "vitest"; import app from "../src/app.js";
+test("rejects an empty title", async () =&gt; {
+  const r = await request(app).post("/tasks").send({ title: "" });
+  expect(r.status).toBe(400);
+});</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Schemas generate the types, handlers are typed, one error handler, and CI runs typecheck, lint, test and build."</p></div>
+  </div>
+</section>
+
+<!-- 9 TOOLING & PATTERNS -->
+<section class="spread" id="tooling" data-name="Tooling &amp; Next Steps">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="TypeScript toolchain: editor, tsc or tsx, ESLint and Prettier, Vitest, bundler, and CI; plus a ladder of skills from basics to advanced types">
+      <g>
+        <rect x="20" y="30" width="100" height="44" rx="6" class="k fc"/><text x="70" y="56" text-anchor="middle" class="lbl on">editor</text>
+        <rect x="130" y="30" width="100" height="44" rx="6" class="k fg"/><text x="180" y="56" text-anchor="middle" class="lbl on">tsc/tsx</text>
+        <rect x="240" y="30" width="100" height="44" rx="6" class="k fm"/><text x="290" y="56" text-anchor="middle" class="lbl">ESLint</text>
+        <rect x="350" y="30" width="110" height="44" rx="6" class="k fv"/><text x="405" y="56" text-anchor="middle" class="lbl on">Vitest</text>
+      </g>
+      <path d="M120 52 H130 M230 52 H240 M340 52 H350" class="k nf flow"/>
+      <rect x="20" y="96" width="440" height="246" rx="6" class="k fpa"/>
+      <text x="34" y="122" class="lbl">Skill ladder</text>
+      <rect x="34" y="136" width="120" height="26" rx="4" class="k fg"/><text x="94" y="154" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1 basics + strict</text>
+      <rect x="34" y="168" width="170" height="26" rx="4" class="k fc"/><text x="119" y="186" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 unions + narrowing</text>
+      <rect x="34" y="200" width="220" height="26" rx="4" class="k fm"/><text x="144" y="218" text-anchor="middle" class="sm">3 generics + utility types</text>
+      <rect x="34" y="232" width="270" height="26" rx="4" class="k fv"/><text x="169" y="250" text-anchor="middle" class="sm on" style="fill:var(--leaf)">4 schemas at boundaries</text>
+      <rect x="34" y="264" width="320" height="26" rx="4" class="k fr"/><text x="194" y="282" text-anchor="middle" class="sm on" style="fill:var(--leaf)">5 mapped / conditional types</text>
+      <text x="34" y="318" class="sm">stop at the level where types still make the code simpler</text>
+    </svg>
+    <div class="caption">PLATE 9 — Most of the benefit comes from the first few rungs.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Tooling &amp; next steps</div>
+    <h2>Lint, format, test, and keep learning</h2>
+<pre><span class="p">$</span> npm i -D eslint typescript-eslint prettier
+<span class="p">$</span> npx eslint . ; npx prettier --write .
+<span class="p">$</span> npx tsc --noEmit --watch                <span class="c"># live type-check while you code</span>
+<span class="p">$</span> npx tsc --listFiles | head ; npx tsc --showConfig</pre>
+<pre>// eslint.config.js (flat config)
+import tseslint from "typescript-eslint";
+export default tseslint.config(...tseslint.configs.recommendedTypeChecked, {
+  languageOptions: { parserOptions: { projectService: true } },
+  rules: { "@typescript-eslint/no-floating-promises": "error", "@typescript-eslint/no-explicit-any": "error" },
+});</pre>
+    <ol>
+      <li><b>Migrate JS gradually:</b> <code>allowJs</code> + <code>checkJs</code>, rename files one at a time, tighten flags as you go.</li>
+      <li><b>Prefer inference</b> for locals and explicit types for public function signatures.</li>
+      <li><b>Ban the escape hatches:</b> lint against <code>any</code>, unchecked <code>as</code>, and floating promises.</li>
+      <li><b>Read errors from the bottom up:</b> the last line of a long TS error usually names the real mismatch.</li>
+    </ol>
+    <dl class="terms">
+      <dt>practise</dt><dd>Type Challenges · the official TypeScript Handbook · Matt Pocock's Total TypeScript</dd>
+      <dt>next</dt><dd>Next.js or React with TS · Prisma/Drizzle (typed DB access) · tRPC · monorepos with project references</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Strict TS, type-aware lint rules, validated boundaries, and a CI gate. That catches most bugs before they ship."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

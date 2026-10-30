@@ -1,0 +1,640 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>How to Build a Backend Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A restaurant as a backend: customers order from the waiter (API), the kitchen (business logic) cooks using the pantry (database)">
+      <use href="#box" x="60" y="130"/><text x="60" y="180" text-anchor="middle" class="lbl">Client</text><text x="60" y="198" text-anchor="middle" class="sm">the diner</text>
+      <rect x="130" y="100" width="90" height="60" rx="8" class="k fm"/><text x="175" y="128" text-anchor="middle" class="lbl">API</text><text x="175" y="146" text-anchor="middle" class="sm">the waiter</text>
+      <rect x="240" y="100" width="100" height="60" rx="8" class="k fc"/><text x="290" y="128" text-anchor="middle" class="lbl on">Logic</text><text x="290" y="146" text-anchor="middle" class="sm on" style="fill:var(--leaf)">the kitchen</text>
+      <ellipse cx="410" cy="112" rx="40" ry="11" class="k fv"/><rect x="370" y="112" width="80" height="48" class="k fv"/><ellipse cx="410" cy="160" rx="40" ry="11" class="k fv"/><ellipse cx="410" cy="112" rx="40" ry="11" class="k fv"/><text x="410" y="140" text-anchor="middle" class="lbl on">DB</text><text x="410" y="190" text-anchor="middle" class="sm">the pantry</text>
+      <path d="M94 126 H130 M220 130 H240 M340 130 H370" class="k nf flow"/>
+      <rect x="40" y="226" width="400" height="116" rx="6" class="k fpa"/>
+      <text x="56" y="252" class="lbl">What a backend is responsible for</text>
+      <text x="56" y="276" class="sm">receive requests · check who's asking · apply the rules</text>
+      <text x="56" y="296" class="sm">read and write data · talk to other services</text>
+      <text x="56" y="316" class="sm">stay up, stay fast, stay secure · tell you when it breaks</text>
+    </svg>
+    <div class="caption">PLATE 0 — The user never sees the kitchen. They just expect the right dish, fast.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>How to Build a Backend</h1>
+    <p class="lede">Nine spreads, from an empty folder to a deployed, tested API with a database and logins. Examples use Node.js, Express and PostgreSQL. The ideas carry to Python, Go, Java, and the rest.</p>
+    <div class="say"><b>Say it like a pro</b><p>"A stateless REST API with validation, a database behind a data layer, token auth, structured logging, tests, and a container in CI."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 REQUEST LIFECYCLE -->
+<section class="spread" id="life" data-name="Request Lifecycle">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A request passes through middleware layers: logging, auth, validation, then a controller, service and data layer, and the response travels back out">
+      <rect x="20" y="30" width="80" height="44" rx="6" class="k fp"/><text x="60" y="57" text-anchor="middle" class="lbl">Request</text>
+      <path d="M100 52 H120" class="k nf flow"/>
+      <g>
+        <rect x="120" y="30" width="70" height="44" rx="6" class="k fc"/><text x="155" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">log</text><text x="155" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">middleware</text>
+        <rect x="196" y="30" width="70" height="44" rx="6" class="k fg"/><text x="231" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">auth</text><text x="231" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">middleware</text>
+        <rect x="272" y="30" width="80" height="44" rx="6" class="k fm"/><text x="312" y="48" text-anchor="middle" class="sm">validate</text><text x="312" y="64" text-anchor="middle" class="sm">middleware</text>
+        <rect x="358" y="30" width="102" height="44" rx="6" class="k fv"/><text x="409" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">route</text><text x="409" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">handler</text>
+      </g>
+      <path d="M190 52 H196 M266 52 H272 M352 52 H358" class="k nf"/>
+      <path d="M409 74 V104" class="k nf flow"/>
+      <rect x="330" y="104" width="130" height="40" rx="6" class="k fi"/><text x="395" y="129" text-anchor="middle" class="lbl on">Service (rules)</text>
+      <path d="M395 144 V168" class="k nf flow"/>
+      <rect x="330" y="168" width="130" height="40" rx="6" class="k fr"/><text x="395" y="193" text-anchor="middle" class="lbl on">Data layer → DB</text>
+      <path d="M330 188 H230 V150 H100 V80" class="k nf flow lg dash"/><text x="215" y="170" text-anchor="middle" class="sm">JSON response + status</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Keep each layer to one job</text>
+      <text x="34" y="286" class="sm">handler: parse request, call service, shape the response</text>
+      <text x="34" y="306" class="sm">service: business rules (no HTTP, no SQL)</text>
+      <text x="34" y="326" class="sm">data layer: the only code that knows the database</text>
+    </svg>
+    <div class="caption">PLATE 1 — Every request walks the same road. Cross-cutting concerns live in middleware.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The request lifecycle</div>
+    <h2>HTTP in, JSON out</h2>
+    <p>A backend is a program that listens on a port and answers HTTP requests. Each request has a <b>method</b>, a <b>path</b>, <b>headers</b>, and maybe a <b>body</b>. Each response has a <b>status code</b> and usually JSON.</p>
+<pre>// The smallest possible backend (Node 20+)
+const http = require('http');
+http.createServer((req, res) =&gt; {
+  if (req.method === 'GET' &amp;&amp; req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true }));
+  }
+  res.writeHead(404); res.end();
+}).listen(3000);</pre>
+<pre><span class="p">$</span> curl -i localhost:3000/health</pre>
+    <dl class="terms">
+      <dt>stateless</dt><dd>keep nothing about a user in server memory between requests; that's how you scale to many copies</dd>
+      <dt>framework</dt><dd>Express, Fastify, Django, Spring: routing, parsing and middleware, so you don't hand-roll them</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Thin handlers, a service layer for the rules, and middleware for the cross-cutting stuff."</p></div>
+  </div>
+</section>
+
+<!-- 2 PROJECT SETUP -->
+<section class="spread" id="setup" data-name="Project Setup">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A folder tree for a backend project: src with routes, services, db, middleware, config; plus tests, migrations and a Dockerfile">
+      <rect x="40" y="30" width="400" height="312" rx="8" class="k fp"/>
+      <text x="60" y="58" class="lbl">my-api/</text>
+      <text x="80" y="84" class="sm">├─ src/</text>
+      <text x="100" y="104" class="sm">│  ├─ server.js        starts listening</text>
+      <text x="100" y="124" class="sm">│  ├─ app.js           builds the Express app</text>
+      <text x="100" y="144" class="sm">│  ├─ routes/          URL → handler</text>
+      <text x="100" y="164" class="sm">│  ├─ services/        business rules</text>
+      <text x="100" y="184" class="sm">│  ├─ db/              queries + pool</text>
+      <text x="100" y="204" class="sm">│  ├─ middleware/      auth, errors, logging</text>
+      <text x="100" y="224" class="sm">│  └─ config.js        env vars, validated</text>
+      <text x="80" y="250" class="sm">├─ migrations/         schema changes</text>
+      <text x="80" y="270" class="sm">├─ test/</text>
+      <text x="80" y="290" class="sm">├─ .env.example · .gitignore</text>
+      <text x="80" y="310" class="sm">├─ Dockerfile · package.json</text>
+      <text x="80" y="330" class="sm">└─ README.md</text>
+    </svg>
+    <div class="caption">PLATE 2 — A boring, predictable layout lets anyone find anything.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Project setup</div>
+    <h2>From empty folder to "hello"</h2>
+<pre><span class="p">$</span> mkdir my-api &amp;&amp; cd my-api &amp;&amp; git init
+<span class="p">$</span> npm init -y
+<span class="p">$</span> npm install express pg zod bcrypt jsonwebtoken pino dotenv
+<span class="p">$</span> npm install -D jest supertest nodemon
+<span class="p">$</span> printf "node_modules\n.env\n" &gt; .gitignore</pre>
+    <div class="cfg"><span class="t">src/app.js · src/server.js</span>
+<pre>// app.js: build the app (importable by tests)
+const express = require('express');
+const app = express();
+app.use(express.json());
+app.get('/health', (req, res) =&gt; res.json({ ok: true }));
+module.exports = app;
+
+// server.js: start listening
+const app = require('./app');
+const { port } = require('./config');
+app.listen(port, () =&gt; console.log(`listening on ${port}`));</pre></div>
+    <div class="cfg"><span class="t">src/config.js · config from the environment</span>
+<pre>require('dotenv').config();
+const need = (k) =&gt; { if (!process.env[k]) throw new Error(`missing ${k}`); return process.env[k]; };
+module.exports = {
+  port: Number(process.env.PORT) || 3000,
+  databaseUrl: need('DATABASE_URL'),
+  jwtSecret: need('JWT_SECRET'),
+};</pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"Separate the app from the server so tests can import it, and fail fast if config is missing."</p></div>
+  </div>
+</section>
+
+<!-- 3 REST ROUTES -->
+<section class="spread" id="rest" data-name="REST Routes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A REST resource table mapping HTTP verbs and paths to list, create, read, update and delete actions with status codes">
+      <rect x="20" y="30" width="440" height="30" class="k fi"/><text x="34" y="50" class="lbl on">Verb</text><text x="110" y="50" class="lbl on">Path</text><text x="250" y="50" class="lbl on">Action</text><text x="390" y="50" class="lbl on">Success</text>
+      <g class="sm">
+        <rect x="20" y="60" width="440" height="34" class="k fp"/><text x="34" y="82">GET</text><text x="110" y="82">/tasks</text><text x="250" y="82">list</text><text x="390" y="82">200</text>
+        <rect x="20" y="94" width="440" height="34" class="k fpa"/><text x="34" y="116">POST</text><text x="110" y="116">/tasks</text><text x="250" y="116">create</text><text x="390" y="116">201</text>
+        <rect x="20" y="128" width="440" height="34" class="k fp"/><text x="34" y="150">GET</text><text x="110" y="150">/tasks/:id</text><text x="250" y="150">read one</text><text x="390" y="150">200 / 404</text>
+        <rect x="20" y="162" width="440" height="34" class="k fpa"/><text x="34" y="184">PATCH</text><text x="110" y="184">/tasks/:id</text><text x="250" y="184">update</text><text x="390" y="184">200</text>
+        <rect x="20" y="196" width="440" height="34" class="k fp"/><text x="34" y="218">DELETE</text><text x="110" y="218">/tasks/:id</text><text x="250" y="218">remove</text><text x="390" y="218">204</text>
+      </g>
+      <rect x="20" y="250" width="440" height="92" rx="6" class="k s3"/>
+      <text x="34" y="276" class="lbl">Conventions that save arguments</text>
+      <text x="34" y="300" class="sm">nouns in paths, verbs in methods · plural collections</text>
+      <text x="34" y="320" class="sm">filter and page with query strings: /tasks?done=false&amp;limit=20</text>
+    </svg>
+    <div class="caption">PLATE 3 — Five routes cover most of what an app needs for one resource.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Routes &amp; REST</div>
+    <h2>Resources, verbs, and status codes</h2>
+<pre>// src/routes/tasks.js
+const router = require('express').Router();
+const tasks = require('../services/tasks');
+
+router.get('/', async (req, res) =&gt; {
+  res.json(await tasks.list(req.user.id, req.query));
+});
+router.post('/', async (req, res) =&gt; {
+  res.status(201).json(await tasks.create(req.user.id, req.body));
+});
+router.get('/:id', async (req, res) =&gt; {
+  const t = await tasks.get(req.user.id, req.params.id);
+  if (!t) return res.sendStatus(404);
+  res.json(t);
+});
+router.delete('/:id', async (req, res) =&gt; {
+  await tasks.remove(req.user.id, req.params.id);
+  res.sendStatus(204);
+});
+module.exports = router;
+
+// app.js:  app.use('/api/v1/tasks', requireAuth, require('./routes/tasks'));</pre>
+    <dl class="terms">
+      <dt>200 / 201 / 204</dt><dd>ok / created / ok, no body</dd>
+      <dt>400 / 401 / 403 / 404 / 409</dt><dd>bad input / not logged in / not allowed / not found / conflict</dd>
+      <dt>500</dt><dd>our bug. Log it, don't leak details.</dd>
+      <dt>versioning</dt><dd><code>/api/v1/…</code> so you can evolve safely</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Plural nouns, correct verbs, honest status codes, and pagination from day one."</p></div>
+  </div>
+</section>
+
+<!-- 4 VALIDATION & ERRORS -->
+<section class="spread" id="valid" data-name="Validation &amp; Errors">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Untrusted JSON passes a schema validator; valid data proceeds, invalid data returns a 400 with details; errors anywhere are caught by one error handler that returns a consistent shape">
+      <rect x="20" y="40" width="110" height="46" rx="6" class="k fr"/><text x="75" y="68" text-anchor="middle" class="lbl on">raw body</text>
+      <path d="M130 63 H170" class="k nf flow"/>
+      <rect x="170" y="30" width="130" height="66" rx="8" class="k fg"/><text x="235" y="58" text-anchor="middle" class="lbl on">schema check</text><text x="235" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zod / Joi</text>
+      <path d="M300 50 H350" class="k nf flow lg"/><rect x="350" y="30" width="110" height="36" rx="6" class="k fc"/><text x="405" y="53" text-anchor="middle" class="lbl on">service</text>
+      <path d="M300 78 H350" class="k nf flow lr"/><rect x="350" y="72" width="110" height="36" rx="6" class="k fr"/><text x="405" y="95" text-anchor="middle" class="lbl on">400</text>
+      <rect x="20" y="138" width="440" height="80" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">One error shape for every failure</text>
+      <text x="34" y="186" class="sm">{ "error": { "code": "VALIDATION", "message": "title is required" } }</text>
+      <text x="34" y="206" class="sm">clients can rely on it · stack traces stay in the logs</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k s2"/>
+      <text x="34" y="264" class="lbl">Never trust the client</text>
+      <text x="34" y="288" class="sm">check types, lengths, ranges, allowed values</text>
+      <text x="34" y="308" class="sm">reject unknown fields · cap body size · parameterize SQL</text>
+      <text x="34" y="328" class="sm">client-side validation is a courtesy, not a defence</text>
+    </svg>
+    <div class="caption">PLATE 4 — Validate at the door. Handle errors in one place.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Validation &amp; error handling</div>
+    <h2>Say no early, and say it consistently</h2>
+<pre>// src/middleware/validate.js
+const { z } = require('zod');
+const taskInput = z.object({
+  title: z.string().trim().min(1).max(200),
+  done:  z.boolean().default(false),
+}).strict();
+
+const validate = (schema) =&gt; (req, res, next) =&gt; {
+  const r = schema.safeParse(req.body);
+  if (!r.success)
+    return res.status(400).json({ error: { code: 'VALIDATION', issues: r.error.issues } });
+  req.body = r.data;
+  next();
+};
+// router.post('/', validate(taskInput), handler)
+
+// src/middleware/errors.js: register LAST
+class HttpError extends Error { constructor(s, m) { super(m); this.status = s; } }
+app.use((err, req, res, next) =&gt; {
+  const status = err.status || 500;
+  if (status === 500) req.log.error({ err }, 'unhandled');
+  res.status(status).json({ error: { message: status === 500 ? 'Internal error' : err.message } });
+});</pre>
+    <dl class="terms">
+      <dt>async errors</dt><dd>Express 5 forwards rejected promises; on 4 wrap handlers or use <code>express-async-errors</code></dd>
+      <dt>idempotency</dt><dd>for payments and similar, accept an <code>Idempotency-Key</code> so retries don't double-charge</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Schema validation at the edge, typed errors, and a single handler that never leaks internals."</p></div>
+  </div>
+</section>
+
+<!-- 5 DATABASE LAYER -->
+<section class="spread" id="dblayer" data-name="Database Layer">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Many request handlers share a small connection pool to PostgreSQL; the data layer exposes functions and uses parameterised queries; migrations evolve the schema">
+      <g>
+        <rect x="20" y="40" width="70" height="26" rx="4" class="k fc"/><rect x="20" y="72" width="70" height="26" rx="4" class="k fc"/><rect x="20" y="104" width="70" height="26" rx="4" class="k fc"/><rect x="20" y="136" width="70" height="26" rx="4" class="k fc"/>
+        <text x="55" y="184" text-anchor="middle" class="sm">many requests</text>
+      </g>
+      <path d="M90 53 L150 90 M90 85 L150 96 M90 117 L150 104 M90 149 L150 110" class="k nf flow"/>
+      <rect x="150" y="60" width="100" height="70" rx="8" class="k fm"/><text x="200" y="92" text-anchor="middle" class="lbl">Pool</text><text x="200" y="112" text-anchor="middle" class="sm">max ~10</text>
+      <path d="M250 82 H300 M250 108 H300" class="k nf flow"/>
+      <ellipse cx="365" cy="76" rx="50" ry="12" class="k fv"/><rect x="315" y="76" width="100" height="56" class="k fv"/><ellipse cx="365" cy="132" rx="50" ry="12" class="k fv"/><ellipse cx="365" cy="76" rx="50" ry="12" class="k fv"/><text x="365" y="110" text-anchor="middle" class="lbl on">PostgreSQL</text>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">Why a pool</text>
+      <text x="34" y="256" class="sm">opening a connection is slow and the database can only hold so many</text>
+      <text x="34" y="276" class="sm">reuse a handful; requests queue briefly instead of crashing the DB</text>
+      <text x="34" y="306" class="sm">always release connections · set statement and pool timeouts</text>
+      <text x="34" y="326" class="sm">N instances × pool size must stay under max_connections</text>
+    </svg>
+    <div class="caption">PLATE 5 — A small shared pool serves many requests.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · The database layer</div>
+    <h2>Pool, parameters, and migrations</h2>
+<pre>// src/db/index.js
+const { Pool } = require('pg');
+const { databaseUrl } = require('../config');
+const pool = new Pool({ connectionString: databaseUrl, max: 10 });
+module.exports = { query: (text, params) =&gt; pool.query(text, params), pool };
+
+// src/services/tasks.js: parameters only, scoped to the user
+const db = require('../db');
+exports.list = async (userId, { done, limit = 20 }) =&gt; {
+  const { rows } = await db.query(
+    `SELECT id, title, done FROM tasks
+     WHERE user_id = $1 AND ($2::boolean IS NULL OR done = $2)
+     ORDER BY id DESC LIMIT $3`,
+    [userId, done === undefined ? null : done === 'true', Math.min(Number(limit), 100)]);
+  return rows;
+};
+exports.create = async (userId, { title, done }) =&gt;
+  (await db.query(
+    'INSERT INTO tasks (user_id, title, done) VALUES ($1,$2,$3) RETURNING *',
+    [userId, title, done])).rows[0];</pre>
+<pre><span class="c">-- migrations/001_tasks.sql</span>
+CREATE TABLE tasks (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX ON tasks (user_id, id DESC);</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Parameterized queries, a bounded pool, every query scoped by user, and migrations in version control."</p></div>
+  </div>
+</section>
+
+<!-- 6 AUTH -->
+<section class="spread" id="auth" data-name="Authentication">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Signup stores a bcrypt hash; login verifies it and returns a signed JWT; later requests send the token in the Authorization header which middleware verifies to set req.user">
+      <use href="#box" x="60" y="86"/><text x="60" y="134" text-anchor="middle" class="lbl">Client</text>
+      <rect x="170" y="56" width="140" height="60" rx="8" class="k fc"/><text x="240" y="82" text-anchor="middle" class="lbl on">POST /login</text><text x="240" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">bcrypt.compare</text>
+      <path d="M94 76 H170" class="k nf flow"/><text x="132" y="68" text-anchor="middle" class="sm">email+pw</text>
+      <path d="M170 98 H94" class="k nf flow lg"/><text x="132" y="116" text-anchor="middle" class="sm">JWT</text>
+      <rect x="350" y="56" width="110" height="60" rx="8" class="k fm"/><text x="405" y="82" text-anchor="middle" class="lbl">users</text><text x="405" y="102" text-anchor="middle" class="sm">pw_hash only</text>
+      <path d="M310 86 H350" class="k nf"/>
+      <rect x="20" y="156" width="440" height="60" rx="6" class="k fi"/><text x="34" y="182" class="sm on" style="fill:var(--leaf)">GET /api/v1/tasks</text><text x="34" y="202" class="sm on" style="fill:var(--leaf)">Authorization: Bearer eyJhbGciOi…</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">A JWT is signed, not secret</text>
+      <text x="34" y="286" class="sm">header.payload.signature · anyone can read the payload</text>
+      <text x="34" y="306" class="sm">don't put secrets in it · short expiry (minutes) + refresh token</text>
+      <text x="34" y="326" class="sm">or use server sessions with an httpOnly cookie: simpler to revoke</text>
+    </svg>
+    <div class="caption">PLATE 6 — Prove identity once, then carry a signed pass on every request.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Authentication &amp; authorization</div>
+    <h2>Hash passwords, sign tokens, check every request</h2>
+<pre>// src/routes/auth.js
+const bcrypt = require('bcrypt'), jwt = require('jsonwebtoken');
+const db = require('../db'), { jwtSecret } = require('../config');
+
+router.post('/signup', validate(creds), async (req, res) =&gt; {
+  const hash = await bcrypt.hash(req.body.password, 12);
+  const { rows } = await db.query(
+    'INSERT INTO users (email, pw_hash) VALUES ($1,$2) RETURNING id', [req.body.email, hash]);
+  res.status(201).json({ id: rows[0].id });
+});
+
+router.post('/login', validate(creds), async (req, res) =&gt; {
+  const { rows } = await db.query('SELECT * FROM users WHERE email=$1', [req.body.email]);
+  const u = rows[0];
+  if (!u || !(await bcrypt.compare(req.body.password, u.pw_hash)))
+    return res.status(401).json({ error: { message: 'Invalid credentials' } });  // same msg both ways
+  res.json({ token: jwt.sign({ sub: u.id }, jwtSecret, { expiresIn: '15m' }) });
+});
+
+// src/middleware/auth.js
+exports.requireAuth = (req, res, next) =&gt; {
+  try {
+    const t = (req.headers.authorization || '').replace('Bearer ', '');
+    req.user = { id: jwt.verify(t, jwtSecret).sub };
+    next();
+  } catch { res.sendStatus(401); }
+};</pre>
+    <dl class="terms">
+      <dt>authz</dt><dd>every query filters by <code>req.user.id</code>, so users can't read each other's rows</dd>
+      <dt>also</dt><dd>rate-limit login · HTTPS only · helmet · CORS allowlist</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"bcrypt hashes, short-lived tokens, a uniform login error, and ownership checks on every query."</p></div>
+  </div>
+</section>
+
+<!-- 7 LOGGING & OBSERVABILITY -->
+<section class="spread" id="obs" data-name="Logging &amp; Health">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The app writes structured JSON logs to stdout, collected by the platform; a health endpoint and metrics feed dashboards and alerts">
+      <rect x="20" y="40" width="120" height="60" rx="8" class="k fc"/><text x="80" y="76" text-anchor="middle" class="lbl on">API</text>
+      <path d="M140 60 H200 M140 82 H200" class="k nf flow"/>
+      <rect x="200" y="40" width="120" height="30" rx="6" class="k fg"/><text x="260" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">logs (JSON)</text>
+      <rect x="200" y="74" width="120" height="30" rx="6" class="k fm"/><text x="260" y="94" text-anchor="middle" class="sm">metrics</text>
+      <path d="M320 55 H360 M320 89 H360" class="k nf flow"/>
+      <rect x="360" y="40" width="100" height="64" rx="8" class="k fv"/><text x="410" y="68" text-anchor="middle" class="lbl on">Dashboard</text><text x="410" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">+ alerts</text>
+      <rect x="20" y="130" width="440" height="68" rx="6" class="k fi"/>
+      <text x="34" y="156" class="sm on" style="fill:var(--leaf)">{"level":"info","reqId":"a1b2","method":"POST","path":"/tasks",</text>
+      <text x="34" y="178" class="sm on" style="fill:var(--leaf)"> "status":201,"ms":14,"userId":7}</text>
+      <rect x="20" y="218" width="440" height="124" rx="6" class="k fpa"/>
+      <text x="34" y="244" class="lbl">What to watch</text>
+      <text x="34" y="268" class="sm">rate · errors · duration (p50/p95/p99) · saturation (pool, CPU, memory)</text>
+      <text x="34" y="288" class="sm">log one line per request with a request ID you can follow end to end</text>
+      <text x="34" y="308" class="sm">never log passwords, tokens or full card numbers</text>
+      <text x="34" y="328" class="sm">/health for liveness · /ready checks the database</text>
+    </svg>
+    <div class="caption">PLATE 7 — If you can't see it, you can't fix it at 3 a.m.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Logging &amp; health checks</div>
+    <h2>Make it observable from the first deploy</h2>
+<pre>// src/app.js: structured logs with pino-http
+const pino = require('pino-http')({ redact: ['req.headers.authorization'] });
+app.use(pino);                          // adds req.log + a request id
+
+app.get('/health', (req, res) =&gt; res.json({ ok: true }));        // liveness
+app.get('/ready', async (req, res) =&gt; {                           // readiness
+  try { await db.query('SELECT 1'); res.json({ ready: true }); }
+  catch { res.status(503).json({ ready: false }); }
+});
+
+// graceful shutdown: finish in-flight requests, then exit
+const server = app.listen(port);
+process.on('SIGTERM', () =&gt; server.close(() =&gt; db.pool.end().then(() =&gt; process.exit(0))));</pre>
+    <dl class="terms">
+      <dt>log levels</dt><dd><code>error</code> needs action · <code>warn</code> odd · <code>info</code> normal · <code>debug</code> off in prod</dd>
+      <dt>correlation id</dt><dd>one ID per request, passed to downstream calls</dd>
+      <dt>rate limit</dt><dd><code>express-rate-limit</code> protects login and expensive routes</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Structured logs with request IDs, liveness and readiness probes, and graceful shutdown."</p></div>
+  </div>
+</section>
+
+<!-- 8 TESTING -->
+<section class="spread" id="test" data-name="Testing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Tests call the app in memory with supertest against a throwaway test database, covering unit tests of services and integration tests of routes">
+      <rect x="20" y="40" width="130" height="60" rx="8" class="k fg"/><text x="85" y="66" text-anchor="middle" class="lbl on">Jest</text><text x="85" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">test runner</text>
+      <path d="M150 70 H200" class="k nf flow"/>
+      <rect x="200" y="40" width="130" height="60" rx="8" class="k fc"/><text x="265" y="66" text-anchor="middle" class="lbl on">app (in memory)</text><text x="265" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">supertest</text>
+      <path d="M330 70 H370" class="k nf flow"/>
+      <ellipse cx="410" cy="58" rx="36" ry="10" class="k fv"/><rect x="374" y="58" width="72" height="34" class="k fv"/><ellipse cx="410" cy="92" rx="36" ry="10" class="k fv"/><ellipse cx="410" cy="58" rx="36" ry="10" class="k fv"/><text x="410" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">test DB</text>
+      <rect x="20" y="126" width="440" height="216" rx="6" class="k fpa"/>
+      <text x="34" y="152" class="lbl">What to test</text>
+      <text x="34" y="176" class="sm">✔ happy path of each route</text>
+      <text x="34" y="196" class="sm">✔ bad input → 400 · no token → 401 · someone else's id → 404</text>
+      <text x="34" y="216" class="sm">✔ business rules in services (pure functions are easy)</text>
+      <text x="34" y="236" class="sm">✔ one test per bug you fix</text>
+      <text x="34" y="266" class="lbl">Keep tests honest</text>
+      <text x="34" y="290" class="sm">reset or roll back data between tests · no shared state</text>
+      <text x="34" y="310" class="sm">real database in CI (a Postgres container) beats mocking SQL</text>
+      <text x="34" y="330" class="sm">mock only the outside world: email, payments, third-party APIs</text>
+    </svg>
+    <div class="caption">PLATE 8 — Tests run the real app, without a network or a browser.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Testing</div>
+    <h2>Call your API like a client would</h2>
+<pre>// test/tasks.test.js
+const request = require('supertest');
+const app = require('../src/app');
+const db = require('../src/db');
+
+let token;
+beforeAll(async () =&gt; {
+  await request(app).post('/api/v1/auth/signup').send({ email: 't@x.com', password: 'longpassword1' });
+  token = (await request(app).post('/api/v1/auth/login')
+            .send({ email: 't@x.com', password: 'longpassword1' })).body.token;
+});
+afterAll(() =&gt; db.pool.end());
+
+test('create then list a task', async () =&gt; {
+  const auth = { Authorization: `Bearer ${token}` };
+  const c = await request(app).post('/api/v1/tasks').set(auth).send({ title: 'Ship it' });
+  expect(c.status).toBe(201);
+  const l = await request(app).get('/api/v1/tasks').set(auth);
+  expect(l.body.map(t =&gt; t.title)).toContain('Ship it');
+});
+
+test('rejects missing token', async () =&gt; {
+  expect((await request(app).get('/api/v1/tasks')).status).toBe(401);
+});</pre>
+<pre><span class="p">$</span> npm test -- --coverage</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Integration tests over HTTP against a real test database, plus unit tests for the rules."</p></div>
+  </div>
+</section>
+
+<!-- 9 DEPLOY & SCALE -->
+<section class="spread" id="ship" data-name="Deploy &amp; Scale">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Scaling a backend: a load balancer fronts several identical stateless API instances, which share a database, a cache and a job queue with workers">
+      <use href="#box" x="50" y="70"/>
+      <rect x="110" y="48" width="90" height="44" rx="6" class="k fr"/><text x="155" y="74" text-anchor="middle" class="lbl on">LB · HTTPS</text>
+      <path d="M84 70 H110" class="k nf flow"/>
+      <path d="M200 60 L250 40 M200 70 H250 M200 80 L250 100" class="k nf flow"/>
+      <rect x="250" y="26" width="90" height="28" rx="4" class="k fc"/><rect x="250" y="56" width="90" height="28" rx="4" class="k fc"/><rect x="250" y="86" width="90" height="28" rx="4" class="k fc"/><text x="295" y="130" text-anchor="middle" class="sm">identical API instances</text>
+      <path d="M340 70 H370" class="k nf"/>
+      <ellipse cx="410" cy="48" rx="36" ry="10" class="k fv"/><rect x="374" y="48" width="72" height="36" class="k fv"/><ellipse cx="410" cy="84" rx="36" ry="10" class="k fv"/><ellipse cx="410" cy="48" rx="36" ry="10" class="k fv"/><text x="410" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Postgres</text>
+      <rect x="250" y="150" width="90" height="34" rx="6" class="k fm"/><text x="295" y="172" text-anchor="middle" class="lbl">Redis cache</text>
+      <rect x="370" y="150" width="90" height="34" rx="6" class="k fg"/><text x="415" y="172" text-anchor="middle" class="lbl on">Queue</text>
+      <rect x="370" y="196" width="90" height="34" rx="6" class="k fi"/><text x="415" y="218" text-anchor="middle" class="lbl on">Workers</text>
+      <path d="M295 114 V150 M415 184 V196" class="k nf"/>
+      <rect x="20" y="248" width="440" height="94" rx="6" class="k fpa"/>
+      <text x="34" y="272" class="lbl">Scale in this order</text>
+      <text x="34" y="294" class="sm">1 index queries · 2 cache hot reads · 3 move slow work to a queue</text>
+      <text x="34" y="314" class="sm">4 add API instances (it's stateless) · 5 read replicas · 6 shard last</text>
+      <text x="34" y="334" class="sm">measure first: the bottleneck is usually the database</text>
+    </svg>
+    <div class="caption">PLATE 9 — Stateless servers scale sideways. Slow work goes to a queue.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Deploy &amp; scale</div>
+    <h2>Package it, ship it, grow it</h2>
+    <div class="cfg"><span class="t">Dockerfile</span>
+<pre>FROM node:20-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY src ./src
+USER node
+EXPOSE 3000
+CMD ["node", "src/server.js"]</pre></div>
+    <div class="cfg"><span class="t">Checklist before going live</span>
+<pre>☐ config and secrets from env vars, not code       ☐ HTTPS and a reverse proxy / load balancer
+☐ migrations run as a deploy step                   ☐ CORS limited to your front end's origin
+☐ rate limits on login and write routes             ☐ helmet() headers, body size limit
+☐ /health and /ready wired to the platform          ☐ backups of the database, restore tested
+☐ logs shipped somewhere searchable + an alert      ☐ CI runs lint, tests, build, image scan</pre></div>
+<pre><span class="p">$</span> docker build -t my-api:1.0 . &amp;&amp; docker run -p 3000:3000 --env-file .env my-api:1.0</pre>
+    <dl class="terms">
+      <dt>cache</dt><dd>Redis for hot reads; set a TTL and know how you'll invalidate</dd>
+      <dt>queue</dt><dd>BullMQ / SQS: send the email later, return to the user now</dd>
+      <dt>next steps</dt><dd>OpenAPI docs, background jobs, pagination cursors, then metrics and tracing (OpenTelemetry)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Stateless containers behind a load balancer, indexed queries, a cache for hot reads, and a queue for slow work."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

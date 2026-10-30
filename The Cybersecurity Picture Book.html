@@ -1,0 +1,535 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Cybersecurity Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Defence in depth: concentric rings of policy, perimeter, network, host, application and data protecting a core asset">
+      <circle cx="240" cy="190" r="170" class="k s1"/><text x="240" y="34" text-anchor="middle" class="sm">people &amp; policy</text>
+      <circle cx="240" cy="190" r="138" class="k s2"/><text x="240" y="66" text-anchor="middle" class="sm">perimeter · firewall</text>
+      <circle cx="240" cy="190" r="106" class="k s3"/><text x="240" y="98" text-anchor="middle" class="sm">network · segmentation</text>
+      <circle cx="240" cy="190" r="76" class="k fp"/><text x="240" y="126" text-anchor="middle" class="sm">host · patched, hardened</text>
+      <circle cx="240" cy="190" r="48" class="k fc"/><text x="240" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app · auth</text>
+      <circle cx="240" cy="200" r="24" class="k fr"/><text x="240" y="205" text-anchor="middle" class="lbl on">data</text>
+    </svg>
+    <div class="caption">PLATE 0 — No single wall. Layers, so one failure isn't a disaster.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Cybersecurity: How Defenders Think</h1>
+    <p class="lede">Nine spreads on the ideas that matter: what you're protecting, who's attacking, and the layers that keep the damage small.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Assume breach. Reduce the attack surface, verify identity, encrypt, monitor, and rehearse the response."</p></div>
+    <p>This book is defensive. For hands-on testing see the Kali book, and only on systems you're authorized to test. Use the tabs or ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 CIA & THREATS -->
+<section class="spread" id="cia" data-name="CIA &amp; Threats">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The CIA triad as a triangle of confidentiality, integrity and availability, with an example attack against each">
+      <path d="M240 36 L420 300 H60 Z" class="k s2"/>
+      <circle cx="240" cy="36" r="30" class="k fc"/><text x="240" y="41" text-anchor="middle" class="lbl on">C</text>
+      <circle cx="420" cy="300" r="30" class="k fg"/><text x="420" y="305" text-anchor="middle" class="lbl on">I</text>
+      <circle cx="60" cy="300" r="30" class="k fm"/><text x="60" y="305" text-anchor="middle" class="lbl">A</text>
+      <text x="240" y="100" text-anchor="middle" class="lbl">Confidentiality</text><text x="240" y="118" text-anchor="middle" class="sm">only the right people see it · data leak</text>
+      <text x="330" y="226" text-anchor="middle" class="lbl">Integrity</text><text x="330" y="244" text-anchor="middle" class="sm">not tampered with · altered record</text>
+      <text x="150" y="226" text-anchor="middle" class="lbl">Availability</text><text x="150" y="244" text-anchor="middle" class="sm">there when needed · ransomware</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">every control protects at least one of the three</text>
+    </svg>
+    <div class="caption">PLATE 1 — Three things you can lose. Name which one an incident hit.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Foundations</div>
+    <h2>What you protect, and from whom</h2>
+    <p>Security is risk management. You can't stop everything, so you decide what matters most and spend effort there.</p>
+    <div class="tbl"><table>
+      <tr><th>Threat</th><th>What it looks like</th><th>Main defence</th></tr>
+      <tr><td>Phishing</td><td>fake email asks for a login</td><td>MFA, training, mail filtering</td></tr>
+      <tr><td>Malware / ransomware</td><td>code encrypts or steals files</td><td>patching, EDR, offline backups</td></tr>
+      <tr><td>Credential stuffing</td><td>leaked passwords replayed</td><td>unique passwords, MFA, rate limits</td></tr>
+      <tr><td>Insider</td><td>staff misuse access</td><td>least privilege, logging</td></tr>
+      <tr><td>DoS</td><td>flood knocks service over</td><td>CDN, rate limiting, capacity</td></tr>
+      <tr><td>Supply chain</td><td>bad dependency or vendor</td><td>pin, scan, vet vendors</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>vulnerability</dt><dd>a weakness</dd>
+      <dt>threat</dt><dd>someone or something that could exploit it</dd>
+      <dt>risk</dt><dd>likelihood × impact</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Which of confidentiality, integrity, or availability is at stake, and what's the business impact?"</p></div>
+  </div>
+</section>
+
+<!-- 2 CRYPTO -->
+<section class="spread" id="crypto" data-name="Cryptography">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Symmetric encryption uses one shared key; asymmetric uses a public key to lock and a private key to unlock; hashing is one-way">
+      <rect x="20" y="30" width="440" height="90" rx="6" class="k fpa"/>
+      <text x="34" y="54" class="lbl">Symmetric · one shared key (AES)</text>
+      <rect x="34" y="68" width="90" height="36" rx="4" class="k fm"/><text x="79" y="91" text-anchor="middle" class="lbl">plaintext</text>
+      <path d="M124 86 H180" class="k nf flow"/><text x="152" y="78" text-anchor="middle" class="sm">key K</text>
+      <rect x="180" y="68" width="110" height="36" rx="4" class="k fc"/><text x="235" y="91" text-anchor="middle" class="lbl on">ciphertext</text>
+      <path d="M290 86 H346" class="k nf flow"/><text x="318" y="78" text-anchor="middle" class="sm">key K</text>
+      <rect x="346" y="68" width="100" height="36" rx="4" class="k fm"/><text x="396" y="91" text-anchor="middle" class="lbl">plaintext</text>
+      <rect x="20" y="136" width="440" height="100" rx="6" class="k fpa"/>
+      <text x="34" y="160" class="lbl">Asymmetric · key pair (RSA, ECC)</text>
+      <text x="34" y="184" class="sm">anyone locks with your PUBLIC key</text>
+      <text x="34" y="204" class="sm">only your PRIVATE key unlocks</text>
+      <text x="34" y="224" class="sm">also signs: private signs, public verifies</text>
+      <circle cx="400" cy="190" r="26" class="k fg"/><text x="400" y="195" text-anchor="middle" class="lbl on">pub</text>
+      <circle cx="400" cy="190" r="0" class="k fr"/>
+      <rect x="20" y="252" width="440" height="90" rx="6" class="k fpa"/>
+      <text x="34" y="276" class="lbl">Hash · one-way fingerprint (SHA-256)</text>
+      <text x="34" y="300" class="sm">any size in → fixed size out · tiny change → totally different</text>
+      <text x="34" y="320" class="sm">integrity checks, passwords (with salt), signatures</text>
+    </svg>
+    <div class="caption">PLATE 2 — Encrypt to hide, sign to prove, hash to fingerprint.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Cryptography</div>
+    <h2>Locks, signatures, and fingerprints</h2>
+    <p><b>HTTPS</b> combines them: asymmetric crypto proves the server's identity and agrees a key, then fast symmetric crypto protects the traffic. Never invent your own crypto. Use vetted libraries.</p>
+    <div class="cfg"><span class="t">Try it safely on your own files</span>
+<pre><span class="p">$</span> sha256sum report.pdf              <span class="c"># fingerprint</span>
+<span class="p">$</span> openssl rand -base64 32             <span class="c"># strong random key</span>
+<span class="p">$</span> openssl enc -aes-256-cbc -pbkdf2 -in a.txt -out a.enc
+<span class="p">$</span> openssl enc -d -aes-256-cbc -pbkdf2 -in a.enc
+<span class="p">$</span> ssh-keygen -t ed25519               <span class="c"># key pair</span>
+<span class="p">$</span> openssl s_client -connect example.com:443 &lt;/dev/null | openssl x509 -noout -dates</pre></div>
+    <dl class="terms">
+      <dt>at rest</dt><dd>encrypt disks and databases</dd>
+      <dt>in transit</dt><dd>TLS 1.2+ everywhere</dd>
+      <dt>key mgmt</dt><dd>the hard part: store keys in a vault or KMS, rotate them</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"TLS in transit, AES at rest, keys in a KMS, and nobody rolls their own crypto."</p></div>
+  </div>
+</section>
+
+<!-- 3 IAM -->
+<section class="spread" id="iam" data-name="Identity &amp; Access">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three factors of authentication: something you know, have, and are; plus least privilege roles limiting what an account can reach">
+      <g>
+        <rect x="20" y="30" width="130" height="90" rx="6" class="k fc"/><text x="85" y="62" text-anchor="middle" class="lbl on">Know</text><text x="85" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">password, PIN</text>
+        <rect x="175" y="30" width="130" height="90" rx="6" class="k fg"/><text x="240" y="62" text-anchor="middle" class="lbl on">Have</text><text x="240" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">phone, security key</text>
+        <rect x="330" y="30" width="130" height="90" rx="6" class="k fm"/><text x="395" y="62" text-anchor="middle" class="lbl">Are</text><text x="395" y="84" text-anchor="middle" class="sm">fingerprint, face</text>
+      </g>
+      <text x="240" y="146" text-anchor="middle" class="sm">two different kinds = MFA</text>
+      <rect x="20" y="170" width="440" height="172" rx="6" class="k fpa"/>
+      <text x="34" y="196" class="lbl">Least privilege: roles, not everything</text>
+      <rect x="34" y="210" width="120" height="30" rx="4" class="k fg"/><text x="94" y="230" text-anchor="middle" class="lbl on">viewer: read</text>
+      <rect x="164" y="210" width="130" height="30" rx="4" class="k fm"/><text x="229" y="230" text-anchor="middle" class="lbl">editor: read+write</text>
+      <rect x="304" y="210" width="140" height="30" rx="4" class="k fr"/><text x="374" y="230" text-anchor="middle" class="lbl on">admin: everything</text>
+      <text x="34" y="270" class="sm">give the smallest role that gets the job done</text>
+      <text x="34" y="292" class="sm">review access regularly · remove it when people move on</text>
+      <text x="34" y="314" class="sm">admins use a separate account for admin work</text>
+    </svg>
+    <div class="caption">PLATE 3 — Prove who you are, then only get what you need.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Identity &amp; access</div>
+    <h2>Most breaches start with a stolen login</h2>
+    <p><b>Authentication</b> proves identity. <b>Authorization</b> decides what that identity may do. Strong MFA blocks the large majority of account takeovers.</p>
+    <ol>
+      <li>MFA everywhere, with phishing-resistant keys (FIDO2/passkeys) for admins.</li>
+      <li>Long passphrases plus a password manager. Don't force constant rotation.</li>
+      <li>Single sign-on so access can be granted and revoked in one place.</li>
+      <li>Audit who has admin, and remove stale accounts.</li>
+    </ol>
+    <div class="cfg"><span class="t">Linux hygiene</span>
+<pre><span class="p">$</span> lastlog | head ; last -n 10     <span class="c"># recent logins</span>
+<span class="p">$</span> sudo awk -F: '$2==""{print $1}' /etc/shadow   <span class="c"># empty passwords?</span>
+<span class="p">$</span> grep -E '^(sudo|wheel)' /etc/group          <span class="c"># who's admin</span></pre></div>
+    <dl class="terms">
+      <dt>zero trust</dt><dd>never trust by network location; verify every request</dd>
+      <dt>RBAC</dt><dd>role-based access control</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Phishing-resistant MFA, SSO, least-privilege roles, and a quarterly access review."</p></div>
+  </div>
+</section>
+
+<!-- 4 NETWORK DEFENSE -->
+<section class="spread" id="netdef" data-name="Network Defence">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A segmented network: internet, firewall, DMZ with web server, internal LAN, and a locked-down database zone, with allowed flows shown only between neighbouring zones">
+      <use href="#cloudp" x="70" y="60"/><text x="70" y="62" text-anchor="middle" class="lbl">Internet</text>
+      <rect x="140" y="38" width="60" height="44" rx="4" class="k fr"/><text x="170" y="65" text-anchor="middle" class="lbl on">FW</text>
+      <path d="M110 60 H140" class="k nf flow"/>
+      <rect x="230" y="20" width="220" height="80" rx="8" class="k s2 dash"/><text x="240" y="40" class="sm">DMZ: public-facing</text>
+      <use href="#srvr" x="300" y="68"/><text x="360" y="76" class="lbl">web</text>
+      <path d="M200 60 H230" class="k nf flow"/>
+      <rect x="140" y="140" width="310" height="80" rx="8" class="k s1 dash"/><text x="150" y="160" class="sm">Internal LAN: staff</text>
+      <use href="#box" x="200" y="190"/><use href="#box" x="280" y="190"/>
+      <rect x="140" y="250" width="310" height="76" rx="8" class="k s3 dash"/><text x="150" y="270" class="sm">Data zone: only the app server may connect</text>
+      <use href="#srvr" x="380" y="298"/><text x="230" y="302" class="lbl">database</text>
+      <path d="M300 100 V140 M300 220 V250" class="k nf lg"/>
+      <text x="240" y="352" text-anchor="middle" class="sm">default deny between zones · allow only what's needed</text>
+    </svg>
+    <div class="caption">PLATE 4 — If one zone falls, the attacker still faces more doors.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Network defence</div>
+    <h2>Segment, filter, and close what you don't use</h2>
+    <p>Every open port is attack surface. Firewalls default to <b>deny</b>. Segmentation keeps a compromised laptop from reaching the database.</p>
+    <div class="cfg"><span class="t">See your own exposure</span>
+<pre><span class="p">$</span> sudo ss -tulpn                 <span class="c"># what's listening</span>
+<span class="p">$</span> sudo ufw default deny incoming
+<span class="p">$</span> sudo ufw allow 22/tcp ; sudo ufw allow 443/tcp
+<span class="p">$</span> sudo ufw enable ; sudo ufw status verbose
+<span class="p">$</span> nmap -sV 192.168.1.0/24          <span class="c"># only on your own network</span></pre></div>
+    <dl class="terms">
+      <dt>IDS/IPS</dt><dd>sensors that flag (or block) suspicious traffic</dd>
+      <dt>VPN</dt><dd>encrypted tunnel into the network</dd>
+      <dt>WAF</dt><dd>firewall for web traffic that filters common attacks</dd>
+      <dt>DNS filtering</dt><dd>blocks known-bad domains</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Default deny, segmented zones, and nothing on the internet that doesn't need to be."</p></div>
+  </div>
+</section>
+
+<!-- 5 ENDPOINT / HARDENING -->
+<section class="spread" id="hard" data-name="Hardening">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A hardening checklist: patch, remove unused software, strong config, least privilege, backups, endpoint protection">
+      <g>
+        <rect x="30" y="30" width="200" height="50" rx="6" class="k fg"/><text x="46" y="60" class="lbl on">✔ Patch quickly</text>
+        <rect x="250" y="30" width="200" height="50" rx="6" class="k fg"/><text x="266" y="60" class="lbl on">✔ Remove unused</text>
+        <rect x="30" y="96" width="200" height="50" rx="6" class="k fg"/><text x="46" y="126" class="lbl on">✔ Secure config</text>
+        <rect x="250" y="96" width="200" height="50" rx="6" class="k fg"/><text x="266" y="126" class="lbl on">✔ Least privilege</text>
+        <rect x="30" y="162" width="200" height="50" rx="6" class="k fg"/><text x="46" y="192" class="lbl on">✔ Disk encryption</text>
+        <rect x="250" y="162" width="200" height="50" rx="6" class="k fg"/><text x="266" y="192" class="lbl on">✔ EDR / antivirus</text>
+      </g>
+      <rect x="30" y="236" width="420" height="106" rx="6" class="k fpa"/>
+      <text x="46" y="262" class="lbl">The 3-2-1 backup rule</text>
+      <text x="46" y="286" class="sm">3 copies · 2 different media · 1 offline or off-site</text>
+      <text x="46" y="308" class="sm">an untested backup is a hope, not a backup</text>
+      <text x="46" y="328" class="sm">offline copies are what beat ransomware</text>
+    </svg>
+    <div class="caption">PLATE 5 — Most attacks use old, known holes. Close them first.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Hardening &amp; endpoints</div>
+    <h2>Make every machine a harder target</h2>
+    <div class="cfg"><span class="t">Linux server basics</span>
+<pre><span class="p">$</span> sudo apt update &amp;&amp; sudo apt upgrade -y
+<span class="p">$</span> sudo apt install unattended-upgrades fail2ban
+<span class="p">$</span> sudo systemctl disable --now cups      <span class="c"># stop unused services</span>
+<span class="p">$</span> sudoedit /etc/ssh/sshd_config
+   PermitRootLogin no
+   PasswordAuthentication no            <span class="c"># keys only</span>
+<span class="p">$</span> sudo systemctl reload ssh
+<span class="p">$</span> lsblk -f                             <span class="c"># is the disk encrypted (crypto_LUKS)?</span></pre></div>
+    <dl class="terms">
+      <dt>CIS benchmarks</dt><dd>published hardening checklists per OS</dd>
+      <dt>EDR</dt><dd>endpoint detection and response: watches behaviour, not just files</dd>
+      <dt>patch SLA</dt><dd>e.g. critical fixes within days, not months</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Patched, minimal, key-only SSH, encrypted disk, EDR, and a restore we've actually tested."</p></div>
+  </div>
+</section>
+
+<!-- 6 APPSEC -->
+<section class="spread" id="appsec" data-name="App Security">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Untrusted input flows through validation and parameterised queries before reaching the database; unsafe concatenation shown crossed out">
+      <rect x="20" y="40" width="110" height="50" rx="6" class="k fr"/><text x="75" y="70" text-anchor="middle" class="lbl on">user input</text><text x="75" y="106" text-anchor="middle" class="sm">untrusted</text>
+      <rect x="170" y="40" width="140" height="50" rx="6" class="k fg"/><text x="240" y="62" text-anchor="middle" class="lbl on">validate</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">type · length · allowlist</text>
+      <rect x="350" y="40" width="110" height="50" rx="6" class="k fc"/><text x="405" y="70" text-anchor="middle" class="lbl on">query</text>
+      <path d="M130 65 H170 M310 65 H350" class="k nf flow"/>
+      <rect x="20" y="136" width="440" height="62" rx="6" class="k fpa"/>
+      <text x="34" y="160" class="sm" style="fill:var(--coral)">✘  "SELECT * FROM users WHERE id=" + input</text>
+      <text x="34" y="184" class="sm" style="fill:var(--mint)">✔  query("SELECT * FROM users WHERE id=$1", [input])</text>
+      <rect x="20" y="214" width="440" height="128" rx="6" class="k s2"/>
+      <text x="34" y="240" class="lbl">OWASP Top 10, in plain words</text>
+      <text x="34" y="264" class="sm">access control · crypto failures · injection · insecure design</text>
+      <text x="34" y="284" class="sm">misconfiguration · outdated parts · auth failures</text>
+      <text x="34" y="304" class="sm">integrity failures · no logging · SSRF</text>
+      <text x="34" y="328" class="sm">the root cause is nearly always "trusted the input"</text>
+    </svg>
+    <div class="caption">PLATE 6 — Treat everything from outside as hostile until checked.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Application security</div>
+    <h2>Build it so the common attacks fail</h2>
+    <ol>
+      <li><b>Validate input</b> on the server, with allowlists.</li>
+      <li><b>Parameterize queries</b> so input stays data, never code.</li>
+      <li><b>Encode output</b> so user text can't run as script (XSS).</li>
+      <li><b>Check authorization</b> on every request, not just in the UI.</li>
+      <li><b>Keep secrets out of code</b>: env vars or a vault.</li>
+      <li><b>Patch dependencies</b> and scan them.</li>
+    </ol>
+    <div class="cfg"><span class="t">Cheap checks for your own project</span>
+<pre><span class="p">$</span> npm audit                     <span class="c"># known-vulnerable dependencies</span>
+<span class="p">$</span> pip-audit ; trivy fs .          <span class="c"># Python deps / files / images</span>
+<span class="p">$</span> gitleaks detect                <span class="c"># secrets committed to git?</span>
+<span class="p">$</span> curl -sI https://yoursite.com | grep -i -E 'strict|content-security|x-frame'</pre></div>
+    <dl class="terms">
+      <dt>SAST / DAST</dt><dd>scan source code / probe the running app</dd>
+      <dt>shift left</dt><dd>catch it in design and CI, where it's cheap</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Input validated, queries parameterized, output encoded, and dependency scans gate the build."</p></div>
+  </div>
+</section>
+
+<!-- 7 DETECTION -->
+<section class="spread" id="detect" data-name="Detection">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Logs from servers, firewalls and apps flow into a SIEM, which correlates events and raises alerts to an analyst">
+      <g>
+        <rect x="20" y="40" width="100" height="40" rx="6" class="k fc"/><text x="70" y="65" text-anchor="middle" class="lbl on">servers</text>
+        <rect x="20" y="96" width="100" height="40" rx="6" class="k fg"/><text x="70" y="121" text-anchor="middle" class="lbl on">firewall</text>
+        <rect x="20" y="152" width="100" height="40" rx="6" class="k fm"/><text x="70" y="177" text-anchor="middle" class="lbl">apps</text>
+        <rect x="20" y="208" width="100" height="40" rx="6" class="k fv"/><text x="70" y="233" text-anchor="middle" class="lbl on">identity</text>
+      </g>
+      <path d="M120 60 L190 130 M120 116 L190 140 M120 172 L190 150 M120 228 L190 160" class="k nf flow"/>
+      <rect x="190" y="100" width="120" height="80" rx="8" class="k fi"/><text x="250" y="136" text-anchor="middle" class="lbl on">SIEM</text><text x="250" y="156" text-anchor="middle" class="sm on" style="fill:var(--leaf)">collect · correlate</text>
+      <path d="M310 140 H350" class="k nf flow lr"/>
+      <circle cx="400" cy="140" r="38" class="k fr"/><text x="400" y="136" text-anchor="middle" class="lbl on">Alert</text><text x="400" y="154" text-anchor="middle" class="sm on" style="fill:var(--leaf)">analyst</text>
+      <rect x="30" y="274" width="420" height="68" rx="6" class="k fpa"/>
+      <text x="46" y="300" class="sm">e.g. 40 failed logins → then one success → from a new country</text>
+      <text x="46" y="322" class="sm">each line is boring alone; together they're an account takeover</text>
+    </svg>
+    <div class="caption">PLATE 7 — You can't defend what you can't see.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Detection &amp; monitoring</div>
+    <h2>Logs tell the story, if you collect them</h2>
+    <p>Prevention fails sometimes. Detection shortens the time an attacker stays unnoticed (dwell time). Centralize logs, keep them tamper-resistant, and write alerts for things that really matter.</p>
+    <div class="cfg"><span class="t">Reading logs on Linux</span>
+<pre><span class="p">$</span> sudo grep "Failed password" /var/log/auth.log | tail
+<span class="p">$</span> sudo grep "Failed password" /var/log/auth.log \
+    | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head
+<span class="p">$</span> journalctl -u ssh --since "1 hour ago"
+<span class="p">$</span> sudo fail2ban-client status sshd</pre></div>
+    <dl class="terms">
+      <dt>IOC</dt><dd>indicator of compromise: a bad IP, hash, or domain</dd>
+      <dt>MITRE ATT&amp;CK</dt><dd>shared catalogue of attacker tactics to map detections to</dd>
+      <dt>false positive</dt><dd>noisy alerts get ignored. Tune them.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Central logging, correlation rules mapped to ATT&amp;CK, and tuned alerts someone actually reads."</p></div>
+  </div>
+</section>
+
+<!-- 8 INCIDENT RESPONSE -->
+<section class="spread" id="ir" data-name="Incident Response">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Incident response phases: prepare, detect, contain, eradicate, recover, learn, forming a loop">
+      <g>
+        <rect x="30" y="40" width="130" height="50" rx="6" class="k fi"/><text x="95" y="70" text-anchor="middle" class="lbl on">1 Prepare</text>
+        <rect x="175" y="40" width="130" height="50" rx="6" class="k fc"/><text x="240" y="70" text-anchor="middle" class="lbl on">2 Detect</text>
+        <rect x="320" y="40" width="130" height="50" rx="6" class="k fg"/><text x="385" y="70" text-anchor="middle" class="lbl on">3 Contain</text>
+        <rect x="320" y="130" width="130" height="50" rx="6" class="k fm"/><text x="385" y="160" text-anchor="middle" class="lbl">4 Eradicate</text>
+        <rect x="175" y="130" width="130" height="50" rx="6" class="k fv"/><text x="240" y="160" text-anchor="middle" class="lbl on">5 Recover</text>
+        <rect x="30" y="130" width="130" height="50" rx="6" class="k fr"/><text x="95" y="160" text-anchor="middle" class="lbl on">6 Learn</text>
+      </g>
+      <path d="M160 65 H175 M305 65 H320 M385 90 V130 M320 155 H305 M175 155 H160 M95 130 V90" class="k nf flow"/>
+      <rect x="30" y="210" width="420" height="132" rx="6" class="k fpa"/>
+      <text x="46" y="236" class="lbl">First hour</text>
+      <text x="46" y="260" class="sm">isolate the machine (don't power off: you'd lose memory evidence)</text>
+      <text x="46" y="280" class="sm">preserve logs · reset exposed credentials · note times</text>
+      <text x="46" y="300" class="sm">tell the incident lead, then legal and comms per the plan</text>
+      <text x="46" y="324" class="sm">the plan is written before the bad day, not during</text>
+    </svg>
+    <div class="caption">PLATE 8 — Calm is a plan someone practiced.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Incident response</div>
+    <h2>When it happens, follow the playbook</h2>
+    <ol>
+      <li><b>Prepare:</b> contacts, roles, tested backups, tooling, tabletop exercises.</li>
+      <li><b>Detect and triage:</b> is it real, how bad, what's affected?</li>
+      <li><b>Contain:</b> isolate hosts, disable compromised accounts, block IOCs.</li>
+      <li><b>Eradicate:</b> remove the cause and persistence, patch the hole.</li>
+      <li><b>Recover:</b> restore from known-good, watch closely.</li>
+      <li><b>Learn:</b> blameless review; fix the process and the detection gap.</li>
+    </ol>
+    <div class="cfg"><span class="t">Preserve evidence</span>
+<pre><span class="p">$</span> sudo journalctl --since "yesterday" &gt; /evidence/journal.txt
+<span class="p">$</span> sha256sum /evidence/* &gt; /evidence/SHA256SUMS   <span class="c"># prove it wasn't altered</span>
+<span class="p">$</span> sudo ip link set eth0 down                  <span class="c"># isolate, if it's safe to</span></pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"Contain first, preserve evidence, communicate on schedule, and run a blameless post-mortem."</p></div>
+  </div>
+</section>
+
+<!-- 9 RISK & PEOPLE -->
+<section class="spread" id="risk" data-name="Risk &amp; People">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A risk matrix of likelihood against impact with high-high risks in red, and a human firewall icon of trained staff">
+      <text x="30" y="26" class="sm">impact ↑   likelihood →</text>
+      <g>
+        <rect x="40" y="36" width="90" height="70" class="k fm"/><rect x="130" y="36" width="90" height="70" class="k fr"/><rect x="220" y="36" width="90" height="70" class="k fr"/>
+        <rect x="40" y="106" width="90" height="70" class="k fg"/><rect x="130" y="106" width="90" height="70" class="k fm"/><rect x="220" y="106" width="90" height="70" class="k fr"/>
+        <rect x="40" y="176" width="90" height="70" class="k fg"/><rect x="130" y="176" width="90" height="70" class="k fg"/><rect x="220" y="176" width="90" height="70" class="k fm"/>
+      </g>
+      <text x="175" y="76" text-anchor="middle" class="lbl on">fix now</text>
+      <text x="85" y="216" text-anchor="middle" class="lbl on">accept</text>
+      <text x="175" y="146" text-anchor="middle" class="lbl">plan</text>
+      <circle cx="260" cy="70" r="9" class="k fi"/><text x="276" y="74" class="sm">phishing</text>
+      <rect x="330" y="36" width="120" height="210" rx="6" class="k fpa"/>
+      <text x="390" y="66" text-anchor="middle" class="lbl">Responses</text>
+      <text x="390" y="94" text-anchor="middle" class="sm">reduce</text><text x="390" y="118" text-anchor="middle" class="sm">transfer</text><text x="390" y="142" text-anchor="middle" class="sm">avoid</text><text x="390" y="166" text-anchor="middle" class="sm">accept</text>
+      <rect x="30" y="274" width="420" height="68" rx="6" class="k s3"/>
+      <text x="46" y="300" class="lbl">People are the other half</text>
+      <text x="46" y="322" class="sm">short, regular training · an easy "report phish" button · no blame</text>
+    </svg>
+    <div class="caption">PLATE 9 — Spend your effort where likelihood and impact are both high.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Risk, compliance &amp; people</div>
+    <h2>Decide what matters, and make secure the easy path</h2>
+    <p>Rate each risk by likelihood and impact, then choose: <b>reduce</b> it with controls, <b>transfer</b> it (insurance), <b>avoid</b> it, or knowingly <b>accept</b> it.</p>
+    <dl class="terms">
+      <dt>NIST CSF</dt><dd>Identify · Protect · Detect · Respond · Recover</dd>
+      <dt>ISO 27001</dt><dd>an information-security management standard</dd>
+      <dt>SOC 2 / PCI DSS</dt><dd>audit frameworks customers may require</dd>
+      <dt>GDPR</dt><dd>privacy law: minimize data, report breaches fast</dd>
+      <dt>CIS Controls</dt><dd>practical prioritized to-do list</dd>
+    </dl>
+    <ol>
+      <li>Know your assets and where sensitive data lives.</li>
+      <li>Turn on MFA, patch, and back up (offline copy).</li>
+      <li>Log centrally and write an incident plan.</li>
+      <li>Train people, and make reporting mistakes safe.</li>
+    </ol>
+    <p>Paths in: CompTIA Security+, then Blue Team Level 1, CySA+, or SC-200. Practice defence on free labs like Blue Team Labs Online and CyberDefenders.</p>
+    <div class="say"><b>Say it like a pro</b><p>"We rank by risk, cover the CIS basics first, and treat training and reporting as controls too."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

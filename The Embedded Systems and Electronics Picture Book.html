@@ -1,0 +1,608 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Embedded Systems and Electronics Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An embedded system: sensors feed a microcontroller, which runs your program and drives actuators like LEDs and motors, powered by a battery or supply">
+      <rect x="20" y="60" width="100" height="120" rx="8" class="k fm"/><text x="70" y="86" text-anchor="middle" class="lbl">Sensors</text><text x="70" y="110" text-anchor="middle" class="sm">temperature</text><text x="70" y="128" text-anchor="middle" class="sm">light · motion</text><text x="70" y="146" text-anchor="middle" class="sm">buttons</text>
+      <path d="M120 120 H170" class="k nf flow"/><text x="145" y="112" text-anchor="middle" class="sm">inputs</text>
+      <rect x="170" y="50" width="140" height="140" rx="10" class="k fi"/><rect x="190" y="70" width="100" height="100" rx="4" class="k fc"/><text x="240" y="108" text-anchor="middle" class="lbl on">MCU</text><text x="240" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">CPU · memory</text><text x="240" y="146" text-anchor="middle" class="sm on" style="fill:var(--leaf)">GPIO · timers</text>
+      <path d="M310 120 H360" class="k nf flow"/><text x="335" y="112" text-anchor="middle" class="sm">outputs</text>
+      <rect x="360" y="60" width="100" height="120" rx="8" class="k fg"/><text x="410" y="86" text-anchor="middle" class="lbl on">Actuators</text><text x="410" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">LEDs</text><text x="410" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">motors · servos</text><text x="410" y="146" text-anchor="middle" class="sm on" style="fill:var(--leaf)">displays · buzzer</text>
+      <rect x="170" y="210" width="140" height="40" rx="8" class="k fr"/><text x="240" y="235" text-anchor="middle" class="lbl on">Power: 3.3 V / 5 V</text>
+      <path d="M240 210 V190" class="k nf flow lr"/>
+      <rect x="20" y="272" width="440" height="70" rx="6" class="k fpa"/>
+      <text x="34" y="298" class="lbl">A tiny dedicated computer</text><text x="34" y="320" class="sm">sense → decide → act, in a loop, forever · thermostats, drones, washing machines, wearables</text>
+    </svg>
+    <div class="caption">PLATE 0 — Read the world, run a small program, and change the world back.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with circuits and code</div>
+    <h1>Embedded Systems and Electronics</h1>
+    <p class="lede">Nine spreads: electricity basics, components, microcontrollers, Arduino and ESP32 programming, sensors, communication buses, timing and interrupts, Raspberry Pi, and building a real project.</p>
+    <div class="say"><b>Say it like a pro</b><p>"An ESP32 reads an I²C sensor, filters the data, drives a MOSFET-switched load, sleeps between samples, and reports over MQTT."</p></div>
+    <p>Low voltages only. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 ELECTRICITY -->
+<section class="spread" id="elec" data-name="Electricity Basics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Water analogy for electricity: voltage is pressure, current is flow, resistance is a narrow pipe; a simple circuit with a battery, resistor and LED in a loop; Ohm's law triangle">
+      <rect x="20" y="30" width="215" height="130" rx="8" class="k s1"/><text x="34" y="52" class="lbl">Water analogy</text>
+      <text x="34" y="78" class="sm">Voltage (V) = pressure</text><text x="34" y="98" class="sm">Current (I) = flow rate</text><text x="34" y="118" class="sm">Resistance (R) = narrow pipe</text><text x="34" y="144" class="sm">more pressure → more flow</text>
+      <rect x="245" y="30" width="215" height="130" rx="8" class="k fpa"/>
+      <circle cx="352" cy="96" r="44" class="k fc"/><path d="M308 96 H396 M352 52 V140" class="k nf" style="stroke:var(--leaf)"/><text x="352" y="76" text-anchor="middle" class="lbl on">V</text><text x="330" y="122" text-anchor="middle" class="lbl on">I</text><text x="374" y="122" text-anchor="middle" class="lbl on">R</text>
+      <text x="352" y="152" text-anchor="middle" class="sm">V = I × R</text>
+      <rect x="20" y="178" width="440" height="164" rx="6" class="k fpa"/>
+      <rect x="40" y="200" width="60" height="50" rx="4" class="k fr"/><text x="70" y="230" text-anchor="middle" class="sm on" style="fill:var(--leaf)">5 V</text>
+      <path d="M100 215 H160" class="k nf"/>
+      <rect x="160" y="203" width="60" height="24" rx="4" class="k fm"/><text x="190" y="220" text-anchor="middle" class="sm">220 Ω</text>
+      <path d="M220 215 H280" class="k nf"/>
+      <path d="M280 215 L300 200 V230 L280 215 M300 215 H340" class="k nf fg"/><circle cx="296" cy="215" r="3" class="k fg"/><text x="310" y="196" class="sm">LED</text>
+      <path d="M340 215 V270 H70 V250" class="k nf"/>
+      <text x="34" y="300" class="sm">I = (5 V − 2 V LED) ÷ 220 Ω ≈ 14 mA · always use a resistor with an LED</text>
+      <text x="34" y="322" class="sm">power P = V × I (watts) · resistors in series add, in parallel combine</text>
+    </svg>
+    <div class="caption">PLATE 1 — Voltage pushes, resistance limits, current is what flows.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Electricity basics</div>
+    <h2>Voltage, current, resistance</h2>
+    <dl class="terms">
+      <dt>volt (V)</dt><dd>electrical pressure: USB 5 V, most MCUs 3.3 V, batteries 1.5–4.2 V</dd>
+      <dt>amp (A)</dt><dd>flow; hobby parts use milliamps (mA)</dd>
+      <dt>ohm (Ω)</dt><dd>resistance; <code>V = I × R</code></dd>
+      <dt>watt (W)</dt><dd>power <code>P = V × I</code>; resistors have wattage limits (¼ W typical)</dd>
+      <dt>DC vs AC</dt><dd>steady (batteries, USB) vs alternating (mains: dangerous. Don't open mains-powered devices.)</dd>
+      <dt>ground (GND)</dt><dd>the common reference; everything in a circuit must share it</dd>
+    </dl>
+<pre>Example: LED needs ~2 V and 10–20 mA, supply is 5 V
+R = (V_supply − V_led) / I = (5 − 2) / 0.015 = 200 Ω  → use 220 Ω (the next standard value)
+
+Voltage divider (read a 5 V signal safely with a 3.3 V pin):
+Vout = Vin × R2 / (R1 + R2)    e.g. R1 = 1 kΩ, R2 = 2 kΩ → 5 V → 3.33 V</pre>
+    <ul>
+      <li><b>Never connect a battery directly across an LED, motor, or itself:</b> a short circuit makes heat fast.</li>
+      <li><b>Multimeter first:</b> check voltage, continuity and resistance before blaming the code.</li>
+      <li><b>Breadboard:</b> rows are connected in strips; power rails run along the sides.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"I sized the series resistor with Ohm's law, and checked the rail with a multimeter before powering the MCU."</p></div>
+  </div>
+</section>
+
+<!-- 2 COMPONENTS -->
+<section class="spread" id="parts" data-name="Components">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Common components: resistor, capacitor, diode and LED, transistor or MOSFET as a switch, push button with pull-up resistor, potentiometer, relay, and a voltage regulator">
+      <g>
+        <rect x="14" y="26" width="148" height="86" rx="8" class="k fc"/><text x="88" y="50" text-anchor="middle" class="lbl on">Resistor</text><text x="88" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">limits current</text><text x="88" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">pull-up / divider</text>
+        <rect x="166" y="26" width="148" height="86" rx="8" class="k fg"/><text x="240" y="50" text-anchor="middle" class="lbl on">Capacitor</text><text x="240" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stores charge</text><text x="240" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">decouples noise</text>
+        <rect x="318" y="26" width="148" height="86" rx="8" class="k fm"/><text x="392" y="50" text-anchor="middle" class="lbl">Diode / LED</text><text x="392" y="72" text-anchor="middle" class="sm">one-way valve</text><text x="392" y="92" text-anchor="middle" class="sm">flyback protection</text>
+        <rect x="14" y="120" width="148" height="86" rx="8" class="k fv"/><text x="88" y="144" text-anchor="middle" class="lbl on">MOSFET / BJT</text><text x="88" y="166" text-anchor="middle" class="sm on" style="fill:var(--leaf)">electronic switch:</text><text x="88" y="186" text-anchor="middle" class="sm on" style="fill:var(--leaf)">small signal → big load</text>
+        <rect x="166" y="120" width="148" height="86" rx="8" class="k fr"/><text x="240" y="144" text-anchor="middle" class="lbl on">Button + pull-up</text><text x="240" y="166" text-anchor="middle" class="sm on" style="fill:var(--leaf)">defines a pin's level</text><text x="240" y="186" text-anchor="middle" class="sm on" style="fill:var(--leaf)">when not pressed</text>
+        <rect x="318" y="120" width="148" height="86" rx="8" class="k s3"/><text x="392" y="144" text-anchor="middle" class="lbl">Potentiometer</text><text x="392" y="166" text-anchor="middle" class="sm">variable resistor</text><text x="392" y="186" text-anchor="middle" class="sm">analog knob input</text>
+      </g>
+      <rect x="14" y="224" width="452" height="118" rx="6" class="k fpa"/>
+      <text x="28" y="250" class="lbl">Rules of thumb</text>
+      <text x="28" y="274" class="sm">LED → series resistor, always · inductive load (motor, relay) → flyback diode across it</text>
+      <text x="28" y="294" class="sm">MCU pins supply only ~10–40 mA: use a transistor or MOSFET driver for motors, strips, relays</text>
+      <text x="28" y="314" class="sm">add 0.1 µF decoupling capacitors close to every IC's power pins</text>
+      <text x="28" y="332" class="sm">read the datasheet: absolute maximum ratings are not operating values</text>
+    </svg>
+    <div class="caption">PLATE 2 — A dozen kinds of parts cover most hobby projects.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Components</div>
+    <h2>The parts drawer, and what each does</h2>
+    <div class="tbl"><table>
+      <tr><th>Part</th><th>Use</th><th>Typical value</th></tr>
+      <tr><td>resistor</td><td>current limit, pull-up, divider</td><td>220 Ω · 10 kΩ</td></tr>
+      <tr><td>electrolytic cap</td><td>smooth power rails</td><td>100–470 µF</td></tr>
+      <tr><td>ceramic cap</td><td>decoupling</td><td>0.1 µF</td></tr>
+      <tr><td>1N4007 / 1N4148</td><td>protection / signal diode</td><td>—</td></tr>
+      <tr><td>2N2222 / IRLZ44N</td><td>NPN transistor / logic-level MOSFET</td><td>—</td></tr>
+      <tr><td>AMS1117-3.3</td><td>5 V → 3.3 V regulator</td><td>≤ 800 mA</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>pull-up / pull-down</dt><dd>a resistor (≈10 kΩ) that holds a floating input at HIGH / LOW. MCUs have built-in ones.</dd>
+      <dt>logic level</dt><dd>3.3 V and 5 V devices on one bus need level shifting; don't feed 5 V into a 3.3 V pin</dd>
+      <dt>PCB / breadboard / perfboard</dt><dd>prototype on breadboard, then solder, then design a PCB (KiCad is free)</dd>
+    </dl>
+<pre>Motor driven by an MCU pin (low-side switch):
+  MCU pin ──[220 Ω]── gate of logic-level N-MOSFET
+  motor + ── supply +      motor − ── drain      source ── GND (shared with MCU)
+  flyback diode across the motor: stripe (cathode) toward supply +
+  [100 kΩ gate pull-down so it stays off while the MCU boots]</pre>
+    <div class="say"><b>Say it like a pro</b><p>"A logic-level MOSFET switches the motor, a flyback diode protects it, and the grounds are shared."</p></div>
+  </div>
+</section>
+
+<!-- 3 MICROCONTROLLERS -->
+<section class="spread" id="mcu" data-name="Microcontrollers">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A microcontroller block diagram: CPU core, flash for program, RAM, GPIO pins, ADC, timers and peripherals like UART, I2C and SPI, all on one chip; compared with a microprocessor needing external RAM">
+      <rect x="40" y="26" width="400" height="190" rx="10" class="k fi"/><text x="56" y="48" class="lbl on">One chip: microcontroller (MCU)</text>
+      <rect x="56" y="62" width="90" height="44" rx="6" class="k fc"/><text x="101" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">CPU core</text>
+      <rect x="154" y="62" width="90" height="44" rx="6" class="k fg"/><text x="199" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Flash (code)</text>
+      <rect x="252" y="62" width="80" height="44" rx="6" class="k fm"/><text x="292" y="88" text-anchor="middle" class="sm">RAM</text>
+      <rect x="340" y="62" width="86" height="44" rx="6" class="k fv"/><text x="383" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Timers/PWM</text>
+      <rect x="56" y="114" width="90" height="44" rx="6" class="k fr"/><text x="101" y="140" text-anchor="middle" class="sm on" style="fill:var(--leaf)">GPIO pins</text>
+      <rect x="154" y="114" width="90" height="44" rx="6" class="k fm"/><text x="199" y="140" text-anchor="middle" class="sm">ADC / DAC</text>
+      <rect x="252" y="114" width="174" height="44" rx="6" class="k fg"/><text x="339" y="140" text-anchor="middle" class="sm on" style="fill:var(--leaf)">UART · I²C · SPI · USB · Wi-Fi/BT</text>
+      <text x="240" y="186" text-anchor="middle" class="sm on" style="fill:var(--leaf)">program, memory and I/O all inside</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Popular boards</text>
+      <text x="34" y="286" class="sm">Arduino Uno (ATmega328, 5 V, 32 KB flash) · Raspberry Pi Pico (RP2040) · ESP32 (Wi-Fi + BLE)</text>
+      <text x="34" y="306" class="sm">STM32 (professional-grade ARM) · nRF52 (Bluetooth LE) · Raspberry Pi (a full Linux computer)</text>
+      <text x="34" y="326" class="sm">MCU: runs one program, real-time, milliwatts · SBC: runs an OS, more power-hungry</text>
+    </svg>
+    <div class="caption">PLATE 3 — Everything a tiny computer needs, on a chip that costs a dollar or two.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Microcontrollers</div>
+    <h2>Pick a board and blink an LED</h2>
+<pre>// Arduino IDE or PlatformIO. The classic first program
+const int LED = 13;                         // pin number (LED_BUILTIN on most boards)
+
+void setup() {                              // runs once at power-up
+  pinMode(LED, OUTPUT);
+  Serial.begin(115200);                     // talk to the computer over USB
+}
+
+void loop() {                               // runs forever
+  digitalWrite(LED, HIGH); delay(500);
+  digitalWrite(LED, LOW);  delay(500);
+  Serial.println("blink");
+}</pre>
+<pre><span class="p">$</span> pip install platformio                   <span class="c"># pro-grade CLI toolchain (or use VS Code + PlatformIO)</span>
+<span class="p">$</span> pio project init --board esp32dev
+<span class="p">$</span> pio run -t upload ; pio device monitor -b 115200
+<span class="c"># or Arduino CLI</span>
+<span class="p">$</span> arduino-cli core install arduino:avr ; arduino-cli compile --fqbn arduino:avr:uno blink ; arduino-cli upload -p COM3 --fqbn arduino:avr:uno blink</pre>
+<pre># MicroPython on a Pico / ESP32: the same thing in Python
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+while True:
+    led.toggle(); time.sleep(0.5)</pre>
+    <dl class="terms">
+      <dt>flash / RAM</dt><dd>program storage (non-volatile) vs variables (lost at power-off); both are tiny, so avoid wasting RAM</dd>
+      <dt>bootloader</dt><dd>small program that lets USB upload your code</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I prototype on an ESP32 with PlatformIO, and move to MicroPython only when speed isn't critical."</p></div>
+  </div>
+</section>
+
+<!-- 4 GPIO, ADC, PWM -->
+<section class="spread" id="gpio" data-name="GPIO, ADC &amp; PWM">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Digital signals are high or low; analog signals vary continuously and an ADC converts them to numbers; PWM uses a fast on/off square wave with a duty cycle to dim an LED or drive a motor">
+      <text x="20" y="26" class="lbl">Digital: HIGH / LOW</text>
+      <path d="M20 70 H60 V40 H120 V70 H160 V40 H200" class="k nf lc" style="stroke-width:3"/>
+      <text x="230" y="26" class="lbl">Analog → ADC number</text>
+      <path d="M230 70 C260 20 290 90 320 40 C340 20 360 80 400 50" class="k nf lg" style="stroke-width:3"/><text x="420" y="60" class="sm">0–4095</text>
+      <text x="20" y="116" class="lbl">PWM: fake an analog level</text>
+      <path d="M20 160 H40 V130 H60 V160 H90 V130 H110 V160 H140 V130 H160 V160" class="k nf lm" style="stroke-width:3"/><text x="180" y="150" class="sm">25% duty → dim</text>
+      <path d="M20 210 H60 V180 H110 V210 H140 V180 H190 V210" class="k nf lm" style="stroke-width:3"/><text x="200" y="200" class="sm">75% duty → bright</text>
+      <rect x="20" y="236" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="262" class="lbl">Pin modes</text>
+      <text x="34" y="286" class="sm">INPUT · INPUT_PULLUP (button to GND) · OUTPUT · analog input · PWM output</text>
+      <text x="34" y="308" class="sm">buttons bounce: debounce in software (~20 ms) or hardware (RC filter)</text>
+      <text x="34" y="328" class="sm">ADC reads are noisy: average several samples · ESP32 ADC is non-linear, calibrate if precision matters</text>
+    </svg>
+    <div class="caption">PLATE 4 — Pins read or write voltages. PWM and ADC bridge digital and analog.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · GPIO, analog &amp; PWM</div>
+    <h2>Buttons, knobs, and dimmers</h2>
+<pre>const int BTN = 4, LED = 5, POT = 34;       // ESP32 pins; check your board's pinout
+
+void setup() {
+  pinMode(BTN, INPUT_PULLUP);               // pressed = LOW (wired to GND)
+  ledcAttach(LED, 5000, 8);                 // ESP32 PWM: 5 kHz, 8-bit (0–255)
+}
+
+bool lastPressed = false; unsigned long lastChange = 0;
+bool ledOn = false;
+
+void loop() {
+  // read the knob and map it to brightness
+  int raw = analogRead(POT);                // 0–4095 on ESP32 (12-bit)
+  int duty = map(raw, 0, 4095, 0, 255);
+
+  // debounced button toggles the LED on/off
+  bool pressed = digitalRead(BTN) == LOW;
+  if (pressed != lastPressed &amp;&amp; millis() - lastChange &gt; 25) {
+    lastChange = millis(); lastPressed = pressed;
+    if (pressed) ledOn = !ledOn;
+  }
+  ledcWrite(LED, ledOn ? duty : 0);
+}</pre>
+    <dl class="terms">
+      <dt>millis()</dt><dd>time since boot; use it instead of <code>delay()</code> so the loop stays responsive</dd>
+      <dt>servo</dt><dd>PWM pulse width (1–2 ms every 20 ms) sets the angle</dd>
+      <dt>never</dt><dd>drive motors or long LED strips directly from a pin</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Pull-ups with software debounce, a non-blocking loop built on millis(), and PWM for brightness."</p></div>
+  </div>
+</section>
+
+<!-- 5 SENSORS & BUSES -->
+<section class="spread" id="buses" data-name="Sensors &amp; Buses">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three buses compared: I2C with two shared wires SDA and SCL and device addresses, SPI with MOSI MISO SCK and chip-select per device, UART with TX and RX cross-connected between two devices">
+      <rect x="20" y="30" width="440" height="100" rx="8" class="k fpa"/><text x="34" y="52" class="lbl">I²C · 2 wires, many devices, addresses</text>
+      <rect x="34" y="62" width="80" height="50" rx="6" class="k fc"/><text x="74" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">MCU</text>
+      <path d="M114 76 H440 M114 98 H440" class="k nf lc" style="stroke-width:3"/><text x="440" y="72" text-anchor="end" class="sm">SDA</text><text x="440" y="116" text-anchor="end" class="sm">SCL</text>
+      <rect x="180" y="62" width="70" height="50" rx="6" class="k fg"/><text x="215" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">0x76 BME</text>
+      <rect x="270" y="62" width="70" height="50" rx="6" class="k fm"/><text x="305" y="92" text-anchor="middle" class="sm">0x3C OLED</text>
+      <rect x="360" y="62" width="70" height="50" rx="6" class="k fv"/><text x="395" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">0x68 IMU</text>
+      <rect x="20" y="140" width="215" height="110" rx="8" class="k s3"/><text x="34" y="162" class="lbl">SPI · fast, 4 wires</text>
+      <text x="34" y="186" class="sm">MOSI · MISO · SCK + a CS pin per device</text><text x="34" y="206" class="sm">SD cards, displays, radios</text><text x="34" y="226" class="sm">MHz speeds · no addresses</text>
+      <rect x="245" y="140" width="215" height="110" rx="8" class="k s2"/><text x="259" y="162" class="lbl">UART · 2 devices, async</text>
+      <text x="259" y="186" class="sm">TX → RX and RX → TX, shared GND</text><text x="259" y="206" class="sm">GPS, Bluetooth modules, serial debug</text><text x="259" y="226" class="sm">both sides agree on the baud rate</text>
+      <rect x="20" y="268" width="440" height="74" rx="6" class="k fpa"/>
+      <text x="34" y="294" class="lbl">I²C needs pull-up resistors (≈4.7 kΩ) on SDA and SCL</text>
+      <text x="34" y="316" class="sm">breakout boards often include them · two devices with the same address clash</text>
+    </svg>
+    <div class="caption">PLATE 5 — Sensors speak a few standard languages over a few wires.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Sensors &amp; communication buses</div>
+    <h2>I²C, SPI, and UART in practice</h2>
+<pre>#include &lt;Wire.h&gt;
+#include &lt;Adafruit_BME280.h&gt;       // temperature · humidity · pressure over I²C
+
+Adafruit_BME280 bme;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);               // ESP32 default SDA, SCL
+  if (!bme.begin(0x76)) { Serial.println("BME280 not found: check wiring and address"); while (true) delay(1000); }
+}
+
+void loop() {
+  Serial.printf("%.1f °C  %.0f %%RH  %.0f hPa\n", bme.readTemperature(), bme.readHumidity(), bme.readPressure() / 100.0F);
+  delay(2000);
+}</pre>
+<pre>// I²C scanner: which addresses answer?
+for (byte a = 1; a &lt; 127; a++) { Wire.beginTransmission(a); if (Wire.endTransmission() == 0) Serial.printf("found 0x%02X\n", a); }</pre>
+    <div class="tbl"><table>
+      <tr><th>Sensor</th><th>Measures</th><th>Bus</th></tr>
+      <tr><td>BME280</td><td>temp, humidity, pressure</td><td>I²C / SPI</td></tr>
+      <tr><td>MPU6050</td><td>acceleration, gyro</td><td>I²C</td></tr>
+      <tr><td>HC-SR04</td><td>distance (ultrasonic)</td><td>GPIO pulse</td></tr>
+      <tr><td>NEO-6M</td><td>GPS position</td><td>UART</td></tr>
+      <tr><td>DHT22</td><td>temp, humidity</td><td>one-wire style</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"I scanned the I²C bus to confirm the address, then checked pull-ups and voltage levels before blaming the library."</p></div>
+  </div>
+</section>
+
+<!-- 6 TIMING & INTERRUPTS -->
+<section class="spread" id="irq" data-name="Timing &amp; Interrupts">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Polling checks a pin repeatedly in the main loop and can miss quick events; an interrupt pauses the main program, runs a short handler, then resumes; a state machine diagram for a traffic light">
+      <rect x="20" y="30" width="215" height="100" rx="8" class="k s2"/><text x="34" y="52" class="lbl">Polling</text><text x="34" y="76" class="sm">loop() asks "pressed yet?"</text><text x="34" y="96" class="sm">can miss short pulses</text><text x="34" y="116" class="sm">while busy elsewhere</text>
+      <rect x="245" y="30" width="215" height="100" rx="8" class="k s3"/><text x="259" y="52" class="lbl">Interrupt</text><text x="259" y="76" class="sm">hardware taps the CPU's shoulder</text><text x="259" y="96" class="sm">pause → handler → resume</text><text x="259" y="116" class="sm">keep handlers tiny and fast</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">State machine: a traffic light</text>
+      <circle cx="110" cy="220" r="26" class="k fg"/><text x="110" y="225" text-anchor="middle" class="sm on" style="fill:var(--leaf)">GREEN</text>
+      <circle cx="240" cy="220" r="26" class="k fm"/><text x="240" y="225" text-anchor="middle" class="sm">YELLOW</text>
+      <circle cx="370" cy="220" r="26" class="k fr"/><text x="370" y="225" text-anchor="middle" class="sm on" style="fill:var(--leaf)">RED</text>
+      <path d="M136 220 H214 M266 220 H344" class="k nf flow"/><path d="M370 246 C370 290 110 290 110 246" class="k nf flow dash"/>
+      <text x="175" y="212" text-anchor="middle" class="sm">5 s</text><text x="305" y="212" text-anchor="middle" class="sm">2 s</text><text x="240" y="288" text-anchor="middle" class="sm">6 s</text>
+      <text x="34" y="320" class="sm">model behaviour as states + events + transitions: clear, testable, no delay() maze</text>
+    </svg>
+    <div class="caption">PLATE 6 — Don't busy-wait. React to events, and structure the program as states.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Timing, interrupts &amp; state machines</div>
+    <h2>Responsive firmware</h2>
+<pre>volatile bool pulse = false;                    // shared with the ISR → volatile
+volatile uint32_t pulses = 0;
+
+void IRAM_ATTR onPulse() { pulses++; pulse = true; }     // ISR: do almost nothing
+
+void setup() {
+  pinMode(27, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(27), onPulse, FALLING);
+}
+void loop() {
+  if (pulse) { noInterrupts(); uint32_t n = pulses; pulse = false; interrupts(); Serial.println(n); }
+}
+
+// non-blocking timing and a state machine
+enum State { GREEN, YELLOW, RED } state = GREEN;
+unsigned long since = 0;
+const unsigned long DUR[] = { 5000, 2000, 6000 };
+void loop2() {
+  if (millis() - since &gt;= DUR[state]) { state = (State)((state + 1) % 3); since = millis(); setLights(state); }
+}</pre>
+    <ul>
+      <li><b>ISRs:</b> set a flag, increment a counter, return. No <code>Serial.print</code>, no <code>delay</code>.</li>
+      <li><b>Hardware timers</b> trigger work at exact intervals; <b>watchdog timers</b> reset the chip if the program hangs.</li>
+      <li><b>RTOS (FreeRTOS)</b> runs several tasks with priorities when one loop gets too tangled; ESP32 includes it.</li>
+      <li><b>Overflow:</b> <code>millis()</code> wraps (~49 days on 32-bit); write <code>now - then &gt;= interval</code>, which handles it.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Short interrupt handlers that set flags, non-blocking timing with millis(), a watchdog enabled, and a state machine for behaviour."</p></div>
+  </div>
+</section>
+
+<!-- 7 POWER & LOW POWER -->
+<section class="spread" id="power" data-name="Power &amp; Sleep">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Battery life: a device spends most time in deep sleep drawing microamps and wakes briefly to measure and transmit; a bar chart of average current; regulator and battery choices">
+      <path d="M30 220 V40 M30 220 H450" class="k nf"/>
+      <rect x="50" y="60" width="16" height="160" class="k fr"/><rect x="66" y="212" width="130" height="8" class="k fg"/><rect x="196" y="60" width="16" height="160" class="k fr"/><rect x="212" y="212" width="130" height="8" class="k fg"/><rect x="342" y="60" width="16" height="160" class="k fr"/><rect x="358" y="212" width="90" height="8" class="k fg"/>
+      <text x="58" y="50" text-anchor="middle" class="sm">wake</text><text x="130" y="206" text-anchor="middle" class="sm">deep sleep ~10 µA</text><text x="240" y="236" text-anchor="middle" class="sm">time →</text>
+      <text x="260" y="60" class="sm">awake: ~80 mA for 2 s</text>
+      <rect x="20" y="254" width="440" height="88" rx="6" class="k fpa"/>
+      <text x="34" y="280" class="lbl">Average current decides battery life</text>
+      <text x="34" y="302" class="sm">(80 mA × 2 s + 0.01 mA × 598 s) / 600 s ≈ 0.27 mA → a 2000 mAh cell ≈ 300 days</text>
+      <text x="34" y="324" class="sm">sleep more, wake less, turn radios off, lower clock speed, use efficient regulators</text>
+    </svg>
+    <div class="caption">PLATE 7 — Battery projects live or die by how much of the time the chip is asleep.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Power &amp; low-power design</div>
+    <h2>Make a battery last months</h2>
+<pre>#include &lt;esp_sleep.h&gt;
+RTC_DATA_ATTR int bootCount = 0;               // survives deep sleep
+
+void setup() {
+  bootCount++;
+  float t = readSensor();                      // quick measurement
+  sendOverWiFiOrLoRa(t);                       // the expensive part: keep it short
+  esp_sleep_enable_timer_wakeup(10ULL * 60 * 1000000);   // wake in 10 minutes (microseconds)
+  esp_deep_sleep_start();                      // ~10 µA; the chip restarts from setup()
+}
+void loop() {}</pre>
+    <div class="tbl"><table>
+      <tr><th>Source</th><th>Notes</th></tr>
+      <tr><td>USB 5 V</td><td>500 mA typical; easy for development</td></tr>
+      <tr><td>Li-ion / LiPo 3.7 V</td><td>needs a charger and protection circuit; never short or puncture</td></tr>
+      <tr><td>2×AA / AAA</td><td>simple, low drain; voltage sags as it drains</td></tr>
+      <tr><td>solar + supercap/LiPo</td><td>for outdoor sensors; add a charge controller</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>LDO vs buck</dt><dd>linear regulator wastes the voltage drop as heat; a buck converter is efficient</dd>
+      <dt>measure</dt><dd>use a multimeter in series, or a power profiler (Nordic PPK2 / INA219 module) to see wake spikes</dd>
+      <dt>safety</dt><dd>lithium cells can start fires: use protected cells and proper chargers</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Deep sleep between samples, radio only briefly, an efficient regulator, and current measured, not guessed."</p></div>
+  </div>
+</section>
+
+<!-- 8 IOT & PI -->
+<section class="spread" id="iot" data-name="IoT &amp; Raspberry Pi">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An IoT system: ESP32 sensors publish readings over MQTT through Wi-Fi to a broker on a Raspberry Pi, which feeds a database and dashboard; commands flow back to devices">
+      <rect x="14" y="40" width="100" height="40" rx="6" class="k fc"/><text x="64" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ESP32 + sensor</text>
+      <rect x="14" y="88" width="100" height="40" rx="6" class="k fc"/><text x="64" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ESP32 + relay</text>
+      <path d="M114 60 H160 M114 108 H160" class="k nf flow"/><text x="137" y="52" text-anchor="middle" class="sm">MQTT</text>
+      <rect x="160" y="40" width="130" height="88" rx="8" class="k fg"/><text x="225" y="68" text-anchor="middle" class="lbl on">Raspberry Pi</text><text x="225" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Mosquitto broker</text><text x="225" y="106" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Node-RED · DB</text>
+      <path d="M290 84 H330" class="k nf flow"/>
+      <rect x="330" y="40" width="130" height="88" rx="8" class="k fm"/><text x="395" y="74" text-anchor="middle" class="lbl">Dashboard</text><text x="395" y="96" text-anchor="middle" class="sm">Grafana · phone</text>
+      <rect x="20" y="148" width="440" height="194" rx="6" class="k fpa"/>
+      <text x="34" y="174" class="lbl">Pi vs microcontroller</text>
+      <text x="34" y="198" class="sm">Pi: full Linux, Python, cameras, networking, SD card · needs clean shutdown, ~2–5 W</text>
+      <text x="34" y="218" class="sm">MCU: instant on, real-time, microwatts when sleeping · simple and cheap</text>
+      <text x="34" y="248" class="lbl">Connectivity</text>
+      <text x="34" y="272" class="sm">Wi-Fi / BLE (ESP32) · LoRa (km range, tiny data) · Zigbee/Thread · cellular (NB-IoT)</text>
+      <text x="34" y="302" class="lbl">Secure it</text>
+      <text x="34" y="326" class="sm">TLS + per-device credentials · no default passwords · signed updates (OTA) · isolate IoT VLAN</text>
+    </svg>
+    <div class="caption">PLATE 8 — Small devices report to a broker; the broker feeds everything else.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · IoT &amp; Raspberry Pi</div>
+    <h2>Connect devices to the network</h2>
+<pre>// ESP32: publish a reading every 30 s over MQTT (PubSubClient library)
+#include &lt;WiFi.h&gt;
+#include &lt;PubSubClient.h&gt;
+WiFiClient net; PubSubClient mqtt(net);
+
+void setup() {
+  WiFi.begin(WIFI_SSID, WIFI_PASS);             // keep credentials in a git-ignored secrets.h
+  while (WiFi.status() != WL_CONNECTED) delay(250);
+  mqtt.setServer("192.168.1.50", 1883);
+}
+void loop() {
+  if (!mqtt.connected()) mqtt.connect("esp32-garden");
+  mqtt.loop();
+  char msg[32]; snprintf(msg, sizeof msg, "%.1f", readTemp());
+  mqtt.publish("home/garden/temperature", msg);
+  delay(30000);
+}</pre>
+<pre><span class="c"># Raspberry Pi: broker, subscribe, GPIO from Python</span>
+<span class="p">$</span> sudo apt install mosquitto mosquitto-clients
+<span class="p">$</span> mosquitto_sub -h localhost -t 'home/#' -v
+<span class="p">$</span> mosquitto_pub -h localhost -t home/garden/pump -m ON
+<span class="p">$</span> pinout                                       <span class="c"># the Pi's header diagram</span>
+<span class="p">$</span> python3 - &lt;&lt;'EOF'
+from gpiozero import LED, Button
+led, btn = LED(17), Button(2)
+btn.when_pressed = led.toggle
+input("press Enter to quit")
+EOF</pre>
+    <div class="say"><b>Say it like a pro</b><p>"MQTT with TLS and per-device credentials, devices on an isolated VLAN, and signed OTA updates."</p></div>
+  </div>
+</section>
+
+<!-- 9 PROJECT & DEBUG -->
+<section class="spread" id="project" data-name="Build &amp; Debug">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A debugging ladder for hardware: check power, check wiring against the pinout, check connections with a multimeter, test the code with serial prints, then use a logic analyzer or oscilloscope">
+      <g>
+        <rect x="20" y="30" width="440" height="40" rx="6" class="k fr"/><text x="34" y="55" class="lbl on">1 · power: right voltage, polarity, common ground?</text>
+        <rect x="40" y="76" width="420" height="40" rx="6" class="k fm"/><text x="54" y="101" class="lbl">2 · wiring vs the pinout (not the printed label)</text>
+        <rect x="60" y="122" width="400" height="40" rx="6" class="k fg"/><text x="74" y="147" class="lbl on">3 · multimeter: continuity, voltages at the pins</text>
+        <rect x="80" y="168" width="380" height="40" rx="6" class="k fc"/><text x="94" y="193" class="lbl on">4 · serial prints: does the code reach this line?</text>
+        <rect x="100" y="214" width="360" height="40" rx="6" class="k fv"/><text x="114" y="239" class="lbl on">5 · logic analyzer / scope: what's on the wire?</text>
+      </g>
+      <rect x="20" y="272" width="440" height="70" rx="6" class="k fpa"/><text x="34" y="298" class="lbl">Change one thing at a time</text><text x="34" y="320" class="sm">test each part alone (sensor, display, motor) before combining them</text>
+    </svg>
+    <div class="caption">PLATE 9 — Most "software bugs" in hardware projects are power or wiring.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Building &amp; debugging a project</div>
+    <h2>A weather station, start to finish</h2>
+    <ol>
+      <li><b>Parts:</b> ESP32 dev board, BME280, 0.96″ OLED (I²C), breadboard, jumper wires, USB cable.</li>
+      <li><b>Wire:</b> 3.3 V → VCC, GND → GND, SDA → GPIO21, SCL → GPIO22 for both modules (they share the bus).</li>
+      <li><b>Scan:</b> run the I²C scanner and confirm 0x76 and 0x3C show up.</li>
+      <li><b>Read and display:</b> print temperature, humidity and pressure on the OLED and serial.</li>
+      <li><b>Publish:</b> send readings over MQTT every minute, sleep between samples.</li>
+      <li><b>Harden:</b> watchdog, reconnect logic, brown-out handling, and a weatherproof enclosure.</li>
+    </ol>
+<pre><span class="p">$</span> pio device list                         <span class="c"># is the board even detected? (cable might be power-only!)</span>
+<span class="p">$</span> pio device monitor -b 115200 --filter esp32_exception_decoder   <span class="c"># decode crash backtraces</span>
+<span class="p">$</span> sigrok-cli --driver fx2lafw --samples 1M --config samplerate=1m -C D0,D1 -o cap.sr    <span class="c"># cheap logic analyzer capture</span></pre>
+    <dl class="terms">
+      <dt>tools to own</dt><dd>multimeter · soldering iron · logic analyzer (~$10) · bench supply or USB power meter · flush cutters</dd>
+      <dt>practise</dt><dd>Arduino project hub · Adafruit Learn · "Practical Electronics for Inventors" · Ben Eater's videos · nand2tetris</dd>
+      <dt>next steps</dt><dd>KiCad PCB design · STM32 and FreeRTOS · Rust embedded · BLE · CAN bus · sensor fusion</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Power, wiring, multimeter, serial, then logic analyzer, and I changed one thing at a time."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

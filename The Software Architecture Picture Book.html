@@ -1,0 +1,635 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Software Architecture Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A building's blueprint as software architecture: structure decisions that are costly to change, such as boundaries, data flow and dependencies, versus the easy-to-change interior details">
+      <rect x="40" y="40" width="400" height="240" rx="8" class="k fp"/>
+      <rect x="60" y="60" width="170" height="100" rx="6" class="k fc"/><text x="145" y="106" text-anchor="middle" class="lbl on">Module A</text><text x="145" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">one reason to change</text>
+      <rect x="250" y="60" width="170" height="100" rx="6" class="k fg"/><text x="335" y="106" text-anchor="middle" class="lbl on">Module B</text><text x="335" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">hidden behind an interface</text>
+      <rect x="60" y="180" width="360" height="80" rx="6" class="k fm"/><text x="240" y="216" text-anchor="middle" class="lbl">Shared platform: data · auth · logging</text><text x="240" y="238" text-anchor="middle" class="sm">dependencies point inward, never in circles</text>
+      <path d="M230 110 H250" class="k nf flow"/>
+      <rect x="40" y="298" width="400" height="44" rx="6" class="k fpa"/><text x="56" y="324" class="sm">architecture = the decisions that are expensive to change later</text>
+    </svg>
+    <div class="caption">PLATE 0 — Good structure makes the next change cheap. Bad structure makes every change risky.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Software Architecture and Design Patterns</h1>
+    <p class="lede">Nine spreads on structuring code that lasts: principles, layering, patterns, monolith vs microservices, events, and how to write decisions down.</p>
+    <div class="say"><b>Say it like a pro</b><p>"A modular monolith with clear boundaries, dependencies pointing at the domain, events between modules, and ADRs recording why."</p></div>
+    <p>Examples in TypeScript. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 PRINCIPLES -->
+<section class="spread" id="principles" data-name="Principles">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="SOLID principles as five tiles: single responsibility, open closed, Liskov substitution, interface segregation, dependency inversion; with coupling and cohesion shown as tight clusters and thin links">
+      <g>
+        <rect x="20" y="30" width="136" height="70" rx="6" class="k fc"/><text x="88" y="58" text-anchor="middle" class="lbl on">S</text><text x="88" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">one reason to change</text>
+        <rect x="170" y="30" width="136" height="70" rx="6" class="k fg"/><text x="238" y="58" text-anchor="middle" class="lbl on">O</text><text x="238" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">extend, don't edit</text>
+        <rect x="320" y="30" width="140" height="70" rx="6" class="k fm"/><text x="390" y="58" text-anchor="middle" class="lbl">L</text><text x="390" y="80" text-anchor="middle" class="sm">subtypes are drop-in</text>
+        <rect x="95" y="110" width="136" height="70" rx="6" class="k fv"/><text x="163" y="138" text-anchor="middle" class="lbl on">I</text><text x="163" y="160" text-anchor="middle" class="sm on" style="fill:var(--leaf)">small interfaces</text>
+        <rect x="245" y="110" width="136" height="70" rx="6" class="k fr"/><text x="313" y="138" text-anchor="middle" class="lbl on">D</text><text x="313" y="160" text-anchor="middle" class="sm on" style="fill:var(--leaf)">depend on abstractions</text>
+      </g>
+      <rect x="20" y="200" width="210" height="142" rx="6" class="k s3"/><text x="34" y="224" class="lbl">High cohesion</text>
+      <circle cx="80" cy="280" r="14" class="k fc"/><circle cx="120" cy="266" r="14" class="k fc"/><circle cx="140" cy="300" r="14" class="k fc"/><circle cx="100" cy="310" r="14" class="k fc"/><text x="125" y="332" class="sm">things that belong together</text>
+      <rect x="250" y="200" width="210" height="142" rx="6" class="k s2"/><text x="264" y="224" class="lbl">Low coupling</text>
+      <circle cx="300" cy="280" r="14" class="k fg"/><circle cx="420" cy="280" r="14" class="k fm"/><path d="M314 280 H406" class="k nf"/><text x="355" y="332" text-anchor="middle" class="sm">few, thin links between parts</text>
+    </svg>
+    <div class="caption">PLATE 1 — Keep related things together, and keep unrelated things apart.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Design principles</div>
+    <h2>The ideas behind every pattern</h2>
+    <dl class="terms">
+      <dt>SRP</dt><dd>a module has one reason to change</dd>
+      <dt>OCP</dt><dd>add behaviour by adding code, not rewriting working code</dd>
+      <dt>LSP</dt><dd>a subtype must work wherever its parent does</dd>
+      <dt>ISP</dt><dd>many small interfaces beat one fat one</dd>
+      <dt>DIP</dt><dd>high-level policy shouldn't depend on low-level detail; both depend on an abstraction</dd>
+      <dt>DRY / YAGNI / KISS</dt><dd>one source of truth · don't build it until needed · keep it simple</dd>
+      <dt>composition over inheritance</dt><dd>assemble behaviours rather than building deep class trees</dd>
+    </dl>
+<pre>// ✘ high-level code welded to a low-level detail
+class Checkout { pay(amount: number) { new StripeClient().charge(amount); } }
+
+// ✔ depend on an abstraction, inject the detail
+interface PaymentGateway { charge(amountCents: number): Promise&lt;void&gt; }
+class Checkout {
+  constructor(private readonly gateway: PaymentGateway) {}
+  pay(amountCents: number) { return this.gateway.charge(amountCents); }
+}
+// production: new Checkout(new StripeGateway())    tests: new Checkout(new FakeGateway())</pre>
+    <div class="say"><b>Say it like a pro</b><p>"The checkout depends on a gateway interface, so we can swap providers and test without the network."</p></div>
+  </div>
+</section>
+
+<!-- 2 LAYERED / CLEAN -->
+<section class="spread" id="layers" data-name="Layers &amp; Clean Arch">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Concentric clean architecture: entities in the core, use cases around them, interface adapters, then frameworks and drivers on the outside, with dependencies pointing inward">
+      <circle cx="240" cy="180" r="160" class="k s2"/><text x="240" y="40" text-anchor="middle" class="sm">frameworks &amp; drivers · web · DB · UI</text>
+      <circle cx="240" cy="190" r="124" class="k s1"/><text x="240" y="84" text-anchor="middle" class="sm">adapters · controllers · repositories</text>
+      <circle cx="240" cy="200" r="88" class="k fc"/><text x="240" y="138" text-anchor="middle" class="sm on" style="fill:var(--leaf)">use cases · application rules</text>
+      <circle cx="240" cy="205" r="50" class="k fm"/><text x="240" y="200" text-anchor="middle" class="lbl">domain</text><text x="240" y="220" text-anchor="middle" class="sm">entities · rules</text>
+      <path d="M440 190 H340 M434 190 l12 -6 M434 190 l12 6" class="k nf flow lr"/><text x="440" y="176" text-anchor="end" class="sm">dependencies point in</text>
+      <rect x="20" y="352" width="440" height="22" rx="4" class="k fpa"/><text x="34" y="368" class="sm">the core knows nothing about HTTP, SQL, or frameworks</text>
+    </svg>
+    <div class="caption">PLATE 2 — Business rules in the middle. Technology on the outside, swappable.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Layers, clean &amp; hexagonal architecture</div>
+    <h2>Protect the business rules from the plumbing</h2>
+    <p>Layered: <b>presentation → application → domain → infrastructure</b>. Clean/hexagonal goes further: the domain defines <i>ports</i> (interfaces) and the outside world supplies <i>adapters</i>, so dependencies always point inward.</p>
+<pre>// domain: pure rules, no imports from frameworks
+export class Order {
+  private lines: { sku: string; qty: number; priceCents: number }[] = [];
+  add(sku: string, qty: number, priceCents: number) {
+    if (qty &lt;= 0) throw new Error("qty must be positive");
+    this.lines.push({ sku, qty, priceCents });
+  }
+  get totalCents() { return this.lines.reduce((s, l) =&gt; s + l.qty * l.priceCents, 0); }
+}
+
+// port (defined by the application layer)
+export interface OrderRepo { save(o: Order): Promise&lt;void&gt; }
+
+// use case
+export class PlaceOrder {
+  constructor(private repo: OrderRepo) {}
+  async run(items: { sku: string; qty: number; priceCents: number }[]) {
+    const o = new Order(); items.forEach(i =&gt; o.add(i.sku, i.qty, i.priceCents));
+    await this.repo.save(o); return o.totalCents;
+  }
+}
+// adapter (outer layer): class PgOrderRepo implements OrderRepo { … }     controller: parse HTTP → PlaceOrder.run()</pre>
+    <dl class="terms">
+      <dt>trade-off</dt><dd>more files and mapping code; worth it for long-lived, rule-heavy systems, overkill for a small CRUD app</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"The domain is framework-free, use cases talk to ports, and adapters for HTTP and Postgres plug in at the edge."</p></div>
+  </div>
+</section>
+
+<!-- 3 PATTERNS -->
+<section class="spread" id="patterns" data-name="Design Patterns">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Six common design patterns as small diagrams: strategy, factory, observer, decorator, adapter and repository">
+      <g>
+        <rect x="14" y="26" width="148" height="100" rx="8" class="k fc"/><text x="88" y="50" text-anchor="middle" class="lbl on">Strategy</text><text x="88" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">swap an algorithm</text><text x="88" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">at runtime</text>
+        <rect x="166" y="26" width="148" height="100" rx="8" class="k fg"/><text x="240" y="50" text-anchor="middle" class="lbl on">Factory</text><text x="240" y="72" text-anchor="middle" class="sm on" style="fill:var(--leaf)">create the right object</text><text x="240" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">without naming its class</text>
+        <rect x="318" y="26" width="148" height="100" rx="8" class="k fm"/><text x="392" y="50" text-anchor="middle" class="lbl">Observer</text><text x="392" y="72" text-anchor="middle" class="sm">subscribers notified</text><text x="392" y="92" text-anchor="middle" class="sm">when state changes</text>
+        <rect x="14" y="134" width="148" height="100" rx="8" class="k fv"/><text x="88" y="158" text-anchor="middle" class="lbl on">Decorator</text><text x="88" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">wrap to add behaviour</text><text x="88" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">(logging, caching)</text>
+        <rect x="166" y="134" width="148" height="100" rx="8" class="k fr"/><text x="240" y="158" text-anchor="middle" class="lbl on">Adapter</text><text x="240" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">make an incompatible</text><text x="240" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">API fit yours</text>
+        <rect x="318" y="134" width="148" height="100" rx="8" class="k s3"/><text x="392" y="158" text-anchor="middle" class="lbl">Repository</text><text x="392" y="180" text-anchor="middle" class="sm">hide how data is stored</text><text x="392" y="200" text-anchor="middle" class="sm">behind a collection API</text>
+      </g>
+      <rect x="14" y="252" width="452" height="90" rx="6" class="k fpa"/>
+      <text x="28" y="278" class="lbl">Patterns are a vocabulary, not a goal</text>
+      <text x="28" y="302" class="sm">name the problem first, then reach for the pattern that fits</text>
+      <text x="28" y="322" class="sm">every pattern adds indirection: use it when the pain is real</text>
+    </svg>
+    <div class="caption">PLATE 3 — Named solutions to problems that keep recurring.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Design patterns</div>
+    <h2>The handful you'll actually use</h2>
+<pre>// Strategy: pick behaviour by data, not by if/else chains
+type Discount = (cents: number) =&gt; number;
+const discounts: Record&lt;string, Discount&gt; = {
+  none:    c =&gt; c,
+  student: c =&gt; Math.round(c * 0.9),
+  black:   c =&gt; Math.round(c * 0.7),
+};
+const price = (cents: number, plan: keyof typeof discounts) =&gt; discounts[plan](cents);
+
+// Observer: decouple "something happened" from "who cares"
+type Handler&lt;T&gt; = (e: T) =&gt; void;
+class Emitter&lt;T&gt; {
+  private hs: Handler&lt;T&gt;[] = [];
+  on(h: Handler&lt;T&gt;) { this.hs.push(h); return () =&gt; { this.hs = this.hs.filter(x =&gt; x !== h); }; }
+  emit(e: T) { this.hs.forEach(h =&gt; h(e)); }
+}
+const orderPlaced = new Emitter&lt;{ id: string }&gt;();
+orderPlaced.on(e =&gt; console.log("email receipt", e.id));
+orderPlaced.on(e =&gt; console.log("update stock", e.id));
+
+// Decorator: add caching around any repo without changing it
+class CachedRepo implements UserRepo {
+  private cache = new Map&lt;string, User&gt;();
+  constructor(private inner: UserRepo) {}
+  async get(id: string) {
+    if (!this.cache.has(id)) this.cache.set(id, (await this.inner.get(id))!);
+    return this.cache.get(id)!;
+  }
+}</pre>
+    <dl class="terms">
+      <dt>also useful</dt><dd>Builder · Singleton (use sparingly: it's global state) · Command · Facade · Template method · Dependency injection</dd>
+      <dt>anti-patterns</dt><dd>God object · spaghetti · premature abstraction · "manager" classes that do everything</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A strategy map replaces the conditional, an observer decouples side effects, and a decorator adds caching without touching the repo."</p></div>
+  </div>
+</section>
+
+<!-- 4 MONOLITH VS MICROSERVICES -->
+<section class="spread" id="mono" data-name="Monolith vs Services">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A monolith as one block with internal modules, a modular monolith with clear internal boundaries, and microservices as separate deployables communicating over a network">
+      <rect x="20" y="30" width="130" height="110" rx="8" class="k s2"/><text x="85" y="50" text-anchor="middle" class="lbl">Big ball of mud</text>
+      <circle cx="60" cy="86" r="12" class="k fr"/><circle cx="100" cy="76" r="12" class="k fr"/><circle cx="80" cy="112" r="12" class="k fr"/><circle cx="116" cy="108" r="12" class="k fr"/><path d="M60 86 L100 76 M100 76 L116 108 M80 112 L60 86 M80 112 L116 108 M60 86 L116 108" class="k nf"/>
+      <rect x="170" y="30" width="140" height="110" rx="8" class="k s3"/><text x="240" y="50" text-anchor="middle" class="lbl">Modular monolith</text>
+      <rect x="182" y="62" width="52" height="30" rx="4" class="k fc"/><rect x="246" y="62" width="52" height="30" rx="4" class="k fg"/><rect x="182" y="98" width="52" height="30" rx="4" class="k fm"/><rect x="246" y="98" width="52" height="30" rx="4" class="k fv"/>
+      <rect x="330" y="30" width="130" height="110" rx="8" class="k s1"/><text x="395" y="50" text-anchor="middle" class="lbl">Microservices</text>
+      <rect x="340" y="62" width="50" height="26" rx="4" class="k fc"/><rect x="400" y="62" width="50" height="26" rx="4" class="k fg"/><rect x="340" y="100" width="50" height="26" rx="4" class="k fm"/><rect x="400" y="100" width="50" height="26" rx="4" class="k fv"/><path d="M390 75 H400 M365 88 V100 M425 88 V100" class="k nf flow"/>
+      <rect x="20" y="158" width="440" height="184" rx="6" class="k fpa"/>
+      <text x="34" y="184" class="lbl">Microservices buy independence and cost complexity</text>
+      <text x="34" y="208" class="sm">+ separate deploys, scaling, tech choices, team ownership</text>
+      <text x="34" y="228" class="sm">− network failures, latency, distributed data, versioning, observability, ops load</text>
+      <text x="34" y="258" class="lbl">Start modular, split when it hurts</text>
+      <text x="34" y="282" class="sm">split along business boundaries (bounded contexts), not technical layers</text>
+      <text x="34" y="302" class="sm">a team that can't ship a clean monolith won't ship clean microservices</text>
+      <text x="34" y="324" class="sm">the "distributed monolith" is the worst of both: services that must deploy together</text>
+    </svg>
+    <div class="caption">PLATE 4 — Distribution is a cost you pay. Pay it only for a benefit you need.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Monolith, modules &amp; microservices</div>
+    <h2>Boundaries first, deployment second</h2>
+    <div class="tbl"><table>
+      <tr><th>Style</th><th>Pick when</th></tr>
+      <tr><td>monolith</td><td>small team, young product, unclear boundaries</td></tr>
+      <tr><td>modular monolith</td><td>growing team; want boundaries without network cost</td></tr>
+      <tr><td>microservices</td><td>many teams, independent scaling/release needs, mature ops</td></tr>
+      <tr><td>serverless</td><td>spiky or event-driven workloads</td></tr>
+    </table></div>
+<pre>src/
+  modules/
+    billing/
+      index.ts          ← the ONLY public surface (exports a small interface)
+      internal/…        ← not importable from other modules
+    catalog/  index.ts  internal/…
+    orders/   index.ts  internal/…
+// lint rule (eslint-plugin-boundaries / dependency-cruiser): orders may import billing/index, never billing/internal</pre>
+<pre><span class="p">$</span> npx depcruise src --include-only '^src' --output-type dot | dot -T svg &gt; deps.svg   <span class="c"># see your real dependencies</span>
+<span class="p">$</span> npx madge --circular src                                                 <span class="c"># find import cycles</span></pre>
+    <dl class="terms">
+      <dt>bounded context</dt><dd>a part of the domain with its own language and rules (Billing's "customer" ≠ Support's "customer")</dd>
+      <dt>strangler fig</dt><dd>migrate by routing one slice at a time to the new system</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A modular monolith with enforced boundaries, so any module can become a service later without a rewrite."</p></div>
+  </div>
+</section>
+
+<!-- 5 DDD -->
+<section class="spread" id="ddd" data-name="Domain Modeling">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Domain-driven design: an Order aggregate root containing line items and a value object Money, enforcing invariants; contexts Sales, Shipping and Billing with a context map between them">
+      <rect x="20" y="30" width="210" height="150" rx="10" class="k fc"/><text x="34" y="54" class="lbl on">Order (aggregate root)</text>
+      <rect x="34" y="66" width="182" height="30" rx="4" class="k fp"/><text x="125" y="86" text-anchor="middle" class="sm">OrderLine × n</text>
+      <rect x="34" y="102" width="182" height="30" rx="4" class="k fg"/><text x="125" y="122" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Money (value object)</text>
+      <text x="34" y="156" class="sm on" style="fill:var(--leaf)">invariant: total ≥ 0, ≤ 50 lines</text>
+      <rect x="250" y="30" width="210" height="150" rx="10" class="k s3"/><text x="264" y="54" class="lbl">Rules</text>
+      <text x="264" y="80" class="sm">change it only through the root</text>
+      <text x="264" y="100" class="sm">one transaction = one aggregate</text>
+      <text x="264" y="120" class="sm">reference others by ID</text>
+      <text x="264" y="140" class="sm">value objects are immutable,</text>
+      <text x="264" y="158" class="sm">compared by value</text>
+      <rect x="20" y="200" width="440" height="142" rx="6" class="k fpa"/>
+      <text x="34" y="226" class="lbl">Ubiquitous language + bounded contexts</text>
+      <rect x="34" y="240" width="110" height="34" rx="6" class="k fm"/><text x="89" y="262" text-anchor="middle" class="sm">Sales</text>
+      <rect x="170" y="240" width="110" height="34" rx="6" class="k fg"/><text x="225" y="262" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Shipping</text>
+      <rect x="306" y="240" width="110" height="34" rx="6" class="k fv"/><text x="361" y="262" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Billing</text>
+      <path d="M144 257 H170 M280 257 H306" class="k nf flow"/>
+      <text x="34" y="302" class="sm">name things the way the business does · the code reads like the domain</text>
+      <text x="34" y="322" class="sm">translate at context boundaries (anti-corruption layer)</text>
+    </svg>
+    <div class="caption">PLATE 5 — Model the business, in the business's words.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Domain-driven design</div>
+    <h2>Make the code speak the domain</h2>
+<pre>// value object: immutable, validated, compared by value
+export class Money {
+  private constructor(readonly cents: number, readonly currency: string) {}
+  static of(cents: number, currency = "USD") {
+    if (!Number.isInteger(cents)) throw new Error("cents must be an integer");
+    return new Money(cents, currency);
+  }
+  add(o: Money) { this.assertSame(o); return Money.of(this.cents + o.cents, this.currency); }
+  private assertSame(o: Money) { if (o.currency !== this.currency) throw new Error("currency mismatch"); }
+}
+
+// aggregate root: the only way in, enforces invariants
+export class Order {
+  private lines: { sku: string; qty: number; price: Money }[] = [];
+  private status: "open" | "paid" | "shipped" = "open";
+  addLine(sku: string, qty: number, price: Money) {
+    if (this.status !== "open") throw new Error("order is closed");
+    if (this.lines.length &gt;= 50) throw new Error("too many lines");
+    this.lines.push({ sku, qty, price });
+  }
+  pay() { if (!this.lines.length) throw new Error("empty order"); this.status = "paid"; }
+}</pre>
+    <dl class="terms">
+      <dt>entity</dt><dd>has an identity that persists as it changes (Order #42)</dd>
+      <dt>domain event</dt><dd>a fact that happened: <code>OrderPaid</code>; other contexts react to it</dd>
+      <dt>when to use</dt><dd>complex, rule-heavy domains. Plain CRUD doesn't need the ceremony.</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"One aggregate per transaction, invariants in the root, money as a value object, and events between contexts."</p></div>
+  </div>
+</section>
+
+<!-- 6 EVENTS & INTEGRATION -->
+<section class="spread" id="events" data-name="Events &amp; CQRS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Event-driven architecture: services publish events to a broker, other services subscribe; CQRS splits write model and read model; the outbox pattern ensures events are published reliably">
+      <rect x="20" y="40" width="100" height="44" rx="6" class="k fc"/><text x="70" y="66" text-anchor="middle" class="lbl on">Orders</text>
+      <path d="M120 62 H170" class="k nf flow"/><text x="145" y="54" text-anchor="middle" class="sm">OrderPaid</text>
+      <rect x="170" y="36" width="140" height="52" rx="6" class="k fi"/><text x="240" y="66" text-anchor="middle" class="lbl on">event broker</text>
+      <path d="M310 50 L350 36 M310 62 H350 M310 74 L350 88" class="k nf flow"/>
+      <rect x="350" y="24" width="110" height="26" rx="4" class="k fg"/><text x="405" y="42" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Shipping</text>
+      <rect x="350" y="50" width="110" height="26" rx="4" class="k fm"/><text x="405" y="68" text-anchor="middle" class="sm">Email</text>
+      <rect x="350" y="76" width="110" height="26" rx="4" class="k fv"/><text x="405" y="94" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Analytics</text>
+      <rect x="20" y="124" width="215" height="110" rx="6" class="k fpa"/><text x="34" y="148" class="lbl">CQRS</text>
+      <text x="34" y="172" class="sm">commands → write model (rules)</text>
+      <text x="34" y="192" class="sm">queries → read model (fast views)</text>
+      <text x="34" y="212" class="sm">kept in sync by events</text>
+      <rect x="245" y="124" width="215" height="110" rx="6" class="k fpa"/><text x="259" y="148" class="lbl">Outbox pattern</text>
+      <text x="259" y="172" class="sm">save data + event in ONE</text>
+      <text x="259" y="192" class="sm">DB transaction, then a relay</text>
+      <text x="259" y="212" class="sm">publishes it: never lose one</text>
+      <rect x="20" y="252" width="440" height="90" rx="6" class="k s3"/>
+      <text x="34" y="278" class="lbl">Costs of async</text>
+      <text x="34" y="302" class="sm">eventual consistency · duplicate and out-of-order messages → idempotent handlers</text>
+      <text x="34" y="322" class="sm">harder to trace → correlation IDs · schema versioning for events</text>
+    </svg>
+    <div class="caption">PLATE 6 — Publish what happened. Let others decide what to do about it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Events, CQRS &amp; integration</div>
+    <h2>Decouple with messages</h2>
+<pre>// event contract: versioned, past tense, carries the facts
+type OrderPaidV1 = { type: "OrderPaid"; version: 1; id: string; orderId: string; totalCents: number; at: string };
+
+// outbox: write the event in the same transaction as the state change
+await db.tx(async t =&gt; {
+  await t.query("UPDATE orders SET status='paid' WHERE id=$1", [orderId]);
+  await t.query("INSERT INTO outbox(id, type, payload) VALUES ($1,'OrderPaid',$2)", [eventId, payload]);
+});
+// a relay process publishes unsent outbox rows to the broker, then marks them sent
+
+// consumer: idempotent
+async function onOrderPaid(e: OrderPaidV1) {
+  if (await seen(e.id)) return;           // dedupe by event id
+  await createShipment(e.orderId);
+  await markSeen(e.id);
+}</pre>
+    <div class="tbl"><table>
+      <tr><th>Style</th><th>Use</th></tr>
+      <tr><td>sync call (HTTP/gRPC)</td><td>need an answer now</td></tr>
+      <tr><td>event / pub-sub</td><td>notify many, don't wait</td></tr>
+      <tr><td>saga</td><td>multi-step workflow with compensations instead of a distributed transaction</td></tr>
+      <tr><td>event sourcing</td><td>store the events as the truth; powerful, costly. Use only if the audit/replay is core.</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"Outbox for reliable publishing, idempotent consumers, versioned events, and sagas instead of distributed transactions."</p></div>
+  </div>
+</section>
+
+<!-- 7 QUALITY ATTRIBUTES -->
+<section class="spread" id="quality" data-name="Quality Attributes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A radar-like set of quality attributes: performance, scalability, availability, security, maintainability, testability, cost; with trade-offs between them">
+      <g>
+        <rect x="20" y="30" width="136" height="50" rx="6" class="k fc"/><text x="88" y="60" text-anchor="middle" class="lbl on">Performance</text>
+        <rect x="172" y="30" width="136" height="50" rx="6" class="k fg"/><text x="240" y="60" text-anchor="middle" class="lbl on">Scalability</text>
+        <rect x="324" y="30" width="136" height="50" rx="6" class="k fm"/><text x="392" y="60" text-anchor="middle" class="lbl">Availability</text>
+        <rect x="20" y="90" width="136" height="50" rx="6" class="k fr"/><text x="88" y="120" text-anchor="middle" class="lbl on">Security</text>
+        <rect x="172" y="90" width="136" height="50" rx="6" class="k fv"/><text x="240" y="120" text-anchor="middle" class="lbl on">Maintainability</text>
+        <rect x="324" y="90" width="136" height="50" rx="6" class="k s3"/><text x="392" y="120" text-anchor="middle" class="lbl">Testability</text>
+        <rect x="20" y="150" width="136" height="50" rx="6" class="k s2"/><text x="88" y="180" text-anchor="middle" class="lbl">Cost</text>
+        <rect x="172" y="150" width="136" height="50" rx="6" class="k s1"/><text x="240" y="180" text-anchor="middle" class="lbl">Usability</text>
+        <rect x="324" y="150" width="136" height="50" rx="6" class="k fpa"/><text x="392" y="180" text-anchor="middle" class="lbl">Operability</text>
+      </g>
+      <rect x="20" y="220" width="440" height="122" rx="6" class="k fpa"/>
+      <text x="34" y="246" class="lbl">You can't maximize them all</text>
+      <text x="34" y="270" class="sm">caching ↑ speed, ↓ freshness · replication ↑ availability, ↓ consistency</text>
+      <text x="34" y="290" class="sm">layers ↑ maintainability, ↓ raw speed · encryption ↑ security, ↓ some performance</text>
+      <text x="34" y="320" class="sm">rank them for THIS product, write targets: "p95 &lt; 300 ms", "99.9% available"</text>
+    </svg>
+    <div class="caption">PLATE 7 — Architecture is choosing which qualities matter most, and paying for them on purpose.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Quality attributes &amp; trade-offs</div>
+    <h2>Make "good" measurable</h2>
+    <ol>
+      <li><b>Collect the drivers:</b> business goals, hard constraints (budget, compliance, team size), and the top 3–5 quality attributes.</li>
+      <li><b>Turn each into a testable scenario:</b> "When 5,000 users check out in one minute, p95 stays under 400 ms."</li>
+      <li><b>Pick tactics</b> that serve the ranked attributes and note what each costs.</li>
+      <li><b>Verify with tests,</b> not hope: load tests, chaos experiments, security scans.</li>
+    </ol>
+<pre>// an architecture fitness function: a test that guards a structural rule
+import { cruise } from "dependency-cruiser";
+test("domain must not import infrastructure", async () =&gt; {
+  const res = await cruise(["src"], { ruleSet: { forbidden: [
+    { name: "domain-no-infra", severity: "error", from: { path: "^src/domain" }, to: { path: "^src/infra" } },
+  ]}});
+  expect(res.output.summary.violations).toHaveLength(0);
+});</pre>
+<pre><span class="p">$</span> k6 run load.js                          <span class="c"># load test against a stated target</span>
+<span class="p">$</span> npx madge --circular src ; npx ts-prune     <span class="c"># structure health checks</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Ranked quality attributes with measurable targets, verified by load tests and architecture fitness functions in CI."</p></div>
+  </div>
+</section>
+
+<!-- 8 REFACTORING & TECH DEBT -->
+<section class="spread" id="debt" data-name="Refactoring &amp; Debt">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Refactoring loop: tests green, small change, tests green, repeat; technical debt as interest compounding over time; code smells list">
+      <g>
+        <rect x="20" y="36" width="100" height="44" rx="6" class="k fg"/><text x="70" y="64" text-anchor="middle" class="lbl on">tests ✔</text>
+        <rect x="140" y="36" width="110" height="44" rx="6" class="k fm"/><text x="195" y="64" text-anchor="middle" class="lbl">tiny change</text>
+        <rect x="270" y="36" width="100" height="44" rx="6" class="k fg"/><text x="320" y="64" text-anchor="middle" class="lbl on">tests ✔</text>
+        <rect x="390" y="36" width="70" height="44" rx="6" class="k fc"/><text x="425" y="64" text-anchor="middle" class="lbl on">commit</text>
+      </g>
+      <path d="M120 58 H140 M250 58 H270 M370 58 H390" class="k nf flow"/>
+      <path d="M30 330 V120 M30 330 H250" class="k nf"/>
+      <path d="M30 320 C100 310 160 270 240 130" class="k nf lr" style="stroke-width:3"/><text x="150" y="300" class="sm">debt grows with interest</text>
+      <path d="M30 320 H240" class="k nf lg dash" style="stroke-width:3"/><text x="100" y="344" class="sm">pay it down steadily</text>
+      <rect x="270" y="110" width="190" height="232" rx="6" class="k fpa"/>
+      <text x="284" y="136" class="lbl">Code smells</text>
+      <text x="284" y="162" class="sm">long function / class</text>
+      <text x="284" y="182" class="sm">duplicated logic</text>
+      <text x="284" y="202" class="sm">long parameter lists</text>
+      <text x="284" y="222" class="sm">feature envy</text>
+      <text x="284" y="242" class="sm">shotgun surgery</text>
+      <text x="284" y="262" class="sm">primitive obsession</text>
+      <text x="284" y="282" class="sm">magic numbers / flags</text>
+      <text x="284" y="310" class="sm">a smell is a prompt to look,</text>
+      <text x="284" y="328" class="sm">not an automatic rule</text>
+    </svg>
+    <div class="caption">PLATE 8 — Small safe steps beat big rewrites. Interest on debt compounds, so pay a bit regularly.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Refactoring &amp; technical debt</div>
+    <h2>Improve the design without changing the behaviour</h2>
+<pre>// before: nested conditionals and a boolean flag
+function shipping(order, express) {
+  if (order.total &gt; 5000) { if (express) return 500; else return 0; }
+  else { if (express) return 1500; else return 700; }
+}
+
+// after: a table of rules, intention is visible
+const FREE_OVER_CENTS = 5000;
+const RATES = { standard: 700, express: 1500 } as const;
+function shippingCents(totalCents: number, speed: keyof typeof RATES): number {
+  if (totalCents &gt; FREE_OVER_CENTS) return speed === "express" ? 500 : 0;
+  return RATES[speed];
+}</pre>
+    <ul>
+      <li><b>Refactor only under test:</b> write characterization tests first for legacy code.</li>
+      <li><b>Boy-scout rule:</b> leave the code a little better every time you touch it.</li>
+      <li><b>Branch by abstraction / strangler fig:</b> replace big pieces gradually behind an interface.</li>
+      <li><b>Track debt visibly:</b> a list with cost and owner; budget time each sprint.</li>
+      <li><b>Avoid big-bang rewrites.</b> They usually take longer and lose hidden behaviour.</li>
+    </ul>
+    <dl class="terms">
+      <dt>cyclomatic complexity</dt><dd>number of paths through a function; high = hard to test</dd>
+      <dt>tools</dt><dd>ESLint complexity rules · SonarQube · CodeScene (hotspots: complex + frequently changed)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Characterization tests, then small refactors behind an interface, and a standing slice of each sprint for debt."</p></div>
+  </div>
+</section>
+
+<!-- 9 DECISIONS & DOCS -->
+<section class="spread" id="adr" data-name="Decisions &amp; Docs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An architecture decision record with context, options, decision, consequences; and the C4 model zooming from system context to containers to components to code">
+      <rect x="20" y="30" width="220" height="190" rx="8" class="k fp"/>
+      <text x="34" y="54" class="lbl">ADR-007 · Use Postgres</text>
+      <text x="34" y="80" class="sm">Status: accepted · 2026-10-30</text>
+      <text x="34" y="104" class="sm">Context: need transactions,</text><text x="34" y="120" class="sm">reporting, a small ops team</text>
+      <text x="34" y="144" class="sm">Options: Postgres · Mongo · Dynamo</text>
+      <text x="34" y="168" class="sm">Decision: Postgres (managed)</text>
+      <text x="34" y="192" class="sm">Consequences: SQL skills,</text><text x="34" y="208" class="sm">vertical scale limit later</text>
+      <rect x="260" y="30" width="200" height="190" rx="8" class="k fpa"/>
+      <text x="274" y="54" class="lbl">C4: zoom levels</text>
+      <rect x="274" y="66" width="172" height="26" rx="4" class="k fc"/><text x="360" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1 System context</text>
+      <rect x="284" y="98" width="152" height="26" rx="4" class="k fg"/><text x="360" y="116" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 Containers</text>
+      <rect x="294" y="130" width="132" height="26" rx="4" class="k fm"/><text x="360" y="148" text-anchor="middle" class="sm">3 Components</text>
+      <rect x="304" y="162" width="112" height="26" rx="4" class="k fv"/><text x="360" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">4 Code</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k s3"/>
+      <text x="34" y="264" class="lbl">Write down the why</text>
+      <text x="34" y="288" class="sm">in the repo, next to the code · short · one decision per file · never delete, supersede</text>
+      <text x="34" y="310" class="sm">diagrams as code (Mermaid, Structurizr, PlantUML) so they can be reviewed and updated</text>
+    </svg>
+    <div class="caption">PLATE 9 — Code shows what. Decision records explain why.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Decisions &amp; documentation</div>
+    <h2>Keep the reasoning alive</h2>
+<pre># docs/adr/0007-use-postgres.md
+# ADR 0007: Use PostgreSQL for the primary datastore
+Status: Accepted (supersedes ADR 0002)      Date: 2026-10-30
+## Context
+Orders need ACID transactions and ad-hoc reporting. Two engineers will run it.
+## Options considered
+1. PostgreSQL (managed)  2. MongoDB  3. DynamoDB
+## Decision
+PostgreSQL on a managed service, one primary + a read replica.
+## Consequences
++ strong consistency, SQL, mature tooling      − vertical scaling limits; revisit at ~5 TB or 10k writes/s</pre>
+<pre># a diagram as code (Mermaid, renders in GitHub)
+flowchart LR
+  Web --&gt; API
+  API --&gt; DB[(Postgres)]
+  API --&gt; Q[[Queue]]
+  Q --&gt; Worker</pre>
+    <ol>
+      <li>Write an ADR for any decision that's costly to reverse or that people keep asking about.</li>
+      <li>Keep a one-page context diagram and a container diagram. That's usually enough.</li>
+      <li>Review architecture with the people who must build and run it. Prototype risky parts first.</li>
+    </ol>
+    <dl class="terms">
+      <dt>read next</dt><dd>"Clean Architecture" (Martin) · "Designing Data-Intensive Applications" · "Domain-Driven Design Distilled" · "A Philosophy of Software Design" · Refactoring (Fowler)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Decisions recorded as ADRs, diagrams in the repo as code, and trade-offs written down so the next person can disagree intelligently."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

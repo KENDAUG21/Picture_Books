@@ -1,0 +1,605 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Cryptography Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The four goals of cryptography: confidentiality with a locked box, integrity with a seal, authentication with a signature, and non-repudiation with a notary stamp">
+      <rect x="30" y="40" width="200" height="120" rx="10" class="k fc"/><rect x="100" y="86" width="60" height="44" rx="6" class="k fp"/><path d="M114 86 V72 a16 16 0 0 1 32 0 V86" class="k nf"/><text x="130" y="150" text-anchor="middle" class="lbl on">Confidentiality</text>
+      <rect x="250" y="40" width="200" height="120" rx="10" class="k fg"/><circle cx="350" cy="92" r="24" class="k fp"/><path d="M340 92 l8 8 l14 -16" class="k nf lg" style="stroke-width:4"/><text x="350" y="150" text-anchor="middle" class="lbl on">Integrity</text>
+      <rect x="30" y="180" width="200" height="120" rx="10" class="k fm"/><path d="M80 240 C100 210 110 250 130 224 C145 205 160 250 180 226" class="k nf" style="stroke-width:3"/><text x="130" y="290" text-anchor="middle" class="lbl">Authenticity</text>
+      <rect x="250" y="180" width="200" height="120" rx="10" class="k fv"/><circle cx="350" cy="236" r="26" class="k fp"/><text x="350" y="242" text-anchor="middle" class="lbl">✔</text><text x="350" y="290" text-anchor="middle" class="lbl on">Non-repudiation</text>
+      <text x="240" y="332" text-anchor="middle" class="sm">hide it · detect changes · prove who · can't deny it</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">each goal has its own tool: encryption, hashes/MACs, signatures</text>
+    </svg>
+    <div class="caption">PLATE 0 — Cryptography is a handful of building blocks that give you four guarantees.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands and code</div>
+    <h1>Cryptography, Without the Hand-Waving</h1>
+    <p class="lede">Nine spreads: hashes, symmetric and public-key encryption, signatures, key exchange, certificates and TLS, password storage, and the mistakes that break real systems.</p>
+    <div class="say"><b>Say it like a pro</b><p>"AES-GCM or ChaCha20-Poly1305 for data, X25519 and Ed25519 for keys and signatures, Argon2id for passwords, TLS 1.3 on the wire, and never roll your own."</p></div>
+    <p>Use the tabs or the ← → keys. Use vetted libraries in real systems.</p>
+  </div>
+</section>
+
+<!-- 1 HASHES -->
+<section class="spread" id="hash" data-name="Hashing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A hash function takes any input and produces a fixed-size fingerprint; a one-character change gives a completely different output; properties: preimage resistant, collision resistant, deterministic">
+      <rect x="20" y="40" width="150" height="50" rx="6" class="k fm"/><text x="95" y="70" text-anchor="middle" class="lbl">"hello"</text>
+      <path d="M170 65 H210" class="k nf flow"/>
+      <rect x="210" y="40" width="80" height="50" rx="8" class="k fc"/><text x="250" y="70" text-anchor="middle" class="lbl on">SHA-256</text>
+      <path d="M290 65 H320" class="k nf flow"/>
+      <rect x="320" y="40" width="140" height="50" rx="6" class="k fg"/><text x="390" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2cf24dba5fb0a30e…</text><text x="390" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">256 bits</text>
+      <rect x="20" y="108" width="150" height="50" rx="6" class="k fm"/><text x="95" y="138" text-anchor="middle" class="lbl">"hellp"</text>
+      <path d="M170 133 H210" class="k nf flow"/>
+      <rect x="210" y="108" width="80" height="50" rx="8" class="k fc"/><text x="250" y="138" text-anchor="middle" class="lbl on">SHA-256</text>
+      <path d="M290 133 H320" class="k nf flow"/>
+      <rect x="320" y="108" width="140" height="50" rx="6" class="k fr"/><text x="390" y="130" text-anchor="middle" class="sm on" style="fill:var(--leaf)">7c5a9e0b13d4f8a6…</text><text x="390" y="146" text-anchor="middle" class="sm on" style="fill:var(--leaf)">totally different</text>
+      <rect x="20" y="176" width="440" height="166" rx="6" class="k fpa"/>
+      <text x="34" y="202" class="lbl">What a good hash gives you</text>
+      <text x="34" y="226" class="sm">deterministic · fixed size · fast · tiny change → unrelated output</text>
+      <text x="34" y="246" class="sm">pre-image resistance: can't recover the input from the hash</text>
+      <text x="34" y="266" class="sm">collision resistance: can't find two inputs with the same hash</text>
+      <text x="34" y="296" class="lbl">Use for</text>
+      <text x="34" y="320" class="sm">file integrity · deduplication · commit IDs · building blocks (HMAC, signatures)</text>
+      <text x="34" y="336" class="sm">NOT for storing passwords on their own (too fast): see chapter 8</text>
+    </svg>
+    <div class="caption">PLATE 1 — A fingerprint of data: easy to compute, impossible to reverse.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Hash functions &amp; MACs</div>
+    <h2>Fingerprints and tamper checks</h2>
+<pre><span class="p">$</span> echo -n "hello" | sha256sum
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  -
+<span class="p">$</span> echo -n "hellp" | sha256sum                        <span class="c"># one letter later: nothing alike</span>
+<span class="p">$</span> sha256sum ubuntu.iso ; sha256sum -c SHA256SUMS      <span class="c"># verify a download</span>
+<span class="p">$</span> echo -n "msg" | openssl dgst -sha256 -hmac "secretkey"   <span class="c"># HMAC: a hash with a key</span>
+<span class="p">$</span> openssl dgst -sha3-256 file.bin ; b2sum file.bin       <span class="c"># SHA-3, BLAKE2</span></pre>
+<pre>import hashlib, hmac, secrets
+
+h = hashlib.sha256(b"hello").hexdigest()
+
+# HMAC: proves the message came from someone with the key and wasn't altered
+key = secrets.token_bytes(32)
+tag = hmac.new(key, b"amount=100&amp;to=alice", hashlib.sha256).digest()
+ok  = hmac.compare_digest(tag, hmac.new(key, received, hashlib.sha256).digest())   # constant-time compare!</pre>
+    <div class="tbl"><table>
+      <tr><th>Algorithm</th><th>Status</th></tr>
+      <tr><td>MD5, SHA-1</td><td>broken for collisions: don't use for security</td></tr>
+      <tr><td>SHA-256 / SHA-512, SHA-3</td><td>good</td></tr>
+      <tr><td>BLAKE2 / BLAKE3</td><td>fast and good</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>length extension</dt><dd>why you use HMAC, not <code>hash(key + message)</code></dd>
+      <dt>Merkle tree</dt><dd>hash of hashes: efficient proofs of inclusion (git, blockchains, certificate transparency)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"SHA-256 for integrity, HMAC when a key is involved, and constant-time comparison for tags."</p></div>
+  </div>
+</section>
+
+<!-- 2 SYMMETRIC -->
+<section class="spread" id="sym" data-name="Symmetric Encryption">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Symmetric encryption: plaintext plus a shared key and a unique nonce go into AES-GCM producing ciphertext and an authentication tag; decryption with the same key and nonce verifies the tag first">
+      <rect x="20" y="40" width="100" height="40" rx="6" class="k fm"/><text x="70" y="65" text-anchor="middle" class="lbl">plaintext</text>
+      <rect x="20" y="90" width="100" height="30" rx="6" class="k fr"/><text x="70" y="110" text-anchor="middle" class="sm on" style="fill:var(--leaf)">key (secret)</text>
+      <rect x="20" y="130" width="100" height="30" rx="6" class="k fv"/><text x="70" y="150" text-anchor="middle" class="sm on" style="fill:var(--leaf)">nonce (unique)</text>
+      <path d="M120 60 H170 M120 105 H170 M120 145 H170" class="k nf flow"/>
+      <rect x="170" y="60" width="120" height="80" rx="8" class="k fc"/><text x="230" y="96" text-anchor="middle" class="lbl on">AES-256-GCM</text><text x="230" y="118" text-anchor="middle" class="sm on" style="fill:var(--leaf)">encrypt + authenticate</text>
+      <path d="M290 90 H330 M290 112 H330" class="k nf flow"/>
+      <rect x="330" y="72" width="130" height="30" rx="6" class="k fg"/><text x="395" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ciphertext</text>
+      <rect x="330" y="108" width="130" height="30" rx="6" class="k fm"/><text x="395" y="128" text-anchor="middle" class="sm">auth tag (16 B)</text>
+      <rect x="20" y="180" width="440" height="162" rx="6" class="k fpa"/>
+      <text x="34" y="206" class="lbl">Rules that matter more than the algorithm</text>
+      <text x="34" y="230" class="sm">use authenticated encryption (AEAD): AES-GCM or ChaCha20-Poly1305</text>
+      <text x="34" y="250" class="sm">NEVER reuse a (key, nonce) pair: with GCM it leaks the key's secrets</text>
+      <text x="34" y="270" class="sm">ECB mode leaks patterns (the "ECB penguin"); plain CBC without a MAC is malleable</text>
+      <text x="34" y="300" class="lbl">Key management is the hard part</text>
+      <text x="34" y="324" class="sm">random keys from the OS CSPRNG · store in a KMS/HSM · rotate · never in source code</text>
+    </svg>
+    <div class="caption">PLATE 2 — One shared secret, fast, and good for lots of data. Share the key safely.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Symmetric encryption</div>
+    <h2>AES, ChaCha20, and authenticated modes</h2>
+<pre># pip install cryptography
+import os
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+key = AESGCM.generate_key(bit_length=256)          # keep this secret and safe
+aes = AESGCM(key)
+
+nonce = os.urandom(12)                              # 96-bit, unique per message
+aad = b"user=42"                                    # authenticated but not encrypted (context)
+ct = aes.encrypt(nonce, b"my secret note", aad)     # ciphertext + 16-byte tag
+store = nonce + ct                                  # the nonce isn't secret; keep it with the ciphertext
+
+pt = AESGCM(key).decrypt(store[:12], store[12:], aad)   # raises InvalidTag if tampered with</pre>
+<pre><span class="p">$</span> openssl rand -hex 32                            <span class="c"># a random 256-bit key</span>
+<span class="p">$</span> openssl enc -aes-256-cbc -pbkdf2 -salt -in a.txt -out a.enc   <span class="c"># password-based file encryption (quick use)</span>
+<span class="p">$</span> age -p -o a.age a.txt ; age -d a.age         <span class="c"># modern, simple file encryption</span>
+<span class="p">$</span> gpg -c a.txt                                 <span class="c"># passphrase encrypt (GnuPG)</span></pre>
+    <dl class="terms">
+      <dt>block vs stream</dt><dd>AES works on 128-bit blocks; ChaCha20 is a stream cipher, fast on phones without AES hardware</dd>
+      <dt>key size</dt><dd>128-bit is enough; 256-bit gives extra margin (and quantum headroom)</dd>
+      <dt>envelope encryption</dt><dd>a data key encrypts the data; a master key in a KMS encrypts the data key</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"AEAD with a fresh random nonce per message, keys from a KMS, and envelope encryption for bulk data."</p></div>
+  </div>
+</section>
+
+<!-- 3 PUBLIC KEY -->
+<section class="spread" id="asym" data-name="Public-Key Crypto">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Public-key encryption: anyone locks a message with Alice's public key; only Alice's private key can unlock it; signatures work the other way: Alice signs with the private key, anyone verifies with the public key">
+      <rect x="20" y="30" width="440" height="140" rx="8" class="k s3"/><text x="34" y="52" class="lbl">Encrypt to Alice</text>
+      <rect x="34" y="66" width="100" height="36" rx="6" class="k fm"/><text x="84" y="89" text-anchor="middle" class="sm">message</text>
+      <path d="M134 84 H170" class="k nf flow"/>
+      <rect x="170" y="62" width="110" height="44" rx="8" class="k fg"/><text x="225" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Alice's PUBLIC</text><text x="225" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">key locks</text>
+      <path d="M280 84 H316" class="k nf flow"/>
+      <rect x="316" y="62" width="130" height="44" rx="8" class="k fr"/><text x="381" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Alice's PRIVATE</text><text x="381" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">key unlocks</text>
+      <text x="34" y="132" class="sm">the public key can be posted anywhere; the private key never leaves Alice</text>
+      <text x="34" y="154" class="sm">in practice: encrypt a random symmetric key (hybrid encryption), not the whole message</text>
+      <rect x="20" y="186" width="440" height="156" rx="8" class="k s2"/><text x="34" y="208" class="lbl">Signatures run the other direction</text>
+      <rect x="34" y="222" width="130" height="44" rx="8" class="k fr"/><text x="99" y="242" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Alice's PRIVATE</text><text x="99" y="258" text-anchor="middle" class="sm on" style="fill:var(--leaf)">key signs</text>
+      <path d="M164 244 H200" class="k nf flow"/>
+      <rect x="200" y="222" width="100" height="44" rx="6" class="k fm"/><text x="250" y="248" text-anchor="middle" class="sm">signature</text>
+      <path d="M300 244 H336" class="k nf flow"/>
+      <rect x="336" y="222" width="110" height="44" rx="8" class="k fg"/><text x="391" y="242" text-anchor="middle" class="sm on" style="fill:var(--leaf)">PUBLIC key</text><text x="391" y="258" text-anchor="middle" class="sm on" style="fill:var(--leaf)">verifies</text>
+      <text x="34" y="296" class="sm">proves it came from the private key holder, and wasn't altered</text>
+      <text x="34" y="318" class="sm">algorithms: RSA (≥ 2048 bits), ECDSA, Ed25519 (modern default)</text>
+    </svg>
+    <div class="caption">PLATE 3 — Two linked keys: what one does, only the other can undo.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Public-key cryptography</div>
+    <h2>Key pairs, encryption, and signatures</h2>
+<pre><span class="p">$</span> openssl genpkey -algorithm ed25519 -out ed.key           <span class="c"># private key (guard it)</span>
+<span class="p">$</span> openssl pkey -in ed.key -pubout -out ed.pub               <span class="c"># public key (share it)</span>
+<span class="p">$</span> openssl pkeyutl -sign -inkey ed.key -rawin -in file.txt -out file.sig
+<span class="p">$</span> openssl pkeyutl -verify -pubin -inkey ed.pub -rawin -in file.txt -sigfile file.sig
+<span class="p">$</span> ssh-keygen -t ed25519 -C "me@laptop"                      <span class="c"># SSH uses the same idea</span>
+<span class="p">$</span> openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out rsa.key</pre>
+<pre>from cryptography.hazmat.primitives.asymmetric import ed25519
+
+priv = ed25519.Ed25519PrivateKey.generate()
+pub  = priv.public_key()
+sig  = priv.sign(b"release-1.4.2.tar.gz sha256:ab12…")
+pub.verify(sig, b"release-1.4.2.tar.gz sha256:ab12…")        # raises InvalidSignature if anything changed</pre>
+    <div class="tbl"><table>
+      <tr><th>Algorithm</th><th>Use</th><th>Notes</th></tr>
+      <tr><td>Ed25519</td><td>signatures</td><td>small, fast, hard to misuse</td></tr>
+      <tr><td>ECDSA P-256</td><td>signatures, TLS</td><td>widely supported</td></tr>
+      <tr><td>RSA 2048–4096</td><td>signatures, encryption</td><td>large, slower; use OAEP/PSS padding</td></tr>
+      <tr><td>X25519</td><td>key exchange</td><td>next chapter</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>quantum threat</dt><dd>Shor's algorithm would break RSA/ECC; NIST has standardized post-quantum schemes (ML-KEM, ML-DSA) and hybrids are rolling out</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Ed25519 for signatures, RSA only for compatibility with OAEP and PSS, and keys generated and held in a KMS."</p></div>
+  </div>
+</section>
+
+<!-- 4 KEY EXCHANGE -->
+<section class="spread" id="kex" data-name="Key Exchange">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Diffie-Hellman with paint colors: Alice and Bob each mix a private color with a shared public color, swap the mixtures, add their private color again and arrive at the same shared secret; an eavesdropper sees only the public mixtures">
+      <circle cx="70" cy="60" r="22" class="k fm"/><text x="70" y="108" text-anchor="middle" class="sm">public color</text>
+      <rect x="20" y="130" width="130" height="60" rx="8" class="k fc"/><text x="85" y="156" text-anchor="middle" class="lbl on">Alice</text><text x="85" y="176" text-anchor="middle" class="sm on" style="fill:var(--leaf)">private a</text>
+      <rect x="330" y="130" width="130" height="60" rx="8" class="k fg"/><text x="395" y="156" text-anchor="middle" class="lbl on">Bob</text><text x="395" y="176" text-anchor="middle" class="sm on" style="fill:var(--leaf)">private b</text>
+      <path d="M150 150 H330" class="k nf flow"/><text x="240" y="142" text-anchor="middle" class="sm">A = g^a  (public)</text>
+      <path d="M330 172 H150" class="k nf flow lg"/><text x="240" y="190" text-anchor="middle" class="sm">B = g^b  (public)</text>
+      <rect x="20" y="210" width="130" height="40" rx="6" class="k fv"/><text x="85" y="235" text-anchor="middle" class="sm on" style="fill:var(--leaf)">B^a = g^(ab)</text>
+      <rect x="330" y="210" width="130" height="40" rx="6" class="k fv"/><text x="395" y="235" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A^b = g^(ab)</text>
+      <text x="240" y="236" text-anchor="middle" class="lbl">= same secret</text>
+      <rect x="20" y="268" width="440" height="74" rx="6" class="k fpa"/>
+      <text x="34" y="294" class="lbl">An eavesdropper sees g, A and B, but can't get g^(ab)</text>
+      <text x="34" y="316" class="sm">ECDH (X25519) does the same with elliptic curves · ephemeral keys give forward secrecy</text>
+    </svg>
+    <div class="caption">PLATE 4 — Two strangers agree on a secret in public, without ever sending it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Key exchange &amp; forward secrecy</div>
+    <h2>Agreeing on a key over an open channel</h2>
+    <p>Symmetric crypto is fast but needs a shared key. <b>Diffie–Hellman</b> lets two parties derive one over a public channel. Mixed with a signature (so you know who you're talking to), it's the heart of TLS, SSH, Signal and WireGuard.</p>
+<pre>from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes
+
+a = X25519PrivateKey.generate();  b = X25519PrivateKey.generate()
+shared_a = a.exchange(b.public_key())             # Alice computes
+shared_b = b.exchange(a.public_key())             # Bob computes
+assert shared_a == shared_b
+
+# never use the raw shared secret as a key: derive one with a KDF
+key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"chat v1").derive(shared_a)</pre>
+    <dl class="terms">
+      <dt>forward secrecy</dt><dd>new ephemeral keys per session, so stealing a long-term key later doesn't decrypt old recordings</dd>
+      <dt>man-in-the-middle</dt><dd>plain DH can't tell who it's talking to; signatures or certificates solve that</dd>
+      <dt>KDF</dt><dd>HKDF turns shared secrets into proper keys; Argon2/scrypt turn passwords into keys</dd>
+    </dl>
+<pre><span class="p">$</span> wg genkey | tee private.key | wg pubkey &gt; public.key     <span class="c"># WireGuard: X25519 under the hood</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Ephemeral X25519 for forward secrecy, authenticated by signatures, with keys derived through HKDF."</p></div>
+  </div>
+</section>
+
+<!-- 5 CERTIFICATES & TLS -->
+<section class="spread" id="tls" data-name="Certificates &amp; TLS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="TLS 1.3 handshake: client hello with key share, server hello with key share and certificate, both derive keys, encrypted application data; chain of trust from root CA to intermediate to site certificate">
+      <use href="#box" x="50" y="70"/><text x="50" y="116" text-anchor="middle" class="lbl">Client</text>
+      <use href="#srvr" x="430" y="70"/><text x="430" y="116" text-anchor="middle" class="lbl">Server</text>
+      <path d="M90 50 H390" class="k nf flow"/><text x="240" y="44" text-anchor="middle" class="sm">1 ClientHello + key share</text>
+      <path d="M390 74 H90" class="k nf flow lg"/><text x="240" y="68" text-anchor="middle" class="sm">2 ServerHello + key share + certificate + signature</text>
+      <path d="M90 98 H390" class="k nf flow lc" style="stroke-width:4"/><text x="240" y="92" text-anchor="middle" class="sm">3 Finished → encrypted application data</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">Chain of trust</text>
+      <rect x="34" y="174" width="120" height="30" rx="4" class="k fr"/><text x="94" y="194" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Root CA (in OS)</text>
+      <path d="M154 189 H180" class="k nf flow"/>
+      <rect x="180" y="174" width="120" height="30" rx="4" class="k fm"/><text x="240" y="194" text-anchor="middle" class="sm">Intermediate CA</text>
+      <path d="M300 189 H326" class="k nf flow"/>
+      <rect x="326" y="174" width="120" height="30" rx="4" class="k fg"/><text x="386" y="194" text-anchor="middle" class="sm on" style="fill:var(--leaf)">example.com</text>
+      <text x="34" y="232" class="sm">the browser checks: signature chain · domain name matches · not expired · not revoked</text>
+      <text x="34" y="252" class="sm">certificate transparency logs make rogue certificates visible</text>
+      <text x="34" y="282" class="lbl">One round trip, forward secrecy by default in TLS 1.3</text>
+      <text x="34" y="306" class="sm">old protocols (SSL, TLS 1.0/1.1) and weak ciphers are removed or disabled</text>
+      <text x="34" y="326" class="sm">HSTS tells browsers "always use HTTPS for this site"</text>
+    </svg>
+    <div class="caption">PLATE 5 — The padlock means "encrypted to someone a trusted authority says owns this name".</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Certificates, PKI &amp; TLS</div>
+    <h2>How HTTPS actually works</h2>
+<pre><span class="p">$</span> openssl s_client -connect example.com:443 -servername example.com &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+<span class="p">$</span> openssl s_client -connect example.com:443 -tls1_3 -brief &lt;/dev/null      <span class="c"># protocol + cipher negotiated</span>
+<span class="p">$</span> curl -vI https://example.com 2&gt;&amp;1 | grep -E 'SSL|TLS|subject|issuer|expire'
+<span class="p">$</span> echo | openssl s_client -connect example.com:443 -showcerts 2&gt;/dev/null | grep -E '^ [0-9] s:'   <span class="c"># the chain</span>
+
+<span class="c"># your own CA for a lab (never for production trust)</span>
+<span class="p">$</span> openssl req -x509 -newkey ed25519 -nodes -keyout ca.key -out ca.crt -days 365 -subj "/CN=Lab CA"
+<span class="p">$</span> openssl req -newkey ed25519 -nodes -keyout srv.key -out srv.csr -subj "/CN=app.test" -addext "subjectAltName=DNS:app.test"
+<span class="p">$</span> openssl x509 -req -in srv.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out srv.crt -days 90 -copy_extensions copy
+<span class="p">$</span> openssl verify -CAfile ca.crt srv.crt
+<span class="p">$</span> sudo certbot --nginx -d example.com                       <span class="c"># free public cert via Let's Encrypt, auto-renew</span></pre>
+    <dl class="terms">
+      <dt>CSR</dt><dd>certificate signing request: your public key + name, sent to a CA to sign</dd>
+      <dt>SAN</dt><dd>the names the cert is valid for (modern clients ignore the old CN)</dd>
+      <dt>mTLS</dt><dd>both sides present certificates: service-to-service identity</dd>
+      <dt>pinning / revocation</dt><dd>OCSP stapling and short-lived certs beat revocation lists in practice</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"TLS 1.3 with automated short-lived certificates, HSTS, and mTLS between internal services."</p></div>
+  </div>
+</section>
+
+<!-- 6 RANDOMNESS & KEYS -->
+<section class="spread" id="random" data-name="Randomness &amp; Keys">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Randomness quality: predictable pseudo-random numbers like Math.random versus cryptographically secure random from the OS; entropy sources feeding a CSPRNG; key lifecycle: generate, store, use, rotate, destroy">
+      <rect x="20" y="30" width="215" height="90" rx="8" class="k fr"/><text x="34" y="54" class="lbl on">✘ Math.random(), rand()</text><text x="34" y="78" class="sm on" style="fill:var(--leaf)">predictable: fine for games,</text><text x="34" y="96" class="sm on" style="fill:var(--leaf)">fatal for keys and tokens</text>
+      <rect x="245" y="30" width="215" height="90" rx="8" class="k fg"/><text x="259" y="54" class="lbl on">✔ OS CSPRNG</text><text x="259" y="78" class="sm on" style="fill:var(--leaf)">/dev/urandom · getrandom()</text><text x="259" y="96" class="sm on" style="fill:var(--leaf)">secrets · crypto.randomBytes</text>
+      <rect x="20" y="140" width="440" height="60" rx="6" class="k fpa"/>
+      <g>
+        <rect x="34" y="154" width="70" height="32" rx="4" class="k fc"/><text x="69" y="174" text-anchor="middle" class="sm on" style="fill:var(--leaf)">generate</text>
+        <rect x="114" y="154" width="70" height="32" rx="4" class="k fg"/><text x="149" y="174" text-anchor="middle" class="sm on" style="fill:var(--leaf)">store</text>
+        <rect x="194" y="154" width="70" height="32" rx="4" class="k fm"/><text x="229" y="174" text-anchor="middle" class="sm">use</text>
+        <rect x="274" y="154" width="70" height="32" rx="4" class="k fv"/><text x="309" y="174" text-anchor="middle" class="sm on" style="fill:var(--leaf)">rotate</text>
+        <rect x="354" y="154" width="90" height="32" rx="4" class="k fr"/><text x="399" y="174" text-anchor="middle" class="sm on" style="fill:var(--leaf)">destroy</text>
+      </g>
+      <path d="M104 170 H114 M184 170 H194 M264 170 H274 M344 170 H354" class="k nf flow"/>
+      <rect x="20" y="218" width="440" height="124" rx="6" class="k s3"/>
+      <text x="34" y="244" class="lbl">Where keys live</text>
+      <text x="34" y="268" class="sm">best: HSM / cloud KMS (keys never leave; you ask it to encrypt or sign)</text>
+      <text x="34" y="288" class="sm">good: secrets manager / Vault · OS keystore / Secure Enclave on phones</text>
+      <text x="34" y="308" class="sm">bad: source code, env files in git, chat messages, shared drives</text>
+      <text x="34" y="328" class="sm">back up keys (encrypted), or the data dies with them</text>
+    </svg>
+    <div class="caption">PLATE 6 — Strong algorithms with weak randomness or sloppy key handling are no protection.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Randomness &amp; key management</div>
+    <h2>The unglamorous half of crypto</h2>
+<pre>import secrets, os
+token   = secrets.token_urlsafe(32)          # session IDs, reset tokens, API keys
+key     = secrets.token_bytes(32)
+code    = f"{secrets.randbelow(10**6):06d}"  # a 6-digit OTP, uniform
+# ✘ random.random(), time-seeded RNGs, UUIDv1/v4 from weak sources as secrets</pre>
+<pre>// Node / browser
+import { randomBytes, randomUUID } from "node:crypto";
+const t = randomBytes(32).toString("base64url");
+const bytes = crypto.getRandomValues(new Uint8Array(32));        // Web Crypto in browsers</pre>
+<pre><span class="p">$</span> head -c 32 /dev/urandom | base64
+<span class="p">$</span> openssl rand -base64 32
+<span class="p">$</span> aws kms create-key --description "app data key" --key-usage ENCRYPT_DECRYPT
+<span class="p">$</span> aws kms generate-data-key --key-id alias/app --key-spec AES_256       <span class="c"># envelope encryption</span>
+<span class="p">$</span> vault kv put secret/app api_key=…                                     <span class="c"># HashiCorp Vault</span></pre>
+    <dl class="terms">
+      <dt>entropy</dt><dd>unpredictability, measured in bits. A random 128-bit key has 2¹²⁸ possibilities.</dd>
+      <dt>rotation</dt><dd>replace keys on a schedule and after any suspected exposure; design for it from day one</dd>
+      <dt>separation</dt><dd>different keys per purpose and per environment</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"All secrets from the OS CSPRNG, keys in a KMS with rotation, and one key per purpose."</p></div>
+  </div>
+</section>
+
+<!-- 7 PASSWORDS & KDF -->
+<section class="spread" id="pw" data-name="Password Storage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A password plus a random salt go through a memory-hard function like Argon2id with a cost setting, producing a hash stored with the salt and parameters; attackers must pay the cost for every guess">
+      <rect x="20" y="40" width="110" height="36" rx="6" class="k fm"/><text x="75" y="63" text-anchor="middle" class="sm">password</text>
+      <rect x="20" y="82" width="110" height="36" rx="6" class="k fv"/><text x="75" y="105" text-anchor="middle" class="sm on" style="fill:var(--leaf)">random salt</text>
+      <path d="M130 58 H180 M130 100 H180" class="k nf flow"/>
+      <rect x="180" y="40" width="130" height="78" rx="8" class="k fc"/><text x="245" y="72" text-anchor="middle" class="lbl on">Argon2id</text><text x="245" y="94" text-anchor="middle" class="sm on" style="fill:var(--leaf)">slow + memory-hard</text>
+      <path d="M310 79 H350" class="k nf flow"/>
+      <rect x="350" y="40" width="110" height="78" rx="8" class="k fg"/><text x="405" y="68" text-anchor="middle" class="sm on" style="fill:var(--leaf)">$argon2id$m=65536,</text><text x="405" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">t=3,p=4$salt$hash</text>
+      <rect x="20" y="140" width="440" height="202" rx="6" class="k fpa"/>
+      <text x="34" y="166" class="lbl">Why not just SHA-256?</text>
+      <text x="34" y="190" class="sm">a GPU tests billions of SHA-256 guesses per second · Argon2id makes each guess cost memory and time</text>
+      <text x="34" y="220" class="lbl">Rules</text>
+      <text x="34" y="244" class="sm">unique random salt per password (defeats rainbow tables and shows duplicates)</text>
+      <text x="34" y="264" class="sm">tune the cost to ~100–500 ms on your server · store the parameters in the hash string</text>
+      <text x="34" y="284" class="sm">re-hash on login when parameters are upgraded · optional server-side "pepper" in a KMS</text>
+      <text x="34" y="314" class="sm">order of preference: Argon2id → scrypt → bcrypt → PBKDF2 (if FIPS requires)</text>
+    </svg>
+    <div class="caption">PLATE 7 — A password hash must be slow on purpose.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Passwords &amp; key derivation</div>
+    <h2>Store something an attacker can't cheaply reverse</h2>
+<pre># pip install argon2-cffi
+from argon2 import PasswordHasher
+ph = PasswordHasher(time_cost=3, memory_cost=64*1024, parallelism=4)   # tune to your hardware
+
+stored = ph.hash("correct horse battery staple")      # includes salt + parameters
+ph.verify(stored, "correct horse battery staple")      # True, or raises VerifyMismatchError
+if ph.check_needs_rehash(stored): stored = ph.hash(plain_pw_at_login)</pre>
+<pre># deriving an encryption key from a passphrase (e.g. an encrypted vault file)
+import hashlib, os
+salt = os.urandom(16)
+key = hashlib.scrypt(b"passphrase", salt=salt, n=2**15, r=8, p=1, dklen=32, maxmem=2**26)</pre>
+<pre><span class="p">$</span> python -c "import bcrypt;print(bcrypt.hashpw(b'pw', bcrypt.gensalt(12)))"      <span class="c"># bcrypt alternative</span>
+<span class="p">$</span> hashcat -m 0 -a 0 hashes.txt rockyou.txt                                <span class="c"># audit YOUR OWN hashes: how fast would an attacker be?</span></pre>
+    <dl class="terms">
+      <dt>passkeys</dt><dd>public-key login (WebAuthn) removes shared secrets entirely: nothing to leak from your database</dd>
+      <dt>HaveIBeenPwned</dt><dd>k-anonymity API lets you reject known-breached passwords without sending the password</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Argon2id with a unique salt, tuned cost, rehash on login, and breached-password checks at signup."</p></div>
+  </div>
+</section>
+
+<!-- 8 COMMON MISTAKES -->
+<section class="spread" id="mistakes" data-name="Common Mistakes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A list of common crypto mistakes with fixes: rolling your own, ECB mode, nonce reuse, hardcoded keys, unauthenticated encryption, weak randomness, timing leaks, ignoring certificate errors">
+      <g>
+        <rect x="20" y="24" width="440" height="38" rx="6" class="k fr"/><text x="34" y="48" class="sm on" style="fill:var(--leaf)">✘ invented algorithm / "obfuscation"      →  ✔ vetted libraries (libsodium, cryptography)</text>
+        <rect x="20" y="68" width="440" height="38" rx="6" class="k fr"/><text x="34" y="92" class="sm on" style="fill:var(--leaf)">✘ AES-ECB or CBC without a MAC               →  ✔ AES-GCM / ChaCha20-Poly1305</text>
+        <rect x="20" y="112" width="440" height="38" rx="6" class="k fr"/><text x="34" y="136" class="sm on" style="fill:var(--leaf)">✘ reusing a nonce / IV with the same key      →  ✔ fresh random or counter nonce</text>
+        <rect x="20" y="156" width="440" height="38" rx="6" class="k fr"/><text x="34" y="180" class="sm on" style="fill:var(--leaf)">✘ keys in source, images, or client apps     →  ✔ KMS / secrets manager</text>
+        <rect x="20" y="200" width="440" height="38" rx="6" class="k fr"/><text x="34" y="224" class="sm on" style="fill:var(--leaf)">✘ Math.random() for tokens                    →  ✔ CSPRNG (secrets, randomBytes)</text>
+        <rect x="20" y="244" width="440" height="38" rx="6" class="k fr"/><text x="34" y="268" class="sm on" style="fill:var(--leaf)">✘ == to compare MACs/tokens (timing leak)    →  ✔ constant-time compare</text>
+        <rect x="20" y="288" width="440" height="38" rx="6" class="k fr"/><text x="34" y="312" class="sm on" style="fill:var(--leaf)">✘ verify=False / skipping cert checks        →  ✔ fix the trust chain instead</text>
+      </g>
+      <text x="240" y="352" text-anchor="middle" class="sm">"Anyone can invent a cipher they can't break themselves." — Schneier's law</text>
+    </svg>
+    <div class="caption">PLATE 8 — Real systems fail at the edges of the crypto, not in the mathematics.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Common mistakes &amp; attacks</div>
+    <h2>How strong crypto still gets broken</h2>
+    <dl class="terms">
+      <dt>padding oracle</dt><dd>error messages reveal whether padding was valid, letting attackers decrypt CBC data; AEAD fixes it</dd>
+      <dt>timing attack</dt><dd>early-exit comparisons leak how many bytes matched; use <code>hmac.compare_digest</code></dd>
+      <dt>downgrade</dt><dd>forcing old protocol versions; disable them server-side</dd>
+      <dt>side channels</dt><dd>power, cache, and speculative-execution leaks; use constant-time, audited libraries</dd>
+      <dt>replay</dt><dd>re-sending a valid message; add nonces, timestamps and expiry</dd>
+      <dt>CBOM / agility</dt><dd>inventory what crypto you use so you can swap algorithms (post-quantum) later</dd>
+    </dl>
+<pre><span class="c"># audit your own server's TLS configuration</span>
+<span class="p">$</span> nmap --script ssl-enum-ciphers -p 443 yourdomain.example
+<span class="p">$</span> testssl.sh yourdomain.example                         <span class="c"># comprehensive TLS check</span>
+<span class="p">$</span> sslyze yourdomain.example
+<span class="c"># search your own code for crypto smells</span>
+<span class="p">$</span> grep -rnE "MD5|SHA1|ECB|Math\.random|verify=False|DES" src/
+<span class="p">$</span> semgrep --config p/security-audit .</pre>
+    <div class="say"><b>Say it like a pro</b><p>"AEAD, constant-time comparisons, no downgrade paths, and scans in CI for weak algorithms and disabled verification."</p></div>
+  </div>
+</section>
+
+<!-- 9 APPLYING -->
+<section class="spread" id="apply" data-name="Putting It Together">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An end-to-end encrypted message: sender derives a key by X25519 with the recipient, encrypts with AEAD, signs, and sends via a server that cannot read it; the recipient verifies and decrypts">
+      <use href="#box" x="50" y="80"/><text x="50" y="126" text-anchor="middle" class="lbl">Alice</text>
+      <rect x="170" y="56" width="140" height="50" rx="8" class="k s2"/><text x="240" y="86" text-anchor="middle" class="lbl">relay server</text><text x="240" y="100" text-anchor="middle" class="sm">sees ciphertext only</text>
+      <use href="#box" x="430" y="80"/><text x="430" y="126" text-anchor="middle" class="lbl">Bob</text>
+      <path d="M84 80 H170 M310 80 H396" class="k nf flow lc" style="stroke-width:4"/>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">A tiny end-to-end design, step by step</text>
+      <text x="34" y="196" class="sm">1 · each user has a long-term Ed25519 identity key (signs) + X25519 key (agrees)</text>
+      <text x="34" y="216" class="sm">2 · Alice derives a shared key with Bob's X25519 public key (HKDF)</text>
+      <text x="34" y="236" class="sm">3 · encrypt with ChaCha20-Poly1305, fresh nonce, bind sender/recipient in the AAD</text>
+      <text x="34" y="256" class="sm">4 · sign the ciphertext with her identity key · 5 · Bob verifies, then decrypts</text>
+      <text x="34" y="286" class="lbl">Missing for real use</text>
+      <text x="34" y="310" class="sm">verifying identity keys (safety numbers) · ratcheting for forward secrecy</text>
+      <text x="34" y="330" class="sm">key transparency · metadata · groups: use Signal Protocol / MLS, don't DIY</text>
+    </svg>
+    <div class="caption">PLATE 9 — Building blocks compose into protocols. Use proven protocols for the real thing.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Putting it together</div>
+    <h2>A small sealed-message demo</h2>
+<pre>from cryptography.hazmat.primitives.asymmetric import x25519, ed25519
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes
+import os
+
+def derive(shared): return HKDF(hashes.SHA256(), 32, None, b"demo-msg-v1").derive(shared)
+
+# long-term keys
+alice_x, bob_x = x25519.X25519PrivateKey.generate(), x25519.X25519PrivateKey.generate()
+alice_sig = ed25519.Ed25519PrivateKey.generate()
+
+# Alice → Bob
+key = derive(alice_x.exchange(bob_x.public_key()))
+nonce = os.urandom(12)
+aad = b"alice-&gt;bob"
+ct = ChaCha20Poly1305(key).encrypt(nonce, b"meet at 6", aad)
+sig = alice_sig.sign(nonce + ct + aad)
+
+# Bob verifies first, then decrypts
+alice_sig.public_key().verify(sig, nonce + ct + aad)
+pt = ChaCha20Poly1305(derive(bob_x.exchange(alice_x.public_key()))).decrypt(nonce, ct, aad)
+print(pt)      # b'meet at 6'</pre>
+    <ol>
+      <li><b>Choose a protocol, not primitives:</b> TLS, SSH, Noise, Signal, age, or libsodium's high-level API.</li>
+      <li><b>Pick modern defaults:</b> X25519, Ed25519, ChaCha20-Poly1305 / AES-GCM, SHA-256, Argon2id.</li>
+      <li><b>Manage keys properly:</b> KMS, rotation, backups, least privilege.</li>
+      <li><b>Test and review:</b> known-answer tests, audits, and threat modeling.</li>
+    </ol>
+    <dl class="terms">
+      <dt>practise</dt><dd>Cryptopals challenges · CryptoHack · the "Crypto 101" book (free) · libsodium docs</dd>
+      <dt>read next</dt><dd>"Serious Cryptography" (Aumasson) · "Real-World Cryptography" (Wong) · "Applied Cryptography" (Schneier)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I use a proven protocol with modern defaults, keep keys in a KMS, and never design primitives myself."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

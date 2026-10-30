@@ -1,0 +1,640 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Mobile Apps Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three ways to build a mobile app: native for each platform, cross-platform frameworks like React Native and Flutter, and web apps/PWAs, compared by performance and reuse">
+      <rect x="20" y="40" width="130" height="150" rx="12" class="k fc"/><text x="85" y="72" text-anchor="middle" class="lbl on">Native</text><text x="85" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Swift · Kotlin</text><text x="85" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">best fit + speed</text><text x="85" y="144" text-anchor="middle" class="sm on" style="fill:var(--leaf)">two codebases</text>
+      <rect x="175" y="40" width="130" height="150" rx="12" class="k fg"/><text x="240" y="72" text-anchor="middle" class="lbl on">Cross-platform</text><text x="240" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">React Native</text><text x="240" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Flutter · Expo</text><text x="240" y="144" text-anchor="middle" class="sm on" style="fill:var(--leaf)">one codebase</text>
+      <rect x="330" y="40" width="130" height="150" rx="12" class="k fm"/><text x="395" y="72" text-anchor="middle" class="lbl">Web / PWA</text><text x="395" y="96" text-anchor="middle" class="sm">HTML · CSS · JS</text><text x="395" y="120" text-anchor="middle" class="sm">no app store</text><text x="395" y="144" text-anchor="middle" class="sm">limited device access</text>
+      <rect x="20" y="212" width="440" height="130" rx="6" class="k fpa"/>
+      <text x="34" y="238" class="lbl">How to choose</text>
+      <text x="34" y="262" class="sm">need top graphics, deep OS features, or one platform only → native</text>
+      <text x="34" y="282" class="sm">small team, both platforms, mostly standard UI → cross-platform (Expo is a great start)</text>
+      <text x="34" y="302" class="sm">content, forms, internal tools → a responsive web app or PWA</text>
+      <text x="34" y="326" class="sm">the right answer follows your team's skills and the app's needs</text>
+    </svg>
+    <div class="caption">PLATE 0 — Three roads to the same phone. Choose by team, budget, and what the app must do.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Building Mobile Apps</h1>
+    <p class="lede">Nine spreads on mobile development: how phones run apps, UI and navigation, state, data and offline, native features, performance, testing, and publishing to the stores. Examples use React Native with Expo.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Expo and React Native with typed navigation, server state in React Query, offline-first storage, OTA updates, and CI builds through EAS."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 HOW PHONES RUN APPS -->
+<section class="spread" id="model" data-name="How Mobile Differs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="App lifecycle states: not running, foreground active, background, suspended, killed by the OS; and constraints: small screen, touch, battery, intermittent network, permissions">
+      <rect x="20" y="40" width="90" height="44" rx="22" class="k s2"/><text x="65" y="66" text-anchor="middle" class="sm">not running</text>
+      <rect x="130" y="40" width="100" height="44" rx="22" class="k fg"/><text x="180" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">foreground</text>
+      <rect x="250" y="40" width="100" height="44" rx="22" class="k fm"/><text x="300" y="66" text-anchor="middle" class="sm">background</text>
+      <rect x="370" y="40" width="90" height="44" rx="22" class="k fv"/><text x="415" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">suspended</text>
+      <path d="M110 62 H130 M230 62 H250 M350 62 H370" class="k nf flow"/>
+      <path d="M415 84 C415 120 65 120 65 84" class="k nf flow lr dash"/><text x="240" y="130" text-anchor="middle" class="sm">the OS can kill you any time to free memory</text>
+      <rect x="20" y="152" width="440" height="190" rx="6" class="k fpa"/>
+      <text x="34" y="178" class="lbl">A phone is not a small laptop</text>
+      <text x="34" y="202" class="sm">touch and gestures · one app at a time · small, varied screens (notch, foldables)</text>
+      <text x="34" y="222" class="sm">battery and heat limits background work · memory is tight</text>
+      <text x="34" y="242" class="sm">network comes and goes (subway, lifts, weak signal)</text>
+      <text x="34" y="262" class="sm">users grant permissions one at a time, and can say no</text>
+      <text x="34" y="292" class="lbl">So design for…</text>
+      <text x="34" y="316" class="sm">save state often · resume cleanly · work offline · ask for permission in context</text>
+      <text x="34" y="334" class="sm">thumb reach · big tap targets (44–48 pt) · accessibility (VoiceOver / TalkBack)</text>
+    </svg>
+    <div class="caption">PLATE 1 — Your app can be paused, killed and restarted at any moment. Plan for it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · How mobile differs</div>
+    <h2>Lifecycle, constraints, and your first app</h2>
+<pre><span class="p">$</span> node -v                                  <span class="c"># Node 20+</span>
+<span class="p">$</span> npx create-expo-app@latest my-app --template blank-typescript
+<span class="p">$</span> cd my-app &amp;&amp; npx expo start              <span class="c"># scan the QR with the Expo Go app on your phone</span>
+<span class="p">$</span> npx expo start --ios ; npx expo start --android      <span class="c"># simulator / emulator (needs Xcode / Android Studio)</span></pre>
+<pre>// App.tsx: the smallest useful screen
+import { useState } from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.title}&gt;Taps: {count}&lt;/Text&gt;
+      &lt;Pressable accessibilityRole="button" onPress={() =&gt; setCount(c =&gt; c + 1)} style={styles.button}&gt;
+        &lt;Text style={styles.buttonText}&gt;Tap me&lt;/Text&gt;
+      &lt;/Pressable&gt;
+    &lt;/View&gt;
+  );
+}
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
+  title: { fontSize: 28, fontWeight: "700" },
+  button: { backgroundColor: "#2f5bea", paddingVertical: 14, paddingHorizontal: 28, borderRadius: 12 },
+  buttonText: { color: "white", fontSize: 18 },
+});</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Assume the OS can kill the app any time, so state is saved and restored, and everything works offline first."</p></div>
+  </div>
+</section>
+
+<!-- 2 UI & LAYOUT -->
+<section class="spread" id="ui" data-name="UI &amp; Layout">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Flexbox layout on mobile: a column with a header, a scrolling list and a bottom tab bar; safe areas around the notch and home indicator; density-independent pixels">
+      <rect x="150" y="20" width="180" height="340" rx="22" class="k fp"/>
+      <rect x="150" y="20" width="180" height="26" rx="22" class="k s2"/><text x="240" y="38" text-anchor="middle" class="sm">safe area (notch)</text>
+      <rect x="162" y="56" width="156" height="34" rx="6" class="k fc"/><text x="240" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">header</text>
+      <rect x="162" y="98" width="156" height="170" rx="6" class="k fpa"/>
+      <rect x="170" y="106" width="140" height="30" rx="4" class="k fg"/><rect x="170" y="142" width="140" height="30" rx="4" class="k fg"/><rect x="170" y="178" width="140" height="30" rx="4" class="k fg"/><rect x="170" y="214" width="140" height="30" rx="4" class="k fg dash" style="fill:none"/>
+      <text x="240" y="262" text-anchor="middle" class="sm">FlatList (scrolls)</text>
+      <rect x="162" y="296" width="156" height="36" rx="6" class="k fm"/><text x="240" y="318" text-anchor="middle" class="sm">tab bar</text>
+      <rect x="150" y="338" width="180" height="22" rx="22" class="k s2"/>
+      <rect x="360" y="40" width="110" height="120" rx="6" class="k fpa"/><text x="370" y="62" class="lbl">units</text><text x="370" y="84" class="sm">dp / pt, not px</text><text x="370" y="104" class="sm">scales per screen</text><text x="370" y="124" class="sm">density: 1×–4×</text>
+      <rect x="10" y="40" width="130" height="150" rx="6" class="k fpa"/><text x="20" y="62" class="lbl">flex rules</text><text x="20" y="84" class="sm">column by default</text><text x="20" y="104" class="sm">flex:1 = fill space</text><text x="20" y="124" class="sm">gap, padding, margin</text><text x="20" y="144" class="sm">justifyContent (main)</text><text x="20" y="164" class="sm">alignItems (cross)</text>
+    </svg>
+    <div class="caption">PLATE 2 — Build screens as flexible columns that adapt to any device.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · UI, layout &amp; lists</div>
+    <h2>Components, styles, and scrolling lists</h2>
+<pre>import { FlatList, View, Text, SafeAreaView, Image, ActivityIndicator } from "react-native";
+
+type Task = { id: string; title: string; done: boolean };
+
+function TaskRow({ task }: { task: Task }) {
+  return (
+    &lt;View style={{ flexDirection: "row", alignItems: "center", padding: 16, gap: 12 }}&gt;
+      &lt;Text style={{ fontSize: 18, textDecorationLine: task.done ? "line-through" : "none" }}&gt;{task.title}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+export function TaskList({ tasks, loading }: { tasks: Task[]; loading: boolean }) {
+  if (loading) return &lt;ActivityIndicator /&gt;;
+  return (
+    &lt;SafeAreaView style={{ flex: 1 }}&gt;
+      &lt;FlatList
+        data={tasks}
+        keyExtractor={t =&gt; t.id}
+        renderItem={({ item }) =&gt; &lt;TaskRow task={item} /&gt;}
+        ListEmptyComponent={&lt;Text style={{ padding: 24 }}&gt;Nothing yet. Add a task.&lt;/Text&gt;}
+        ItemSeparatorComponent={() =&gt; &lt;View style={{ height: 1, backgroundColor: "#8884" }} /&gt;}
+      /&gt;
+    &lt;/SafeAreaView&gt;
+  );
+}</pre>
+    <ul>
+      <li><b>FlatList, not ScrollView + map,</b> for long lists: it renders only what's on screen.</li>
+      <li><b>Use platform conventions:</b> Material on Android, Human Interface Guidelines on iOS.</li>
+      <li><b>Support dark mode</b> (<code>useColorScheme</code>), large text, and screen readers (<code>accessibilityLabel</code>).</li>
+      <li><b>Handle the keyboard</b> (<code>KeyboardAvoidingView</code>) and safe areas.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"FlatList for lists, safe areas respected, dark mode and accessibility labels from the start."</p></div>
+  </div>
+</section>
+
+<!-- 3 NAVIGATION -->
+<section class="spread" id="nav" data-name="Navigation">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Navigation structures: a tab bar of top-level sections, each with its own stack of screens that push and pop, and modals presented over everything; deep links open specific screens">
+      <rect x="20" y="30" width="440" height="46" rx="8" class="k fi"/><text x="34" y="58" class="lbl on">Tabs:  Home · Search · Profile</text>
+      <path d="M100 76 V100 M240 76 V100 M380 76 V100" class="k nf"/>
+      <rect x="40" y="100" width="120" height="120" rx="8" class="k s1"/><text x="100" y="118" text-anchor="middle" class="sm">Home stack</text>
+      <rect x="56" y="128" width="88" height="24" rx="4" class="k fc"/><text x="100" y="145" text-anchor="middle" class="sm on" style="fill:var(--leaf)">List</text>
+      <rect x="64" y="158" width="88" height="24" rx="4" class="k fg"/><text x="108" y="175" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Detail</text>
+      <rect x="72" y="188" width="88" height="24" rx="4" class="k fm"/><text x="116" y="205" text-anchor="middle" class="sm">Edit</text>
+      <rect x="180" y="100" width="120" height="120" rx="8" class="k s2"/><text x="240" y="118" text-anchor="middle" class="sm">Search stack</text>
+      <rect x="320" y="100" width="120" height="120" rx="8" class="k s3"/><text x="380" y="118" text-anchor="middle" class="sm">Profile stack</text>
+      <rect x="150" y="236" width="180" height="40" rx="8" class="k fr"/><text x="240" y="260" text-anchor="middle" class="lbl on">modal: Compose</text>
+      <rect x="20" y="290" width="440" height="52" rx="6" class="k fpa"/><text x="34" y="314" class="sm">push = go deeper · pop/back = return · deep link: myapp://tasks/42 opens Detail directly</text>
+    </svg>
+    <div class="caption">PLATE 3 — Tabs for areas, stacks for depth, modals for focused tasks.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Navigation</div>
+    <h2>Moving between screens</h2>
+<pre><span class="p">$</span> npx create-expo-app@latest my-app --template tabs       <span class="c"># Expo Router: file-based routing</span></pre>
+<pre>app/
+  _layout.tsx             ← root: Stack
+  (tabs)/
+    _layout.tsx           ← bottom tabs
+    index.tsx             ← Home
+    profile.tsx
+  tasks/
+    [id].tsx              ← /tasks/42  (dynamic route)
+  modal.tsx</pre>
+<pre>// app/tasks/[id].tsx
+import { useLocalSearchParams, Link, router } from "expo-router";
+export default function TaskDetail() {
+  const { id } = useLocalSearchParams&lt;{ id: string }&gt;();
+  return (
+    &lt;View&gt;
+      &lt;Text&gt;Task {id}&lt;/Text&gt;
+      &lt;Link href="/"&gt;Back home&lt;/Link&gt;
+      &lt;Pressable onPress={() =&gt; router.push(`/tasks/${Number(id) + 1}`)}&gt;&lt;Text&gt;Next&lt;/Text&gt;&lt;/Pressable&gt;
+    &lt;/View&gt;
+  );
+}
+// app.json → "scheme": "myapp"   makes   myapp://tasks/42   open this screen</pre>
+    <dl class="terms">
+      <dt>React Navigation</dt><dd>the library under Expo Router; use it directly for custom setups</dd>
+      <dt>universal links</dt><dd>https links that open the app when installed (iOS) / App Links (Android)</dd>
+      <dt>auth flow</dt><dd>show a login stack when signed out and the main tabs when signed in</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"File-based routes, typed params, tabs for areas, and deep links so notifications and emails open the right screen."</p></div>
+  </div>
+</section>
+
+<!-- 4 STATE & DATA -->
+<section class="spread" id="data" data-name="State &amp; Data">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Kinds of state: local UI state, global app state, server state cached with React Query, and persisted storage; the data flows from the API through a cache to screens">
+      <rect x="20" y="30" width="100" height="60" rx="8" class="k fm"/><text x="70" y="58" text-anchor="middle" class="lbl">API</text><text x="70" y="76" text-anchor="middle" class="sm">server truth</text>
+      <path d="M120 60 H160" class="k nf flow"/>
+      <rect x="160" y="30" width="130" height="60" rx="8" class="k fc"/><text x="225" y="58" text-anchor="middle" class="lbl on">query cache</text><text x="225" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">React Query</text>
+      <path d="M290 60 H330" class="k nf flow"/>
+      <rect x="330" y="30" width="130" height="60" rx="8" class="k fg"/><text x="395" y="58" text-anchor="middle" class="lbl on">screens</text><text x="395" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">render data</text>
+      <path d="M225 90 V120" class="k nf flow"/>
+      <rect x="160" y="120" width="130" height="50" rx="8" class="k fv"/><text x="225" y="150" text-anchor="middle" class="lbl on">disk storage</text>
+      <rect x="20" y="190" width="440" height="152" rx="6" class="k fpa"/>
+      <text x="34" y="216" class="lbl">Put each kind of state in the right place</text>
+      <text x="34" y="240" class="sm">UI state (modal open, input text) → useState in the component</text>
+      <text x="34" y="260" class="sm">shared app state (theme, signed-in user) → context or Zustand</text>
+      <text x="34" y="280" class="sm">server data (tasks, profile) → React Query: caching, retries, refetch on focus</text>
+      <text x="34" y="300" class="sm">must survive restart → AsyncStorage / SQLite / MMKV · secrets → SecureStore (Keychain/Keystore)</text>
+      <text x="34" y="326" class="sm">never keep tokens or passwords in plain AsyncStorage</text>
+    </svg>
+    <div class="caption">PLATE 4 — Don't copy server data into your own global store. Let a cache own it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · State, networking &amp; storage</div>
+    <h2>Fetching data and keeping it</h2>
+<pre><span class="p">$</span> npx expo install @tanstack/react-query expo-secure-store @react-native-async-storage/async-storage zustand</pre>
+<pre>import { QueryClient, QueryClientProvider, useQuery, useMutation } from "@tanstack/react-query";
+import * as SecureStore from "expo-secure-store";
+
+const API = process.env.EXPO_PUBLIC_API_URL;                       // set in .env; EXPO_PUBLIC_ is bundled into the app (public!)
+
+async function api&lt;T&gt;(path: string, init?: RequestInit): Promise&lt;T&gt; {
+  const token = await SecureStore.getItemAsync("token");
+  const res = await fetch(API + path, { ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...init?.headers } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export function useTasks() {
+  return useQuery({ queryKey: ["tasks"], queryFn: () =&gt; api&lt;Task[]&gt;("/tasks"), staleTime: 30_000 });
+}
+export function useAddTask(qc: QueryClient) {
+  return useMutation({
+    mutationFn: (title: string) =&gt; api&lt;Task&gt;("/tasks", { method: "POST", body: JSON.stringify({ title }) }),
+    onSuccess: () =&gt; qc.invalidateQueries({ queryKey: ["tasks"] }),   // refetch the list
+  });
+}</pre>
+    <dl class="terms">
+      <dt>secrets</dt><dd>anything in the app bundle can be extracted. Never embed API secrets; keep them on your server.</dd>
+      <dt>optimistic update</dt><dd>show the change instantly, roll back if the server rejects it</dd>
+      <dt>forms</dt><dd>react-hook-form + zod for validation</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"React Query for server state, SecureStore for tokens, and no secrets inside the binary."</p></div>
+  </div>
+</section>
+
+<!-- 5 OFFLINE -->
+<section class="spread" id="offline" data-name="Offline-First">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Offline-first: the UI reads and writes a local database; a sync engine queues changes and pushes them to the server when the network returns, resolving conflicts">
+      <rect x="20" y="40" width="100" height="60" rx="8" class="k fc"/><text x="70" y="76" text-anchor="middle" class="lbl on">UI</text>
+      <path d="M120 70 H160" class="k nf flow"/>
+      <ellipse cx="200" cy="56" rx="38" ry="10" class="k fv"/><rect x="162" y="56" width="76" height="40" class="k fv"/><ellipse cx="200" cy="96" rx="38" ry="10" class="k fv"/><ellipse cx="200" cy="56" rx="38" ry="10" class="k fv"/><text x="200" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">local DB</text>
+      <path d="M238 76 H280" class="k nf flow"/>
+      <rect x="280" y="40" width="90" height="60" rx="8" class="k fm"/><text x="325" y="64" text-anchor="middle" class="lbl">sync queue</text><text x="325" y="84" text-anchor="middle" class="sm">retry later</text>
+      <path d="M370 70 H400" class="k nf flow dash"/><text x="385" y="60" text-anchor="middle" class="sm">online</text>
+      <use href="#srvr" x="430" y="70"/>
+      <rect x="20" y="124" width="440" height="218" rx="6" class="k fpa"/>
+      <text x="34" y="150" class="lbl">Rules for apps that work on a train</text>
+      <text x="34" y="174" class="sm">write to the local DB first; the UI never waits on the network</text>
+      <text x="34" y="194" class="sm">queue mutations with a client-generated ID; the server dedupes (idempotent)</text>
+      <text x="34" y="214" class="sm">sync on reconnect, on app foreground, and on a schedule</text>
+      <text x="34" y="244" class="lbl">Conflicts</text>
+      <text x="34" y="268" class="sm">last-write-wins (simple) · per-field merge · CRDTs for collaborative data</text>
+      <text x="34" y="288" class="sm">show sync state: "saved on device · syncing · offline"</text>
+      <text x="34" y="318" class="sm">tools: SQLite (expo-sqlite) · WatermelonDB · Realm · PowerSync · Firebase</text>
+    </svg>
+    <div class="caption">PLATE 5 — The network is optional. The local database is the source the UI trusts.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Offline &amp; sync</div>
+    <h2>Make it work with no signal</h2>
+<pre>import * as SQLite from "expo-sqlite";
+import NetInfo from "@react-native-community/netinfo";
+
+const db = await SQLite.openDatabaseAsync("app.db");
+await db.execAsync(`
+  CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0, updated_at INTEGER);
+  CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, op TEXT NOT NULL, payload TEXT NOT NULL);
+`);
+
+async function addTask(title: string) {
+  const id = crypto.randomUUID();                                  // client-made ID → safe to retry
+  await db.runAsync("INSERT INTO tasks (id, title, updated_at) VALUES (?, ?, ?)", id, title, Date.now());
+  await db.runAsync("INSERT INTO outbox (id, op, payload) VALUES (?, 'create_task', ?)", id, JSON.stringify({ id, title }));
+  void flushOutbox();                                              // try now; harmless if offline
+}
+
+async function flushOutbox() {
+  if (!(await NetInfo.fetch()).isConnected) return;
+  for (const row of await db.getAllAsync&lt;{ id: string; payload: string }&gt;("SELECT * FROM outbox")) {
+    const res = await fetch(`${API}/tasks`, { method: "POST", headers: { "Idempotency-Key": row.id }, body: row.payload });
+    if (res.ok) await db.runAsync("DELETE FROM outbox WHERE id = ?", row.id);
+    else break;                                                    // stop, retry later
+  }
+}
+NetInfo.addEventListener(s =&gt; { if (s.isConnected) void flushOutbox(); });</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Local-first writes with an outbox, idempotency keys, sync on reconnect, and visible sync status."</p></div>
+  </div>
+</section>
+
+<!-- 6 NATIVE FEATURES -->
+<section class="spread" id="native" data-name="Device Features">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Native capabilities: camera, location, notifications, biometrics, files, sensors; each behind a permission prompt; push notification flow from server to push service to device">
+      <g>
+        <rect x="20" y="30" width="136" height="50" rx="6" class="k fc"/><text x="88" y="60" text-anchor="middle" class="lbl on">Camera</text>
+        <rect x="172" y="30" width="136" height="50" rx="6" class="k fg"/><text x="240" y="60" text-anchor="middle" class="lbl on">Location</text>
+        <rect x="324" y="30" width="136" height="50" rx="6" class="k fm"/><text x="392" y="60" text-anchor="middle" class="lbl">Biometrics</text>
+        <rect x="20" y="90" width="136" height="50" rx="6" class="k fv"/><text x="88" y="120" text-anchor="middle" class="lbl on">Notifications</text>
+        <rect x="172" y="90" width="136" height="50" rx="6" class="k fr"/><text x="240" y="120" text-anchor="middle" class="lbl on">Files / photos</text>
+        <rect x="324" y="90" width="136" height="50" rx="6" class="k s3"/><text x="392" y="120" text-anchor="middle" class="lbl">Sensors</text>
+      </g>
+      <rect x="20" y="160" width="440" height="56" rx="6" class="k fpa"/><text x="34" y="184" class="lbl">Ask in context, explain why, handle "no"</text><text x="34" y="204" class="sm">"Allow location to show stores near you" → only when they tap Find stores</text>
+      <text x="20" y="242" class="lbl">Push notification path</text>
+      <rect x="20" y="254" width="90" height="36" rx="6" class="k fc"/><text x="65" y="276" text-anchor="middle" class="sm on" style="fill:var(--leaf)">your server</text>
+      <path d="M110 272 H140" class="k nf flow"/>
+      <rect x="140" y="254" width="120" height="36" rx="6" class="k fg"/><text x="200" y="276" text-anchor="middle" class="sm on" style="fill:var(--leaf)">APNs / FCM</text>
+      <path d="M260 272 H290" class="k nf flow"/>
+      <rect x="290" y="254" width="90" height="36" rx="6" class="k fm"/><text x="335" y="276" text-anchor="middle" class="sm">device</text>
+      <text x="20" y="324" class="sm">device registers for a push token → you store it → server sends via Expo/FCM/APNs</text>
+    </svg>
+    <div class="caption">PLATE 6 — The phone's sensors and services are what make an app feel native.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Device features &amp; permissions</div>
+    <h2>Camera, location, push, biometrics</h2>
+<pre><span class="p">$</span> npx expo install expo-camera expo-location expo-notifications expo-local-authentication expo-image-picker</pre>
+<pre>import * as Location from "expo-location";
+import * as Notifications from "expo-notifications";
+import * as LocalAuth from "expo-local-authentication";
+
+async function nearbyStores() {
+  const { status } = await Location.requestForegroundPermissionsAsync();
+  if (status !== "granted") return showFallback("Enter your postcode instead");   // handle denial gracefully
+  const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  return fetchStores(pos.coords.latitude, pos.coords.longitude);
+}
+
+async function registerForPush() {
+  const { status } = await Notifications.requestPermissionsAsync();
+  if (status !== "granted") return null;
+  const token = (await Notifications.getExpoPushTokenAsync()).data;   // send this to your server
+  return token;
+}
+
+async function confirmWithBiometrics() {
+  const ok = (await LocalAuth.authenticateAsync({ promptMessage: "Confirm payment" })).success;
+  return ok;
+}</pre>
+    <ul>
+      <li>Declare each permission's purpose string (<code>app.json</code> → <code>ios.infoPlist</code>); stores reject vague reasons.</li>
+      <li>Request the <b>minimum</b> permission, at the moment it's needed.</li>
+      <li>Background location, notifications and files get extra store scrutiny.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Permissions asked in context with a fallback path, push tokens stored server-side, and biometrics for sensitive actions."</p></div>
+  </div>
+</section>
+
+<!-- 7 PERFORMANCE -->
+<section class="spread" id="perf" data-name="Performance">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Smooth frames at 60 per second leave about 16 milliseconds per frame; JS thread and UI thread; slow work on the JS thread drops frames; checklist of fixes">
+      <g>
+        <rect x="20" y="40" width="30" height="40" class="k fg"/><rect x="54" y="40" width="30" height="40" class="k fg"/><rect x="88" y="40" width="30" height="40" class="k fg"/><rect x="122" y="40" width="64" height="40" class="k fr"/><rect x="190" y="40" width="30" height="40" class="k fg"/><rect x="224" y="40" width="30" height="40" class="k fg"/>
+      </g>
+      <text x="154" y="100" text-anchor="middle" class="sm" style="fill:var(--coral)">dropped frames: jank</text>
+      <text x="20" y="124" class="sm">60 fps → 16 ms per frame · 120 Hz screens → 8 ms</text>
+      <rect x="20" y="140" width="215" height="110" rx="6" class="k fpa"/><text x="34" y="164" class="lbl">Common causes</text>
+      <text x="34" y="188" class="sm">huge lists without virtualization</text><text x="34" y="206" class="sm">re-rendering everything on each change</text><text x="34" y="224" class="sm">large images · heavy JS in onScroll</text>
+      <rect x="245" y="140" width="215" height="110" rx="6" class="k s3"/><text x="259" y="164" class="lbl">Fixes</text>
+      <text x="259" y="188" class="sm">FlatList / FlashList</text><text x="259" y="206" class="sm">memo, useCallback, stable keys</text><text x="259" y="224" class="sm">resize + cache images</text>
+      <rect x="20" y="268" width="440" height="74" rx="6" class="k fpa"/>
+      <text x="34" y="294" class="lbl">Also watch</text>
+      <text x="34" y="316" class="sm">startup time · app size (images, fonts, unused libs) · memory leaks · battery (polling, GPS)</text>
+    </svg>
+    <div class="caption">PLATE 7 — Users feel dropped frames long before they can name them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Performance</div>
+    <h2>Smooth at 60 frames per second</h2>
+<pre>import { memo, useCallback } from "react";
+import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";                         // caching, placeholders, fast decoding
+
+const Row = memo(function Row({ item, onPress }: { item: Task; onPress: (id: string) =&gt; void }) {
+  return &lt;Pressable onPress={() =&gt; onPress(item.id)}&gt;&lt;Text&gt;{item.title}&lt;/Text&gt;&lt;/Pressable&gt;;
+});
+
+export function Tasks({ tasks }: { tasks: Task[] }) {
+  const open = useCallback((id: string) =&gt; router.push(`/tasks/${id}`), []);
+  return &lt;FlashList data={tasks} estimatedItemSize={56} keyExtractor={t =&gt; t.id}
+                    renderItem={({ item }) =&gt; &lt;Row item={item} onPress={open} /&gt;} /&gt;;
+}</pre>
+<pre><span class="p">$</span> npx expo start --no-dev --minify          <span class="c"># test a production-like bundle; dev mode is much slower</span>
+<span class="p">$</span> npx expo-doctor                           <span class="c"># dependency and config health check</span>
+<span class="c"># profile: React DevTools Profiler · Flipper/Hermes profiler · Xcode Instruments · Android Studio Profiler</span></pre>
+    <dl class="terms">
+      <dt>Hermes</dt><dd>React Native's JS engine: faster startup and lower memory</dd>
+      <dt>Reanimated</dt><dd>run animations on the UI thread so they stay smooth even if JS is busy</dd>
+      <dt>measure on a real, older phone</dt><dd>simulators on a fast laptop hide problems</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Virtualized lists, memoized rows, cached resized images, and profiled on a mid-range device in release mode."</p></div>
+  </div>
+</section>
+
+<!-- 8 TESTING & QUALITY -->
+<section class="spread" id="test" data-name="Testing &amp; Quality">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Mobile test layers: unit tests with Jest, component tests with Testing Library, end-to-end tests with Maestro or Detox on devices; plus crash reporting and staged rollouts">
+      <path d="M240 30 L320 110 H160 Z" class="k fr"/><text x="240" y="94" text-anchor="middle" class="sm on" style="fill:var(--leaf)">E2E on devices</text>
+      <path d="M160 110 H320 L390 180 H90 Z" class="k fm"/><text x="240" y="154" text-anchor="middle" class="sm">component tests</text>
+      <path d="M90 180 H390 L450 250 H30 Z" class="k fg"/><text x="240" y="224" text-anchor="middle" class="sm on" style="fill:var(--leaf)">unit tests (logic)</text>
+      <rect x="20" y="268" width="440" height="74" rx="6" class="k fpa"/>
+      <text x="34" y="294" class="lbl">After release</text>
+      <text x="34" y="316" class="sm">crash reporting (Sentry/Crashlytics) · analytics · staged rollout 1% → 10% → 100%</text>
+    </svg>
+    <div class="caption">PLATE 8 — Real devices are messy. Test the logic cheaply and the flows end to end.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Testing &amp; quality</div>
+    <h2>Catch it before the store review does</h2>
+<pre><span class="p">$</span> npx expo install jest-expo jest @testing-library/react-native
+<span class="p">$</span> npx jest --watch</pre>
+<pre>import { render, screen, fireEvent } from "@testing-library/react-native";
+import App from "../App";
+
+test("increments the counter when tapped", () =&gt; {
+  render(&lt;App /&gt;);
+  fireEvent.press(screen.getByRole("button", { name: /tap me/i }));
+  expect(screen.getByText("Taps: 1")).toBeTruthy();
+});</pre>
+<pre># .maestro/login.yaml : end-to-end flow on a real device or emulator (Maestro)
+appId: com.acme.app
+---
+- launchApp
+- tapOn: "Email"
+- inputText: "test@example.com"
+- tapOn: "Sign in"
+- assertVisible: "Welcome"</pre>
+<pre><span class="p">$</span> maestro test .maestro/login.yaml</pre>
+    <ul>
+      <li>Test on a <b>range of devices</b>: small and large screens, old OS versions, slow network (Network Link Conditioner).</li>
+      <li>Turn on <b>crash reporting</b> before launch, and check source maps are uploaded.</li>
+      <li>Use <b>feature flags</b> and staged rollouts to limit the blast radius.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Logic unit-tested, screens component-tested, key flows run by Maestro in CI, and releases staged with crash monitoring."</p></div>
+  </div>
+</section>
+
+<!-- 9 SHIP -->
+<section class="spread" id="ship" data-name="Build &amp; Publish">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Release pipeline: build with EAS, sign, upload to TestFlight and Play internal testing, store review, staged release, then over-the-air updates for JavaScript-only fixes">
+      <g>
+        <rect x="14" y="36" width="76" height="44" rx="6" class="k fc"/><text x="52" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">EAS build</text>
+        <rect x="98" y="36" width="76" height="44" rx="6" class="k fg"/><text x="136" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">sign</text>
+        <rect x="182" y="36" width="86" height="44" rx="6" class="k fm"/><text x="225" y="62" text-anchor="middle" class="sm">beta test</text>
+        <rect x="276" y="36" width="86" height="44" rx="6" class="k fv"/><text x="319" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">review</text>
+        <rect x="370" y="36" width="96" height="44" rx="6" class="k fi"/><text x="418" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">release</text>
+      </g>
+      <path d="M90 58 H98 M174 58 H182 M268 58 H276 M362 58 H370" class="k nf flow"/>
+      <rect x="20" y="100" width="440" height="242" rx="6" class="k fpa"/>
+      <text x="34" y="126" class="lbl">Store checklist</text>
+      <text x="34" y="150" class="sm">Apple Developer ($99/yr) · Google Play Console ($25 once) · unique bundle ID</text>
+      <text x="34" y="170" class="sm">icons, splash, screenshots, description, privacy policy URL, data-safety / privacy labels</text>
+      <text x="34" y="190" class="sm">test with TestFlight and Play internal / closed testing before production</text>
+      <text x="34" y="220" class="lbl">Updates</text>
+      <text x="34" y="244" class="sm">native changes → new store build + review (hours to days)</text>
+      <text x="34" y="264" class="sm">JS-only fixes → OTA update (EAS Update) within store rules</text>
+      <text x="34" y="294" class="lbl">Common rejection reasons</text>
+      <text x="34" y="318" class="sm">crashes · broken login for reviewers · missing privacy details · placeholder content</text>
+    </svg>
+    <div class="caption">PLATE 9 — Shipping to phones goes through gatekeepers. Prepare for them early.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Build &amp; publish</div>
+    <h2>From your laptop to the stores</h2>
+<pre><span class="p">$</span> npm i -g eas-cli &amp;&amp; eas login
+<span class="p">$</span> eas build:configure
+<span class="p">$</span> eas build --platform all --profile production      <span class="c"># cloud builds, no Mac needed for iOS builds</span>
+<span class="p">$</span> eas submit --platform ios                       <span class="c"># → App Store Connect / TestFlight</span>
+<span class="p">$</span> eas submit --platform android                   <span class="c"># → Play Console</span>
+<span class="p">$</span> eas update --branch production --message "Fix login typo"   <span class="c"># OTA JS update</span></pre>
+<pre>// eas.json
+{ "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "preview":     { "distribution": "internal" },
+    "production":  { "autoIncrement": true }
+  },
+  "submit": { "production": {} } }
+
+// app.json essentials
+{ "expo": { "name": "My App", "slug": "my-app", "version": "1.0.0", "scheme": "myapp",
+    "ios": { "bundleIdentifier": "com.acme.myapp", "buildNumber": "1" },
+    "android": { "package": "com.acme.myapp", "versionCode": 1 } } }</pre>
+    <dl class="terms">
+      <dt>versions</dt><dd>version (1.2.0, user-facing) vs build number / versionCode (must increase every upload)</dd>
+      <dt>signing</dt><dd>keep keystores and certificates backed up; losing the Android upload key is painful</dd>
+      <dt>next steps</dt><dd>learn Swift/SwiftUI and Kotlin/Jetpack Compose for native; Flutter as an alternative; App Store Optimization</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"EAS builds in CI, beta through TestFlight and Play testing, staged rollout, and OTA updates for JS-only fixes."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

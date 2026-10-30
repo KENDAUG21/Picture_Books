@@ -1,0 +1,599 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Operating Systems Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The operating system as a manager sitting between apps and hardware: it shares the CPU, memory, disk and network among programs safely">
+      <rect x="40" y="30" width="400" height="60" rx="8" class="k fc"/>
+      <rect x="56" y="44" width="84" height="32" rx="4" class="k fp"/><text x="98" y="65" text-anchor="middle" class="sm">browser</text>
+      <rect x="150" y="44" width="84" height="32" rx="4" class="k fp"/><text x="192" y="65" text-anchor="middle" class="sm">editor</text>
+      <rect x="244" y="44" width="84" height="32" rx="4" class="k fp"/><text x="286" y="65" text-anchor="middle" class="sm">game</text>
+      <rect x="338" y="44" width="84" height="32" rx="4" class="k fp"/><text x="380" y="65" text-anchor="middle" class="sm">server</text>
+      <path d="M240 90 V120" class="k nf flow"/><text x="250" y="110" class="sm">system calls</text>
+      <rect x="40" y="120" width="400" height="120" rx="8" class="k fi"/><text x="56" y="144" class="lbl on">Kernel</text>
+      <rect x="56" y="156" width="82" height="64" rx="4" class="k fg"/><text x="97" y="184" text-anchor="middle" class="sm on" style="fill:var(--leaf)">processes</text><text x="97" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">scheduler</text>
+      <rect x="146" y="156" width="82" height="64" rx="4" class="k fm"/><text x="187" y="184" text-anchor="middle" class="sm">memory</text><text x="187" y="202" text-anchor="middle" class="sm">manager</text>
+      <rect x="236" y="156" width="82" height="64" rx="4" class="k fv"/><text x="277" y="184" text-anchor="middle" class="sm on" style="fill:var(--leaf)">file</text><text x="277" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">systems</text>
+      <rect x="326" y="156" width="100" height="64" rx="4" class="k fr"/><text x="376" y="184" text-anchor="middle" class="sm on" style="fill:var(--leaf)">drivers</text><text x="376" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">net · devices</text>
+      <path d="M240 240 V270" class="k nf flow"/>
+      <rect x="40" y="270" width="400" height="50" rx="8" class="k s2"/><text x="240" y="300" text-anchor="middle" class="lbl">Hardware: CPU · RAM · disk · NIC</text>
+      <text x="240" y="346" text-anchor="middle" class="sm">three jobs: share, protect, abstract</text>
+    </svg>
+    <div class="caption">PLATE 0 — The OS lets many programs share one machine without trampling each other.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Operating Systems, Under the Hood</h1>
+    <p class="lede">Nine spreads on what the kernel does: processes, threads, scheduling, memory, file systems, I/O, and how programs ask it for things. Commands for Linux, with notes for Windows.</p>
+    <div class="say"><b>Say it like a pro</b><p>"The kernel schedules processes onto cores, gives each its own virtual address space, and mediates files and devices through system calls."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 KERNEL & SYSCALLS -->
+<section class="spread" id="syscall" data-name="Kernel &amp; Syscalls">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="User mode and kernel mode: an application calls library function read, which triggers a system call trap into the kernel, which talks to hardware and returns the result">
+      <rect x="20" y="30" width="440" height="110" rx="8" class="k s1"/><text x="34" y="52" class="lbl">User mode · restricted</text>
+      <rect x="40" y="64" width="110" height="46" rx="6" class="k fc"/><text x="95" y="92" text-anchor="middle" class="lbl on">your code</text>
+      <rect x="180" y="64" width="110" height="46" rx="6" class="k fg"/><text x="235" y="86" text-anchor="middle" class="lbl on">libc</text><text x="235" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">read()</text>
+      <path d="M150 87 H180" class="k nf flow"/>
+      <path d="M235 140 V170" class="k nf flow lr" style="stroke-width:4"/><text x="246" y="162" class="sm">trap (syscall)</text>
+      <rect x="20" y="170" width="440" height="110" rx="8" class="k fi"/><text x="34" y="192" class="lbl on">Kernel mode · full power</text>
+      <rect x="40" y="204" width="130" height="50" rx="6" class="k fm"/><text x="105" y="234" text-anchor="middle" class="sm">check permissions</text>
+      <rect x="190" y="204" width="110" height="50" rx="6" class="k fv"/><text x="245" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">talk to disk</text>
+      <rect x="320" y="204" width="120" height="50" rx="6" class="k fr"/><text x="380" y="234" text-anchor="middle" class="sm on" style="fill:var(--leaf)">copy to buffer</text>
+      <path d="M170 229 H190 M300 229 H320" class="k nf flow"/>
+      <rect x="20" y="296" width="440" height="46" rx="6" class="k fpa"/><text x="34" y="324" class="sm">the CPU enforces the split: user code can't touch hardware or other processes' memory directly</text>
+    </svg>
+    <div class="caption">PLATE 1 — Programs ask. The kernel decides.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The kernel &amp; system calls</div>
+    <h2>The only door to the hardware</h2>
+    <dl class="terms">
+      <dt>user vs kernel mode</dt><dd>CPU privilege levels; a crash in user mode kills one process, a kernel bug can take the machine down</dd>
+      <dt>system call</dt><dd>a controlled entry into the kernel: <code>open, read, write, fork, execve, mmap, socket</code></dd>
+      <dt>monolithic vs microkernel</dt><dd>Linux keeps drivers and file systems inside the kernel; microkernels move them to user space for isolation</dd>
+      <dt>everything is a file</dt><dd>files, pipes, sockets and devices share the same <code>read/write</code> interface</dd>
+    </dl>
+<pre><span class="p">$</span> strace -c ls /etc &gt; /dev/null           <span class="c"># count the syscalls a command makes</span>
+<span class="p">$</span> strace -e openat,read cat /etc/hostname
+<span class="p">$</span> uname -a ; cat /proc/version
+<span class="p">$</span> ls /proc/$$/                           <span class="c"># live kernel view of this shell (a pseudo-filesystem)</span>
+<span class="p">$</span> lsmod | head                           <span class="c"># loaded kernel modules (drivers)</span>
+<span class="p">PS&gt;</span> Get-Process | Sort CPU -Desc | Select -First 5     <span class="c"># Windows view</span></pre>
+    <pre>// the smallest "program": write(1, "hi\n", 3) then exit
+#include &lt;unistd.h&gt;
+int main(void) { write(1, "hi\n", 3); return 0; }     // gcc hi.c -o hi &amp;&amp; strace ./hi</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Every file, socket and process operation is a system call across the user-kernel boundary."</p></div>
+  </div>
+</section>
+
+<!-- 2 PROCESSES -->
+<section class="spread" id="proc" data-name="Processes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Process memory layout from low to high addresses: code, data, heap growing up, stack growing down; process states new, ready, running, waiting, terminated; fork and exec creating a child">
+      <rect x="20" y="30" width="150" height="220" rx="6" class="k fpa"/>
+      <rect x="30" y="40" width="130" height="30" class="k fr"/><text x="95" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stack ↓</text>
+      <rect x="30" y="76" width="130" height="50" class="k s1 dash"/><text x="95" y="104" text-anchor="middle" class="sm">free</text>
+      <rect x="30" y="132" width="130" height="30" class="k fm"/><text x="95" y="152" text-anchor="middle" class="sm">heap ↑</text>
+      <rect x="30" y="168" width="130" height="30" class="k fg"/><text x="95" y="188" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data (globals)</text>
+      <rect x="30" y="204" width="130" height="36" class="k fc"/><text x="95" y="226" text-anchor="middle" class="sm on" style="fill:var(--leaf)">code (text)</text>
+      <text x="95" y="268" text-anchor="middle" class="sm">one process's address space</text>
+      <g>
+        <rect x="200" y="40" width="70" height="34" rx="17" class="k fc"/><text x="235" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">new</text>
+        <rect x="290" y="40" width="70" height="34" rx="17" class="k fm"/><text x="325" y="62" text-anchor="middle" class="sm">ready</text>
+        <rect x="380" y="40" width="80" height="34" rx="17" class="k fg"/><text x="420" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">running</text>
+        <rect x="290" y="110" width="80" height="34" rx="17" class="k fv"/><text x="330" y="132" text-anchor="middle" class="sm on" style="fill:var(--leaf)">waiting</text>
+        <rect x="380" y="110" width="80" height="34" rx="17" class="k s2"/><text x="420" y="132" text-anchor="middle" class="sm">exit</text>
+      </g>
+      <path d="M270 57 H290 M360 57 H380 M340 40 Q325 20 300 40 M420 74 V110 M380 100 Q350 100 335 110 M310 110 Q300 90 305 74" class="k nf flow"/>
+      <text x="340" y="180" text-anchor="middle" class="sm">running → ready (preempted) · running → waiting (I/O) → ready</text>
+      <rect x="20" y="276" width="440" height="66" rx="6" class="k s3"/>
+      <text x="34" y="300" class="lbl">fork() then exec()</text><text x="34" y="322" class="sm">fork copies the process · exec replaces its program · the shell does this for every command</text>
+    </svg>
+    <div class="caption">PLATE 2 — A process is a running program with its own memory, files and state.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Processes</div>
+    <h2>A program in motion</h2>
+    <dl class="terms">
+      <dt>PID / PPID</dt><dd>process ID and its parent's; <code>systemd</code> is PID 1</dd>
+      <dt>PCB</dt><dd>process control block: registers, state, page tables, open files kept by the kernel</dd>
+      <dt>context switch</dt><dd>save one process's registers, load another's; not free, so don't overdo it</dd>
+      <dt>zombie / orphan</dt><dd>finished but unreaped / parent died (adopted by init)</dd>
+      <dt>IPC</dt><dd>pipes, sockets, shared memory, signals, message queues</dd>
+    </dl>
+<pre><span class="p">$</span> ps -eo pid,ppid,stat,%cpu,%mem,cmd --sort=-%cpu | head
+<span class="p">$</span> pstree -p $$                           <span class="c"># the process tree under your shell</span>
+<span class="p">$</span> cat /proc/$$/status | grep -E 'State|VmRSS|Threads'
+<span class="p">$</span> ls -l /proc/$$/fd                     <span class="c"># open file descriptors (0 stdin, 1 stdout, 2 stderr)</span>
+<span class="p">$</span> kill -STOP $PID ; kill -CONT $PID       <span class="c"># pause / resume</span></pre>
+<pre>import os
+pid = os.fork()
+if pid == 0:                          # child
+    os.execvp("echo", ["echo", "hello from the child"])
+else:                                 # parent
+    os.waitpid(pid, 0)                # reap it, so no zombie
+    print("child finished")</pre>
+    <div class="say"><b>Say it like a pro</b><p>"The shell forks, the child execs the program, and the parent waits. Each process has its own address space."</p></div>
+  </div>
+</section>
+
+<!-- 3 THREADS & CONCURRENCY -->
+<section class="spread" id="threads" data-name="Threads &amp; Locks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Threads inside one process share the heap and code but have their own stacks; a race condition when two threads update a counter at once, fixed by a mutex">
+      <rect x="20" y="30" width="250" height="150" rx="8" class="k fpa"/><text x="34" y="52" class="lbl">One process</text>
+      <rect x="34" y="62" width="222" height="34" rx="4" class="k fm"/><text x="145" y="84" text-anchor="middle" class="sm">shared: heap · code · open files</text>
+      <rect x="34" y="104" width="64" height="60" rx="4" class="k fc"/><text x="66" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T1 stack</text>
+      <rect x="108" y="104" width="64" height="60" rx="4" class="k fc"/><text x="140" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T2 stack</text>
+      <rect x="182" y="104" width="74" height="60" rx="4" class="k fc"/><text x="219" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T3 stack</text>
+      <rect x="290" y="30" width="170" height="150" rx="8" class="k fr"/><text x="375" y="54" text-anchor="middle" class="lbl on">Race condition</text>
+      <text x="375" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">counter = 5</text>
+      <text x="375" y="100" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T1 reads 5 · T2 reads 5</text>
+      <text x="375" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">T1 writes 6 · T2 writes 6</text>
+      <text x="375" y="148" text-anchor="middle" class="sm on" style="fill:var(--leaf)">expected 7. got 6.</text>
+      <rect x="20" y="198" width="440" height="144" rx="6" class="k s3"/>
+      <text x="34" y="224" class="lbl">Fixes and their dangers</text>
+      <text x="34" y="248" class="sm">mutex / lock: one thread at a time in the critical section</text>
+      <text x="34" y="268" class="sm">semaphore, condition variable, atomic ops, message passing instead of sharing</text>
+      <text x="34" y="296" class="lbl">Deadlock needs all four</text>
+      <text x="34" y="318" class="sm">mutual exclusion · hold-and-wait · no preemption · circular wait</text>
+      <text x="34" y="336" class="sm">break one: lock in a fixed order, use timeouts, or avoid nested locks</text>
+    </svg>
+    <div class="caption">PLATE 3 — Threads share memory. That makes them fast and makes bugs subtle.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Threads &amp; synchronization</div>
+    <h2>Shared memory needs rules</h2>
+<pre>import threading
+counter = 0
+lock = threading.Lock()
+
+def work():
+    global counter
+    for _ in range(100_000):
+        with lock:              # remove the lock and the total will usually be wrong
+            counter += 1
+
+ts = [threading.Thread(target=work) for _ in range(4)]
+[t.start() for t in ts]; [t.join() for t in ts]
+print(counter)                  # 400000</pre>
+    <div class="tbl"><table>
+      <tr><th>Model</th><th>Good for</th></tr>
+      <tr><td>processes</td><td>isolation, CPU-bound work in Python (bypasses the GIL)</td></tr>
+      <tr><td>threads</td><td>shared state, I/O-bound work</td></tr>
+      <tr><td>async / event loop</td><td>thousands of idle connections on one thread</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>producer–consumer</dt><dd>a bounded queue with locks; the classic pattern</dd>
+      <dt>starvation / priority inversion</dt><dd>a thread never gets the lock or CPU / a low-priority holder blocks a high-priority waiter</dd>
+    </dl>
+<pre><span class="p">$</span> ps -eLf | head ; top -H -p $PID        <span class="c"># threads of a process</span>
+<span class="p">$</span> nproc ; taskset -c 0,1 ./job             <span class="c"># pin to specific cores</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"Protect the critical section with a lock, keep lock order consistent, and prefer message passing where I can."</p></div>
+  </div>
+</section>
+
+<!-- 4 SCHEDULING -->
+<section class="spread" id="sched" data-name="Scheduling">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A Gantt chart of round-robin scheduling with a time slice: processes A, B, C take turns on the CPU in short slices; a ready queue feeds the CPU">
+      <text x="20" y="28" class="lbl">Round robin · time slice 2 ms</text>
+      <g>
+        <rect x="20" y="40" width="40" height="34" class="k fc"/><text x="40" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A</text>
+        <rect x="60" y="40" width="40" height="34" class="k fg"/><text x="80" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">B</text>
+        <rect x="100" y="40" width="40" height="34" class="k fm"/><text x="120" y="62" text-anchor="middle" class="sm">C</text>
+        <rect x="140" y="40" width="40" height="34" class="k fc"/><text x="160" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A</text>
+        <rect x="180" y="40" width="40" height="34" class="k fg"/><text x="200" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">B</text>
+        <rect x="220" y="40" width="40" height="34" class="k fm"/><text x="240" y="62" text-anchor="middle" class="sm">C</text>
+        <rect x="260" y="40" width="40" height="34" class="k fc"/><text x="280" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A</text>
+      </g>
+      <text x="20" y="92" class="sm">time →  (each box = one slice, a context switch between)</text>
+      <rect x="20" y="116" width="440" height="226" rx="6" class="k fpa"/>
+      <text x="34" y="142" class="lbl">What a scheduler optimizes (it can't have everything)</text>
+      <text x="34" y="166" class="sm">throughput · turnaround time · response time · fairness · CPU utilization</text>
+      <text x="34" y="196" class="lbl">Common algorithms</text>
+      <text x="34" y="220" class="sm">FCFS · SJF (shortest job first, optimal average wait, needs prediction)</text>
+      <text x="34" y="240" class="sm">round robin (fair, interactive) · priority (with aging to avoid starvation)</text>
+      <text x="34" y="260" class="sm">multilevel feedback queue: reward short, interactive jobs</text>
+      <text x="34" y="290" class="lbl">Linux today</text>
+      <text x="34" y="314" class="sm">CFS / EEVDF: track "virtual runtime", always run the task that has had the least</text>
+      <text x="34" y="334" class="sm">nice values (−20…19) bias that · real-time classes: SCHED_FIFO, SCHED_RR</text>
+    </svg>
+    <div class="caption">PLATE 4 — Time-slicing makes one CPU feel like many.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · CPU scheduling</div>
+    <h2>Who runs next</h2>
+<pre># compare average waiting time for FCFS vs SJF, bursts in ms (all arrive at 0)
+bursts = {"A": 8, "B": 2, "C": 4}
+
+def avg_wait(order):
+    t, waits = 0, []
+    for p in order:
+        waits.append(t); t += bursts[p]
+    return sum(waits) / len(waits)
+
+print("FCFS A,B,C :", avg_wait(["A","B","C"]))                       # 6.0
+print("SJF  B,C,A :", avg_wait(sorted(bursts, key=bursts.get)))      # 2.67</pre>
+<pre><span class="p">$</span> nice -n 10 ./batch-job             <span class="c"># be polite: lower priority</span>
+<span class="p">$</span> renice -n 5 -p $PID
+<span class="p">$</span> chrt -p $PID                        <span class="c"># scheduling policy of a process</span>
+<span class="p">$</span> uptime ; cat /proc/loadavg          <span class="c"># load average: runnable + waiting tasks (compare to core count)</span>
+<span class="p">$</span> vmstat 1 5 ; pidstat 1 3            <span class="c"># run queue (r), context switches (cs)</span>
+<span class="p">$</span> perf sched record -- sleep 5 &amp;&amp; perf sched latency</pre>
+    <dl class="terms">
+      <dt>preemption</dt><dd>the kernel can take the CPU away (timer interrupt)</dd>
+      <dt>I/O-bound vs CPU-bound</dt><dd>mostly waiting vs mostly computing; schedulers favor the former for responsiveness</dd>
+      <dt>cgroups</dt><dd>cap CPU shares for groups; how containers get limits</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Load average is above the core count, so tasks are queueing, and I'll check whether it's CPU or I/O wait."</p></div>
+  </div>
+</section>
+
+<!-- 5 VIRTUAL MEMORY -->
+<section class="spread" id="vm" data-name="Virtual Memory">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A virtual address is split into page number and offset; the page table maps it to a physical frame; the TLB caches recent translations; a page fault loads the page from disk">
+      <rect x="20" y="30" width="130" height="50" rx="6" class="k fc"/><text x="85" y="52" text-anchor="middle" class="lbl on">virtual addr</text><text x="85" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">page # | offset</text>
+      <path d="M150 55 H190" class="k nf flow"/>
+      <rect x="190" y="30" width="80" height="50" rx="6" class="k fm"/><text x="230" y="52" text-anchor="middle" class="lbl">TLB</text><text x="230" y="70" text-anchor="middle" class="sm">fast cache</text>
+      <path d="M270 55 H300" class="k nf flow"/>
+      <rect x="300" y="30" width="160" height="50" rx="6" class="k fg"/><text x="380" y="52" text-anchor="middle" class="lbl on">page table</text><text x="380" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">page → frame</text>
+      <path d="M380 80 V104" class="k nf flow"/>
+      <rect x="300" y="104" width="160" height="46" rx="6" class="k fi"/><text x="380" y="132" text-anchor="middle" class="lbl on">physical RAM frame</text>
+      <rect x="20" y="112" width="250" height="38" rx="6" class="k fr"/><text x="145" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">not present → page fault → OS loads from disk</text>
+      <rect x="20" y="170" width="440" height="172" rx="6" class="k fpa"/>
+      <text x="34" y="196" class="lbl">Why virtual memory?</text>
+      <text x="34" y="220" class="sm">isolation: each process sees its own private address space</text>
+      <text x="34" y="240" class="sm">flexibility: a program can be bigger than RAM; pages swap to disk</text>
+      <text x="34" y="260" class="sm">sharing: libraries mapped once, shared; copy-on-write makes fork cheap</text>
+      <text x="34" y="290" class="lbl">When RAM runs out</text>
+      <text x="34" y="314" class="sm">evict least-recently-used pages · thrashing = constant swapping, everything crawls</text>
+      <text x="34" y="334" class="sm">Linux OOM killer ends a process to save the system</text>
+    </svg>
+    <div class="caption">PLATE 5 — Every address a program uses is fake. The hardware and OS translate it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Virtual memory</div>
+    <h2>Pages, tables, and faults</h2>
+    <dl class="terms">
+      <dt>page</dt><dd>fixed-size block, usually 4 KiB; the unit of mapping and swapping</dd>
+      <dt>page table</dt><dd>per-process map from virtual pages to physical frames (multi-level, to save space)</dd>
+      <dt>TLB</dt><dd>cache of translations; a miss costs several memory reads</dd>
+      <dt>minor / major fault</dt><dd>page is in RAM but unmapped / must be read from disk (slow)</dd>
+      <dt>mmap</dt><dd>map a file straight into the address space</dd>
+      <dt>OOM killer</dt><dd>chooses a victim by "badness" when memory is exhausted</dd>
+    </dl>
+<pre><span class="p">$</span> getconf PAGESIZE
+<span class="p">$</span> free -h ; cat /proc/meminfo | head -8
+<span class="p">$</span> vmstat 1 5                            <span class="c"># si/so = swap in/out; non-zero for long = trouble</span>
+<span class="p">$</span> cat /proc/$$/maps | head                <span class="c"># this process's address-space map</span>
+<span class="p">$</span> /usr/bin/time -v ls 2&gt;&amp;1 | grep -E 'faults|Maximum resident'
+<span class="p">$</span> sudo dmesg | grep -i 'out of memory'    <span class="c"># OOM killer events</span>
+<span class="p">$</span> swapon --show ; sysctl vm.swappiness</pre>
+    <div class="tbl"><table>
+      <tr><th>Replacement</th><th>Idea</th></tr>
+      <tr><td>FIFO</td><td>evict the oldest (can behave oddly: Bélády's anomaly)</td></tr>
+      <tr><td>LRU</td><td>evict the least recently used (good, approximated in practice)</td></tr>
+      <tr><td>Clock</td><td>cheap LRU approximation with a reference bit</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"The process was OOM-killed. RSS climbed with no swap, so it's a leak or a limit that's too tight."</p></div>
+  </div>
+</section>
+
+<!-- 6 FILE SYSTEMS -->
+<section class="spread" id="fs" data-name="File Systems">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A Unix file system: a directory entry maps a name to an inode number; the inode holds metadata and pointers to data blocks; hard links share an inode; a journal records changes before applying them">
+      <rect x="20" y="30" width="120" height="70" rx="6" class="k fm"/><text x="80" y="54" text-anchor="middle" class="lbl">directory</text><text x="80" y="76" text-anchor="middle" class="sm">"notes.txt" → 1204</text>
+      <path d="M140 65 H180" class="k nf flow"/>
+      <rect x="180" y="30" width="130" height="70" rx="6" class="k fc"/><text x="245" y="52" text-anchor="middle" class="lbl on">inode 1204</text><text x="245" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">owner · mode · size</text><text x="245" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">times · block ptrs</text>
+      <path d="M310 50 H350 M310 65 H350 M310 80 H350" class="k nf flow"/>
+      <rect x="350" y="30" width="100" height="22" rx="3" class="k fg"/><rect x="350" y="56" width="100" height="22" rx="3" class="k fg"/><rect x="350" y="82" width="100" height="22" rx="3" class="k fg"/><text x="400" y="124" text-anchor="middle" class="sm">data blocks</text>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">Ideas that explain surprising behaviour</text>
+      <text x="34" y="196" class="sm">the file's name lives in the directory, not the inode: rename and hard links are cheap</text>
+      <text x="34" y="216" class="sm">deleting = removing a name; data goes when the link count and open handles hit 0</text>
+      <text x="34" y="236" class="sm">"disk full" can mean out of blocks or out of inodes</text>
+      <text x="34" y="266" class="lbl">Crash safety</text>
+      <text x="34" y="290" class="sm">journaling (ext4, NTFS): write the intent to a log first, then the data</text>
+      <text x="34" y="310" class="sm">copy-on-write (btrfs, ZFS, APFS): never overwrite, so snapshots are cheap</text>
+      <text x="34" y="330" class="sm">fsync() is what actually forces data to stable storage</text>
+    </svg>
+    <div class="caption">PLATE 6 — Names point to inodes. Inodes point to data.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · File systems</div>
+    <h2>Names, inodes, and blocks</h2>
+<pre><span class="p">$</span> ls -li notes.txt                    <span class="c"># -i shows the inode number</span>
+<span class="p">$</span> stat notes.txt                      <span class="c"># inode, size, blocks, links, times</span>
+<span class="p">$</span> ln notes.txt hard.txt ; ln -s notes.txt soft.txt
+<span class="p">$</span> ls -li notes.txt hard.txt soft.txt    <span class="c"># hard: same inode · soft: its own inode, holds a path</span>
+<span class="p">$</span> df -h ; df -i                       <span class="c"># space used vs inodes used</span>
+<span class="p">$</span> lsblk -f ; findmnt                  <span class="c"># filesystems and where they're mounted</span>
+<span class="p">$</span> du -xh --max-depth=1 / 2&gt;/dev/null | sort -h | tail
+<span class="p">$</span> sudo debugfs -R "stat &lt;1204&gt;" /dev/sda1     <span class="c"># peek inside ext4 (read-only is safest)</span>
+<span class="p">$</span> lsof +L1                            <span class="c"># deleted files still held open (space not freed)</span>
+<span class="p">$</span> mount | grep -E 'ext4|xfs|btrfs|tmpfs'</pre>
+    <div class="tbl"><table>
+      <tr><th>File system</th><th>Known for</th></tr>
+      <tr><td>ext4</td><td>Linux default, journaling, mature</td></tr>
+      <tr><td>XFS</td><td>big files, parallel I/O</td></tr>
+      <tr><td>btrfs / ZFS</td><td>snapshots, checksums, copy-on-write</td></tr>
+      <tr><td>NTFS / APFS</td><td>Windows / macOS defaults</td></tr>
+      <tr><td>tmpfs / procfs</td><td>RAM-backed / kernel info as files</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"It's out of inodes, not space, so I'll find the directory with millions of tiny files."</p></div>
+  </div>
+</section>
+
+<!-- 7 I/O & DEVICES -->
+<section class="spread" id="io" data-name="I/O &amp; Drivers">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Interrupt-driven I/O: the CPU issues a request to a device, continues other work, and the device raises an interrupt when done; DMA moves data directly between device and memory; the buffer cache sits between">
+      <rect x="20" y="40" width="90" height="50" rx="6" class="k fc"/><text x="65" y="70" text-anchor="middle" class="lbl on">CPU</text>
+      <rect x="190" y="40" width="100" height="50" rx="6" class="k fg"/><text x="240" y="62" text-anchor="middle" class="lbl on">driver</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">in kernel</text>
+      <rect x="370" y="40" width="90" height="50" rx="6" class="k fv"/><text x="415" y="70" text-anchor="middle" class="lbl on">device</text>
+      <path d="M110 58 H190 M290 58 H370" class="k nf flow"/><text x="240" y="34" text-anchor="middle" class="sm">1 request</text>
+      <path d="M415 90 C415 130 80 130 65 90" class="k nf flow lr dash"/><text x="240" y="132" text-anchor="middle" class="sm">2 interrupt when done</text>
+      <rect x="130" y="160" width="220" height="46" rx="6" class="k fm"/><text x="240" y="188" text-anchor="middle" class="lbl">DMA: device ↔ RAM directly</text>
+      <rect x="20" y="226" width="440" height="116" rx="6" class="k fpa"/>
+      <text x="34" y="252" class="lbl">Three ways to wait for I/O</text>
+      <text x="34" y="276" class="sm">polling: keep asking (wastes CPU) · interrupts: be told · DMA: don't even move the bytes</text>
+      <text x="34" y="302" class="lbl">Page cache</text>
+      <text x="34" y="324" class="sm">the kernel caches file data in spare RAM; "free" memory is mostly this cache</text>
+    </svg>
+    <div class="caption">PLATE 7 — Devices are slow. The OS overlaps waiting with other work.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · I/O, interrupts &amp; drivers</div>
+    <h2>Talking to slow hardware</h2>
+    <dl class="terms">
+      <dt>blocking vs non-blocking</dt><dd>sleep until ready / return immediately with "not yet"</dd>
+      <dt>epoll / kqueue / io_uring</dt><dd>watch thousands of file descriptors efficiently; how web servers handle many connections</dd>
+      <dt>block vs char device</dt><dd><code>/dev/sda</code> (random access blocks) vs <code>/dev/tty</code> (stream)</dd>
+      <dt>I/O wait</dt><dd>CPU idle because processes wait on disk or network</dd>
+    </dl>
+<pre><span class="p">$</span> cat /proc/interrupts | head ; cat /proc/devices | head
+<span class="p">$</span> iostat -xz 1 3                       <span class="c"># %util, await per disk (sysstat package)</span>
+<span class="p">$</span> iotop -oPa                          <span class="c"># which process is doing I/O</span>
+<span class="p">$</span> dd if=/dev/zero of=/tmp/t bs=1M count=512 oflag=direct status=progress
+<span class="p">$</span> sync ; echo 3 | sudo tee /proc/sys/vm/drop_caches    <span class="c"># for benchmarking only</span>
+<span class="p">$</span> udevadm info /dev/sda ; dmesg | tail
+<span class="p">$</span> echo hello | tee /dev/null ; cat /dev/urandom | head -c 16 | xxd</pre>
+<pre>import select, socket
+srv = socket.socket(); srv.bind(("127.0.0.1", 9000)); srv.listen(); srv.setblocking(False)
+ep = select.epoll(); ep.register(srv.fileno(), select.EPOLLIN)
+# loop: ep.poll() → returns only the sockets that are ready; one thread, many clients</pre>
+    <div class="say"><b>Say it like a pro</b><p>"High iowait with a saturated disk: I'll find the heavy reader with iotop and check the page cache hit rate."</p></div>
+  </div>
+</section>
+
+<!-- 8 SECURITY & ISOLATION -->
+<section class="spread" id="iso" data-name="Isolation &amp; Security">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="OS protection layers: user IDs and permissions, capabilities, namespaces and cgroups making containers, seccomp filtering syscalls, and virtual machines at the strongest isolation">
+      <rect x="20" y="30" width="440" height="44" rx="6" class="k s2"/><text x="34" y="58" class="lbl">users, groups, file permissions (DAC)</text>
+      <rect x="40" y="82" width="400" height="44" rx="6" class="k s1"/><text x="54" y="110" class="lbl">capabilities: split root into small powers</text>
+      <rect x="60" y="134" width="360" height="44" rx="6" class="k s3"/><text x="74" y="162" class="lbl">namespaces + cgroups = containers</text>
+      <rect x="80" y="186" width="320" height="44" rx="6" class="k fm"/><text x="94" y="214" class="lbl">seccomp / SELinux / AppArmor (MAC)</text>
+      <rect x="100" y="238" width="280" height="44" rx="6" class="k fc"/><text x="114" y="266" class="lbl on">hypervisor: virtual machines</text>
+      <text x="240" y="312" text-anchor="middle" class="sm">stronger isolation, more overhead →</text>
+      <rect x="20" y="326" width="440" height="30" rx="6" class="k fpa"/><text x="34" y="346" class="sm">a container shares the host kernel; a VM brings its own</text>
+    </svg>
+    <div class="caption">PLATE 8 — Layer the walls. No single one is enough.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Protection &amp; isolation</div>
+    <h2>Keeping programs in their lane</h2>
+    <dl class="terms">
+      <dt>ASLR / NX</dt><dd>randomize addresses / mark data non-executable; they make memory-corruption bugs harder to exploit</dd>
+      <dt>setuid</dt><dd>runs with the file owner's rights; powerful and risky (<code>passwd</code>, <code>sudo</code>)</dd>
+      <dt>capabilities</dt><dd>e.g. <code>CAP_NET_BIND_SERVICE</code> to bind port 80 without being root</dd>
+      <dt>namespaces</dt><dd>separate views of PIDs, network, mounts, users; cgroups cap CPU/memory</dd>
+      <dt>MAC</dt><dd>SELinux/AppArmor policies that even root must obey</dd>
+    </dl>
+<pre><span class="p">$</span> id ; groups ; ls -l /usr/bin/passwd           <span class="c"># note the 's' (setuid) bit</span>
+<span class="p">$</span> find / -perm -4000 -type f 2&gt;/dev/null        <span class="c"># audit setuid programs</span>
+<span class="p">$</span> getcap -r / 2&gt;/dev/null ; cat /proc/sys/kernel/randomize_va_space
+<span class="p">$</span> lsns ; ls -l /proc/$$/ns                    <span class="c"># namespaces in use</span>
+<span class="p">$</span> sudo unshare --pid --fork --mount-proc bash  <span class="c"># a shell in a new PID namespace: ps shows PID 1!</span>
+<span class="p">$</span> systemd-cgls ; cat /sys/fs/cgroup/memory.max
+<span class="p">$</span> getenforce ; aa-status                      <span class="c"># SELinux / AppArmor state</span>
+<span class="p">$</span> sudo setcap cap_net_bind_service=+ep ./myserver</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Run the service as a non-root user with just the needed capability, in its own namespaces with cgroup limits."</p></div>
+  </div>
+</section>
+
+<!-- 9 BOOT & DIAGNOSE -->
+<section class="spread" id="boot" data-name="Boot &amp; Diagnose">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The boot sequence: firmware UEFI, bootloader, kernel with initramfs, init system systemd, services, login; and a performance triage flow checking CPU, memory, disk and network">
+      <g>
+        <rect x="14" y="40" width="68" height="44" rx="6" class="k fr"/><text x="48" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">UEFI</text>
+        <rect x="90" y="40" width="68" height="44" rx="6" class="k fm"/><text x="124" y="66" text-anchor="middle" class="sm">GRUB</text>
+        <rect x="166" y="40" width="68" height="44" rx="6" class="k fc"/><text x="200" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">kernel</text>
+        <rect x="242" y="40" width="80" height="44" rx="6" class="k fg"/><text x="282" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">initramfs</text>
+        <rect x="330" y="40" width="68" height="44" rx="6" class="k fv"/><text x="364" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">systemd</text>
+        <rect x="406" y="40" width="60" height="44" rx="6" class="k fi"/><text x="436" y="66" text-anchor="middle" class="sm on" style="fill:var(--leaf)">login</text>
+      </g>
+      <path d="M82 62 H90 M158 62 H166 M234 62 H242 M322 62 H330 M398 62 H406" class="k nf flow"/>
+      <rect x="20" y="108" width="440" height="234" rx="6" class="k fpa"/>
+      <text x="34" y="134" class="lbl">"It's slow." Check in this order (USE method)</text>
+      <text x="34" y="160" class="sm">CPU   utilization, saturation (run queue), errors   → top, uptime, mpstat</text>
+      <text x="34" y="182" class="sm">Memory  free, swapping, OOM kills                  → free, vmstat, dmesg</text>
+      <text x="34" y="204" class="sm">Disk    %util, await, queue length                 → iostat -x, iotop</text>
+      <text x="34" y="226" class="sm">Network  throughput, drops, retransmits            → ss -s, sar -n DEV</text>
+      <text x="34" y="256" class="lbl">Then go deeper</text>
+      <text x="34" y="280" class="sm">strace (what syscalls?) · perf top (which function?) · lsof (which files?)</text>
+      <text x="34" y="302" class="sm">journalctl -b -p err (what did the system complain about?)</text>
+      <text x="34" y="324" class="sm">change one thing at a time · record the before and after</text>
+    </svg>
+    <div class="caption">PLATE 9 — Know how it starts, and check each resource in turn when it misbehaves.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Booting &amp; diagnosing</div>
+    <h2>From power button to prompt, and from "slow" to "why"</h2>
+    <ol>
+      <li><b>Firmware (UEFI)</b> tests hardware and finds a bootable disk.</li>
+      <li><b>Bootloader (GRUB)</b> loads the kernel and an initial RAM disk.</li>
+      <li><b>Kernel</b> detects hardware, mounts the root filesystem, starts PID 1.</li>
+      <li><b>systemd</b> starts services in dependency order, then the login prompt.</li>
+    </ol>
+<pre><span class="p">$</span> systemd-analyze ; systemd-analyze blame | head    <span class="c"># what slowed the boot</span>
+<span class="p">$</span> journalctl -b -p warning                        <span class="c"># this boot's warnings and errors</span>
+<span class="p">$</span> dmesg -T | head -50 ; cat /proc/cmdline         <span class="c"># kernel messages and boot parameters</span>
+<span class="p">$</span> top -bn1 | head -15 ; mpstat -P ALL 1 3 ; sar -u 1 3
+<span class="p">$</span> sudo perf top ; sudo strace -fp $PID -c         <span class="c"># deeper, when you know the suspect</span>
+<span class="p">$</span> sudo lsof -p $PID | head ; ss -tulpn
+<span class="p">PS&gt;</span> Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes' -SampleInterval 2 -MaxSamples 3
+<span class="p">PS&gt;</span> msinfo32 ; resmon ; perfmon                    <span class="c"># Windows tools</span></pre>
+    <dl class="terms">
+      <dt>practise</dt><dd>read the kernel docs, build a tiny shell (fork/exec/pipe) in C or Python, then try xv6 or OSTEP's projects</dd>
+      <dt>read next</dt><dd>"Operating Systems: Three Easy Pieces" (free online) · "The Linux Programming Interface"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I went resource by resource (CPU, memory, disk, network), found disk saturation, and traced the process doing it."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

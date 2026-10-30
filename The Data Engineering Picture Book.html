@@ -1,0 +1,641 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Data Engineering Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A data pipeline as plumbing: sources feed an ingestion layer, raw storage, transformation, a warehouse, and finally dashboards and models">
+      <g>
+        <rect x="14" y="40" width="80" height="140" rx="8" class="k s2"/><text x="54" y="60" text-anchor="middle" class="sm">sources</text>
+        <rect x="24" y="70" width="60" height="26" rx="4" class="k fc"/><text x="54" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">app DB</text>
+        <rect x="24" y="102" width="60" height="26" rx="4" class="k fg"/><text x="54" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">APIs</text>
+        <rect x="24" y="134" width="60" height="26" rx="4" class="k fm"/><text x="54" y="152" text-anchor="middle" class="sm">logs</text>
+      </g>
+      <path d="M94 110 H120" class="k nf flow"/>
+      <rect x="120" y="70" width="80" height="80" rx="8" class="k fc"/><text x="160" y="106" text-anchor="middle" class="lbl on">ingest</text><text x="160" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">batch/stream</text>
+      <path d="M200 110 H224" class="k nf flow"/>
+      <rect x="224" y="70" width="80" height="80" rx="8" class="k fv"/><text x="264" y="106" text-anchor="middle" class="lbl on">lake</text><text x="264" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">raw files</text>
+      <path d="M304 110 H328" class="k nf flow"/>
+      <rect x="328" y="70" width="70" height="80" rx="8" class="k fg"/><text x="363" y="106" text-anchor="middle" class="lbl on">transform</text><text x="363" y="126" text-anchor="middle" class="sm on" style="fill:var(--leaf)">clean · model</text>
+      <path d="M398 110 H414" class="k nf flow"/>
+      <rect x="414" y="70" width="56" height="80" rx="8" class="k fm"/><text x="442" y="106" text-anchor="middle" class="lbl">use</text><text x="442" y="126" text-anchor="middle" class="sm">BI · ML</text>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">Data engineering = reliable, repeatable movement of data</text>
+      <text x="34" y="256" class="sm">get data out of messy sources · land it safely · shape it for questions</text>
+      <text x="34" y="276" class="sm">make it correct, fresh, documented and cheap · fix it when it breaks at 3 a.m.</text>
+      <text x="34" y="306" class="sm">analysts and data scientists depend on it being right</text>
+    </svg>
+    <div class="caption">PLATE 0 — Data work is plumbing: get it from where it lives to where it's useful, clean.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with SQL and Python</div>
+    <h1>Data Engineering</h1>
+    <p class="lede">Nine spreads: pipelines, ingestion, storage, SQL modelling, transformation with dbt, orchestration with Airflow, streaming, data quality, and the modern stack.</p>
+    <div class="say"><b>Say it like a pro</b><p>"ELT into a warehouse, modelled in layers with dbt, orchestrated by Airflow, tested for quality, and observable end to end."</p></div>
+    <p>Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 PIPELINE BASICS -->
+<section class="spread" id="basics" data-name="ETL vs ELT">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="ETL transforms data before loading into the warehouse; ELT loads raw data first and transforms inside the warehouse; batch versus streaming timelines">
+      <text x="20" y="26" class="lbl">ETL (older)</text>
+      <rect x="20" y="36" width="90" height="36" rx="6" class="k fc"/><text x="65" y="59" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Extract</text>
+      <path d="M110 54 H130" class="k nf flow"/><rect x="130" y="36" width="100" height="36" rx="6" class="k fm"/><text x="180" y="59" text-anchor="middle" class="sm">Transform (server)</text>
+      <path d="M230 54 H250" class="k nf flow"/><rect x="250" y="36" width="90" height="36" rx="6" class="k fg"/><text x="295" y="59" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Load</text>
+      <text x="20" y="104" class="lbl">ELT (modern)</text>
+      <rect x="20" y="114" width="90" height="36" rx="6" class="k fc"/><text x="65" y="137" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Extract</text>
+      <path d="M110 132 H130" class="k nf flow"/><rect x="130" y="114" width="90" height="36" rx="6" class="k fg"/><text x="175" y="137" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Load raw</text>
+      <path d="M220 132 H240" class="k nf flow"/><rect x="240" y="114" width="150" height="36" rx="6" class="k fm"/><text x="315" y="137" text-anchor="middle" class="sm">Transform in the warehouse (SQL)</text>
+      <rect x="20" y="172" width="440" height="170" rx="6" class="k fpa"/>
+      <text x="34" y="198" class="lbl">Batch vs streaming</text>
+      <text x="34" y="222" class="sm">batch: process chunks on a schedule (hourly, daily) · simple, cheap, minutes to hours late</text>
+      <text x="34" y="242" class="sm">streaming: process events as they arrive · seconds late, more moving parts</text>
+      <text x="34" y="272" class="lbl">Why ELT won</text>
+      <text x="34" y="296" class="sm">cloud warehouses are cheap and fast · raw data kept, so you can re-transform later</text>
+      <text x="34" y="316" class="sm">transformations are just SQL in git, with tests</text>
+    </svg>
+    <div class="caption">PLATE 1 — Land the raw data first. Shape it afterwards, where the compute is.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Pipelines, ETL &amp; ELT</div>
+    <h2>The shape of every data pipeline</h2>
+    <dl class="terms">
+      <dt>source</dt><dd>operational DBs, SaaS APIs, files, events, logs</dd>
+      <dt>idempotent</dt><dd>re-running a job gives the same result (essential for retries and backfills)</dd>
+      <dt>backfill</dt><dd>reprocess historical data after a bug or schema change</dd>
+      <dt>freshness / SLA</dt><dd>how late the data may be; set it with the people who use it</dd>
+      <dt>lineage</dt><dd>where each column came from and what depends on it</dd>
+    </dl>
+<pre># the smallest honest pipeline: extract → load raw → transform with SQL (Python + DuckDB)
+import duckdb, requests, pandas as pd
+rows = requests.get("https://api.example.com/orders?since=2026-10-01", timeout=30).json()
+con = duckdb.connect("warehouse.duckdb")
+con.execute("CREATE SCHEMA IF NOT EXISTS raw")
+con.register("df", pd.DataFrame(rows))
+con.execute("CREATE OR REPLACE TABLE raw.orders AS SELECT *, now() AS _loaded_at FROM df")
+con.execute("""
+  CREATE OR REPLACE TABLE daily_revenue AS
+  SELECT date_trunc('day', created_at) AS day, sum(total_cents)/100.0 AS revenue
+  FROM raw.orders WHERE status = 'paid' GROUP BY 1 ORDER BY 1""")
+print(con.sql("SELECT * FROM daily_revenue LIMIT 5"))</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Extract, load raw with a load timestamp, transform in SQL, and every step is idempotent so we can re-run safely."</p></div>
+  </div>
+</section>
+
+<!-- 2 INGESTION -->
+<section class="spread" id="ingest" data-name="Ingestion">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Ingestion methods: full refresh, incremental load by timestamp or ID, and change data capture reading the database log; with watermark tracking the last loaded position">
+      <rect x="20" y="30" width="140" height="80" rx="8" class="k fc"/><text x="90" y="58" text-anchor="middle" class="lbl on">Full refresh</text><text x="90" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">copy everything</text><text x="90" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">simple, small tables</text>
+      <rect x="170" y="30" width="140" height="80" rx="8" class="k fg"/><text x="240" y="58" text-anchor="middle" class="lbl on">Incremental</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">WHERE updated_at &gt; last</text><text x="240" y="98" text-anchor="middle" class="sm on" style="fill:var(--leaf)">misses deletes</text>
+      <rect x="320" y="30" width="140" height="80" rx="8" class="k fm"/><text x="390" y="58" text-anchor="middle" class="lbl">CDC</text><text x="390" y="80" text-anchor="middle" class="sm">read the DB log</text><text x="390" y="98" text-anchor="middle" class="sm">inserts, updates, deletes</text>
+      <rect x="20" y="130" width="440" height="212" rx="6" class="k fpa"/>
+      <text x="34" y="156" class="lbl">Reliable ingestion habits</text>
+      <text x="34" y="180" class="sm">keep a watermark (last timestamp/ID loaded) in state, not in someone's head</text>
+      <text x="34" y="200" class="sm">overlap windows a little and dedupe on the primary key</text>
+      <text x="34" y="220" class="sm">land raw data unchanged, add load metadata (_loaded_at, _source_file)</text>
+      <text x="34" y="240" class="sm">handle schema drift: new columns shouldn't break the load</text>
+      <text x="34" y="260" class="sm">respect API rate limits · retry with backoff · paginate</text>
+      <text x="34" y="290" class="lbl">Tools so you don't write every connector</text>
+      <text x="34" y="314" class="sm">Airbyte · Fivetran · dlt · Meltano · Debezium (CDC) · Kafka Connect</text>
+    </svg>
+    <div class="caption">PLATE 2 — Copy it all, copy what changed, or listen to the database's own change log.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Ingestion</div>
+    <h2>Getting data in, incrementally</h2>
+<pre>-- incremental load with a watermark and an upsert (PostgreSQL warehouse or staging)
+-- 1. read the last position
+SELECT coalesce(max(updated_at), '1970-01-01') AS wm FROM raw.orders;
+
+-- 2. extract from source:   SELECT * FROM orders WHERE updated_at &gt; :wm - interval '5 minutes'   (small overlap)
+
+-- 3. upsert so reruns and overlaps are harmless
+INSERT INTO raw.orders (id, status, total_cents, updated_at)
+VALUES (...)
+ON CONFLICT (id) DO UPDATE
+  SET status = EXCLUDED.status, total_cents = EXCLUDED.total_cents, updated_at = EXCLUDED.updated_at
+  WHERE raw.orders.updated_at &lt; EXCLUDED.updated_at;</pre>
+<pre># dlt: declarative ingestion with schema inference and incremental state
+import dlt
+@dlt.resource(primary_key="id", write_disposition="merge")
+def orders(updated_at=dlt.sources.incremental("updated_at", initial_value="2026-01-01")):
+    for page in api_pages("/orders", since=updated_at.last_value):
+        yield page
+dlt.pipeline("shop", destination="duckdb", dataset_name="raw").run(orders())</pre>
+    <dl class="terms">
+      <dt>CDC</dt><dd>captures deletes and every change; needs DB log access (Postgres logical replication, MySQL binlog)</dd>
+      <dt>file formats</dt><dd>CSV (simple, ambiguous) · JSON (flexible, bulky) · Parquet (columnar, compressed, typed: the default)</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Incremental with a watermark and overlap, upserted by key, and CDC where we need deletes."</p></div>
+  </div>
+</section>
+
+<!-- 3 STORAGE -->
+<section class="spread" id="storage" data-name="Lakes &amp; Warehouses">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Row storage reads whole rows, columnar storage reads only needed columns; data lake of files in object storage compared with a warehouse of tables; the lakehouse combines them; layered medallion zones bronze silver gold">
+      <rect x="20" y="30" width="215" height="100" rx="8" class="k s2"/><text x="34" y="52" class="lbl">Row store (OLTP)</text>
+      <rect x="34" y="62" width="186" height="20" class="k fc"/><rect x="34" y="86" width="186" height="20" class="k fc"/><text x="127" y="124" text-anchor="middle" class="sm">fast: read/write one record</text>
+      <rect x="245" y="30" width="215" height="100" rx="8" class="k s3"/><text x="259" y="52" class="lbl">Column store (OLAP)</text>
+      <rect x="259" y="62" width="40" height="60" class="k fg"/><rect x="305" y="62" width="40" height="60" class="k fm"/><rect x="351" y="62" width="40" height="60" class="k fv"/><rect x="397" y="62" width="40" height="60" class="k fr"/><text x="352" y="142" text-anchor="middle" class="sm">fast: scan a few columns over billions of rows</text>
+      <rect x="20" y="158" width="440" height="184" rx="6" class="k fpa"/>
+      <text x="34" y="184" class="lbl">Medallion layers</text>
+      <rect x="34" y="196" width="120" height="44" rx="6" class="k fm"/><text x="94" y="214" text-anchor="middle" class="sm">bronze</text><text x="94" y="230" text-anchor="middle" class="sm">raw, as landed</text>
+      <rect x="170" y="196" width="120" height="44" rx="6" class="k s1"/><text x="230" y="214" text-anchor="middle" class="sm">silver</text><text x="230" y="230" text-anchor="middle" class="sm">cleaned, typed</text>
+      <rect x="306" y="196" width="140" height="44" rx="6" class="k fg"/><text x="376" y="214" text-anchor="middle" class="sm on" style="fill:var(--leaf)">gold</text><text x="376" y="230" text-anchor="middle" class="sm on" style="fill:var(--leaf)">business-ready marts</text>
+      <path d="M154 218 H170 M290 218 H306" class="k nf flow"/>
+      <text x="34" y="272" class="sm">lake: cheap files (Parquet) in S3/GCS · warehouse: managed SQL tables (BigQuery, Snowflake, Redshift)</text>
+      <text x="34" y="294" class="sm">lakehouse: table formats (Delta, Iceberg, Hudi) add transactions on lake files</text>
+      <text x="34" y="322" class="sm">small team? Postgres or DuckDB goes surprisingly far</text>
+    </svg>
+    <div class="caption">PLATE 3 — Analytics reads a few columns of many rows, so store data by column.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Storage: lake, warehouse &amp; formats</div>
+    <h2>Where the data rests</h2>
+<pre><span class="p">$</span> pip install duckdb pyarrow pandas
+<span class="p">$</span> python - &lt;&lt;'EOF'
+import duckdb
+duckdb.sql("COPY (SELECT * FROM read_csv_auto('orders.csv')) TO 'orders.parquet' (FORMAT parquet, COMPRESSION zstd)")
+print(duckdb.sql("SELECT status, count(*) FROM 'orders.parquet' GROUP BY 1"))       -- query files directly
+EOF
+<span class="p">$</span> ls -lh orders.csv orders.parquet                                 <span class="c"># Parquet is usually several times smaller</span></pre>
+<pre># partitioned Parquet in a lake: skip whole folders when filtering
+s3://acme-lake/silver/orders/
+    year=2026/month=10/day=29/part-0001.parquet
+    year=2026/month=10/day=30/part-0001.parquet
+-- WHERE day = '2026-10-30' reads one folder, not everything</pre>
+    <div class="tbl"><table>
+      <tr><th>Need</th><th>Reach for</th></tr>
+      <tr><td>app transactions</td><td>PostgreSQL / MySQL (row store)</td></tr>
+      <tr><td>analytics, BI</td><td>BigQuery · Snowflake · Redshift · ClickHouse · DuckDB</td></tr>
+      <tr><td>cheap raw storage</td><td>S3 / GCS / ADLS + Parquet</td></tr>
+      <tr><td>big-data compute</td><td>Spark · Trino · Databricks</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>partitioning</dt><dd>split by a common filter (date); choose columns that queries actually use</dd>
+      <dt>small-files problem</dt><dd>thousands of tiny files slow everything; compact them</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Raw lands as Parquet partitioned by date, gets cleaned in silver, and business marts live in the warehouse."</p></div>
+  </div>
+</section>
+
+<!-- 4 MODELING -->
+<section class="spread" id="model" data-name="Data Modelling">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A star schema: a central fact table of orders surrounded by dimension tables for customer, product, date and store, joined by keys">
+      <rect x="170" y="140" width="140" height="80" rx="8" class="k fc"/><text x="240" y="168" text-anchor="middle" class="lbl on">fact_orders</text><text x="240" y="188" text-anchor="middle" class="sm on" style="fill:var(--leaf)">order_id · amounts</text><text x="240" y="204" text-anchor="middle" class="sm on" style="fill:var(--leaf)">+ foreign keys</text>
+      <rect x="20" y="30" width="130" height="60" rx="8" class="k fg"/><text x="85" y="56" text-anchor="middle" class="lbl on">dim_customer</text><text x="85" y="76" text-anchor="middle" class="sm on" style="fill:var(--leaf)">name · segment</text>
+      <rect x="330" y="30" width="130" height="60" rx="8" class="k fm"/><text x="395" y="56" text-anchor="middle" class="lbl">dim_product</text><text x="395" y="76" text-anchor="middle" class="sm">category · brand</text>
+      <rect x="20" y="270" width="130" height="60" rx="8" class="k fv"/><text x="85" y="296" text-anchor="middle" class="lbl on">dim_date</text><text x="85" y="316" text-anchor="middle" class="sm on" style="fill:var(--leaf)">day · month · qtr</text>
+      <rect x="330" y="270" width="130" height="60" rx="8" class="k fr"/><text x="395" y="296" text-anchor="middle" class="lbl on">dim_store</text><text x="395" y="316" text-anchor="middle" class="sm on" style="fill:var(--leaf)">region · size</text>
+      <path d="M130 90 L190 140 M350 90 L290 140 M130 270 L190 220 M350 270 L290 220" class="k nf"/>
+      <text x="240" y="250" text-anchor="middle" class="sm">facts = events/measures · dimensions = who, what, when, where</text>
+      <text x="240" y="358" text-anchor="middle" class="sm">star schema: simple joins, fast scans, analyst-friendly</text>
+    </svg>
+    <div class="caption">PLATE 4 — Measurements in the middle, descriptions around them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Data modelling</div>
+    <h2>Facts, dimensions, and grain</h2>
+    <p>State the <b>grain</b> first: "one row per order line". Everything else follows. Mixed grain is the root of most wrong numbers.</p>
+<pre>CREATE TABLE dim_customer (
+  customer_key BIGINT PRIMARY KEY,           -- surrogate key
+  customer_id  TEXT NOT NULL,                -- natural/business key
+  name TEXT, segment TEXT,
+  valid_from DATE, valid_to DATE, is_current BOOLEAN   -- SCD type 2: keep history
+);
+CREATE TABLE fact_order_lines (
+  order_id TEXT, line_no INT,
+  date_key INT, customer_key BIGINT, product_key BIGINT,
+  qty INT, revenue_cents BIGINT,
+  PRIMARY KEY (order_id, line_no)            -- the grain
+);
+
+-- the question a star schema answers well
+SELECT d.month, p.category, c.segment, sum(f.revenue_cents)/100.0 AS revenue
+FROM fact_order_lines f
+JOIN dim_date d USING (date_key)
+JOIN dim_product p USING (product_key)
+JOIN dim_customer c USING (customer_key)
+WHERE c.is_current
+GROUP BY 1, 2, 3 ORDER BY revenue DESC;</pre>
+    <dl class="terms">
+      <dt>SCD</dt><dd>slowly changing dimension: overwrite (1), version rows (2), or add columns (3)</dd>
+      <dt>wide tables / OBT</dt><dd>pre-joined "one big table" for BI speed; fine on columnar engines</dd>
+      <dt>data vault / 3NF</dt><dd>alternative integration layers for many sources</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Grain declared first, facts for measures, conforming dimensions, and history kept with SCD 2 where it matters."</p></div>
+  </div>
+</section>
+
+<!-- 5 TRANSFORM dbt -->
+<section class="spread" id="dbt" data-name="Transform with dbt">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A dbt DAG: raw sources feed staging models, which feed intermediate models, which feed marts; tests and docs attach to each model">
+      <g>
+        <rect x="14" y="40" width="80" height="34" rx="6" class="k fm"/><text x="54" y="62" text-anchor="middle" class="sm">raw.orders</text>
+        <rect x="14" y="90" width="80" height="34" rx="6" class="k fm"/><text x="54" y="112" text-anchor="middle" class="sm">raw.users</text>
+        <rect x="14" y="140" width="80" height="34" rx="6" class="k fm"/><text x="54" y="162" text-anchor="middle" class="sm">raw.events</text>
+        <rect x="130" y="40" width="90" height="34" rx="6" class="k fc"/><text x="175" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stg_orders</text>
+        <rect x="130" y="90" width="90" height="34" rx="6" class="k fc"/><text x="175" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stg_users</text>
+        <rect x="130" y="140" width="90" height="34" rx="6" class="k fc"/><text x="175" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stg_events</text>
+        <rect x="256" y="64" width="100" height="34" rx="6" class="k fg"/><text x="306" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">int_orders_users</text>
+        <rect x="392" y="40" width="74" height="34" rx="6" class="k fv"/><text x="429" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">fct_orders</text>
+        <rect x="392" y="100" width="74" height="34" rx="6" class="k fv"/><text x="429" y="122" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dim_users</text>
+      </g>
+      <path d="M94 57 H130 M94 107 H130 M94 157 H130 M220 57 L256 74 M220 107 L256 88 M356 76 L392 57 M356 86 L392 117 M220 157 C320 157 350 130 392 122" class="k nf flow"/>
+      <rect x="20" y="196" width="440" height="146" rx="6" class="k fpa"/>
+      <text x="34" y="222" class="lbl">What dbt gives you</text>
+      <text x="34" y="246" class="sm">SQL models in git · dependency graph via ref() · incremental builds</text>
+      <text x="34" y="266" class="sm">tests (unique, not_null, relationships) · documentation and lineage</text>
+      <text x="34" y="296" class="lbl">Layers</text>
+      <text x="34" y="320" class="sm">staging: rename, cast, dedupe, 1:1 with sources · intermediate: joins · marts: for the business</text>
+    </svg>
+    <div class="caption">PLATE 5 — SQL files that build on each other, tested and documented like code.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Transformation with dbt</div>
+    <h2>SQL as software</h2>
+<pre><span class="p">$</span> pip install dbt-duckdb        <span class="c"># or dbt-postgres, dbt-bigquery, dbt-snowflake</span>
+<span class="p">$</span> dbt init shop &amp;&amp; cd shop
+<span class="p">$</span> dbt run ; dbt test ; dbt build        <span class="c"># run models, run tests, or both in order</span>
+<span class="p">$</span> dbt docs generate &amp;&amp; dbt docs serve    <span class="c"># browsable lineage graph</span></pre>
+<pre>-- models/staging/stg_orders.sql
+select
+  id::bigint           as order_id,
+  user_id::bigint      as user_id,
+  status,
+  total_cents / 100.0  as total,
+  created_at::timestamp as created_at
+from {{ source('raw', 'orders') }}
+where id is not null
+
+-- models/marts/fct_orders.sql  (incremental: only process new rows)
+{{ config(materialized='incremental', unique_key='order_id') }}
+select o.order_id, o.created_at, u.segment, o.total
+from {{ ref('stg_orders') }} o
+join {{ ref('stg_users') }} u using (user_id)
+{% if is_incremental() %} where o.created_at &gt; (select max(created_at) from {{ this }}) {% endif %}</pre>
+<pre># models/marts/schema.yml: tests are assertions about the data
+models:
+  - name: fct_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: segment
+        tests: [{ accepted_values: { values: [free, pro, team] } }]</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Staging, intermediate and mart layers in dbt, incremental where big, with tests on keys and accepted values."</p></div>
+  </div>
+</section>
+
+<!-- 6 ORCHESTRATION -->
+<section class="spread" id="airflow" data-name="Orchestration">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An Airflow DAG with tasks extract, load, dbt run, dbt test, notify; schedule, retries and dependencies; a failed task blocks downstream tasks and alerts">
+      <rect x="14" y="50" width="80" height="40" rx="6" class="k fc"/><text x="54" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">extract</text>
+      <rect x="112" y="50" width="70" height="40" rx="6" class="k fg"/><text x="147" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">load</text>
+      <rect x="200" y="50" width="90" height="40" rx="6" class="k fm"/><text x="245" y="74" text-anchor="middle" class="sm">dbt run</text>
+      <rect x="308" y="50" width="80" height="40" rx="6" class="k fr"/><text x="348" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dbt test ✘</text>
+      <rect x="406" y="50" width="60" height="40" rx="6" class="k s2 dash"/><text x="436" y="74" text-anchor="middle" class="sm">notify</text>
+      <path d="M94 70 H112 M182 70 H200 M290 70 H308" class="k nf flow"/><path d="M388 70 H406" class="k nf dash"/>
+      <text x="240" y="118" text-anchor="middle" class="sm" style="fill:var(--coral)">failed test stops downstream tasks and pages someone</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">What an orchestrator does</text>
+      <text x="34" y="186" class="sm">schedule jobs · order them by dependency · retry · alert · show history</text>
+      <text x="34" y="206" class="sm">backfill a date range with one command</text>
+      <text x="34" y="236" class="lbl">Design rules</text>
+      <text x="34" y="260" class="sm">tasks small, idempotent, and parameterized by the run date (not "now")</text>
+      <text x="34" y="280" class="sm">no heavy work in the scheduler; run it in workers, containers, or the warehouse</text>
+      <text x="34" y="300" class="sm">pass references (paths, table names) between tasks, not big data</text>
+      <text x="34" y="324" class="sm">tools: Airflow · Dagster · Prefect · cloud schedulers (Cloud Composer, MWAA)</text>
+    </svg>
+    <div class="caption">PLATE 6 — The scheduler is a conductor: it doesn't play, it keeps everyone in time.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Orchestration</div>
+    <h2>Run it on time, in order, and retry sensibly</h2>
+<pre># dags/daily_shop.py (Airflow 2.x TaskFlow API)
+from datetime import datetime, timedelta
+from airflow.decorators import dag, task
+from airflow.operators.bash import BashOperator
+
+@dag(schedule="0 3 * * *", start_date=datetime(2026, 10, 1), catchup=False,
+     default_args={"retries": 3, "retry_delay": timedelta(minutes=5)}, tags=["shop"])
+def daily_shop():
+    @task
+    def extract(ds=None):                       # ds = the logical date, e.g. "2026-10-30"
+        return extract_orders_to_s3(day=ds)     # returns a path, not data
+
+    @task
+    def load(path: str):
+        copy_s3_to_warehouse(path, table="raw.orders")
+
+    build = BashOperator(task_id="dbt_build", bash_command="cd /opt/shop &amp;&amp; dbt build --target prod")
+    load(extract()) &gt;&gt; build
+
+daily_shop()</pre>
+<pre><span class="p">$</span> airflow dags test daily_shop 2026-10-30
+<span class="p">$</span> airflow dags backfill daily_shop -s 2026-10-01 -e 2026-10-07</pre>
+    <dl class="terms">
+      <dt>catchup</dt><dd>whether to run missed past intervals automatically</dd>
+      <dt>SLA misses &amp; alerts</dt><dd>page on "data not fresh", not just "task failed"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"A DAG per pipeline, idempotent date-parameterized tasks, retries, and alerts on failed tests and stale data."</p></div>
+  </div>
+</section>
+
+<!-- 7 STREAMING -->
+<section class="spread" id="stream" data-name="Streaming">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A Kafka-like log: producers append events to partitions of a topic; consumer groups read at their own offsets; windowed aggregation counts events per minute">
+      <rect x="14" y="40" width="80" height="26" rx="4" class="k fc"/><text x="54" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">producer</text>
+      <rect x="14" y="72" width="80" height="26" rx="4" class="k fc"/><text x="54" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">producer</text>
+      <path d="M94 53 H130 M94 85 H130" class="k nf flow"/>
+      <rect x="130" y="30" width="200" height="86" rx="8" class="k fi"/><text x="146" y="50" class="sm on" style="fill:var(--leaf)">topic: page_views</text>
+      <rect x="146" y="58" width="168" height="16" class="k fm"/><text x="150" y="70" class="sm">p0 ▮▮▮▮▮▮▮ ← offset 7</text>
+      <rect x="146" y="78" width="168" height="16" class="k fg"/><text x="150" y="90" class="sm on" style="fill:var(--leaf)">p1 ▮▮▮▮▮ ← offset 5</text>
+      <rect x="146" y="98" width="168" height="12" class="k fv"/>
+      <path d="M330 73 H370" class="k nf flow"/>
+      <rect x="370" y="40" width="96" height="30" rx="4" class="k fg"/><text x="418" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">group A: DWH</text>
+      <rect x="370" y="76" width="96" height="30" rx="4" class="k fm"/><text x="418" y="96" text-anchor="middle" class="sm">group B: alerts</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">Concepts</text>
+      <text x="34" y="186" class="sm">a topic is a durable, ordered log split into partitions; consumers track offsets</text>
+      <text x="34" y="206" class="sm">many independent consumer groups can read the same data at their own pace</text>
+      <text x="34" y="236" class="lbl">Stream processing</text>
+      <text x="34" y="260" class="sm">event time vs processing time · windows (tumbling, sliding, session) · late data, watermarks</text>
+      <text x="34" y="280" class="sm">delivery is at-least-once; get "effectively once" with idempotent writes</text>
+      <text x="34" y="310" class="sm">tools: Kafka · Redpanda · Kinesis · Pub/Sub · Flink · Spark Structured Streaming · ksqlDB</text>
+      <text x="34" y="330" class="sm">use streaming only where minutes-old data isn't good enough</text>
+    </svg>
+    <div class="caption">PLATE 7 — A stream is a log you can replay: producers append, consumers remember where they are.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Streaming</div>
+    <h2>Process events as they happen</h2>
+<pre><span class="p">$</span> docker run -d --name redpanda -p 9092:9092 redpandadata/redpanda start --overprovisioned --smp 1 --kafka-addr 0.0.0.0:9092
+<span class="p">$</span> pip install confluent-kafka</pre>
+<pre>from confluent_kafka import Producer, Consumer
+import json
+
+p = Producer({"bootstrap.servers": "localhost:9092"})
+p.produce("page_views", key="user42", value=json.dumps({"user": 42, "url": "/pricing", "ts": 1761800000}))
+p.flush()
+
+c = Consumer({"bootstrap.servers": "localhost:9092", "group.id": "warehouse-loader",
+              "auto.offset.reset": "earliest", "enable.auto.commit": False})
+c.subscribe(["page_views"])
+while True:
+    msg = c.poll(1.0)
+    if msg is None or msg.error(): continue
+    event = json.loads(msg.value())
+    write_to_warehouse(event)        # must be idempotent (key by event id)
+    c.commit(msg)                    # commit the offset AFTER the write succeeds</pre>
+<pre>-- streaming SQL (Flink SQL): page views per minute, tolerating 30 s of lateness
+SELECT window_start, url, count(*) AS views
+FROM TABLE(TUMBLE(TABLE page_views, DESCRIPTOR(ts), INTERVAL '1' MINUTE))
+GROUP BY window_start, window_end, url;</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Commit offsets after a successful idempotent write, windows on event time with a lateness allowance, and batch where seconds don't matter."</p></div>
+  </div>
+</section>
+
+<!-- 8 QUALITY -->
+<section class="spread" id="quality" data-name="Data Quality">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Data quality dimensions: freshness, volume, schema, uniqueness, validity, consistency; a check failing quarantines bad rows and alerts the owner">
+      <g>
+        <rect x="20" y="30" width="136" height="44" rx="6" class="k fc"/><text x="88" y="58" text-anchor="middle" class="lbl on">Freshness</text>
+        <rect x="172" y="30" width="136" height="44" rx="6" class="k fg"/><text x="240" y="58" text-anchor="middle" class="lbl on">Volume</text>
+        <rect x="324" y="30" width="136" height="44" rx="6" class="k fm"/><text x="392" y="58" text-anchor="middle" class="lbl">Schema</text>
+        <rect x="20" y="82" width="136" height="44" rx="6" class="k fv"/><text x="88" y="110" text-anchor="middle" class="lbl on">Uniqueness</text>
+        <rect x="172" y="82" width="136" height="44" rx="6" class="k fr"/><text x="240" y="110" text-anchor="middle" class="lbl on">Validity</text>
+        <rect x="324" y="82" width="136" height="44" rx="6" class="k s3"/><text x="392" y="110" text-anchor="middle" class="lbl">Consistency</text>
+      </g>
+      <rect x="20" y="146" width="440" height="196" rx="6" class="k fpa"/>
+      <text x="34" y="172" class="lbl">A bad number is worse than a missing one</text>
+      <text x="34" y="196" class="sm">fresh? (last row less than N hours old) · complete? (row count near yesterday's)</text>
+      <text x="34" y="216" class="sm">unique keys? · no nulls where required? · values in range or in an allowed set?</text>
+      <text x="34" y="236" class="sm">totals match the source system? (reconcile with finance)</text>
+      <text x="34" y="266" class="lbl">When a check fails</text>
+      <text x="34" y="290" class="sm">stop the pipeline (or quarantine bad rows) · alert the owner · don't publish wrong data</text>
+      <text x="34" y="310" class="sm">write data contracts with producers: agreed schema, meaning, and freshness</text>
+      <text x="34" y="330" class="sm">tools: dbt tests · Great Expectations · Soda · Monte Carlo · OpenLineage</text>
+    </svg>
+    <div class="caption">PLATE 8 — Trust is the product. One wrong dashboard costs more than a late one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Data quality &amp; observability</div>
+    <h2>Test the data, not just the code</h2>
+<pre>-- plain SQL checks that return rows only when something is wrong
+-- 1) duplicates in a primary key
+SELECT order_id, count(*) FROM fct_orders GROUP BY 1 HAVING count(*) &gt; 1;
+-- 2) orphaned foreign keys
+SELECT f.order_id FROM fct_orders f LEFT JOIN dim_users u USING (user_id) WHERE u.user_id IS NULL;
+-- 3) freshness: the newest row should be recent
+SELECT 1 WHERE (SELECT max(created_at) FROM fct_orders) &lt; now() - interval '6 hours';
+-- 4) volume anomaly: today's count vs the 7-day average
+WITH d AS (SELECT created_at::date AS day, count(*) n FROM fct_orders GROUP BY 1)
+SELECT * FROM d WHERE day = current_date AND n &lt; 0.5 * (SELECT avg(n) FROM d WHERE day &gt;= current_date - 7 AND day &lt; current_date);</pre>
+<pre># Great Expectations style assertion in Python
+import great_expectations as gx
+v = gx.get_context().sources.pandas_default.read_csv("orders.csv")
+v.expect_column_values_to_not_be_null("order_id")
+v.expect_column_values_to_be_between("total", min_value=0, max_value=100000)
+v.expect_column_values_to_be_in_set("status", ["open", "paid", "refunded"])
+print(v.validate().success)</pre>
+    <dl class="terms">
+      <dt>data contract</dt><dd>producer and consumer agree the schema and semantics; breaking changes are reviewed</dd>
+      <dt>PII</dt><dd>mask, hash or restrict personal data; apply retention and access policies (GDPR)</dd>
+      <dt>cost</dt><dd>watch query bytes scanned and warehouse credits; partition and cluster tables</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Freshness, volume, uniqueness and reconciliation checks gate each run, with contracts at the source and alerts to an owner."</p></div>
+  </div>
+</section>
+
+<!-- 9 STACK & CAREER -->
+<section class="spread" id="stack" data-name="The Modern Stack">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A modern data stack from sources to ingestion tool, warehouse, dbt, BI tool and reverse ETL, with orchestration and quality tools spanning all stages; a learning ladder">
+      <g>
+        <rect x="14" y="30" width="80" height="44" rx="6" class="k s2"/><text x="54" y="56" text-anchor="middle" class="sm">sources</text>
+        <rect x="104" y="30" width="80" height="44" rx="6" class="k fc"/><text x="144" y="50" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Airbyte</text><text x="144" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dlt</text>
+        <rect x="194" y="30" width="90" height="44" rx="6" class="k fg"/><text x="239" y="50" text-anchor="middle" class="sm on" style="fill:var(--leaf)">warehouse</text><text x="239" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">BigQuery…</text>
+        <rect x="294" y="30" width="70" height="44" rx="6" class="k fm"/><text x="329" y="56" text-anchor="middle" class="sm">dbt</text>
+        <rect x="374" y="30" width="92" height="44" rx="6" class="k fv"/><text x="420" y="50" text-anchor="middle" class="sm on" style="fill:var(--leaf)">BI · ML</text><text x="420" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Metabase</text>
+      </g>
+      <path d="M94 52 H104 M184 52 H194 M284 52 H294 M364 52 H374" class="k nf flow"/>
+      <rect x="14" y="84" width="452" height="26" rx="4" class="k fi"/><text x="240" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">orchestration (Airflow / Dagster) · quality · lineage · access control</text>
+      <rect x="20" y="130" width="440" height="212" rx="6" class="k fpa"/>
+      <text x="34" y="156" class="lbl">Learning ladder</text>
+      <text x="34" y="180" class="sm">1 · SQL (joins, windows, CTEs): the core skill   2 · Python + pandas / DuckDB</text>
+      <text x="34" y="200" class="sm">3 · warehouse + dbt modelling                      4 · Airflow / Dagster orchestration</text>
+      <text x="34" y="220" class="sm">5 · cloud storage, IAM, cost                         6 · Spark and streaming when scale demands</text>
+      <text x="34" y="252" class="lbl">Start small, stay boring</text>
+      <text x="34" y="276" class="sm">Postgres/DuckDB + dbt + cron is a real pipeline · add tools when a pain appears</text>
+      <text x="34" y="300" class="sm">document every dataset: owner, meaning, freshness, how to use it</text>
+      <text x="34" y="324" class="sm">analytics engineering sits between data engineering and analysis</text>
+    </svg>
+    <div class="caption">PLATE 9 — Fewer moving parts beat a fashionable stack you can't operate.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · The modern stack &amp; next steps</div>
+    <h2>A project to build</h2>
+    <ol>
+      <li>Pick a public API or CSV (GitHub events, weather, NYC taxi data).</li>
+      <li>Ingest it daily into DuckDB or Postgres with dlt or a small Python script.</li>
+      <li>Model staging → marts in dbt, with tests on keys and ranges.</li>
+      <li>Schedule it with Airflow or Dagster (or GitHub Actions cron to start).</li>
+      <li>Chart it in Metabase or Superset; add a freshness alert.</li>
+      <li>Write a README: sources, schema, lineage, how to backfill.</li>
+    </ol>
+<pre><span class="p">$</span> pip install dlt[duckdb] dbt-duckdb dagster dagster-webserver
+<span class="p">$</span> docker run -d -p 3000:3000 --name metabase metabase/metabase
+<span class="p">$</span> dbt build &amp;&amp; dagster dev</pre>
+    <dl class="terms">
+      <dt>practise</dt><dd>Data Engineering Zoomcamp (free) · Mode SQL tutorial · pgexercises.com · dbt Learn</dd>
+      <dt>read next</dt><dd>"Fundamentals of Data Engineering" (Reis &amp; Housley) · "The Data Warehouse Toolkit" (Kimball) · "Designing Data-Intensive Applications"</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Boring and reliable first: ingest, model, test, schedule, document, and only then reach for streaming or Spark."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

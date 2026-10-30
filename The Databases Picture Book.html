@@ -1,0 +1,637 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Databases Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A filing cabinet as a database: tables are drawers, rows are folders, columns are the labelled fields on each folder; SQL is the clerk you ask">
+      <rect x="40" y="50" width="200" height="270" rx="8" class="k s2"/>
+      <g>
+        <rect x="56" y="66" width="168" height="56" rx="4" class="k fc"/><text x="140" y="90" text-anchor="middle" class="lbl on">users</text><text x="140" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">drawer = table</text>
+        <rect x="56" y="134" width="168" height="56" rx="4" class="k fg"/><text x="140" y="158" text-anchor="middle" class="lbl on">orders</text><text x="140" y="176" text-anchor="middle" class="sm on" style="fill:var(--leaf)">drawer = table</text>
+        <rect x="56" y="202" width="168" height="56" rx="4" class="k fm"/><text x="140" y="226" text-anchor="middle" class="lbl">products</text><text x="140" y="244" text-anchor="middle" class="sm">drawer = table</text>
+        <circle cx="140" cy="290" r="10" class="k fi"/>
+      </g>
+      <rect x="270" y="70" width="170" height="130" rx="6" class="k fp"/>
+      <text x="284" y="94" class="lbl">One row</text>
+      <text x="284" y="120" class="sm">id     = 7</text>
+      <text x="284" y="140" class="sm">name   = Ama</text>
+      <text x="284" y="160" class="sm">email  = ama@x.com</text>
+      <text x="284" y="180" class="sm">plan   = pro</text>
+      <path d="M224 94 L270 120" class="k nf flow"/>
+      <rect x="270" y="230" width="170" height="72" rx="6" class="k fi"/><text x="355" y="258" text-anchor="middle" class="lbl on">SQL</text><text x="355" y="280" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SELECT … FROM …</text>
+      <path d="M355 230 V200" class="k nf flow lr"/>
+    </svg>
+    <div class="caption">PLATE 0 — Tables are drawers, rows are folders, and SQL is how you ask the clerk.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with queries</div>
+    <h1>Databases: SQL, PostgreSQL, and SQLite</h1>
+    <p class="lede">Nine spreads. Each has a picture, the idea, and queries you can run today: in SQLite with zero setup, then in PostgreSQL for the real thing.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Normalized schema with constraints, indexed for the queries we actually run, changed through migrations, and backed up with a restore we've tested."</p></div>
+    <p>Use the tabs or the ← → keys to turn pages.</p>
+  </div>
+</section>
+
+<!-- 1 SQLITE vs POSTGRES -->
+<section class="spread" id="choose" data-name="SQLite vs Postgres">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="SQLite is a single file inside your app process; PostgreSQL is a separate server that many clients connect to over the network">
+      <rect x="20" y="30" width="210" height="170" rx="8" class="k s3"/><text x="125" y="54" text-anchor="middle" class="lbl">SQLite</text>
+      <rect x="40" y="68" width="170" height="60" rx="6" class="k fc"/><text x="125" y="94" text-anchor="middle" class="lbl on">your app</text><text x="125" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">+ SQLite library</text>
+      <path d="M125 128 V148" class="k nf"/>
+      <rect x="65" y="148" width="120" height="36" rx="4" class="k fm"/><text x="125" y="171" text-anchor="middle" class="lbl">app.db  (a file)</text>
+      <rect x="250" y="30" width="210" height="170" rx="8" class="k s1"/><text x="355" y="54" text-anchor="middle" class="lbl">PostgreSQL</text>
+      <rect x="262" y="70" width="40" height="30" rx="4" class="k fc"/><rect x="262" y="106" width="40" height="30" rx="4" class="k fc"/><rect x="262" y="142" width="40" height="30" rx="4" class="k fc"/>
+      <text x="282" y="190" text-anchor="middle" class="sm">clients</text>
+      <path d="M302 85 H350 M302 121 H350 M302 157 H350" class="k nf flow"/>
+      <ellipse cx="402" cy="94" rx="40" ry="11" class="k fv"/><rect x="362" y="94" width="80" height="60" class="k fv"/><ellipse cx="402" cy="154" rx="40" ry="11" class="k fv"/><ellipse cx="402" cy="94" rx="40" ry="11" class="k fv"/><text x="402" y="130" text-anchor="middle" class="lbl on">server</text>
+      <rect x="20" y="222" width="440" height="120" rx="6" class="k fpa"/>
+      <text x="34" y="248" class="lbl">Rule of thumb</text>
+      <text x="34" y="272" class="sm">SQLite: apps, mobile, tools, prototypes, tests, small sites</text>
+      <text x="34" y="292" class="sm">Postgres: many users writing at once, a team, a network service</text>
+      <text x="34" y="320" class="sm">same SQL ideas in both · start small, move up when you outgrow it</text>
+    </svg>
+    <div class="caption">PLATE 1 — SQLite is a file you open. PostgreSQL is a service you connect to.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Choosing &amp; connecting</div>
+    <h2>Two databases, one language</h2>
+    <div class="tbl"><table>
+      <tr><th></th><th>SQLite</th><th>PostgreSQL</th></tr>
+      <tr><td>Setup</td><td>none; one file</td><td>install a server</td></tr>
+      <tr><td>Concurrency</td><td>many readers, one writer</td><td>many readers and writers</td></tr>
+      <tr><td>Users / auth</td><td>none (file perms)</td><td>roles, grants</td></tr>
+      <tr><td>Types</td><td>flexible ("affinity")</td><td>strict, rich (JSONB, arrays)</td></tr>
+      <tr><td>Best for</td><td>embedded, local</td><td>multi-user production</td></tr>
+    </table></div>
+    <div class="cfg"><span class="t">SQLite · try it right now</span>
+<pre><span class="p">$</span> sqlite3 demo.db
+<span class="p">sqlite&gt;</span> .tables  .schema users  .headers on  .mode column  .quit</pre></div>
+    <div class="cfg"><span class="t">PostgreSQL · local server in Docker</span>
+<pre><span class="p">$</span> docker run -d --name pg -e POSTGRES_PASSWORD=devpass -p 5432:5432 postgres:16
+<span class="p">$</span> psql -h localhost -U postgres
+<span class="p">postgres=#</span> \l  \c mydb  \dt  \d users  \du  \q</pre></div>
+    <div class="say"><b>Say it like a pro</b><p>"SQLite for embedded and tests, Postgres once we need concurrent writers and real access control."</p></div>
+  </div>
+</section>
+
+<!-- 2 TABLES & TYPES -->
+<section class="spread" id="schema" data-name="Tables &amp; Types">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A table with columns, types and constraints annotated: primary key, not null, unique, default, check, and foreign key">
+      <rect x="20" y="30" width="440" height="30" class="k fi"/>
+      <text x="34" y="50" class="lbl on">id</text><text x="110" y="50" class="lbl on">email</text><text x="230" y="50" class="lbl on">age</text><text x="300" y="50" class="lbl on">plan</text><text x="380" y="50" class="lbl on">team_id</text>
+      <rect x="20" y="60" width="440" height="30" class="k fp"/>
+      <text x="34" y="80" class="sm">1</text><text x="110" y="80" class="sm">ama@x.com</text><text x="230" y="80" class="sm">31</text><text x="300" y="80" class="sm">pro</text><text x="380" y="80" class="sm">4</text>
+      <rect x="20" y="90" width="440" height="30" class="k fpa"/>
+      <text x="34" y="110" class="sm">2</text><text x="110" y="110" class="sm">kofi@x.com</text><text x="230" y="110" class="sm">27</text><text x="300" y="110" class="sm">free</text><text x="380" y="110" class="sm">NULL</text>
+      <g>
+        <rect x="20" y="140" width="76" height="52" rx="4" class="k fc"/><text x="58" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">PRIMARY</text><text x="58" y="178" text-anchor="middle" class="sm on" style="fill:var(--leaf)">KEY</text>
+        <rect x="100" y="140" width="110" height="52" rx="4" class="k fg"/><text x="155" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">UNIQUE</text><text x="155" y="178" text-anchor="middle" class="sm on" style="fill:var(--leaf)">NOT NULL</text>
+        <rect x="214" y="140" width="76" height="52" rx="4" class="k fm"/><text x="252" y="162" text-anchor="middle" class="sm">CHECK</text><text x="252" y="178" text-anchor="middle" class="sm">(age ≥ 0)</text>
+        <rect x="294" y="140" width="76" height="52" rx="4" class="k fv"/><text x="332" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DEFAULT</text><text x="332" y="178" text-anchor="middle" class="sm on" style="fill:var(--leaf)">'free'</text>
+        <rect x="374" y="140" width="86" height="52" rx="4" class="k fr"/><text x="417" y="162" text-anchor="middle" class="sm on" style="fill:var(--leaf)">FOREIGN</text><text x="417" y="178" text-anchor="middle" class="sm on" style="fill:var(--leaf)">KEY</text>
+      </g>
+      <rect x="20" y="214" width="440" height="128" rx="6" class="k s3"/>
+      <text x="34" y="240" class="lbl">Constraints make bad data impossible</text>
+      <text x="34" y="264" class="sm">the database refuses a duplicate email, a negative age, a missing team</text>
+      <text x="34" y="284" class="sm">NULL means "unknown", not zero and not empty string</text>
+      <text x="34" y="314" class="sm">rules in the database protect you from every buggy app that writes to it</text>
+    </svg>
+    <div class="caption">PLATE 2 — Types say what a column holds. Constraints say what it may never hold.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Tables, types &amp; constraints</div>
+    <h2>Define the shape, and let the database enforce it</h2>
+    <div class="cfg"><span class="t">PostgreSQL</span>
+<pre>CREATE TABLE teams (
+  id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name  TEXT NOT NULL UNIQUE
+);
+CREATE TABLE users (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email      TEXT NOT NULL UNIQUE,
+  age        INT  CHECK (age &gt;= 0),
+  plan       TEXT NOT NULL DEFAULT 'free',
+  team_id    BIGINT REFERENCES teams(id) ON DELETE SET NULL,
+  settings   JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);</pre></div>
+    <div class="cfg"><span class="t">SQLite (same idea, lighter syntax)</span>
+<pre>CREATE TABLE users (
+  id         INTEGER PRIMARY KEY,           -- auto-increments
+  email      TEXT NOT NULL UNIQUE,
+  age        INTEGER CHECK (age &gt;= 0),
+  plan       TEXT NOT NULL DEFAULT 'free',
+  team_id    INTEGER REFERENCES teams(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
+PRAGMA foreign_keys = ON;                     -- off by default in SQLite!</pre></div>
+    <dl class="terms">
+      <dt>money</dt><dd>integer cents or <code>NUMERIC</code>, never floating point</dd>
+      <dt>time</dt><dd>Postgres <code>TIMESTAMPTZ</code>; SQLite ISO-8601 text</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Primary keys, NOT NULL by default, unique and check constraints, and foreign keys on."</p></div>
+  </div>
+</section>
+
+<!-- 3 CRUD & QUERYING -->
+<section class="spread" id="crud" data-name="Querying">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Order in which SQL runs a query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT, shown as a pipeline narrowing rows">
+      <g>
+        <rect x="20" y="30" width="90" height="44" rx="6" class="k fc"/><text x="65" y="57" text-anchor="middle" class="lbl on">FROM</text>
+        <rect x="120" y="30" width="90" height="44" rx="6" class="k fg"/><text x="165" y="57" text-anchor="middle" class="lbl on">WHERE</text>
+        <rect x="220" y="30" width="110" height="44" rx="6" class="k fm"/><text x="275" y="57" text-anchor="middle" class="lbl">GROUP BY</text>
+        <rect x="340" y="30" width="120" height="44" rx="6" class="k fv"/><text x="400" y="57" text-anchor="middle" class="lbl on">HAVING</text>
+        <rect x="20" y="100" width="130" height="44" rx="6" class="k fr"/><text x="85" y="127" text-anchor="middle" class="lbl on">SELECT</text>
+        <rect x="160" y="100" width="140" height="44" rx="6" class="k fi"/><text x="230" y="127" text-anchor="middle" class="lbl on">ORDER BY</text>
+        <rect x="310" y="100" width="100" height="44" rx="6" class="k s1"/><text x="360" y="127" text-anchor="middle" class="lbl">LIMIT</text>
+      </g>
+      <path d="M110 52 H120 M210 52 H220 M330 52 H340 M400 74 V86 H85 V100 M150 122 H160 M300 122 H310" class="k nf flow"/>
+      <text x="240" y="176" text-anchor="middle" class="sm">you write SELECT first, but it runs fifth</text>
+      <rect x="20" y="198" width="440" height="144" rx="6" class="k fpa"/>
+      <text x="34" y="224" class="lbl">Reading a query from the inside out</text>
+      <text x="34" y="248" class="sm">1 · which table(s)?          FROM</text>
+      <text x="34" y="268" class="sm">2 · which rows?             WHERE (before grouping)</text>
+      <text x="34" y="288" class="sm">3 · bucket them?            GROUP BY → aggregates</text>
+      <text x="34" y="308" class="sm">4 · which buckets?          HAVING (after grouping)</text>
+      <text x="34" y="328" class="sm">5 · which columns, order, how many?</text>
+    </svg>
+    <div class="caption">PLATE 3 — SQL runs in a different order than you write it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Reading &amp; writing data</div>
+    <h2>CRUD, and the SELECT you'll write a thousand times</h2>
+<pre>INSERT INTO users (email, age) VALUES ('ama@x.com', 31), ('kofi@x.com', 27);
+
+SELECT id, email FROM users WHERE plan = 'pro' ORDER BY created_at DESC LIMIT 10;
+
+UPDATE users SET plan = 'pro' WHERE email = 'ama@x.com';   -- always a WHERE!
+DELETE FROM users WHERE id = 2;
+
+SELECT plan, count(*) AS n, avg(age) AS avg_age
+FROM users
+WHERE age IS NOT NULL
+GROUP BY plan
+HAVING count(*) &gt; 5
+ORDER BY n DESC;
+
+-- Postgres: insert-or-update. SQLite supports the same syntax.
+INSERT INTO users (email, plan) VALUES ('ama@x.com', 'team')
+ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan
+RETURNING id, plan;</pre>
+    <dl class="terms">
+      <dt>NULL</dt><dd>test with <code>IS NULL</code>, never <code>= NULL</code></dd>
+      <dt>LIKE</dt><dd><code>name LIKE 'A%'</code>; Postgres also has <code>ILIKE</code> (case-insensitive)</dd>
+      <dt>safety</dt><dd>run <code>SELECT</code> with the same WHERE first, or use a transaction</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I filter with WHERE, aggregate with GROUP BY, and I never run UPDATE or DELETE without checking the rows first."</p></div>
+  </div>
+</section>
+
+<!-- 4 JOINS -->
+<section class="spread" id="joins" data-name="Joins">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Venn-style diagrams of INNER JOIN, LEFT JOIN and the rows each returns from two tables, users and orders">
+      <g>
+        <circle cx="90" cy="100" r="50" class="k s1"/><circle cx="150" cy="100" r="50" class="k s2"/>
+        <path d="M120 58 a50 50 0 0 1 0 84 a50 50 0 0 1 0 -84z" class="k fc"/>
+        <text x="60" y="104" text-anchor="middle" class="sm">users</text><text x="180" y="104" text-anchor="middle" class="sm">orders</text>
+        <text x="120" y="176" text-anchor="middle" class="lbl">INNER JOIN</text><text x="120" y="194" text-anchor="middle" class="sm">only matches</text>
+      </g>
+      <g>
+        <circle cx="340" cy="100" r="50" class="k fc"/><circle cx="400" cy="100" r="50" class="k s2"/>
+        <path d="M370 58 a50 50 0 0 1 0 84 a50 50 0 0 1 0 -84z" class="k fc"/>
+        <text x="310" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">users</text><text x="430" y="104" text-anchor="middle" class="sm">orders</text>
+        <text x="370" y="176" text-anchor="middle" class="lbl">LEFT JOIN</text><text x="370" y="194" text-anchor="middle" class="sm">all users, orders if any</text>
+      </g>
+      <rect x="20" y="218" width="440" height="124" rx="6" class="k fpa"/>
+      <text x="34" y="244" class="lbl">users</text><text x="140" y="244" class="lbl">orders</text><text x="290" y="244" class="lbl">LEFT JOIN result</text>
+      <text x="34" y="268" class="sm">1 Ama</text><text x="140" y="268" class="sm">(1, $20)</text><text x="290" y="268" class="sm">Ama · $20</text>
+      <text x="34" y="288" class="sm">2 Kofi</text><text x="140" y="288" class="sm">(1, $35)</text><text x="290" y="288" class="sm">Ama · $35</text>
+      <text x="34" y="308" class="sm">3 Esi</text><text x="140" y="308" class="sm">(none)</text><text x="290" y="308" class="sm">Esi · NULL</text>
+      <text x="34" y="330" class="sm">LEFT keeps Esi; INNER would drop her</text>
+    </svg>
+    <div class="caption">PLATE 4 — A join stitches rows from two tables where a key matches.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Joins &amp; subqueries</div>
+    <h2>Combine tables without copying data</h2>
+<pre>-- who ordered what
+SELECT u.email, o.id AS order_id, o.total_cents
+FROM users u
+JOIN orders o ON o.user_id = u.id
+WHERE o.total_cents &gt; 5000;
+
+-- every user, even those with no orders
+SELECT u.email, count(o.id) AS orders, coalesce(sum(o.total_cents),0) AS spent
+FROM users u LEFT JOIN orders o ON o.user_id = u.id
+GROUP BY u.id, u.email
+ORDER BY spent DESC;
+
+-- users who never ordered
+SELECT email FROM users u
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);
+
+-- readable steps with a CTE
+WITH big AS (
+  SELECT user_id, sum(total_cents) AS spent FROM orders GROUP BY user_id
+)
+SELECT u.email, big.spent FROM big JOIN users u ON u.id = big.user_id
+WHERE big.spent &gt; 100000;</pre>
+    <dl class="terms">
+      <dt>window fn</dt><dd><code>row_number() OVER (PARTITION BY user_id ORDER BY created_at DESC)</code> for "latest per user"</dd>
+      <dt>fan-out</dt><dd>joining two one-to-many tables multiplies rows; aggregate first</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"LEFT JOIN to keep the unmatched side, CTEs for readability, and aggregate before joining many-to-many."</p></div>
+  </div>
+</section>
+
+<!-- 5 DESIGN / NORMALIZATION -->
+<section class="spread" id="design" data-name="Design">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A messy single table with repeated customer data is split into customers, orders, order_items and products tables joined by keys">
+      <rect x="20" y="30" width="200" height="120" rx="6" class="k fr"/>
+      <text x="34" y="52" class="lbl on">orders (messy)</text>
+      <text x="34" y="76" class="sm on" style="fill:var(--leaf)">order | customer | addr | items</text>
+      <text x="34" y="98" class="sm on" style="fill:var(--leaf)">1 | Ama | 12 High St | pen,ink</text>
+      <text x="34" y="118" class="sm on" style="fill:var(--leaf)">2 | Ama | 12 High St | pad</text>
+      <text x="34" y="138" class="sm on" style="fill:var(--leaf)">address typed twice → drifts</text>
+      <path d="M220 90 H260" class="k nf flow"/>
+      <rect x="260" y="30" width="90" height="50" rx="6" class="k fc"/><text x="305" y="60" text-anchor="middle" class="lbl on">customers</text>
+      <rect x="370" y="30" width="90" height="50" rx="6" class="k fg"/><text x="415" y="60" text-anchor="middle" class="lbl on">orders</text>
+      <rect x="370" y="100" width="90" height="50" rx="6" class="k fv"/><text x="415" y="124" text-anchor="middle" class="lbl on">order_items</text>
+      <rect x="260" y="100" width="90" height="50" rx="6" class="k fm"/><text x="305" y="130" text-anchor="middle" class="lbl">products</text>
+      <path d="M350 55 H370 M415 80 V100 M370 125 H350" class="k nf"/>
+      <rect x="20" y="176" width="440" height="166" rx="6" class="k fpa"/>
+      <text x="34" y="202" class="lbl">Normal forms in one breath</text>
+      <text x="34" y="226" class="sm">1NF  one value per cell (no "pen,ink" lists)</text>
+      <text x="34" y="246" class="sm">2NF  every column depends on the whole key</text>
+      <text x="34" y="266" class="sm">3NF  columns depend on the key, not on each other</text>
+      <text x="34" y="296" class="sm">store each fact once · reference it by key</text>
+      <text x="34" y="318" class="sm">denormalize on purpose, later, only for measured speed</text>
+    </svg>
+    <div class="caption">PLATE 5 — Store each fact in exactly one place.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Schema design</div>
+    <h2>Model the nouns, then the relationships</h2>
+    <ol>
+      <li>List the <b>things</b> (users, products, orders) → one table each.</li>
+      <li>Give each a <b>primary key</b>.</li>
+      <li><b>One-to-many</b>: put a foreign key on the "many" side (<code>orders.user_id</code>).</li>
+      <li><b>Many-to-many</b>: a join table (<code>order_items(order_id, product_id, qty)</code>).</li>
+      <li>Add constraints and sensible <code>ON DELETE</code> behavior.</li>
+    </ol>
+<pre>CREATE TABLE order_items (
+  order_id   BIGINT NOT NULL REFERENCES orders(id)   ON DELETE CASCADE,
+  product_id BIGINT NOT NULL REFERENCES products(id),
+  qty        INT    NOT NULL CHECK (qty &gt; 0),
+  price_cents INT   NOT NULL,          -- price at time of sale
+  PRIMARY KEY (order_id, product_id)
+);</pre>
+    <dl class="terms">
+      <dt>snapshot</dt><dd>copy the price into the order item: prices change, history shouldn't</dd>
+      <dt>soft delete</dt><dd>a <code>deleted_at</code> column instead of removing rows</dd>
+      <dt>JSONB</dt><dd>good for flexible extras; not a substitute for real columns</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Third normal form by default; denormalize only for a measured performance reason."</p></div>
+  </div>
+</section>
+
+<!-- 6 INDEXES -->
+<section class="spread" id="index" data-name="Indexes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Without an index the database scans every row; with a B-tree index it jumps down a few levels directly to the row">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Seq scan</text>
+      <g>
+        <rect x="30" y="40" width="180" height="20" class="k s2"/><rect x="30" y="62" width="180" height="20" class="k s2"/><rect x="30" y="84" width="180" height="20" class="k s2"/><rect x="30" y="106" width="180" height="20" class="k fm"/><rect x="30" y="128" width="180" height="20" class="k s2"/><rect x="30" y="150" width="180" height="20" class="k s2"/>
+        <path d="M18 50 V160" class="k nf flow lr"/>
+      </g>
+      <text x="120" y="194" text-anchor="middle" class="sm">reads every row · O(n)</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Index scan (B-tree)</text>
+      <rect x="320" y="40" width="80" height="26" rx="4" class="k fc"/><text x="360" y="58" text-anchor="middle" class="sm on" style="fill:var(--leaf)">root</text>
+      <path d="M345 66 L295 90 M375 66 L425 90" class="k nf"/>
+      <rect x="260" y="90" width="70" height="26" rx="4" class="k fg"/><text x="295" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">A–M</text>
+      <rect x="390" y="90" width="70" height="26" rx="4" class="k fg"/><text x="425" y="108" text-anchor="middle" class="sm on" style="fill:var(--leaf)">N–Z</text>
+      <path d="M280 116 L260 140 M310 116 L330 140" class="k nf"/>
+      <rect x="230" y="140" width="60" height="26" rx="4" class="k fm"/><text x="260" y="158" text-anchor="middle" class="sm">leaf</text>
+      <rect x="300" y="140" width="60" height="26" rx="4" class="k fm"/><text x="330" y="158" text-anchor="middle" class="sm">leaf ✔</text>
+      <text x="360" y="194" text-anchor="middle" class="sm">a few hops · O(log n)</text>
+      <rect x="20" y="218" width="440" height="124" rx="6" class="k fpa"/>
+      <text x="34" y="244" class="lbl">The trade-off</text>
+      <text x="34" y="268" class="sm">faster reads on the indexed column(s)</text>
+      <text x="34" y="288" class="sm">slower writes + more disk (every insert updates every index)</text>
+      <text x="34" y="314" class="sm">index what you filter, join, and sort on · not everything</text>
+    </svg>
+    <div class="caption">PLATE 6 — An index is the book's index: skip straight to the page.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Indexes &amp; EXPLAIN</div>
+    <h2>Make the slow query fast, and prove it</h2>
+<pre>CREATE INDEX idx_orders_user ON orders (user_id);
+CREATE INDEX idx_orders_user_created ON orders (user_id, created_at DESC);
+CREATE UNIQUE INDEX idx_users_email_lower ON users (lower(email));
+CREATE INDEX idx_pending ON orders (created_at) WHERE status = 'pending';  -- partial</pre>
+    <div class="cfg"><span class="t">See what the planner does</span>
+<pre><span class="c">-- PostgreSQL</span>
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;
+<span class="c">-- look for: Index Scan (good) vs Seq Scan on a big table (suspect)</span>
+
+<span class="c">-- SQLite</span>
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE user_id = 42;
+<span class="c">-- SEARCH orders USING INDEX idx_orders_user  (good)  /  SCAN orders (bad)</span></pre></div>
+    <dl class="terms">
+      <dt>composite</dt><dd>column order matters: <code>(user_id, created_at)</code> serves filter-by-user then sort</dd>
+      <dt>functions</dt><dd><code>WHERE lower(email) = …</code> ignores a plain index; index the expression</dd>
+      <dt>ANALYZE</dt><dd>refreshes the planner's statistics</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"EXPLAIN ANALYZE first, index the filter and join columns, then measure again."</p></div>
+  </div>
+</section>
+
+<!-- 7 TRANSACTIONS -->
+<section class="spread" id="tx" data-name="Transactions">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A money transfer in a transaction: debit and credit both succeed together or both are rolled back, illustrating ACID properties">
+      <rect x="20" y="30" width="440" height="50" rx="6" class="k fi"/><text x="34" y="60" class="lbl on">BEGIN</text>
+      <rect x="40" y="94" width="400" height="40" rx="4" class="k fc"/><text x="54" y="119" class="sm on" style="fill:var(--leaf)">UPDATE accounts SET bal = bal − 100 WHERE id = 1</text>
+      <rect x="40" y="144" width="400" height="40" rx="4" class="k fg"/><text x="54" y="169" class="sm on" style="fill:var(--leaf)">UPDATE accounts SET bal = bal + 100 WHERE id = 2</text>
+      <path d="M130 184 V210 M350 184 V210" class="k nf"/>
+      <rect x="40" y="210" width="180" height="40" rx="6" class="k fg"/><text x="130" y="235" text-anchor="middle" class="lbl on">COMMIT ✔ both</text>
+      <rect x="260" y="210" width="180" height="40" rx="6" class="k fr"/><text x="350" y="235" text-anchor="middle" class="lbl on">ROLLBACK ✘ neither</text>
+      <rect x="20" y="272" width="440" height="70" rx="6" class="k fpa"/>
+      <g>
+        <text x="40" y="298" class="lbl" style="fill:var(--cobalt)">A</text><text x="58" y="298" class="sm">tomic</text>
+        <text x="130" y="298" class="lbl" style="fill:var(--cobalt)">C</text><text x="148" y="298" class="sm">onsistent</text>
+        <text x="250" y="298" class="lbl" style="fill:var(--cobalt)">I</text><text x="262" y="298" class="sm">solated</text>
+        <text x="350" y="298" class="lbl" style="fill:var(--cobalt)">D</text><text x="368" y="298" class="sm">urable</text>
+        <text x="40" y="324" class="sm">all or nothing · rules hold · others don't see halfway · survives a crash</text>
+      </g>
+    </svg>
+    <div class="caption">PLATE 7 — A transaction is an all-or-nothing box around several changes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Transactions &amp; concurrency</div>
+    <h2>Several changes, one atomic step</h2>
+<pre>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;            -- or ROLLBACK; if anything looked wrong
+
+-- Postgres: lock a row while you decide, so nobody changes it under you
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;
+-- ... check, then UPDATE ...
+COMMIT;</pre>
+    <div class="tbl"><table>
+      <tr><th>Postgres isolation</th><th>Stops</th></tr>
+      <tr><td>READ COMMITTED (default)</td><td>dirty reads</td></tr>
+      <tr><td>REPEATABLE READ</td><td>+ non-repeatable reads</td></tr>
+      <tr><td>SERIALIZABLE</td><td>+ anomalies; retry on conflict</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>MVCC</dt><dd>Postgres keeps row versions, so readers don't block writers</dd>
+      <dt>SQLite</dt><dd>one writer at a time; enable <code>PRAGMA journal_mode=WAL;</code> for concurrent reads</dd>
+      <dt>deadlock</dt><dd>two transactions waiting on each other; keep them short and lock in a consistent order</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Short transactions, consistent lock order, retry on serialization failure."</p></div>
+  </div>
+</section>
+
+<!-- 8 POSTGRES ADMIN -->
+<section class="spread" id="admin" data-name="Postgres Admin">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="PostgreSQL administration: roles and grants, backups with pg_dump, restores, and monitoring views; with a connection pool in front of the server">
+      <use href="#box" x="60" y="70"/><use href="#box" x="60" y="140"/>
+      <rect x="150" y="70" width="110" height="80" rx="8" class="k fm"/><text x="205" y="104" text-anchor="middle" class="lbl">Pooler</text><text x="205" y="124" text-anchor="middle" class="sm">PgBouncer</text>
+      <path d="M94 76 L150 96 M94 146 L150 124" class="k nf flow"/>
+      <ellipse cx="370" cy="76" rx="52" ry="12" class="k fv"/><rect x="318" y="76" width="104" height="70" class="k fv"/><ellipse cx="370" cy="146" rx="52" ry="12" class="k fv"/><ellipse cx="370" cy="76" rx="52" ry="12" class="k fv"/>
+      <text x="370" y="116" text-anchor="middle" class="lbl on">PostgreSQL</text>
+      <path d="M260 110 H318" class="k nf flow"/>
+      <rect x="20" y="190" width="215" height="152" rx="6" class="k fpa"/>
+      <text x="34" y="214" class="lbl">Access</text>
+      <text x="34" y="238" class="sm">one role per app/person</text>
+      <text x="34" y="258" class="sm">grant only what's needed</text>
+      <text x="34" y="278" class="sm">app role ≠ owner role</text>
+      <text x="34" y="298" class="sm">TLS + pg_hba.conf rules</text>
+      <rect x="245" y="190" width="215" height="152" rx="6" class="k s3"/>
+      <text x="259" y="214" class="lbl">Safety</text>
+      <text x="259" y="238" class="sm">pg_dump on a schedule</text>
+      <text x="259" y="258" class="sm">WAL archiving → PITR</text>
+      <text x="259" y="278" class="sm">replica for failover/reads</text>
+      <text x="259" y="298" class="sm">test a restore. Always.</text>
+    </svg>
+    <div class="caption">PLATE 8 — Connections are expensive, access should be narrow, and backups are only real if restored.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Running PostgreSQL</div>
+    <h2>Roles, backups, and keeping an eye on it</h2>
+<pre>CREATE ROLE app LOGIN PASSWORD 'use-a-secret-manager';
+CREATE DATABASE shop OWNER app;
+GRANT CONNECT ON DATABASE shop TO app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app;
+CREATE ROLE reporting LOGIN;  GRANT SELECT ON ALL TABLES IN SCHEMA public TO reporting;</pre>
+<pre><span class="p">$</span> pg_dump -Fc -h localhost -U postgres shop &gt; shop.dump       <span class="c"># backup</span>
+<span class="p">$</span> createdb -U postgres shop_restore
+<span class="p">$</span> pg_restore -U postgres -d shop_restore shop.dump           <span class="c"># restore test</span>
+<span class="p">$</span> psql -c "VACUUM (ANALYZE);" shop</pre>
+<pre>-- what's running, and what's slow?
+SELECT pid, state, now() - query_start AS running, left(query, 80)
+FROM pg_stat_activity WHERE state &lt;&gt; 'idle' ORDER BY running DESC;
+SELECT pg_size_pretty(pg_database_size('shop'));
+SELECT pg_cancel_backend(12345);   -- stop a runaway query</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Least-privilege roles, a connection pooler, nightly dumps plus WAL for point-in-time recovery, and a restore drill."</p></div>
+  </div>
+</section>
+
+<!-- 9 SQLITE IN PRACTICE & APP USE -->
+<section class="spread" id="apps" data-name="From Code">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="App code sends a parameterised query to the database; a user's input travels as a separate parameter and never becomes part of the SQL text">
+      <rect x="20" y="40" width="130" height="80" rx="8" class="k fc"/><text x="85" y="76" text-anchor="middle" class="lbl on">App code</text><text x="85" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">driver / ORM</text>
+      <rect x="190" y="30" width="150" height="40" rx="6" class="k fg"/><text x="265" y="55" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SELECT … WHERE id = $1</text>
+      <rect x="190" y="88" width="150" height="40" rx="6" class="k fm"/><text x="265" y="113" text-anchor="middle" class="sm">params: ["42"]</text>
+      <path d="M150 62 H190 M150 100 H190" class="k nf flow"/>
+      <ellipse cx="410" cy="62" rx="40" ry="11" class="k fv"/><rect x="370" y="62" width="80" height="60" class="k fv"/><ellipse cx="410" cy="122" rx="40" ry="11" class="k fv"/><ellipse cx="410" cy="62" rx="40" ry="11" class="k fv"/><text x="410" y="98" text-anchor="middle" class="lbl on">DB</text>
+      <path d="M340 50 H370 M340 108 H370" class="k nf flow"/>
+      <text x="265" y="156" text-anchor="middle" class="sm">query text and data travel separately → no SQL injection</text>
+      <rect x="20" y="182" width="440" height="160" rx="6" class="k fpa"/>
+      <text x="34" y="208" class="lbl">Production habits</text>
+      <text x="34" y="232" class="sm">migrations in version control (Alembic, Flyway, Prisma, Knex)</text>
+      <text x="34" y="252" class="sm">connection pool · timeouts · retry on transient errors</text>
+      <text x="34" y="272" class="sm">N+1 queries: fetch related rows in one JOIN, not in a loop</text>
+      <text x="34" y="292" class="sm">paginate with keyset (WHERE id &gt; last) rather than big OFFSET</text>
+      <text x="34" y="320" class="sm">secrets in env vars · least-privilege app role · backups tested</text>
+    </svg>
+    <div class="caption">PLATE 9 — Parameters keep data and code apart. That one habit stops SQL injection.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Using it from code</div>
+    <h2>Parameters, migrations, and the N+1 trap</h2>
+<pre># Python + SQLite (built in)
+import sqlite3
+con = sqlite3.connect("app.db")
+con.execute("PRAGMA foreign_keys = ON")
+con.execute("INSERT INTO users (email) VALUES (?)", (email,))     # ? placeholders
+row = con.execute("SELECT id, plan FROM users WHERE email = ?", (email,)).fetchone()
+con.commit()
+
+# Python + PostgreSQL (psycopg 3)
+import psycopg
+with psycopg.connect("postgresql://app:secret@localhost/shop") as conn:
+    cur = conn.execute("SELECT id, plan FROM users WHERE email = %s", (email,))
+    row = cur.fetchone()
+
+# NEVER: f"SELECT * FROM users WHERE email = '{email}'"   ← SQL injection</pre>
+    <div class="cfg"><span class="t">A migration, in plain SQL</span>
+<pre>-- 0007_add_last_login.sql
+ALTER TABLE users ADD COLUMN last_login TIMESTAMPTZ;
+CREATE INDEX idx_users_last_login ON users (last_login);</pre></div>
+    <dl class="terms">
+      <dt>N+1</dt><dd>1 query for users + N for each one's orders. Use a JOIN or <code>WHERE user_id = ANY($1)</code>.</dd>
+      <dt>next steps</dt><dd>read the planner (EXPLAIN), then replication, partitioning, and full-text search; practice on pgexercises.com and sqlbolt.com</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Parameterized queries, migrations in git, a pool, and I check for N+1 before it ships."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>
