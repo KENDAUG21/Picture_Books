@@ -1,0 +1,129 @@
+title: Master frontend development: from HTML to shipped, accessible apps
+intro: Twelve parts that take you from structuring a page to building, testing and shipping a fast component-based app. The order matters: browser fundamentals first, then a framework, then quality and delivery.
+
+## Foundations | HTML that means something | html
+why: Good HTML gives you accessibility, SEO and easier styling for free.
+- Document structure :: doctype, head, meta viewport, landmarks
+- Semantic elements :: header, nav, main, article, section, aside, footer
+- Text and lists :: headings in order, lists, links
+- Media :: images with alt text, video, responsive images
+- Forms :: inputs, labels, buttons and native validation
+check: Build a blog post page with no divs that passes the HTML validator.
+lab: Mark up a real site's homepage semantically from a screenshot.
+
+## Foundations | CSS layout | css
+why: Layout is where most frontend time goes. Flexbox and Grid make it predictable.
+- The cascade and specificity :: and keeping it simple with classes
+- The box model :: `box-sizing: border-box`, margin, padding
+- Flexbox :: one-dimensional rows and columns
+- Grid :: two-dimensional pages and galleries
+- Positioning :: relative, absolute, fixed, sticky, z-index
+- Custom properties :: design tokens for colour and spacing
+check: Rebuild a landing page layout with Grid for the page and Flexbox for components.
+lab: Create a design token file (colours, spacing, type scale) and use it everywhere.
+
+## Foundations | Responsive design | resp
+why: Your users are on phones, tablets and wide screens. One codebase must serve them all.
+- Mobile-first CSS :: start small, add with `min-width` queries
+- Fluid layouts :: %, fr, `minmax`, `clamp()`
+- Container queries :: components that adapt to their space
+- Responsive images :: `srcset` and `sizes`
+- Touch targets and viewport units :: 44px minimum, `dvh`
+check: Show a page working at 320px, 768px and 1440px with no horizontal scroll.
+lab: Make a card grid that goes from 1 to 4 columns with no media queries.
+
+## Core | JavaScript and the DOM | js
+why: Frameworks are built on the DOM and events. Understanding them makes framework bugs obvious.
+- Language core :: types, functions, closures, arrays, objects, modules
+- The DOM :: selecting, creating and updating elements
+- Events :: listeners, bubbling, delegation, `preventDefault`
+- Async :: promises, async/await, fetch
+- Browser storage :: localStorage, sessionStorage, cookies
+check: Build an interactive tabs component in plain JS that's keyboard accessible.
+lab: Build a filterable product list with vanilla JS from a JSON file.
+
+## Core | Components and frameworks | react
+why: Components let you build big UIs from small, reusable, testable pieces.
+- Thinking in components :: splitting a UI into a tree
+- Props and state :: data passed down vs data owned
+- Rendering :: JSX, lists with keys, conditional rendering
+- Hooks :: `useState`, `useEffect`, `useRef`, `useMemo`, custom hooks
+- Other frameworks :: Vue, Svelte, Solid and Angular compared
+- Styling options :: CSS modules, Tailwind, CSS-in-JS
+check: Explain when state should live in a component vs be lifted to a parent.
+lab: Build a React app with Vite: a list, a detail view and a form.
+
+## Core | State management | react
+why: As apps grow, where state lives decides how easy they are to change.
+- Local vs shared vs server state :: three different problems
+- Lifting state and context :: sharing without prop drilling
+- Reducers :: `useReducer` for complex updates
+- Stores :: Zustand, Redux Toolkit, and when you need one
+- URL as state :: filters and pagination in the query string
+check: Classify every piece of state in an app as local, shared, server or URL state.
+lab: Refactor a prop-drilled app to use context or Zustand.
+
+## Core | Talking to the API | data
+why: Almost every frontend loads and saves data. Doing it well means handling loading, errors and caching.
+- fetch and HTTP :: methods, headers, JSON, status codes
+- Loading, error and empty states :: designing for each
+- Server-state libraries :: TanStack Query or SWR for caching and refetching
+- Mutations :: optimistic updates and rollbacks
+- Auth tokens and CORS :: cookies vs bearer tokens
+check: Build a list with pagination, a loading skeleton, an error retry and an empty state.
+lab: Add TanStack Query to an app and show cached data instantly on revisits.
+
+## Core | Routing and forms | routes
+why: Real apps have many pages and many forms.
+- Client-side routing :: React Router or framework routers, nested routes, params
+- Protected routes :: redirecting when not logged in
+- Form libraries :: React Hook Form with Zod validation
+- Accessible errors :: linking errors to inputs, focus management
+- File uploads :: previews and progress
+check: Build a multi-step form with validation that keeps data if the user goes back.
+lab: Add a protected settings page behind a fake login.
+
+## Advanced | Accessibility and performance | quality
+why: Fast and accessible apps reach more people and rank better.
+- WCAG 2.2 :: contrast, keyboard access, focus, labels
+- Testing a11y :: axe, Lighthouse, screen readers
+- Core Web Vitals :: LCP, INP, CLS and how to improve each
+- Bundle size :: code splitting, lazy loading, tree shaking
+- Images and fonts :: modern formats, `font-display: swap`
+- Rendering strategies :: CSR, SSR, SSG and streaming
+check: Raise an app's Lighthouse performance and accessibility scores above 90.
+lab: Audit a slow page with DevTools Performance and fix the top two problems.
+
+## Advanced | Testing | ship
+why: Tests let you change code without fear.
+- Unit tests :: Vitest for functions and hooks
+- Component tests :: Testing Library: test what users see, not internals
+- End-to-end tests :: Playwright for real user flows
+- Mocking the network :: MSW
+- Visual regression :: screenshot comparisons
+check: Write a component test, an E2E test and explain what each one catches that the other doesn't.
+lab: Add Playwright tests for login and checkout flows.
+
+## Advanced | Build and ship | ship
+why: Shipping safely and repeatedly is part of the job.
+- Build tools :: Vite, bundling, environment variables
+- Linting and formatting :: ESLint and Prettier
+- CI :: run checks on every PR
+- Hosting :: Netlify, Vercel, Cloudflare Pages, S3 + CloudFront
+- Monitoring :: error tracking (Sentry) and real-user metrics
+check: Ship a change from PR to production with automated checks and a preview URL.
+lab: Set up preview deployments for every pull request.
+
+## Mastery | Meta-frameworks and architecture
+why: Larger apps need structure, server rendering and design systems.
+- Meta-frameworks :: Next.js, Remix/React Router, Nuxt, SvelteKit, Astro
+- Server components and actions :: rendering and mutating on the server
+- Design systems :: component libraries, Storybook, tokens
+- Internationalisation :: translations, dates and numbers
+- Security :: XSS, CSP, safe HTML rendering
+- Micro-frontends :: and when they're worth the complexity
+check: Explain when you would choose SSR, SSG or a plain single-page app.
+lab: Build a small Storybook design system and use it in two apps.
+
+capstone: Build and deploy a production-quality app (for example a recipe or habit tracker): responsive, accessible (axe clean), routed, using a real API with caching, validated forms, unit + E2E tests in CI, preview deploys, error tracking and Lighthouse 90+ scores.
+next: The Web Picture Book; The TypeScript and Node Picture Book; How to Build a Backend Picture Book; The Full-Stack Picture Book

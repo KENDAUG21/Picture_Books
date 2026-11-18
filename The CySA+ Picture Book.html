@@ -1,0 +1,1228 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The CySA+ Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A security operations centre: endpoints, network and cloud feeding logs into a SIEM, the analyst triaging alerts, SOAR automating response, and threat intelligence feeding in">
+      <use href="#box" transform="translate(60 60) scale(.7)"/><text x="60" y="100" text-anchor="middle" class="sm">endpoints</text>
+      <use href="#srvr" transform="translate(60 170) scale(.7)"/><text x="60" y="214" text-anchor="middle" class="sm">servers</text>
+      <use href="#cloudp" transform="translate(60 280) scale(.8)"/><text x="60" y="320" text-anchor="middle" class="sm">cloud</text>
+      <path d="M100 60 L190 160 M100 170 H190 M100 280 L190 190" class="k nf flow"/>
+      <rect x="190" y="130" width="110" height="80" rx="8" class="k fc"/><text x="245" y="166" text-anchor="middle" class="lbl on">SIEM</text><text x="245" y="186" text-anchor="middle" class="sm on" style="fill:var(--leaf)">correlate</text>
+      <rect x="190" y="30" width="110" height="50" rx="8" class="k fm"/><text x="245" y="60" text-anchor="middle" class="sm">threat intel</text>
+      <path d="M245 80 V130" class="k nf flow"/>
+      <path d="M300 170 H340" class="k nf flow"/>
+      <circle cx="380" cy="170" r="38" class="k fg"/><text x="380" y="166" text-anchor="middle" class="lbl on">Analyst</text><text x="380" y="184" text-anchor="middle" class="sm on" style="fill:var(--leaf)">triage</text>
+      <path d="M380 208 V250" class="k nf flow"/>
+      <rect x="320" y="250" width="120" height="50" rx="8" class="k fv"/><text x="380" y="280" text-anchor="middle" class="lbl on">SOAR</text>
+      <path d="M320 275 H250" class="k nf flow"/>
+      <rect x="160" y="252" width="90" height="46" rx="8" class="k fr"/><text x="205" y="280" text-anchor="middle" class="sm on" style="fill:var(--leaf)">contain</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">detect → analyse → respond → report</text>
+    </svg>
+    <div class="caption">PLATE 0 — CySA+ trains you for the analyst's seat: logs in, decisions out.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Certification picture book · CompTIA</div>
+    <h1>CySA+ (CS0-004)</h1>
+    <p class="lede">The <b>CompTIA Cybersecurity Analyst</b> is an intermediate blue-team certification. It covers detecting threats in logs and traffic, managing vulnerabilities, responding to incidents, and communicating findings. It's a natural next step after Security+.</p>
+    <p>Each spread covers one domain, with real log excerpts, tool commands and the exam trap. The Cybersecurity, Kali Linux and Networking Picture Books are useful background.</p>
+    <div class="say"><b>Say it like a pro</b><p>"I triaged the alert, pivoted on the hash in the EDR, scoped three hosts, contained them and wrote it up for management."</p></div>
+    <p class="note">Version note (Nov 2026): <b>CS0-004</b> launched 23 Jun 2026; CS0-003 retires 22 Dec 2026. CompTIA confirms Security Operations at 34%; the other weights in this book come from published summaries. Check comptia.org for the official objectives.</p>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master CySA+ (CS0-004): every analyst skill as a checklist</h2>
+<p class="lede">Twelve parts: a lab setup stage, the four domains split into learnable parts, and a final exam-readiness stage. CySA+ is about evidence, so tick a topic only when you've found it yourself in real logs, scans or packet captures in your lab.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>CS0-004 weights: Security operations 34% · Vulnerability management ~26% · Incident response &amp; management ~24% · Reporting &amp; communication ~16%.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Part 1</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 2&ndash;11</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 67 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="tag">Setup</span><span class="cnt">0/5</span></div>
+<h3>Build a home SOC lab</h3>
+<p class="why">Analysts learn by watching attacks happen in their own logs.</p>
+<div class="inbook">In this book <a href="#exam" data-goto="exam">Ch 1 &middot; The Exam</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>SIEM</b> &mdash; install Wazuh, Security Onion or Splunk Free</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Endpoints</b> &mdash; a Windows VM with Sysmon and a Linux VM with auditd</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Attacker</b> &mdash; a Kali VM on an isolated network</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Log shipping</b> &mdash; agents, syslog forwarding, time synchronisation</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Security+ refresher</b> &mdash; ports, attacks and controls you're assumed to know</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Run an Nmap scan from Kali and find it in the SIEM within five minutes.</p>
+<p class="lab"><b>Hands-on</b>Build the four-VM lab and save a clean snapshot of each.</p>
+</li>
+<li class="toc-part lv-Core" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/6</span></div>
+<h3>System and network architecture</h3>
+<p class="why">You can't spot abnormal behaviour until you know what normal looks like.</p>
+<div class="inbook">In this book <a href="#secops" data-goto="secops">Ch 2 &middot; Security Operations</a><a href="#secops-dd" data-goto="secops-dd">Ch 3 &middot; Deep Dive: Log &amp; Traffic Analysis</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Log ingestion</b> &mdash; time sync, logging levels, what to log and where</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Operating system concepts</b> &mdash; Windows registry, processes, services, scheduled tasks; Linux file system, cron, systemd</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Infrastructure</b> &mdash; serverless, virtualisation, containers, on-prem vs cloud, hybrid</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Network architecture</b> &mdash; segmentation, zero trust, SASE, SDN</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Identity and access</b> &mdash; MFA, SSO, federation, PAM, CASB</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Encryption and sensitive data</b> &mdash; PKI, SSL inspection, DLP, PII and cardholder data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain where to collect logs to see lateral movement in a hybrid network.</p>
+<p class="lab"><b>Hands-on</b>Enable Windows audit policies and Sysmon, then map which event IDs each action creates.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/4</span></div>
+<h3>Indicators of malicious activity</h3>
+<p class="why">Recognising indicators is the core analyst skill.</p>
+<div class="inbook">In this book <a href="#secops" data-goto="secops">Ch 2 &middot; Security Operations</a><a href="#secops-dd" data-goto="secops-dd">Ch 3 &middot; Deep Dive: Log &amp; Traffic Analysis</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Network indicators</b> &mdash; bandwidth spikes, beaconing, irregular P2P, rogue devices, scans and sweeps, unusual ports, activity on unexpected ports</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Host indicators</b> &mdash; CPU, memory and drive spikes, unauthorised software, malicious processes, unauthorised changes, data exfiltration, registry changes, unexpected scheduled tasks</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Application indicators</b> &mdash; anomalous activity, new accounts, unexpected output or outbound traffic, service interruption, application logs</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Other indicators</b> &mdash; social engineering, obfuscated links</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Read five log excerpts and name the indicator in each.</p>
+<p class="lab"><b>Hands-on</b>Simulate beaconing with a script and find it by its timing pattern in the SIEM.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/6</span></div>
+<h3>Tools and techniques</h3>
+<p class="why">PBQs expect you to read tool output fluently.</p>
+<div class="inbook">In this book <a href="#secops" data-goto="secops">Ch 2 &middot; Security Operations</a><a href="#secops-dd" data-goto="secops-dd">Ch 3 &middot; Deep Dive: Log &amp; Traffic Analysis</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Packet capture</b> &mdash; Wireshark filters, tcpdump, following streams, extracting files</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Log analysis and correlation</b> &mdash; SIEM queries, SOAR playbooks</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Endpoint</b> &mdash; EDR/XDR telemetry, process trees</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>DNS and IP reputation</b> &mdash; WHOIS, AbuseIPDB, passive DNS</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>File analysis</b> &mdash; hashes, strings, VirusTotal, sandboxing (Joe Sandbox, Cuckoo)</span></label></li>
+<li><label><input type="checkbox" data-k="4.6"><span><b>Common techniques</b> &mdash; pattern recognition, C2 detection, email header analysis (SPF, DKIM, DMARC), regex, scripting with Python and PowerShell</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find the malicious download in a pcap, extract the file and identify it by hash.</p>
+<p class="lab"><b>Hands-on</b>Write a PowerShell one-liner and a Python script that pull failed logons from logs.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/6</span></div>
+<h3>Threat intelligence and hunting</h3>
+<p class="why">Intel and hunting find attackers before they trigger alerts.</p>
+<div class="inbook">In this book <a href="#secops" data-goto="secops">Ch 2 &middot; Security Operations</a><a href="#secops-dd2" data-goto="secops-dd2">Ch 4 &middot; Deep Dive: Intel, Hunting &amp; Automation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Threat actors</b> &mdash; APTs, hacktivists, organised crime, nation-state, insiders, supply chain</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>TTPs and IoCs</b> &mdash; and the Pyramid of Pain</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Intel sources</b> &mdash; open (OSINT, government bulletins, CERTs), closed (paid feeds, ISACs, dark web monitoring)</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Confidence levels</b> &mdash; timeliness, relevancy, accuracy</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Sharing</b> &mdash; STIX/TAXII, incident response, vulnerability management, risk, detection engineering</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Threat hunting</b> &mdash; hypotheses, IoC collection, focus areas (configurations, isolated networks, business-critical assets), active defence and honeypots</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a hunting hypothesis from an ATT&amp;CK technique and the query that tests it.</p>
+<p class="lab"><b>Hands-on</b>Hunt for persistence (Run keys, scheduled tasks, new services) in your Windows VM.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/5</span></div>
+<h3>Efficiency and process improvement</h3>
+<p class="why">Automation lets a small team cope with a large alert volume.</p>
+<div class="inbook">In this book <a href="#secops" data-goto="secops">Ch 2 &middot; Security Operations</a><a href="#secops-dd2" data-goto="secops-dd2">Ch 4 &middot; Deep Dive: Intel, Hunting &amp; Automation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Standardise processes</b> &mdash; playbooks, runbooks</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Streamline</b> &mdash; automation and orchestration, SOAR, single pane of glass</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Technology interoperability</b> &mdash; APIs, webhooks, plugins</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Scripting</b> &mdash; Python, PowerShell, shell, JSON and XML parsing</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>AI-assisted operations</b> &mdash; triage, summarising alerts, risks of trusting outputs (CS0-004)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a SOAR playbook that enriches a phishing alert and auto-quarantines the email.</p>
+<p class="lab"><b>Hands-on</b>Automate IP reputation lookups for every alert with a small script calling a public API.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/6</span></div>
+<h3>Vulnerability scanning and analysis</h3>
+<p class="why">Finding vulnerabilities and judging their real risk is half of vulnerability management.</p>
+<div class="inbook">In this book <a href="#vuln" data-goto="vuln">Ch 5 &middot; Vulnerability Management</a><a href="#vuln-dd" data-goto="vuln-dd">Ch 6 &middot; Deep Dive: Vulnerability Management</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Asset discovery</b> &mdash; mapping, scanning, device fingerprinting</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Scan types</b> &mdash; internal/external, agent/agentless, credentialed/non-credentialed, active/passive, static/dynamic, fuzzing, critical infrastructure (ICS, OT, SCADA)</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Industry frameworks</b> &mdash; PCI DSS, CIS benchmarks, OWASP, ISO 27000</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Tools</b> &mdash; Nessus, OpenVAS, Nmap, Nikto, Burp Suite, ZAP, Metasploit, Arachni, Prowler, ScoutSuite, Pacu</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>CVSS</b> &mdash; vector strings, base/temporal/environmental, reading each metric</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Validation</b> &mdash; true/false positives and negatives; context (internal, external, isolated); exploitability; asset value; zero-day</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Prioritise ten scan findings using CVSS, exposure, exploit availability and asset value.</p>
+<p class="lab"><b>Hands-on</b>Run a credentialed and a non-credentialed scan of the same VM and compare the results.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/6</span></div>
+<h3>Attacks and mitigations</h3>
+<p class="why">You must recognise vulnerabilities in code and logs and recommend the right fix.</p>
+<div class="inbook">In this book <a href="#vuln" data-goto="vuln">Ch 5 &middot; Vulnerability Management</a><a href="#vuln-dd" data-goto="vuln-dd">Ch 6 &middot; Deep Dive: Vulnerability Management</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Injection</b> &mdash; SQL, command, XML (XXE), LDAP</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Web attacks</b> &mdash; XSS (reflected, persistent, DOM), CSRF, SSRF, directory traversal, LFI and RFI, RCE</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Memory and logic</b> &mdash; buffer overflow, data poisoning, race conditions, broken access control, insecure design</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Cryptographic failures</b> &mdash; weak ciphers, missing TLS, hard-coded secrets</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Misconfiguration and outdated components</b> &mdash; default creds, exposed admin panels, end-of-life software</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>Mitigations</b> &mdash; input validation, output encoding, parameterised queries, least privilege, secure session management, security headers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Look at five snippets of vulnerable code or request logs and name the attack and fix.</p>
+<p class="lab"><b>Hands-on</b>Exploit and then fix SQLi, XSS and SSRF in OWASP Juice Shop or DVWA.</p>
+</li>
+<li class="toc-part lv-Core" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/7</span></div>
+<h3>Vulnerability response and handling</h3>
+<p class="why">A finding is only useful when it gets fixed or properly managed.</p>
+<div class="inbook">In this book <a href="#vuln" data-goto="vuln">Ch 5 &middot; Vulnerability Management</a><a href="#vuln-dd" data-goto="vuln-dd">Ch 6 &middot; Deep Dive: Vulnerability Management</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Controls</b> &mdash; managerial, operational, technical; preventive, detective, responsive, corrective</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Patching and configuration management</b> &mdash; testing, implementation, rollback, validation</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Maintenance windows and exceptions</b> &mdash; risk acceptance, transference, avoidance, mitigation</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Policies and governance</b> &mdash; SLOs, SLAs</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Prioritisation</b> &mdash; CVSS, KEV, EPSS, exploitability, weaponisation, asset value, zero-days</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Secure coding and SDLC</b> &mdash; input validation, output encoding, session management, authentication, data protection, parameterised queries; threat modelling</span></label></li>
+<li><label><input type="checkbox" data-k="9.7"><span><b>Attack surface management</b> &mdash; edge discovery, passive discovery, security controls testing, pen testing, bug bounty</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a remediation plan with SLA deadlines for a critical, high and medium finding.</p>
+<p class="lab"><b>Hands-on</b>Track three lab vulnerabilities from discovery to verified fix with tickets.</p>
+</li>
+<li class="toc-part lv-Core" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Core</span><span class="tag">Domain 3</span><span class="cnt">0/5</span></div>
+<h3>Incident response lifecycle</h3>
+<p class="why">When an incident hits, a structured response limits damage.</p>
+<div class="inbook">In this book <a href="#ir" data-goto="ir">Ch 7 &middot; Incident Response</a><a href="#ir-dd" data-goto="ir-dd">Ch 8 &middot; Deep Dive: Incident Response</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Attack methodology frameworks</b> &mdash; cyber kill chain, Diamond Model, MITRE ATT&amp;CK, OSSTMM, OWASP testing guide</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Detection and analysis</b> &mdash; IoCs, evidence acquisition, chain of custody, legal hold, preservation, validating data integrity, data and log analysis</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Containment, eradication, recovery</b> &mdash; scope, impact, isolation, remediation, re-imaging, compensating controls</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Preparation</b> &mdash; IR plan, tools, playbooks, tabletop, training, BC/DR</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Post-incident</b> &mdash; forensic analysis, root cause analysis, lessons learned</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Walk a ransomware incident through every NIST phase with concrete actions.</p>
+<p class="lab"><b>Hands-on</b>Infect a lab VM with a harmless test file (EICAR), detect it, contain it, image it, and recover.</p>
+</li>
+<li class="toc-part lv-Core" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Core</span><span class="tag">Domain 4</span><span class="cnt">0/6</span></div>
+<h3>Reporting and communication</h3>
+<p class="why">Findings that aren't communicated clearly don't get acted on.</p>
+<div class="inbook">In this book <a href="#report" data-goto="report">Ch 9 &middot; Reporting &amp; Communication</a><a href="#report-dd" data-goto="report-dd">Ch 10 &middot; Deep Dive: Reporting</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Vulnerability reporting</b> &mdash; compliance reports, action plans, stakeholders, top 10s, critical vulnerabilities, recurring issues</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Remediation inhibitors</b> &mdash; MOUs, SLAs, governance, business process interruption, degraded functionality, legacy and proprietary systems</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Metrics and KPIs</b> &mdash; trends, top risks, ageing, MTTD, MTTR, mean time to remediate, alert volume</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Incident communication</b> &mdash; stakeholder identification, escalation, legal, PR (customer, media), regulatory reporting, law enforcement</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Incident reports</b> &mdash; executive summary, who/what/when/where/why, recommendations, timeline, impact, scope, evidence</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Lessons learned</b> &mdash; root cause, improving plans and tools</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a one-page executive summary and a technical appendix for the same incident.</p>
+<p class="lab"><b>Hands-on</b>Build a vulnerability dashboard with ageing and SLA metrics from your lab scans.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="tag">Final stage</span><span class="cnt">0/5</span></div>
+<h3>Exam readiness</h3>
+<p class="why">Log-reading PBQs and a long exam need practised technique.</p>
+<div class="inbook">In this book <a href="#quiz" data-goto="quiz">Ch 11 &middot; Practice Questions</a><a href="#quiz2" data-goto="quiz2">Ch 12 &middot; Practice Set 2</a><a href="#cheat" data-goto="cheat">Ch 13 &middot; Cheat Sheet</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>PBQ drills</b> &mdash; log, pcap, scan-report and SIEM-query questions</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Event IDs</b> &mdash; 4624, 4625, 4634, 4672, 4688, 4720, 4732, 7045, 1102</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Pacing</b> &mdash; 165 minutes; take a short break after the PBQs</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Practice tests</b> &mdash; timed, with review of every miss</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Blue-team platforms</b> &mdash; BTLO, LetsDefend, CyberDefenders</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Score 85% or more on two full practice exams and solve five BTLO-style investigations.</p>
+<p class="lab"><b>Hands-on</b>Do a full mock incident in your lab from alert to final report in under three hours.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Run a full investigation in your home SOC: attack the lab from Kali (scan, brute force, web exploit, persistence, exfiltration), detect each stage in the SIEM, map it to ATT&amp;CK, contain and image the hosts, scan and prioritise the vulnerabilities that were exploited, verify the fixes, and deliver an executive summary, a technical report and a metrics dashboard.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20CISSP%20Picture%20Book.html">The CISSP Picture Book</a></li><li><a href="The%20Cybersecurity%20Picture%20Book.html">The Cybersecurity Picture Book</a></li><li><a href="The%20Kali%20Linux%20Picture%20Book.html">The Kali Linux Picture Book</a></li><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- EXAM -->
+<section class="spread" id="exam" data-name="The Exam">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four domain weights as a bar chart: security operations 34, vulnerability management 26, incident response 24, reporting and communication 16">
+      <text x="240" y="30" text-anchor="middle" class="lbl">CS0-004 domain weights</text>
+      <path d="M40 260 H450" class="k nf"/>
+      <rect x="60" y="56" width="80" height="204" class="k fc"/><text x="100" y="48" text-anchor="middle" class="lbl">34%</text>
+      <rect x="160" y="104" width="80" height="156" class="k fm"/><text x="200" y="96" text-anchor="middle" class="lbl">26%</text>
+      <rect x="260" y="116" width="80" height="144" class="k fr"/><text x="300" y="108" text-anchor="middle" class="lbl">24%</text>
+      <rect x="360" y="164" width="80" height="96" class="k fv"/><text x="400" y="156" text-anchor="middle" class="lbl">16%</text>
+      <text x="100" y="280" text-anchor="middle" class="sm">Security ops</text><text x="200" y="280" text-anchor="middle" class="sm">Vuln mgmt</text><text x="300" y="280" text-anchor="middle" class="sm">Incident resp.</text><text x="400" y="280" text-anchor="middle" class="sm">Reporting</text>
+      <rect x="20" y="300" width="440" height="58" rx="8" class="k fpa"/>
+      <text x="36" y="324" class="sm">max 85 questions · 165 minutes · pass 750 on 100–900</text>
+      <text x="36" y="344" class="sm">multiple choice + PBQs · recommended: ~4 years' experience</text>
+    </svg>
+    <div class="caption">PLATE 1 — A third of the exam is security operations: reading logs, traffic and alerts.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The exam</div>
+    <h2>Format and blueprint</h2>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>CS0-004</th></tr>
+      <tr><td>Questions</td><td>max 85; multiple choice and performance-based</td></tr>
+      <tr><td>Time</td><td>165 minutes</td></tr>
+      <tr><td>Pass</td><td>750 (100–900 scale)</td></tr>
+      <tr><td>Suggested background</td><td>Network+ and Security+, or equivalent; about 4 years' hands-on experience</td></tr>
+      <tr><td>Valid for</td><td>3 years; renewing also renews Security+</td></tr>
+    </table></div>
+    <div class="dom">
+      <div><span>Security operations<i style="width:100%"></i></span><span class="w">34%</span></div>
+      <div><span>Vulnerability management<i style="width:76%;background:var(--marigold)"></i></span><span class="w">26%</span></div>
+      <div><span>Incident response &amp; management<i style="width:71%;background:var(--coral)"></i></span><span class="w">24%</span></div>
+      <div><span>Reporting &amp; communication<i style="width:47%;background:var(--plum)"></i></span><span class="w">16%</span></div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>165 minutes is a long exam. Most people who fail run out of focus, not time. Take a short mental break after the PBQs and keep a steady pace.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"CySA+ is the analyst exam: every question gives me evidence and asks what to do next."</p></div>
+  </div>
+</section>
+
+<!-- SECURITY OPERATIONS -->
+<section class="spread" id="secops" data-name="Security Operations">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The cyber kill chain stages mapped beneath MITRE ATT&amp;CK tactics, with the analyst's detection points and a Diamond Model of adversary, capability, infrastructure and victim">
+      <text x="240" y="26" text-anchor="middle" class="lbl">Kill chain → where to detect</text>
+      <g>
+        <rect x="20" y="40" width="58" height="50" rx="4" class="k s1"/><text x="49" y="62" text-anchor="middle" class="sm">Recon</text>
+        <rect x="82" y="40" width="58" height="50" rx="4" class="k s1"/><text x="111" y="62" text-anchor="middle" class="sm">Weapon</text>
+        <rect x="144" y="40" width="58" height="50" rx="4" class="k fm"/><text x="173" y="62" text-anchor="middle" class="sm">Deliver</text>
+        <rect x="206" y="40" width="58" height="50" rx="4" class="k fm"/><text x="235" y="62" text-anchor="middle" class="sm">Exploit</text>
+        <rect x="268" y="40" width="58" height="50" rx="4" class="k fr"/><text x="297" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Install</text>
+        <rect x="330" y="40" width="58" height="50" rx="4" class="k fr"/><text x="359" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">C2</text>
+        <rect x="392" y="40" width="68" height="50" rx="4" class="k fc"/><text x="426" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Actions</text>
+      </g>
+      <text x="173" y="82" text-anchor="middle" class="sm">email GW</text><text x="235" y="82" text-anchor="middle" class="sm">EDR</text><text x="297" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">FIM</text><text x="359" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DNS</text><text x="426" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DLP</text>
+      <text x="240" y="120" text-anchor="middle" class="sm">ATT&amp;CK tactics: TA0001 Initial Access … TA0011 C2 … TA0040 Impact</text>
+      <text x="130" y="150" text-anchor="middle" class="lbl">Diamond Model</text>
+      <path d="M130 170 L220 250 L130 330 L40 250 Z" class="k fpa"/>
+      <text x="130" y="166" text-anchor="middle" class="sm">Adversary</text><text x="196" y="276" text-anchor="middle" class="sm">Capability</text><text x="130" y="346" text-anchor="middle" class="sm">Victim</text><text x="34" y="254" text-anchor="end" class="sm">Infra</text>
+      <rect x="250" y="150" width="210" height="206" rx="8" class="k fp"/>
+      <text x="264" y="172" class="sm">beacon-like DNS traffic:</text>
+      <text x="264" y="194" class="sm">03:00:01 a8f3k2.evil.xyz</text>
+      <text x="264" y="212" class="sm">03:01:01 q91zz0.evil.xyz</text>
+      <text x="264" y="230" class="sm">03:02:01 m4b7ee.evil.xyz</text>
+      <text x="264" y="256" class="sm">→ fixed 60 s interval</text>
+      <text x="264" y="276" class="sm">→ random subdomains</text>
+      <text x="264" y="296" class="sm">→ likely C2 beaconing or</text>
+      <text x="264" y="314" class="sm">  DNS tunnelling / DGA</text>
+      <text x="264" y="340" class="sm">pivot: host, process, hash</text>
+    </svg>
+    <div class="caption">PLATE 2 — Frameworks tell you what to look for; logs tell you whether it's happening.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Domain 1 · 34%</div>
+    <h2>Security operations</h2>
+<pre><span class="c"># Windows: find a new service installed by an attacker (event 7045)</span>
+<span class="p">PS&gt;</span> Get-WinEvent -FilterHashtable @{LogName='System';Id=7045} | select TimeCreated,Message
+<span class="c"># Linux: who logged in, and from where?</span>
+<span class="p">$</span> journalctl _COMM=sshd --since today | grep -E "Accepted|Failed"
+<span class="c"># Splunk-style hunt: rare parent→child process pairs</span>
+index=edr | stats count by parent_process, process | where count &lt; 3
+<span class="c"># Network: top talkers on an unusual port</span>
+<span class="p">$</span> tcpdump -nr cap.pcap 'not port 443 and not port 53' | awk '{print $3}' | sort | uniq -c | sort -rn | head</pre>
+    <dl class="terms">
+      <dt>architecture</dt><dd>logging levels, time sync, OS concepts (registry, processes, file system), infrastructure (serverless, containers, on-prem, cloud), IAM, encryption, sensitive data</dd>
+      <dt>indicators</dt><dd>network (bandwidth, beaconing, P2P, rogue devices, scans), host (CPU/memory, unauthorised software, registry changes, scheduled tasks), application (new accounts, unexpected output, service interruption)</dd>
+      <dt>tools</dt><dd>SIEM, SOAR, EDR/XDR, Wireshark, tcpdump, WHOIS, AbuseIPDB, VirusTotal, sandboxes (Joe Sandbox, Cuckoo), file analysis</dd>
+      <dt>threat intel</dt><dd>OSINT, closed sources, ISACs, confidence levels, STIX/TAXII, IoCs vs TTPs, threat hunting</dd>
+      <dt>process improvement</dt><dd>standardise, streamline, automate (SOAR playbooks, APIs, webhooks, scripting); AI-assisted triage in CS0-004</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>IoCs (hashes, IPs, domains) change quickly and are easy for attackers to swap. TTPs (behaviour) are hard to change. "Pyramid of Pain" questions want <b>TTPs</b> as the most durable detection.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Sixty-second beacons to DGA-looking domains: I'd sinkhole the domain, isolate the host and hunt the same process across the estate."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="secops-dd" data-name="Deep Dive: Log &amp; Traffic Analysis">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 3 · Domain 1 deep dive, part 1</div>
+    <h2>Reading Windows, Linux, network, email and file evidence</h2>
+    <p>The PBQs give you raw evidence. These are the fields and patterns that matter most.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Windows event IDs to memorise</h3>
+        <div class="tbl"><table>
+          <tr><th>ID</th><th>Meaning</th><th>Why it matters</th></tr>
+          <tr><td>4624</td><td>successful logon</td><td>type 2 local, 3 network, 10 RDP</td></tr>
+          <tr><td>4625</td><td>failed logon</td><td>brute force / spraying</td></tr>
+          <tr><td>4648</td><td>logon with explicit credentials</td><td>runas, lateral movement</td></tr>
+          <tr><td>4672</td><td>special privileges assigned</td><td>admin logon</td></tr>
+          <tr><td>4688</td><td>new process</td><td>enable command-line logging</td></tr>
+          <tr><td>4698</td><td>scheduled task created</td><td>persistence</td></tr>
+          <tr><td>4720 / 4732</td><td>user created / added to local group</td><td>backdoor accounts</td></tr>
+          <tr><td>4740</td><td>account locked out</td><td>attack or forgotten password</td></tr>
+          <tr><td>1102</td><td>security log cleared</td><td>covering tracks</td></tr>
+          <tr><td>7045</td><td>service installed (System log)</td><td>PsExec, persistence</td></tr>
+          <tr><td>4104</td><td>PowerShell script block</td><td>fileless attacks</td></tr>
+        </table></div>
+        <p>Sysmon: 1 process create, 3 network connection, 11 file create, 13 registry value set, 22 DNS query.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Pulling evidence with scripts</h3>
+<pre><span class="c"># PowerShell: failed logons per target account, last 24 h</span>
+<span class="p">PS&gt;</span> Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;
+      StartTime=(Get-Date).AddDays(-1)} |
+    Group-Object { $_.Properties[5].Value } |   <span class="c"># TargetUserName</span>
+    Sort-Object Count -Descending | Select-Object -First 10 Count,Name</pre>
+<pre><span class="c"># Linux: top source IPs of failed SSH logins</span>
+<span class="p">$</span> grep "Failed password" /var/log/secure \
+    | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' | sort | uniq -c | sort -rn | head
+<span class="p">$</span> last -a | head ; lastb | head     <span class="c"># good and bad logins</span></pre>
+        <p>Linux evidence: <code>/var/log/secure</code> or <code>auth.log</code>, <code>messages</code>/<code>syslog</code>, <code>journalctl</code>, cron logs, <code>~/.bash_history</code>, <code>/etc/passwd</code> changes, new SUID files.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Wireshark filters</h3>
+        <div class="tbl"><table>
+          <tr><td><code>ip.addr == 10.0.5.23</code></td><td>one host</td></tr>
+          <tr><td><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code></td><td>SYN scans</td></tr>
+          <tr><td><code>http.request.method == "POST"</code></td><td>uploads, logins</td></tr>
+          <tr><td><code>dns.qry.name contains "xyz"</code></td><td>suspicious domains</td></tr>
+          <tr><td><code>frame contains "password"</code></td><td>clear-text credentials</td></tr>
+          <tr><td><code>tls.handshake.type == 1</code></td><td>TLS Client Hello (SNI)</td></tr>
+          <tr><td><code>!(tcp.port in {80 443 53})</code></td><td>unusual ports</td></tr>
+        </table></div>
+        <p>Follow → TCP Stream to read a conversation. File → Export Objects → HTTP to pull downloaded files. Statistics → Conversations to find top talkers.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Network indicators</h3>
+        <ul>
+          <li><b>Beaconing</b>: regular intervals (with jitter), small, similar-sized packets to the same destination.</li>
+          <li><b>DNS tunnelling / DGA</b>: long, random-looking subdomains; many NXDOMAIN responses; large TXT records.</li>
+          <li><b>Exfiltration</b>: large outbound transfers, odd hours, uploads to cloud storage, unusual protocols (ICMP, DNS).</li>
+          <li><b>Scanning</b>: one source hitting many ports or hosts; many RSTs.</li>
+          <li><b>Rogue devices</b>: unknown MACs, new DHCP servers, unexpected APs.</li>
+          <li>Bandwidth spikes; irregular peer-to-peer traffic; activity on unexpected ports.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>5 · Email header analysis</h3>
+<pre>Return-Path: &lt;bounce@mail-secure-pay.ru&gt;
+Received: from mx.mail-secure-pay.ru (203.0.113.77) ...
+Authentication-Results: spf=fail smtp.mailfrom=paypal.com;
+   dkim=none; dmarc=fail action=quarantine header.from=paypal.com
+From: "PayPal Support" &lt;support@paypal.com&gt;
+Reply-To: help@paypa1-support.com</pre>
+        <ul>
+          <li>Read <code>Received</code> lines <b>bottom to top</b> to find the true origin.</li>
+          <li>Red flags: SPF/DKIM/DMARC fail, mismatched From / Return-Path / Reply-To, look-alike domains, urgent language, unexpected attachments.</li>
+          <li>Check links by hovering or decoding; expand URL shorteners in a sandbox.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · File and malware triage</h3>
+<pre><span class="p">$</span> sha256sum invoice.exe           <span class="c"># look up the hash, don't upload sensitive files</span>
+<span class="p">$</span> file invoice.exe ; exiftool invoice.pdf
+<span class="p">$</span> strings -n 8 invoice.exe | grep -Ei 'http|cmd|powershell|\.onion'</pre>
+        <ul>
+          <li>Reputation: VirusTotal, AbuseIPDB, URL scanners, WHOIS (newly registered domains are suspicious).</li>
+          <li>Detonate unknown samples in a <b>sandbox</b> (Cuckoo/CAPE, Joe Sandbox, Any.Run) and record behaviour: files, registry, network.</li>
+          <li>Regex for IPs: <code>\b(?:\d{1,3}\.){3}\d{1,3}\b</code>; for emails: <code>[\w.+-]+@[\w-]+\.[\w.]+</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Event 4625 with logon type 3 from one IP against many usernames is <b>spraying</b> from the network; many 4625s against one account, then a 4624, is a <b>successful brute force</b>. Look at the sequence, not just the count.</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="secops-dd2" data-name="Deep Dive: Intel, Hunting &amp; Automation">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 4 · Domain 1 deep dive, part 2</div>
+    <h2>Frameworks, threat intelligence, hunting and SOAR</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · MITRE ATT&amp;CK tactics in order</h3>
+        <ol>
+          <li>Reconnaissance · 2. Resource Development</li>
+          <li>Initial Access (T1566 Phishing)</li>
+          <li>Execution (T1059 Command and Scripting Interpreter)</li>
+          <li>Persistence (T1053 Scheduled Task/Job)</li>
+          <li>Privilege Escalation · Defense Evasion</li>
+          <li>Credential Access (T1003 OS Credential Dumping)</li>
+          <li>Discovery · Lateral Movement (T1021 Remote Services)</li>
+          <li>Collection · Command and Control (T1071 Application Layer Protocol)</li>
+          <li>Exfiltration · Impact (T1486 Data Encrypted for Impact)</li>
+        </ol>
+        <p>Map each alert to a tactic and technique. Gaps in your detection coverage become hunting targets.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Pyramid of Pain</h3>
+        <div class="tbl"><table>
+          <tr><th>Indicator</th><th>Pain for the attacker to change</th></tr>
+          <tr><td>Hash values</td><td>trivial</td></tr>
+          <tr><td>IP addresses</td><td>easy</td></tr>
+          <tr><td>Domain names</td><td>simple</td></tr>
+          <tr><td>Network/host artefacts</td><td>annoying</td></tr>
+          <tr><td>Tools</td><td>challenging</td></tr>
+          <tr><td><b>TTPs</b></td><td><b>tough</b></td></tr>
+        </table></div>
+        <p>Detections built on behaviour last longest.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Threat intelligence</h3>
+        <ul>
+          <li>Sources: open (OSINT, government bulletins, CERTs, social media) vs closed (paid feeds, <b>ISACs</b>, dark web monitoring).</li>
+          <li>Judge by <b>timeliness, relevancy, accuracy</b> and confidence level.</li>
+          <li>Sharing: <b>STIX</b> (the format: indicators, malware, threat actors, attack patterns) over <b>TAXII</b> (the transport).</li>
+          <li><b>TLP</b> labels: CLEAR, GREEN, AMBER, AMBER+STRICT, RED.</li>
+          <li>Levels: strategic (executives, trends), operational (campaigns), tactical (IoCs, TTPs).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · A threat hunt, step by step</h3>
+        <ol>
+          <li><b>Hypothesis</b>: "Attackers persist via new scheduled tasks on servers" (ATT&amp;CK T1053.005).</li>
+          <li><b>Data</b>: event 4698, Sysmon 1 for <code>schtasks.exe</code>, EDR telemetry.</li>
+          <li><b>Query</b>: tasks created in the last 30 days by non-admin tooling, running from <code>%TEMP%</code> or <code>AppData</code>.</li>
+          <li><b>Investigate</b> hits; separate benign software from malicious.</li>
+          <li><b>Outcome</b>: incident, new detection rule, or documented "nothing found".</li>
+        </ol>
+        <p>Focus areas: configurations and misconfigurations, isolated networks, business-critical assets. Active defence: honeypots and honeytokens.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · SOAR playbook: reported phishing</h3>
+        <ol>
+          <li>Trigger: user clicks "Report phish".</li>
+          <li>Extract sender, URLs, attachments, hashes.</li>
+          <li>Enrich: reputation lookups, WHOIS age, sandbox detonation.</li>
+          <li>If malicious: delete matching emails from all mailboxes, block sender and domain, block URL at proxy.</li>
+          <li>Find users who clicked → reset passwords, revoke sessions, isolate host if anything ran.</li>
+          <li>Open a ticket and notify the reporter.</li>
+        </ol>
+        <p>Integration methods: APIs, webhooks, plugins. Keep a human approval step for destructive actions.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Other frameworks</h3>
+        <ul>
+          <li><b>Cyber kill chain</b>: recon, weaponisation, delivery, exploitation, installation, C2, actions on objectives. Break any link to stop the attack.</li>
+          <li><b>Diamond Model</b>: adversary, capability, infrastructure, victim, used to pivot between related intrusions.</li>
+          <li><b>OSSTMM</b> and <b>OWASP Testing Guide</b>: testing methodologies.</li>
+          <li><b>AI in the SOC</b> (CS0-004): summarises alerts, suggests queries, speeds triage, but outputs must be verified and data handled carefully.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>STIX is the <b>language</b>; TAXII is the <b>delivery</b> mechanism. "How is threat intel transported between organisations automatically?" → TAXII.</p></div>
+  </div>
+</section>
+
+
+<!-- VULNERABILITY MANAGEMENT -->
+<section class="spread" id="vuln" data-name="Vulnerability Management">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Vulnerability management lifecycle: discover assets, scan, analyse with CVSS and context, prioritise, remediate or apply compensating controls, verify; and a CVSS vector breakdown">
+      <text x="240" y="26" text-anchor="middle" class="lbl">Vulnerability management lifecycle</text>
+      <rect x="20" y="42" width="80" height="44" rx="6" class="k fc"/><text x="60" y="69" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Discover</text>
+      <rect x="112" y="42" width="80" height="44" rx="6" class="k fg"/><text x="152" y="69" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Scan</text>
+      <rect x="204" y="42" width="80" height="44" rx="6" class="k fm"/><text x="244" y="69" text-anchor="middle" class="sm">Analyse</text>
+      <rect x="296" y="42" width="80" height="44" rx="6" class="k fr"/><text x="336" y="69" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Prioritise</text>
+      <rect x="388" y="42" width="72" height="44" rx="6" class="k fv"/><text x="424" y="69" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Fix</text>
+      <path d="M100 64 H112 M192 64 H204 M284 64 H296 M376 64 H388" class="k nf flow"/>
+      <path d="M424 86 V104 H60 V86" class="k nf flow dash"/><text x="240" y="122" text-anchor="middle" class="sm">verify by rescanning, then repeat</text>
+      <text x="240" y="156" text-anchor="middle" class="lbl">Reading a CVSS v3.1 vector</text>
+      <rect x="20" y="168" width="440" height="34" rx="4" class="k fp"/><text x="240" y="190" text-anchor="middle" class="sm">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H  = 9.8</text>
+      <text x="36" y="226" class="sm">AV attack vector: Network › Adjacent › Local › Physical</text>
+      <text x="36" y="246" class="sm">AC complexity · PR privileges · UI user interaction</text>
+      <text x="36" y="266" class="sm">S scope change · C / I / A impact (None, Low, High)</text>
+      <rect x="20" y="284" width="440" height="72" rx="8" class="k fpa"/>
+      <text x="36" y="306" class="lbl">Priority = severity × context</text>
+      <text x="36" y="328" class="sm">internet-facing? known exploited (CISA KEV)? EPSS high?</text>
+      <text x="36" y="346" class="sm">asset criticality? compensating controls already in place?</text>
+    </svg>
+    <div class="caption">PLATE 3 — A 9.8 on an isolated lab box can wait; a 7.5 on the internet-facing VPN can't.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Domain 2 · ~26%</div>
+    <h2>Vulnerability management</h2>
+<pre><span class="p">$</span> nmap -sV -O --script vuln 10.0.5.0/24 -oX scan.xml     <span class="c"># discovery + checks</span>
+<span class="p">$</span> nikto -h https://intranet.lab                          <span class="c"># web server scan</span>
+<span class="p">$</span> trivy image registry.lab/app:1.4                      <span class="c"># container CVEs</span>
+<span class="p">$</span> prowler aws --severity critical high                   <span class="c"># cloud posture</span></pre>
+    <dl class="terms">
+      <dt>scanning types</dt><dd>internal vs external, credentialed vs non-credentialed, agent vs agentless, active vs passive; static (SAST) vs dynamic (DAST); fuzzing</dd>
+      <dt>special systems</dt><dd>ICS/OT and SCADA: passive scanning, maintenance windows, availability first</dd>
+      <dt>tools</dt><dd>Nessus, OpenVAS, Qualys, Nmap, Nikto, Burp Suite, ZAP, Metasploit (validation), Prowler/ScoutSuite, Trivy</dd>
+      <dt>analysis</dt><dd>CVSS base/temporal/environmental, true/false positives and negatives, exploitability, asset value, zero-days</dd>
+      <dt>attacks to recognise</dt><dd>injection, XSS, SSRF, CSRF, directory traversal, RCE, privilege escalation, LFI/RFI, broken access control</dd>
+      <dt>response</dt><dd>patching, configuration management, compensating controls, risk acceptance and exceptions, SLAs, change control; secure SDLC and threat modelling</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>A <b>non-credentialed</b> scan sees what an outside attacker sees and misses missing patches. A <b>credentialed</b> scan logs in and gives fewer false positives. "Most accurate" questions want credentialed.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"It's a 7.5 but it's in CISA's KEV catalogue and internet-facing, so it jumps the queue ahead of the internal 9.8."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="vuln-dd" data-name="Deep Dive: Vulnerability Management">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 6 · Domain 2 deep dive</div>
+    <h2>Scanning well, scoring precisely, fixing in the right order</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Planning a scan</h3>
+        <ul>
+          <li><b>Scope</b>: asset inventory first; you can't scan what you don't know about.</li>
+          <li><b>Sensitivity</b>: safe checks for production; full checks in test.</li>
+          <li><b>Scheduling</b>: off-peak, within change windows; consider bandwidth and fragile systems.</li>
+          <li><b>Credentialed</b> scans for accuracy; <b>agents</b> for laptops that leave the network.</li>
+          <li><b>ICS/OT</b>: prefer passive monitoring; active scans can crash PLCs.</li>
+          <li>Segmentation and firewalls can hide hosts; scan from inside each zone.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · CVSS v3.1 base metrics</h3>
+        <div class="tbl"><table>
+          <tr><td>AV</td><td>Network · Adjacent · Local · Physical</td></tr>
+          <tr><td>AC</td><td>Low · High</td></tr>
+          <tr><td>PR</td><td>None · Low · High</td></tr>
+          <tr><td>UI</td><td>None · Required</td></tr>
+          <tr><td>S</td><td>Unchanged · Changed (impact beyond the component)</td></tr>
+          <tr><td>C / I / A</td><td>None · Low · High</td></tr>
+        </table></div>
+        <p>Bands: 0.1–3.9 low, 4.0–6.9 medium, 7.0–8.9 high, 9.0–10 critical. Temporal (exploit maturity, fixes) and environmental (your asset's importance) metrics adjust the score. CVSS v4.0 also exists. Know that versions differ.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Prioritising beyond the score</h3>
+        <div class="tbl"><table>
+          <tr><td><b>KEV</b></td><td>CISA's list of vulnerabilities known to be exploited</td></tr>
+          <tr><td><b>EPSS</b></td><td>probability of exploitation in the next 30 days</td></tr>
+          <tr><td><b>SSVC</b></td><td>decision tree: Track, Track*, Attend, Act</td></tr>
+          <tr><td>Exposure</td><td>internet-facing vs internal vs isolated</td></tr>
+          <tr><td>Asset value</td><td>crown jewels, regulated data</td></tr>
+          <tr><td>Controls</td><td>WAF, segmentation, EDR already in place</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>4 · Reading a scanner finding</h3>
+<pre>Plugin 156860  Apache Log4j RCE (Log4Shell)   Severity: Critical
+Host: 10.0.5.40   Port: 8080/tcp
+CVE: CVE-2021-44228   CVSS v3: 10.0  AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
+Output: log4j-core-2.14.1.jar found in /opt/app/lib/
+Solution: upgrade to log4j 2.17.1 or later</pre>
+        <p>Check: is it a true positive (the version is really in use)? Is the port reachable from where attackers are? Is there an exploit? Then pick the response: patch, mitigate (config flag, WAF rule), or document an exception.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Web and code flaws with the fix</h3>
+        <div class="tbl"><table>
+          <tr><th>Flaw</th><th>Fix</th></tr>
+          <tr><td>SQL injection</td><td>parameterised queries / prepared statements</td></tr>
+          <tr><td>XSS</td><td>output encoding, Content Security Policy</td></tr>
+          <tr><td>CSRF</td><td>anti-CSRF tokens, SameSite cookies</td></tr>
+          <tr><td>SSRF</td><td>allow-list destinations, block metadata IPs, IMDSv2</td></tr>
+          <tr><td>Directory traversal / LFI</td><td>canonicalise paths, allow-list files</td></tr>
+          <tr><td>Broken access control</td><td>server-side authorisation checks on every request</td></tr>
+          <tr><td>Hard-coded secrets</td><td>secrets manager, rotation, scanning in CI</td></tr>
+          <tr><td>Buffer overflow</td><td>safe functions, bounds checks, ASLR, DEP</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>6 · Tools by job</h3>
+        <ul>
+          <li>Infrastructure: Nessus, OpenVAS/Greenbone, Qualys, Nmap NSE.</li>
+          <li>Web: Burp Suite, OWASP ZAP, Nikto, Arachni.</li>
+          <li>Cloud: Prowler, ScoutSuite (posture); Pacu (AWS exploitation framework for testing).</li>
+          <li>Containers and code: Trivy, SAST tools, software composition analysis (SCA) for dependencies.</li>
+          <li>Validation: Metasploit (prove exploitability, with authorisation).</li>
+        </ul>
+<pre><span class="p">$</span> nmap -sS -sV -p- --script vuln -oA web01 10.0.5.40
+<span class="p">$</span> trivy image --severity HIGH,CRITICAL registry.lab/api:2.3</pre>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>When patching would break a critical legacy system, the answer is rarely "don't patch" or "patch anyway". It's <b>compensating controls</b> (segmentation, WAF, monitoring) plus a <b>documented exception</b> with a review date.</p></div>
+  </div>
+</section>
+
+
+<!-- INCIDENT RESPONSE -->
+<section class="spread" id="ir" data-name="Incident Response">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="NIST incident response lifecycle: preparation; detection and analysis; containment, eradication and recovery; post-incident activity; with a loop back from recovery to detection; plus evidence handling steps">
+      <text x="240" y="26" text-anchor="middle" class="lbl">NIST SP 800-61 lifecycle</text>
+      <rect x="20" y="44" width="100" height="70" rx="8" class="k fc"/><text x="70" y="76" text-anchor="middle" class="lbl on">Prepare</text><text x="70" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">plans, tools</text>
+      <rect x="135" y="44" width="100" height="70" rx="8" class="k fm"/><text x="185" y="76" text-anchor="middle" class="lbl">Detect &amp;</text><text x="185" y="96" text-anchor="middle" class="lbl">analyse</text>
+      <rect x="250" y="44" width="110" height="70" rx="8" class="k fr"/><text x="305" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Contain,</text><text x="305" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">eradicate,</text><text x="305" y="106" text-anchor="middle" class="sm on" style="fill:var(--leaf)">recover</text>
+      <rect x="375" y="44" width="85" height="70" rx="8" class="k fv"/><text x="417" y="76" text-anchor="middle" class="lbl on">Post-</text><text x="417" y="96" text-anchor="middle" class="lbl on">incident</text>
+      <path d="M120 79 H135 M235 79 H250 M360 79 H375" class="k nf flow"/>
+      <path d="M305 114 V134 H185 V114" class="k nf flow dash"/><text x="245" y="150" text-anchor="middle" class="sm">loop: new findings during recovery</text>
+      <path d="M417 114 V170 H70 V114" class="k nf flow dash"/><text x="245" y="186" text-anchor="middle" class="sm">lessons improve preparation</text>
+      <rect x="20" y="206" width="440" height="150" rx="8" class="k fpa"/>
+      <text x="36" y="230" class="lbl">Containment options</text>
+      <text x="36" y="254" class="sm">segmentation: move host to a quarantine VLAN</text>
+      <text x="36" y="274" class="sm">isolation: EDR network-contain, keep it powered on</text>
+      <text x="36" y="294" class="sm">removal: disable accounts, revoke tokens and keys</text>
+      <text x="36" y="320" class="lbl">Evidence</text>
+      <text x="36" y="342" class="sm">volatile first · hash images · chain of custody · legal hold</text>
+    </svg>
+    <div class="caption">PLATE 4 — Detection and containment loop until the attacker is fully out.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Domain 3 · ~24%</div>
+    <h2>Incident response and management</h2>
+<pre><span class="c"># acquire memory, then disk, and hash both</span>
+<span class="p">#</span> winpmem_mini.exe C:\ir\mem.raw
+<span class="p">$</span> sudo dd if=/dev/sda of=/mnt/ir/sda.img bs=4M status=progress
+<span class="p">$</span> sha256sum /mnt/ir/sda.img &gt; /mnt/ir/sda.img.sha256
+<span class="c"># triage memory for suspicious processes</span>
+<span class="p">$</span> vol -f mem.raw windows.pslist ; vol -f mem.raw windows.netscan</pre>
+    <dl class="terms">
+      <dt>frameworks</dt><dd>NIST SP 800-61, kill chain, ATT&amp;CK, Diamond Model, OSSTMM; mapping an incident to tactics</dd>
+      <dt>detection &amp; analysis</dt><dd>IoCs, scope, impact, data acquisition, evidence preservation, chain of custody, validating integrity</dd>
+      <dt>containment etc.</dt><dd>scope, impact, isolation, remediation, re-imaging, compensating controls</dd>
+      <dt>preparation</dt><dd>IR plan, playbooks, tabletop exercises, training, BCP/DR, contact lists, jump bags</dd>
+      <dt>post-incident</dt><dd>forensic analysis, root cause analysis, lessons learned</dd>
+      <dt>attacks</dt><dd>ransomware, BEC, insider threats, supply chain, cloud account takeover</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>"What should the analyst do <b>first</b>?" usually means preserve evidence or contain, not eradicate or re-image. Re-imaging before collecting evidence destroys the root cause.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"We network-contained the host through EDR, captured memory, hashed the image and handed it to forensics with chain of custody."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="ir-dd" data-name="Deep Dive: Incident Response">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 8 · Domain 3 deep dive</div>
+    <h2>Playbooks, evidence handling and memory forensics</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Ransomware playbook</h3>
+        <ol>
+          <li><b>Detect</b>: EDR alert, mass file renames, ransom notes, shadow copy deletion (<code>vssadmin delete shadows</code>).</li>
+          <li><b>Contain</b>: network-isolate affected hosts (EDR), disable compromised accounts, block C2 domains, protect backups.</li>
+          <li><b>Scope</b>: find patient zero, initial access (phishing, RDP, VPN), lateral movement, data theft.</li>
+          <li><b>Preserve</b>: memory and disk images of key hosts before rebuilding.</li>
+          <li><b>Eradicate</b>: remove persistence, reset credentials (including service accounts and krbtgt), patch the entry point.</li>
+          <li><b>Recover</b>: rebuild from clean images, restore from verified offline backups, monitor closely.</li>
+          <li><b>Notify</b>: legal, leadership, insurers, regulators and law enforcement as required.</li>
+        </ol>
+      </div>
+      <div class="cell">
+        <h3>2 · Business email compromise playbook</h3>
+        <ol>
+          <li>Reset the password and <b>revoke all sessions and tokens</b>; enforce MFA.</li>
+          <li>Check for <b>malicious inbox rules</b> (forwarding, auto-delete) and OAuth app consents.</li>
+          <li>Search sign-in logs for impossible travel and unknown IPs.</li>
+          <li>Find emails the attacker sent; warn recipients; recall payments with the bank quickly.</li>
+          <li>Review what data the mailbox held; assess notification duties.</li>
+        </ol>
+      </div>
+      <div class="cell">
+        <h3>3 · Containment choices</h3>
+        <div class="tbl"><table>
+          <tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+          <tr><td>Segmentation (quarantine VLAN)</td><td>keeps host running for analysis</td><td>attacker may notice</td></tr>
+          <tr><td>Isolation (EDR contain)</td><td>fast, preserves memory</td><td>service outage</td></tr>
+          <tr><td>Removal / power off</td><td>stops spread immediately</td><td><b>loses volatile evidence</b></td></tr>
+        </table></div>
+        <p>Weigh evidence, business impact, the attacker's awareness, and legal requirements.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Acquiring and preserving evidence</h3>
+<pre><span class="c"># memory first (Windows / Linux)</span>
+<span class="p">&gt;</span> winpmem_mini_x64.exe E:\case42\host01.mem
+<span class="p">$</span> sudo avml /mnt/case42/host02.lime
+<span class="c"># disk image through a write blocker, then hash</span>
+<span class="p">$</span> sudo dc3dd if=/dev/sdb of=/mnt/case42/disk.img hash=sha256 log=/mnt/case42/disk.log
+<span class="p">$</span> sha256sum /mnt/case42/disk.img</pre>
+        <p><b>Chain of custody</b> records: item and serial number, who collected it and when, where it was stored, every hand-over (released by / received by / date / purpose), and the hash values.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Memory analysis with Volatility 3</h3>
+<pre><span class="p">$</span> vol -f host01.mem windows.info
+<span class="p">$</span> vol -f host01.mem windows.pstree       <span class="c"># odd parents: winword → powershell</span>
+<span class="p">$</span> vol -f host01.mem windows.cmdline      <span class="c"># encoded PowerShell, LOLBins</span>
+<span class="p">$</span> vol -f host01.mem windows.netscan      <span class="c"># connections to C2</span>
+<span class="p">$</span> vol -f host01.mem windows.malfind      <span class="c"># injected code</span></pre>
+        <p>Suspicious signs: <code>svchost.exe</code> not started by <code>services.exe</code>, processes running from <code>Temp</code>, <code>powershell -enc</code>, and unusual outbound connections.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Preparation and post-incident</h3>
+        <ul>
+          <li>Preparation: IR plan, playbooks, contact list, tools and jump bags, logging in place, tabletop exercises, BC/DR alignment.</li>
+          <li>Post-incident: <b>root cause analysis</b> (5 whys), forensic report, lessons-learned meeting within about two weeks, update detections and plans.</li>
+          <li>IoC types: hashes, IPs, domains, URLs, registry keys, file paths, mutexes, user agents.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Powering off a compromised machine "to stop the attack" destroys memory evidence (keys, processes, connections). Unless lives or major damage are at stake, isolate it on the network and capture memory first.</p></div>
+  </div>
+</section>
+
+
+<!-- REPORTING -->
+<section class="spread" id="report" data-name="Reporting &amp; Communication">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three audiences for a report: executives get impact and risk, technical teams get IoCs and fixes, regulators and legal get timelines and obligations; and metrics MTTD, MTTR, and vulnerability ageing">
+      <text x="240" y="26" text-anchor="middle" class="lbl">One incident, three reports</text>
+      <rect x="20" y="42" width="140" height="120" rx="8" class="k fc"/>
+      <text x="90" y="66" text-anchor="middle" class="lbl on">Executives</text>
+      <text x="90" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">business impact</text><text x="90" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">risk and cost</text><text x="90" y="132" text-anchor="middle" class="sm on" style="fill:var(--leaf)">decisions needed</text>
+      <rect x="170" y="42" width="140" height="120" rx="8" class="k fg"/>
+      <text x="240" y="66" text-anchor="middle" class="lbl on">Technical</text>
+      <text x="240" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">IoCs and TTPs</text><text x="240" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">timeline</text><text x="240" y="132" text-anchor="middle" class="sm on" style="fill:var(--leaf)">remediation steps</text>
+      <rect x="320" y="42" width="140" height="120" rx="8" class="k fv"/>
+      <text x="390" y="66" text-anchor="middle" class="lbl on">Legal / reg.</text>
+      <text x="390" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data affected</text><text x="390" y="112" text-anchor="middle" class="sm on" style="fill:var(--leaf)">notification</text><text x="390" y="132" text-anchor="middle" class="sm on" style="fill:var(--leaf)">deadlines</text>
+      <text x="240" y="194" text-anchor="middle" class="lbl">Metrics that tell the story</text>
+      <rect x="20" y="208" width="105" height="64" rx="6" class="k fm"/><text x="72" y="236" text-anchor="middle" class="lbl">MTTD</text><text x="72" y="256" text-anchor="middle" class="sm">time to detect</text>
+      <rect x="132" y="208" width="105" height="64" rx="6" class="k fm"/><text x="184" y="236" text-anchor="middle" class="lbl">MTTR</text><text x="184" y="256" text-anchor="middle" class="sm">time to respond</text>
+      <rect x="244" y="208" width="105" height="64" rx="6" class="k fm"/><text x="296" y="236" text-anchor="middle" class="lbl">Ageing</text><text x="296" y="256" text-anchor="middle" class="sm">vuln age</text>
+      <rect x="356" y="208" width="104" height="64" rx="6" class="k fm"/><text x="408" y="236" text-anchor="middle" class="lbl">SLA %</text><text x="408" y="256" text-anchor="middle" class="sm">fixed on time</text>
+      <rect x="20" y="290" width="440" height="66" rx="8" class="k fpa"/>
+      <text x="36" y="314" class="sm">vuln report inhibitors: MOUs, SLAs, business process</text>
+      <text x="36" y="336" class="sm">interruption, degraded functions, legacy, proprietary systems</text>
+    </svg>
+    <div class="caption">PLATE 5 — The same facts, written for the people who need to act on them.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Domain 4 · ~16%</div>
+    <h2>Reporting and communication</h2>
+    <dl class="terms">
+      <dt>vulnerability reports</dt><dd>compliance reports, action plans (patching, config changes, awareness training, compensating controls), stakeholders, KPIs, top 10s, critical findings, recurring issues</dd>
+      <dt>inhibitors to remediation</dt><dd>MOUs, SLAs, organisational governance, business process interruption, degraded functionality, legacy and proprietary systems</dd>
+      <dt>incident communication</dt><dd>stakeholder identification, escalation, legal, public relations (customer and media), regulatory reporting, law enforcement</dd>
+      <dt>IR reports</dt><dd>executive summary, who/what/when/where/why, recommendations, timeline, impact, scope, evidence</dd>
+      <dt>metrics</dt><dd>MTTD, MTTR, mean time to remediate, alert volume, false-positive rate</dd>
+      <dt>lessons learned</dt><dd>root cause, what went well, what to change in plans, tools and training</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Executive summaries should describe business impact, risk and decisions needed, <b>not</b> hashes, IPs or commands. Choose the answer that fits the audience.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"MTTD dropped from 9 hours to 40 minutes after the new EDR rules; we need budget to extend them to the cloud estate."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="report-dd" data-name="Deep Dive: Reporting">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Domain 4 deep dive</div>
+    <h2>Writing reports, choosing metrics and managing communications</h2>
+    <div class="deep">
+      <div class="cell full">
+        <h3>1 · An executive summary that works</h3>
+        <div class="scen">
+          <p><b>What happened:</b> on 14 November a finance employee opened a malicious invoice. The attacker accessed two file servers for 6 hours before our EDR isolated them.</p>
+          <p><b>Impact:</b> no evidence of customer data leaving the network; finance systems were unavailable for 9 hours; estimated cost £38,000.</p>
+          <p><b>Status:</b> contained and recovered; root cause was a missing email attachment sandbox.</p>
+          <p><b>Decisions needed:</b> approve £22,000/year for attachment sandboxing; approve mandatory MFA for VPN by 31 December.</p>
+        </div>
+        <p>Plain language, business impact, status, and the decisions needed. Technical details (IoCs, timeline, commands) go in the appendices.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Incident report structure</h3>
+        <ol>
+          <li>Executive summary</li>
+          <li>Who, what, when, where, why</li>
+          <li>Timeline of events (UTC)</li>
+          <li>Scope and impact</li>
+          <li>Evidence and IoCs</li>
+          <li>Actions taken</li>
+          <li>Root cause</li>
+          <li>Recommendations with owners and dates</li>
+        </ol>
+      </div>
+      <div class="cell">
+        <h3>3 · Metrics and KPIs</h3>
+        <div class="tbl"><table>
+          <tr><td>MTTD</td><td>mean time to detect</td></tr>
+          <tr><td>MTTR</td><td>mean time to respond / recover</td></tr>
+          <tr><td>Mean time to remediate</td><td>vulnerabilities, by severity</td></tr>
+          <tr><td>SLA compliance</td><td>% fixed within deadline</td></tr>
+          <tr><td>Vulnerability ageing</td><td>open findings by age band</td></tr>
+          <tr><td>Alert volume / false-positive rate</td><td>SOC efficiency, tuning needs</td></tr>
+          <tr><td>Recurring findings</td><td>process problems, not one-offs</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>4 · Communication plan</h3>
+        <ul>
+          <li><b>Stakeholders</b>: executives, legal, HR (insider cases), PR/communications, IT owners, customers, regulators, law enforcement, insurers.</li>
+          <li><b>Escalation</b>: severity matrix defines who's told and how fast.</li>
+          <li><b>Regulatory deadlines</b> vary; e.g. GDPR requires notifying the supervisory authority within 72 hours of becoming aware of a reportable breach.</li>
+          <li>Use out-of-band channels if email or chat may be compromised.</li>
+          <li>Only authorised spokespeople speak to media and customers.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>5 · Vulnerability reporting</h3>
+        <ul>
+          <li>Audience-specific: technical teams get host lists and fixes; management gets risk trends, top 10s and SLA performance.</li>
+          <li>Action plans: patching, configuration changes, compensating controls, awareness training, business requirement changes.</li>
+          <li>Record <b>inhibitors</b>: MOUs, SLAs, governance, business process interruption, degraded functionality, legacy and proprietary systems.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Lessons-learned questions</h3>
+        <ol>
+          <li>What exactly happened, and when?</li>
+          <li>How well did staff and management perform?</li>
+          <li>Were procedures followed, and were they adequate?</li>
+          <li>What information did we need sooner?</li>
+          <li>What would we do differently next time?</li>
+          <li>Which detections, controls or tools would prevent a repeat?</li>
+        </ol>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>"Who should communicate with the media during a breach?" The answer is the designated PR/communications function, following the communication plan, not the analyst who found it, and not the CISO acting alone.</p></div>
+  </div>
+</section>
+
+
+<!-- QUIZ -->
+<section class="spread wide" id="quiz" data-name="Practice Questions">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 11 · Practice exam</div>
+    <h2>Ten exam-style questions</h2>
+    <p>Each one is a small scenario. Decide what the evidence shows before reading the options.</p>
+    <ol class="quiz">
+      <li><span class="q">1. A host makes DNS queries every 60 seconds to random-looking subdomains of one domain. What is most likely?</span><ol><li>Normal CDN traffic</li><li>C2 beaconing using DNS</li><li>DHCP exhaustion</li><li>ARP poisoning</li></ol><details><summary>Answer</summary><p><b>B.</b> Regular timing plus high-entropy subdomains suggests beaconing or DNS tunnelling.</p></details></li>
+      <li><span class="q">2. Which is the hardest indicator for an attacker to change (top of the Pyramid of Pain)?</span><ol><li>File hash</li><li>IP address</li><li>Domain name</li><li>TTPs</li></ol><details><summary>Answer</summary><p><b>D.</b> Behaviour is hardest to change; hashes are trivial to change.</p></details></li>
+      <li><span class="q">3. Which scan type gives the most accurate list of missing patches on servers?</span><ol><li>External non-credentialed</li><li>Credentialed internal</li><li>Passive network</li><li>Ping sweep</li></ol><details><summary>Answer</summary><p><b>B.</b> Logging in lets the scanner read installed software versions.</p></details></li>
+      <li><span class="q">4. Vulnerability A is CVSS 9.8 on an isolated lab host. Vulnerability B is CVSS 7.5, internet-facing and in the CISA KEV catalogue. Which first?</span><ol><li>A, higher score</li><li>B, exploited and exposed</li><li>Both equally</li><li>Neither, accept risk</li></ol><details><summary>Answer</summary><p><b>B.</b> Exposure and known exploitation outweigh the raw score.</p></details></li>
+      <li><span class="q">5. An analyst confirms ransomware on a workstation. What should be done FIRST?</span><ol><li>Re-image the machine</li><li>Isolate it from the network</li><li>Pay the ransom</li><li>Delete the encrypted files</li></ol><details><summary>Answer</summary><p><b>B.</b> Contain the spread while preserving evidence.</p></details></li>
+      <li><span class="q">6. In the CVSS vector AV:N/AC:L/PR:N/UI:N, what does PR:N mean?</span><ol><li>No privileges required</li><li>No patch released</li><li>Not reachable</li><li>No user interaction</li></ol><details><summary>Answer</summary><p><b>A.</b> The attacker needs no prior privileges. UI:N means no user interaction.</p></details></li>
+      <li><span class="q">7. Which should be acquired first from a live compromised server?</span><ol><li>Disk image</li><li>Memory</li><li>Backups</li><li>Firewall logs</li></ol><details><summary>Answer</summary><p><b>B.</b> RAM is the most volatile and holds processes, connections and keys.</p></details></li>
+      <li><span class="q">8. A patch would break a legacy production app the business depends on. Which is the best action?</span><ol><li>Patch anyway</li><li>Ignore the finding</li><li>Apply compensating controls and document an exception</li><li>Shut the app down</li></ol><details><summary>Answer</summary><p><b>C.</b> Business process interruption is a recognised inhibitor; manage it with compensating controls.</p></details></li>
+      <li><span class="q">9. Which framework describes an intrusion through adversary, capability, infrastructure and victim?</span><ol><li>Cyber kill chain</li><li>Diamond Model</li><li>OWASP Top 10</li><li>NIST CSF</li></ol><details><summary>Answer</summary><p><b>B.</b> The Diamond Model links those four elements.</p></details></li>
+      <li><span class="q">10. What belongs in an incident report's executive summary?</span><ol><li>Full packet captures</li><li>Malware hashes</li><li>Business impact and recommended decisions</li><li>Raw SIEM queries</li></ol><details><summary>Answer</summary><p><b>C.</b> Write for the audience; technical detail goes in appendices.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="quiz2" data-name="Practice Set 2">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 12 · Practice exam, set 2</div>
+    <h2>Ten harder evidence-based questions</h2>
+    <p>Read the evidence first, decide what it shows, then look at the options.</p>
+    <ol class="quiz">
+      <li><span class="q">11. Event 1102 appears on a domain controller at 03:12. What does it indicate?</span><ol><li>Successful admin logon</li><li>Security log was cleared</li><li>New service installed</li><li>Account lockout</li></ol><details><summary>Answer</summary><p><b>B.</b> A strong sign of covering tracks.</p></details></li>
+      <li><span class="q">12. An email shows spf=fail, dmarc=fail, and Reply-To on a look-alike domain. What's the best next step?</span><ol><li>Reply to verify</li><li>Quarantine and search for the same message in other mailboxes</li><li>Whitelist the sender</li><li>Ignore it</li></ol><details><summary>Answer</summary><p><b>B.</b> Contain the campaign, not just one message.</p></details></li>
+      <li><span class="q">13. Which Wireshark filter shows only TCP SYN packets (scan attempts)?</span><ol><li>tcp.port==80</li><li>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</li><li>tcp.flags.reset==1</li><li>ip.ttl&lt;64</li></ol><details><summary>Answer</summary><p><b>B.</b></p></details></li>
+      <li><span class="q">14. How is STIX-formatted intelligence exchanged automatically?</span><ol><li>SNMP</li><li>TAXII</li><li>Syslog</li><li>SAML</li></ol><details><summary>Answer</summary><p><b>B.</b></p></details></li>
+      <li><span class="q">15. In CVSS, what does S:C mean?</span><ol><li>Severity critical</li><li>Scope changed: impact goes beyond the vulnerable component</li><li>Scan complete</li><li>Secure configuration</li></ol><details><summary>Answer</summary><p><b>B.</b></p></details></li>
+      <li><span class="q">16. Which source estimates the probability a vulnerability will be exploited in the next 30 days?</span><ol><li>CVSS base</li><li>EPSS</li><li>CVE</li><li>CWE</li></ol><details><summary>Answer</summary><p><b>B.</b></p></details></li>
+      <li><span class="q">17. Volatility shows <code>svchost.exe</code> with parent <code>winword.exe</code>. What does this suggest?</span><ol><li>Normal Windows behaviour</li><li>Malicious process masquerading, likely from a macro</li><li>Driver update</li><li>Printer spooler</li></ol><details><summary>Answer</summary><p><b>B.</b> Legitimate svchost is started by services.exe.</p></details></li>
+      <li><span class="q">18. After a mailbox compromise, what besides a password reset should be done FIRST?</span><ol><li>Revoke active sessions and tokens</li><li>Delete the mailbox</li><li>Buy cyber insurance</li><li>Disable logging</li></ol><details><summary>Answer</summary><p><b>A.</b> Existing tokens keep working after a password change.</p></details></li>
+      <li><span class="q">19. Which metric best shows whether detection is improving?</span><ol><li>Number of firewalls</li><li>MTTD</li><li>Licence count</li><li>Patch Tuesday date</li></ol><details><summary>Answer</summary><p><b>B.</b></p></details></li>
+      <li><span class="q">20. Which hunting hypothesis is best framed?</span><ol><li>"Find bad stuff"</li><li>"Attackers use scheduled tasks for persistence on servers; look for tasks created from user-writable paths"</li><li>"Check every log"</li><li>"Block all PowerShell"</li></ol><details><summary>Answer</summary><p><b>B.</b> Specific, testable and tied to a technique.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="cheat" data-name="Cheat Sheet">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 13 · One-page review</div>
+    <h2>CySA+ cheat sheet</h2>
+    <p>Evidence patterns and decisions you'll use on exam day.</p>
+    <div class="deep">
+      <div class="cell"><h3>Windows IDs</h3><ul><li>4624 / 4625 logon ok / failed</li><li>4688 process · 4698 task · 7045 service</li><li>4720 user · 4732 group add</li><li>1102 log cleared</li><li>4104 PowerShell script block</li></ul></div>
+      <div class="cell"><h3>Network</h3><ul><li>Beaconing = regular small callbacks</li><li>DGA = random subdomains, NXDOMAINs</li><li>SYN without ACK = scan</li><li>Follow stream · export objects</li><li>Read Received headers bottom-up</li></ul></div>
+      <div class="cell"><h3>Intel</h3><ul><li>TTPs top the Pyramid of Pain</li><li>STIX format · TAXII transport</li><li>ISAC = sector sharing</li><li>TLP CLEAR/GREEN/AMBER/RED</li><li>Hunt from a hypothesis</li></ul></div>
+      <div class="cell"><h3>Vulnerabilities</h3><ul><li>Credentialed = accurate</li><li>KEV + EPSS + exposure &gt; raw CVSS</li><li>ICS → passive scanning</li><li>Legacy → compensating + exception</li><li>Rescan to validate</li></ul></div>
+      <div class="cell"><h3>Incident response</h3><ul><li>Isolate, don't power off</li><li>RAM → disk, hash everything</li><li>Revoke tokens after password reset</li><li>Check inbox rules in BEC</li><li>RCA + lessons learned</li></ul></div>
+      <div class="cell"><h3>Reporting</h3><ul><li>Exec summary = impact + decisions</li><li>MTTD, MTTR, ageing, SLA %</li><li>PR speaks to media</li><li>Notification deadlines vary by law</li><li>Inhibitors: MOU, SLA, legacy</li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLAN -->
+<section class="spread" id="plan" data-name="Study Plan &amp; Exam Day">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A ten-week CySA+ plan with a home SOC lab: Security Onion or Wazuh, a Windows victim, a Linux victim and a Kali attacker">
+      <text x="240" y="28" text-anchor="middle" class="lbl">Build a home SOC lab</text>
+      <rect x="170" y="44" width="140" height="56" rx="8" class="k fc"/><text x="240" y="68" text-anchor="middle" class="lbl on">Wazuh / Security</text><text x="240" y="88" text-anchor="middle" class="lbl on">Onion SIEM</text>
+      <use href="#box" transform="translate(70 150) scale(.7)"/><text x="70" y="190" text-anchor="middle" class="sm">Windows + Sysmon</text>
+      <use href="#srvr" transform="translate(240 150) scale(.7)"/><text x="240" y="194" text-anchor="middle" class="sm">Linux web server</text>
+      <use href="#box" transform="translate(410 150) scale(.7)"/><text x="410" y="190" text-anchor="middle" class="sm">Kali attacker</text>
+      <path d="M90 130 L190 100 M240 128 V100 M390 130 L290 100" class="k nf flow"/>
+      <path d="M380 156 H270 M380 162 L100 162" class="k nf lr dash"/>
+      <text x="240" y="230" text-anchor="middle" class="lbl">A 10-week plan</text>
+      <rect x="20" y="244" width="215" height="30" rx="4" class="k s1"/><text x="36" y="264" class="sm">Wk 1–4 · security operations</text>
+      <rect x="245" y="244" width="215" height="30" rx="4" class="k s1"/><text x="261" y="264" class="sm">Wk 5–6 · vulnerability mgmt</text>
+      <rect x="20" y="280" width="215" height="30" rx="4" class="k s1"/><text x="36" y="300" class="sm">Wk 7–8 · incident response</text>
+      <rect x="245" y="280" width="215" height="30" rx="4" class="k s1"/><text x="261" y="300" class="sm">Wk 9 · reporting</text>
+      <rect x="20" y="316" width="440" height="40" rx="6" class="k fi"/><text x="240" y="341" text-anchor="middle" class="lbl on">Wk 10 · timed mocks + PBQ log drills</text>
+    </svg>
+    <div class="caption">PLATE 6 — Attack your own lab, then find yourself in the logs.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 14 · Plan &amp; exam day</div>
+    <h2>Study smart, then pass calmly</h2>
+    <ol>
+      <li><b>Download the CS0-004 objectives</b> and use the Contents map to track them.</li>
+      <li><b>Build the lab.</b> Run attacks from Kali (Nmap, Hydra, Metasploit) and find each one in the SIEM.</li>
+      <li><b>Practise log reading daily:</b> Windows event IDs (4624, 4625, 4688, 4720, 7045), Linux auth logs, firewall logs, web server logs.</li>
+      <li><b>Try blue-team platforms</b> such as Blue Team Labs Online, LetsDefend, CyberDefenders and TryHackMe SOC paths.</li>
+    </ol>
+    <h3>Exam-day technique</h3>
+    <ul>
+      <li>In log PBQs, look first at timestamps, source/destination and repeated patterns, then answer.</li>
+      <li>"First" or "next" questions follow the IR process. Don't jump to eradication.</li>
+      <li>Watch for context such as internet-facing, legacy or regulated. It changes the priority.</li>
+    </ul>
+    <div class="mem"><b>Memory hooks</b>TTPs top the pyramid · credentialed = accurate · KEV + exposed beats raw CVSS · contain before eradicate · RAM before disk · exec summary = impact · 4625 failed logon, 4688 new process, 7045 new service.</div>
+    <div class="say"><b>After you pass</b><p>CySA+ renews Security+ too. Next: CASP+/SecurityX, GCIH or GCIA, or CISSP once you have the experience.</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+</body></html>

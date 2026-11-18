@@ -130,6 +130,320 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master data structures and algorithms: think in patterns, not memorised answers</h2>
+<p class="lede">Thirteen parts that build from measuring cost to solving unfamiliar problems under interview pressure. Learn each structure by what it's fast at, each algorithm by the pattern it uses, and practise until you recognise patterns on sight.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;9</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 10&ndash;11</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 12&ndash;13</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 73 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Measuring cost with Big-O</h3>
+<p class="why">You can't choose between solutions until you can measure how they grow.</p>
+<div class="inbook">In this book <a href="#bigo" data-goto="bigo">Ch 1 &middot; Big-O</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Why Big-O</b> &mdash; describing growth as input size n gets large</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Common classes</b> &mdash; O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!)</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Time vs space</b> &mdash; memory is a cost too</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Best, average and worst case</b> &mdash; and why we usually quote the worst</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Amortised analysis</b> &mdash; why appending to a dynamic array is O(1) on average</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Analysing loops and recursion</b> &mdash; nested loops multiply; halving gives log n</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Give the Big-O of ten short code snippets, including a recursive one.</p>
+<p class="lab"><b>Hands-on</b>Time a linear search and a binary search on lists of 1,000 to 10 million items and plot the results.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/7</span></div>
+<h3>Arrays, strings and linked lists</h3>
+<p class="why">Arrays are the most-used structure; linked lists teach pointer thinking.</p>
+<div class="inbook">In this book <a href="#arrays" data-goto="arrays">Ch 2 &middot; Arrays &amp; Lists</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Static and dynamic arrays</b> &mdash; contiguous memory, indexing O(1), insert in the middle O(n)</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Strings as arrays</b> &mdash; immutability and building strings efficiently</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Two pointers</b> &mdash; from both ends, or fast and slow</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Sliding window</b> &mdash; fixed and variable windows over arrays</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Prefix sums</b> &mdash; answer range-sum questions in O(1)</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Linked lists</b> &mdash; singly and doubly linked, insert and delete in O(1) given the node</span></label></li>
+<li><label><input type="checkbox" data-k="2.7"><span><b>Classic list tricks</b> &mdash; reverse a list, find the middle, detect a cycle (Floyd)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve "longest substring without repeating characters" with a sliding window and explain its complexity.</p>
+<p class="lab"><b>Hands-on</b>Implement a dynamic array and a doubly linked list from scratch with tests.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Hash maps and sets</h3>
+<p class="why">Hashing turns "search" into "look up". It's the most common way to speed up a slow solution.</p>
+<div class="inbook">In this book <a href="#hash" data-goto="hash">Ch 3 &middot; Hash Maps &amp; Sets</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>How hashing works</b> &mdash; hash function → bucket index</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Collisions</b> &mdash; chaining vs open addressing, load factor and resizing</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Typical uses</b> &mdash; counting, deduplicating, grouping, caching</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Two-sum pattern</b> &mdash; store what you've seen to find complements in O(n)</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Ordered alternatives</b> &mdash; tree maps when you need sorted keys</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve two-sum, group anagrams and longest consecutive sequence, each in O(n).</p>
+<p class="lab"><b>Hands-on</b>Build a hash map with chaining and resizing, then measure its performance.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Stacks, queues and deques</h3>
+<p class="why">Stacks and queues model "undo", "matching" and "first come, first served".</p>
+<div class="inbook">In this book <a href="#stackq" data-goto="stackq">Ch 4 &middot; Stacks &amp; Queues</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Stack (LIFO)</b> &mdash; push, pop, peek; the call stack</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Queue (FIFO)</b> &mdash; enqueue, dequeue, and the circular buffer</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Deque</b> &mdash; both ends; sliding-window maximum</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Monotonic stack</b> &mdash; next greater element, largest rectangle</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Classic problems</b> &mdash; balanced brackets, evaluate expressions, min-stack</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve "valid parentheses" and "daily temperatures" and explain why a stack fits.</p>
+<p class="lab"><b>Hands-on</b>Write a calculator that evaluates expressions with + − × ÷ and parentheses.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Recursion and backtracking</h3>
+<p class="why">Recursion is how you think about problems made of smaller copies of themselves.</p>
+<div class="inbook">In this book <a href="#trees" data-goto="trees">Ch 5 &middot; Trees &amp; Recursion</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Base case and recursive case</b> &mdash; and the call stack underneath</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Recursion trees</b> &mdash; drawing calls to find complexity</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Divide and conquer</b> &mdash; split, solve, combine</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Backtracking</b> &mdash; build a choice, recurse, undo; permutations, subsets, N-Queens</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Pruning</b> &mdash; stop early when a path can't succeed</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Generate all subsets and all permutations of a list, and state their complexity.</p>
+<p class="lab"><b>Hands-on</b>Write a Sudoku solver with backtracking.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Trees</h3>
+<p class="why">Trees model hierarchies and give fast ordered operations.</p>
+<div class="inbook">In this book <a href="#trees" data-goto="trees">Ch 5 &middot; Trees &amp; Recursion</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Terminology</b> &mdash; root, child, leaf, height, depth</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Traversals</b> &mdash; pre-order, in-order, post-order, level-order (BFS)</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Binary search trees</b> &mdash; search, insert, delete; and why balance matters</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Balanced trees</b> &mdash; AVL and red-black trees (concept level)</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Tries</b> &mdash; prefix trees for autocomplete</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Common problems</b> &mdash; max depth, lowest common ancestor, validate a BST, serialise a tree</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write all four traversals recursively and iteratively.</p>
+<p class="lab"><b>Hands-on</b>Build a trie and use it for autocomplete over a word list.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Heaps and priority queues</h3>
+<p class="why">Heaps answer "what's the smallest/largest right now?" in O(log n).</p>
+<div class="inbook">In this book <a href="#stackq" data-goto="stackq">Ch 4 &middot; Stacks &amp; Queues</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Binary heap</b> &mdash; array layout, sift up, sift down</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Heap operations</b> &mdash; push and pop O(log n), heapify O(n)</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Top-k pattern</b> &mdash; keep a heap of size k</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Merging sorted lists</b> &mdash; k-way merge with a heap</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Two heaps</b> &mdash; running median</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find the k most frequent elements in O(n log k).</p>
+<p class="lab"><b>Hands-on</b>Implement a min-heap and use it to merge k sorted files.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Graphs</h3>
+<p class="why">Networks, maps, dependencies and social links are all graphs.</p>
+<div class="inbook">In this book <a href="#graphs" data-goto="graphs">Ch 6 &middot; Graphs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Representations</b> &mdash; adjacency list vs matrix</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>BFS</b> &mdash; shortest path in unweighted graphs, level by level</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>DFS</b> &mdash; connected components, cycle detection, path finding</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Topological sort</b> &mdash; ordering tasks with dependencies (Kahn's algorithm)</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Shortest paths</b> &mdash; Dijkstra, Bellman-Ford for negative edges</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>Minimum spanning trees</b> &mdash; Prim and Kruskal</span></label></li>
+<li><label><input type="checkbox" data-k="8.7"><span><b>Union-find</b> &mdash; disjoint sets with path compression</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve "number of islands", "course schedule" and "network delay time".</p>
+<p class="lab"><b>Hands-on</b>Build a route finder on a small city map using Dijkstra's algorithm.</p>
+</li>
+<li class="toc-part lv-Core" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Sorting and searching</h3>
+<p class="why">Sorting is the most common preprocessing step; binary search is the most powerful search idea.</p>
+<div class="inbook">In this book <a href="#sort" data-goto="sort">Ch 7 &middot; Sorting &amp; Searching</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Simple sorts</b> &mdash; bubble, selection, insertion, and when insertion sort is good</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Efficient sorts</b> &mdash; merge sort, quicksort, heap sort</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Stability and in-place</b> &mdash; what they mean and why they matter</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Non-comparison sorts</b> &mdash; counting sort, radix sort</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Binary search</b> &mdash; on sorted arrays and on the answer space</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Built-in sorts</b> &mdash; Timsort in Python, and custom keys</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Implement merge sort and quicksort, and binary-search for the first position of a value.</p>
+<p class="lab"><b>Hands-on</b>Use binary search on the answer to solve "minimum capacity to ship packages in D days".</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/7</span></div>
+<h3>Dynamic programming</h3>
+<p class="why">DP solves problems with overlapping subproblems by remembering answers instead of recomputing them.</p>
+<div class="inbook">In this book <a href="#dp" data-goto="dp">Ch 8 &middot; DP &amp; Greedy</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Recognising DP</b> &mdash; optimal substructure and overlapping subproblems</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Memoisation (top-down)</b> &mdash; recursion plus a cache</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Tabulation (bottom-up)</b> &mdash; fill a table in order</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>1-D patterns</b> &mdash; climbing stairs, house robber, coin change</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>2-D patterns</b> &mdash; longest common subsequence, edit distance, grid paths</span></label></li>
+<li><label><input type="checkbox" data-k="10.6"><span><b>Knapsack</b> &mdash; 0/1 and unbounded</span></label></li>
+<li><label><input type="checkbox" data-k="10.7"><span><b>Space optimisation</b> &mdash; keep only the rows you need</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve coin change and edit distance, both top-down and bottom-up.</p>
+<p class="lab"><b>Hands-on</b>Write a diff tool based on longest common subsequence.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Greedy algorithms and intervals</h3>
+<p class="why">Greedy algorithms make the locally best choice. When they work, they're simple and fast.</p>
+<div class="inbook">In this book <a href="#dp" data-goto="dp">Ch 8 &middot; DP &amp; Greedy</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>When greedy works</b> &mdash; the greedy-choice property and proving it</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Interval problems</b> &mdash; merge intervals, meeting rooms, non-overlapping intervals</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Scheduling</b> &mdash; activity selection by earliest finish time</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Huffman coding</b> &mdash; greedy compression</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why greedy works for activity selection but fails for 0/1 knapsack.</p>
+<p class="lab"><b>Hands-on</b>Solve five interval problems in a row and spot the shared pattern.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Advanced structures and techniques</h3>
+<p class="why">Harder problems and real systems use specialised structures.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Segment trees and Fenwick trees</b> &mdash; range queries with updates</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>LRU cache</b> &mdash; hash map plus doubly linked list</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Bit manipulation</b> &mdash; masks, XOR tricks, counting bits</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>String algorithms</b> &mdash; KMP, rolling hash (Rabin-Karp)</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Probabilistic structures</b> &mdash; Bloom filters, HyperLogLog</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Implement an LRU cache with O(1) get and put.</p>
+<p class="lab"><b>Hands-on</b>Build a Bloom filter and measure its false-positive rate.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Solving unfamiliar problems</h3>
+<p class="why">Interviews and real work test whether you can solve problems you haven't seen.</p>
+<div class="inbook">In this book <a href="#solve" data-goto="solve">Ch 9 &middot; Solving Problems</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>A repeatable method</b> &mdash; understand, examples, brute force, optimise, code, test</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Pattern recognition</b> &mdash; map problem clues to patterns (sorted → binary search; "top k" → heap)</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Communicating</b> &mdash; think aloud, state trade-offs, test with edge cases</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Practice plan</b> &mdash; NeetCode 150 or Blind 75, spaced repetition, timed sessions</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Mock interviews</b> &mdash; practise with a partner or recorded sessions</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Solve three unseen medium problems in 45 minutes each while explaining your thinking out loud.</p>
+<p class="lab"><b>Hands-on</b>Keep a pattern journal: for every problem, write which clue pointed to which pattern.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Solve 150 problems covering every part (track them in a spreadsheet by pattern), implement each core structure from scratch in one language with tests, and pass two mock interviews with a partner.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Python%20Picture%20Book.html">The Python Picture Book</a></li><li><a href="The%20System%20Design%20Picture%20Book.html">The System Design Picture Book</a></li><li><a href="The%20Databases%20Picture%20Book.html">The Databases Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 BIG-O -->
 <section class="spread" id="bigo" data-name="Big-O">
   <div class="plate">
@@ -672,4 +986,53 @@ check(two_sum, [(([2, 7, 11, 15], 9), (0, 1)), (([3, 3], 6), (0, 1))])</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

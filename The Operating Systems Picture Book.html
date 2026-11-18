@@ -132,6 +132,329 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master operating systems: what really happens under every program</h2>
+<p class="lede">Thirteen parts that explain how the OS shares one machine among many programs: the kernel boundary, processes and threads, scheduling, memory, files, devices and isolation. You'll be able to reason about performance and bugs that most developers find mysterious.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;11</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 12&ndash;13</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 82 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>What an operating system does</h3>
+<p class="why">An OS has three jobs: share the hardware, hide its ugliness behind clean abstractions, and protect programs from each other.</p>
+<div class="inbook">In this book <a href="#syscall" data-goto="syscall">Ch 1 &middot; Kernel &amp; Syscalls</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The three jobs</b> &mdash; resource manager, abstraction layer (files, processes, sockets), and protection</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Hardware it manages</b> &mdash; CPU cores, RAM, storage, network cards and other devices</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Kernel mode vs user mode</b> &mdash; the CPU's privilege rings and why your code can't touch hardware directly</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Kernel designs</b> &mdash; monolithic (Linux), microkernel (seL4, QNX), hybrid (Windows NT, macOS XNU)</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>The big three OSes</b> &mdash; Linux, Windows and macOS compared at a high level</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Firmware and the OS</b> &mdash; BIOS/UEFI hand the machine to a bootloader, which loads the kernel</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a bug in a user program can't usually crash the whole machine, but a driver bug can.</p>
+<p class="lab"><b>Hands-on</b>Run <code>uname -a</code> (or <code>winver</code>) and list which kernel, version and architecture you're on.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>System calls: the doorway into the kernel</h3>
+<p class="why">Every file read, network packet and new process passes through a system call. They define the OS's real API.</p>
+<div class="inbook">In this book <a href="#syscall" data-goto="syscall">Ch 1 &middot; Kernel &amp; Syscalls</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>What a syscall is</b> &mdash; a controlled jump from user mode into the kernel to ask for a service</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Common syscalls</b> &mdash; <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>fork</code>, <code>execve</code>, <code>mmap</code>, <code>socket</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>libc wrappers</b> &mdash; <code>printf</code> eventually calls <code>write</code>; the C library hides the raw call</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Cost of crossing</b> &mdash; mode switches are cheap but not free; batching and buffering matter</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Interrupts and traps</b> &mdash; hardware interrupts, software traps, and exceptions like page faults</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Tracing syscalls</b> &mdash; <code>strace</code> on Linux, <code>dtruss</code> on macOS, Process Monitor on Windows</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Trace <code>cat file.txt</code> and point out where the file is opened, read, written to the terminal, and closed.</p>
+<p class="lab"><b>Hands-on</b>Count the syscalls made by <code>ls</code> with <code>strace -c ls</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/8</span></div>
+<h3>Processes</h3>
+<p class="why">A process is a running program with its own memory, files and identity. It's the basic unit the OS manages.</p>
+<div class="inbook">In this book <a href="#proc" data-goto="proc">Ch 2 &middot; Processes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Process vs program</b> &mdash; the code on disk vs a running instance with state</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Process memory layout</b> &mdash; text (code), data, heap, stack, and memory-mapped regions</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>The process control block</b> &mdash; PID, state, registers, open files, owner</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Process states</b> &mdash; new, ready, running, waiting (blocked), terminated</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Creating processes</b> &mdash; <code>fork</code> then <code>exec</code> on Unix; <code>CreateProcess</code> on Windows</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>Exit and wait</b> &mdash; exit codes, parents waiting, zombies and orphans</span></label></li>
+<li><label><input type="checkbox" data-k="3.7"><span><b>Inter-process communication</b> &mdash; pipes, signals, shared memory, message queues, sockets</span></label></li>
+<li><label><input type="checkbox" data-k="3.8"><span><b>Context switches</b> &mdash; saving one process's registers and loading another's</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what happens, step by step, when the shell runs <code>ls | wc -l</code>.</p>
+<p class="lab"><b>Hands-on</b>Write a small C or Python program that forks, and watch parent and child with <code>ps -ef --forest</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/8</span></div>
+<h3>Threads and concurrency</h3>
+<p class="why">Threads let a program do several things at once and use all cores, but sharing memory brings a whole new class of bugs.</p>
+<div class="inbook">In this book <a href="#threads" data-goto="threads">Ch 3 &middot; Threads &amp; Locks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Threads vs processes</b> &mdash; threads share memory and files; processes are isolated</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>User vs kernel threads</b> &mdash; and the models that map one onto the other</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Race conditions</b> &mdash; two threads update shared data and the result depends on timing</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Critical sections and mutexes</b> &mdash; only one thread inside at a time</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Semaphores and condition variables</b> &mdash; counting access and waiting for a condition</span></label></li>
+<li><label><input type="checkbox" data-k="4.6"><span><b>Deadlock</b> &mdash; the four conditions (mutual exclusion, hold and wait, no preemption, circular wait) and how to break them</span></label></li>
+<li><label><input type="checkbox" data-k="4.7"><span><b>Atomic operations and memory ordering</b> &mdash; lock-free counters and why CPUs reorder memory</span></label></li>
+<li><label><input type="checkbox" data-k="4.8"><span><b>Async I/O and event loops</b> &mdash; one thread juggling many waiting tasks (epoll, kqueue, IOCP)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show a counter race in code, explain why it happens, then fix it two different ways.</p>
+<p class="lab"><b>Hands-on</b>Write the dining philosophers problem, make it deadlock, then fix it with lock ordering.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>CPU scheduling</h3>
+<p class="why">The scheduler decides who runs next. It shapes responsiveness, throughput and fairness.</p>
+<div class="inbook">In this book <a href="#sched" data-goto="sched">Ch 4 &middot; Scheduling</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Goals</b> &mdash; throughput, latency, fairness, and the trade-offs between them</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Preemptive vs cooperative</b> &mdash; the timer interrupt that lets the OS take the CPU back</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Classic algorithms</b> &mdash; FCFS, shortest job first, round robin, priority, multilevel feedback queues</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Linux schedulers</b> &mdash; CFS and its successor EEVDF, nice values, real-time classes</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Multicore scheduling</b> &mdash; run queues per core, load balancing, CPU affinity</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Starvation and priority inversion</b> &mdash; and how aging and priority inheritance fix them</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given five jobs with arrival and burst times, draw the round-robin and SJF timelines and compare average wait.</p>
+<p class="lab"><b>Hands-on</b>Pin a CPU-heavy process to one core with <code>taskset</code> and change its niceness; watch it in <code>htop</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/8</span></div>
+<h3>Memory management and virtual memory</h3>
+<p class="why">Every process believes it owns all of memory. Virtual memory makes that illusion work, safely and efficiently.</p>
+<div class="inbook">In this book <a href="#vm" data-goto="vm">Ch 5 &middot; Virtual Memory</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Address spaces</b> &mdash; each process gets its own virtual addresses</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Paging</b> &mdash; fixed-size pages mapped to physical frames by page tables</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>The MMU and TLB</b> &mdash; hardware translation and its cache</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Page faults</b> &mdash; minor vs major, and demand paging</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Swapping and thrashing</b> &mdash; when RAM runs out, and why the machine crawls</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Copy-on-write</b> &mdash; why <code>fork</code> is cheap</span></label></li>
+<li><label><input type="checkbox" data-k="6.7"><span><b>Memory-mapped files</b> &mdash; <code>mmap</code> and shared libraries</span></label></li>
+<li><label><input type="checkbox" data-k="6.8"><span><b>Allocation</b> &mdash; <code>malloc</code>, the heap, fragmentation, and the OOM killer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what happens, from the CPU to the disk, when a program touches a page that is swapped out.</p>
+<p class="lab"><b>Hands-on</b>Watch page faults and memory with <code>vmstat 1</code> while running a memory-hungry program.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>File systems and storage</h3>
+<p class="why">File systems turn raw blocks into named, safe, durable files.</p>
+<div class="inbook">In this book <a href="#fs" data-goto="fs">Ch 6 &middot; File Systems</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Files and directories</b> &mdash; names, inodes, metadata and data blocks</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Allocation methods</b> &mdash; contiguous, linked, indexed, extents</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Journaling</b> &mdash; how ext4, XFS and NTFS survive a crash mid-write</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Copy-on-write file systems</b> &mdash; Btrfs, ZFS and APFS, snapshots and checksums</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>The VFS layer</b> &mdash; one API in front of many file system types</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Caching</b> &mdash; the page cache, write-back, and <code>fsync</code> for durability</span></label></li>
+<li><label><input type="checkbox" data-k="7.7"><span><b>Hard links, soft links and permissions</b> &mdash; in terms of inodes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a power cut while saving a file can lose data, and what journaling and fsync do about it.</p>
+<p class="lab"><b>Hands-on</b>Use <code>stat</code>, <code>ls -i</code> and <code>df -i</code> to explore inodes, and create both kinds of links.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>I/O, devices and drivers</h3>
+<p class="why">Devices are slow, varied and asynchronous. The I/O stack hides that from programs.</p>
+<div class="inbook">In this book <a href="#io" data-goto="io">Ch 7 &middot; I/O &amp; Drivers</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Device types</b> &mdash; block, character and network devices</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Device drivers</b> &mdash; kernel code that speaks one device's language</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Polling, interrupts and DMA</b> &mdash; three ways to move data</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Buffering and the I/O scheduler</b> &mdash; merging and ordering disk requests</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Storage technologies</b> &mdash; HDD seek times vs SSD/NVMe queues</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>Blocking, non-blocking and async I/O</b> &mdash; and io_uring on Linux</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why reading one byte from disk is slow but reading the next byte is fast.</p>
+<p class="lab"><b>Hands-on</b>Compare sequential and random read speed with <code>fio</code> or <code>dd</code>.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/7</span></div>
+<h3>Protection, isolation and security</h3>
+<p class="why">The OS is the first line of defence between users, programs and the hardware.</p>
+<div class="inbook">In this book <a href="#iso" data-goto="iso">Ch 8 &middot; Isolation &amp; Security</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Users and permissions</b> &mdash; UIDs, groups and access control lists</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Capabilities</b> &mdash; splitting root's powers into small pieces</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Mandatory access control</b> &mdash; SELinux, AppArmor</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Sandboxes</b> &mdash; seccomp filters, Windows integrity levels, macOS sandbox</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Namespaces and cgroups</b> &mdash; the building blocks of containers</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Virtual machines and hypervisors</b> &mdash; type 1 vs type 2, hardware virtualisation</span></label></li>
+<li><label><input type="checkbox" data-k="9.7"><span><b>Memory protections</b> &mdash; ASLR, NX/DEP, stack canaries</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the difference between a container and a VM in terms of what each one shares.</p>
+<p class="lab"><b>Hands-on</b>Create a new namespace with <code>unshare</code> and see an isolated process list.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Booting and system startup</h3>
+<p class="why">Knowing the boot chain lets you fix a machine that won't start.</p>
+<div class="inbook">In this book <a href="#boot" data-goto="boot">Ch 9 &middot; Boot &amp; Diagnose</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>The boot chain</b> &mdash; firmware (UEFI) → bootloader (GRUB, Windows Boot Manager) → kernel → initramfs → init (systemd)</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Secure Boot</b> &mdash; signed bootloaders and kernels</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Kernel modules</b> &mdash; loading drivers at runtime (<code>lsmod</code>, <code>modprobe</code>)</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Init systems and services</b> &mdash; systemd units, Windows services, launchd</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Recovery modes</b> &mdash; single user, rescue target, Windows Recovery Environment</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Name each stage of booting and what you'd see if each one failed.</p>
+<p class="lab"><b>Hands-on</b>Measure boot time with <code>systemd-analyze blame</code> and find the slowest unit.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Diagnosing a running system</h3>
+<p class="why">Real mastery is turning symptoms into causes with the right tools.</p>
+<div class="inbook">In this book <a href="#boot" data-goto="boot">Ch 9 &middot; Boot &amp; Diagnose</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Process tools</b> &mdash; <code>ps</code>, <code>top</code>, <code>htop</code>, Task Manager, Activity Monitor</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Memory tools</b> &mdash; <code>free</code>, <code>vmstat</code>, <code>/proc/meminfo</code>, RAMMap</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>I/O tools</b> &mdash; <code>iostat</code>, <code>iotop</code>, Resource Monitor</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Tracing</b> &mdash; <code>strace</code>, <code>ltrace</code>, <code>perf</code>, eBPF tools, Windows ETW</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Kernel logs</b> &mdash; <code>dmesg</code>, <code>journalctl -k</code>, Event Viewer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given "the machine is slow", list the four resources you check first and the command for each.</p>
+<p class="lab"><b>Hands-on</b>Use <code>perf top</code> or a flame graph to find the hottest function in a running program.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Distributed and modern OS ideas</h3>
+<p class="why">Modern systems stretch the OS across many machines and new hardware.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Multicore and NUMA</b> &mdash; memory that is closer to some cores than others</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Real-time operating systems</b> &mdash; deadlines, determinism, FreeRTOS and Zephyr</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Mobile operating systems</b> &mdash; Android and iOS process lifecycles and power management</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Unikernels and microVMs</b> &mdash; Firecracker and very small kernels</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Distributed systems basics</b> &mdash; clocks, consensus and why the network is not a bus</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a real-time OS might choose a slower but predictable scheduler.</p>
+<p class="lab"><b>Hands-on</b>Boot a Firecracker microVM or a FreeRTOS demo in an emulator.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Build and read a kernel</h3>
+<p class="why">The deepest understanding comes from reading and changing real kernel code.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Reading Linux source</b> &mdash; <code>kernel/sched</code>, <code>mm</code>, <code>fs</code> directories, and the Elixir cross-referencer</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Building a kernel</b> &mdash; configure, compile, boot it in a VM</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Writing a kernel module</b> &mdash; hello world, printk and /proc entries</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Teaching OSes</b> &mdash; xv6, Pintos and the "OS in Rust" blog series</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Further reading</b> &mdash; "Operating Systems: Three Easy Pieces" (free online)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain one real kernel data structure (task_struct or the page cache) and where it's used.</p>
+<p class="lab"><b>Hands-on</b>Write, load and unload a kernel module that prints a message to dmesg.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Write a tiny shell in C or Rust that runs programs with fork/exec, supports pipes and redirection, handles Ctrl+C with signals, and reports exit codes. Then explain every system call it makes using strace output.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Linux%20Picture%20Book.html">The Linux Picture Book</a></li><li><a href="The%20Computer%20Hardware%20Picture%20Book.html">The Computer Hardware Picture Book</a></li><li><a href="The%20Embedded%20Systems%20and%20Electronics%20Picture%20Book.html">The Embedded Systems and Electronics Picture Book</a></li><li><a href="The%20Docker%20and%20Kubernetes%20Picture%20Book.html">The Docker and Kubernetes Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 KERNEL & SYSCALLS -->
 <section class="spread" id="syscall" data-name="Kernel &amp; Syscalls">
   <div class="plate">
@@ -596,4 +919,53 @@ ep = select.epoll(); ep.register(srv.fileno(), select.EPOLLIN)
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

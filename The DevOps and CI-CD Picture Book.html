@@ -131,6 +131,280 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master DevOps and CI/CD: ship small changes quickly, safely and often</h2>
+<p class="lede">Eleven parts covering the culture and the machinery of DevOps: pipelines, quality gates, deployment strategies, infrastructure as code, GitOps, observability, incident response, security and platform engineering. Measured throughout by the four DORA metrics.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 7&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 55 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Why DevOps</h3>
+<p class="why">DevOps exists to remove the wall between building software and running it.</p>
+<div class="inbook">In this book <a href="#culture" data-goto="culture">Ch 1 &middot; Why DevOps</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The problem it solves</b> &mdash; slow, risky, big-bang releases and blame between teams</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>CALMS</b> &mdash; culture, automation, lean, measurement, sharing</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>The Three Ways</b> &mdash; flow, feedback, continual learning</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>DORA metrics</b> &mdash; deployment frequency, lead time for changes, change failure rate, time to restore</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Value stream mapping</b> &mdash; finding where work waits</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Measure the four DORA metrics for a project (even roughly) and pick one to improve.</p>
+<p class="lab"><b>Hands-on</b>Map the value stream from "idea" to "running in production" for a team you know.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Version control and branching for delivery</h3>
+<p class="why">Continuous integration starts with how a team uses Git.</p>
+<div class="inbook">In this book <a href="#ci" data-goto="ci">Ch 2 &middot; CI Pipelines</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Trunk-based development</b> &mdash; small branches merged daily</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Pull requests and reviews</b> &mdash; fast, small and automated checks</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Feature flags</b> &mdash; merging unfinished work safely</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Semantic versioning and tags</b> &mdash; marking releases</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why long-lived feature branches make integration painful.</p>
+<p class="lab"><b>Hands-on</b>Introduce a feature flag that hides an unfinished feature on main.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Continuous integration pipelines</h3>
+<p class="why">CI catches problems minutes after they're made, not weeks later.</p>
+<div class="inbook">In this book <a href="#ci" data-goto="ci">Ch 2 &middot; CI Pipelines</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Pipeline anatomy</b> &mdash; triggers, stages, jobs, steps, artefacts</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Tools</b> &mdash; GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Build once</b> &mdash; immutable, versioned artefacts</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Speed</b> &mdash; caching, parallel jobs, test splitting</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Runners</b> &mdash; hosted vs self-hosted</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Get a pipeline to lint, test and build in under ten minutes with caching.</p>
+<p class="lab"><b>Hands-on</b>Write a GitHub Actions workflow with a test matrix across two language versions.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Quality gates</h3>
+<p class="why">Automated gates enforce quality without slowing people down.</p>
+<div class="inbook">In this book <a href="#qa" data-goto="qa">Ch 3 &middot; Quality Gates</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Test levels in CI</b> &mdash; unit, integration, end-to-end, contract</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Static analysis</b> &mdash; linters, type-checkers, SonarQube</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Coverage and mutation testing</b> &mdash; useful numbers vs vanity numbers</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Security scans</b> &mdash; SAST, dependency scanning, secret scanning</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Branch protection</b> &mdash; required checks and reviews</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Decide which gates must block a merge and which should only warn, and why.</p>
+<p class="lab"><b>Hands-on</b>Add a required security scan that blocks merges on critical findings.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Continuous delivery and deployment strategies</h3>
+<p class="why">How you release decides how much a mistake hurts.</p>
+<div class="inbook">In this book <a href="#cd" data-goto="cd">Ch 4 &middot; Deploy Strategies</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Delivery vs deployment</b> &mdash; manual approval vs fully automatic</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Environments and promotion</b> &mdash; dev → staging → production</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Rolling deployments</b> &mdash; replacing instances gradually</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Blue-green</b> &mdash; switch traffic between two environments</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Canary</b> &mdash; send a small percentage of traffic first</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Rollbacks and database migrations</b> &mdash; expand/contract pattern</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Pick a strategy for a bank's payment service and a blog, and explain the difference.</p>
+<p class="lab"><b>Hands-on</b>Implement a canary release with automatic rollback on errors.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Infrastructure as code and configuration</h3>
+<p class="why">Servers and clouds defined in code can be reviewed, repeated and rebuilt.</p>
+<div class="inbook">In this book <a href="#iac" data-goto="iac">Ch 5 &middot; IaC &amp; Config</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Declarative vs imperative</b> &mdash; describing the end state vs the steps</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Terraform/OpenTofu</b> &mdash; providers, resources, state, modules, plan/apply</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Configuration management</b> &mdash; Ansible, Chef, Puppet</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Immutable infrastructure</b> &mdash; replace, don't patch</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Drift detection</b> &mdash; noticing manual changes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why "pets vs cattle" changed how servers are managed.</p>
+<p class="lab"><b>Hands-on</b>Provision a server with Terraform and configure it with Ansible from one pipeline.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Containers and GitOps</h3>
+<p class="why">Containers standardise delivery; GitOps makes Git the source of truth for what runs.</p>
+<div class="inbook">In this book <a href="#gitops" data-goto="gitops">Ch 6 &middot; GitOps</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Container images in pipelines</b> &mdash; build, scan, sign, push</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Kubernetes deployments</b> &mdash; manifests, Helm, Kustomize</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>GitOps principles</b> &mdash; declarative, versioned, pulled, continuously reconciled</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Argo CD and Flux</b> &mdash; sync, drift and rollback</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Progressive delivery</b> &mdash; Argo Rollouts, Flagger</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how a GitOps rollback works and why it's auditable.</p>
+<p class="lab"><b>Hands-on</b>Deploy an app with Argo CD and roll back by reverting a commit.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Monitoring, observability and incidents</h3>
+<p class="why">You only learn how software behaves in production by watching it.</p>
+<div class="inbook">In this book <a href="#ops" data-goto="ops">Ch 7 &middot; Monitoring &amp; Incidents</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>The three pillars</b> &mdash; metrics, logs, traces (and profiles)</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Golden signals</b> &mdash; latency, traffic, errors, saturation</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>SLIs, SLOs and error budgets</b> &mdash; reliability as a number</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Alerting</b> &mdash; on symptoms, with runbooks, avoiding fatigue</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Incident response</b> &mdash; roles, communication, status pages</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>Blameless post-mortems</b> &mdash; learning, not punishing</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write an SLO and error-budget policy for a checkout service.</p>
+<p class="lab"><b>Hands-on</b>Set up Prometheus + Grafana with an alert, then run a mock incident and write a post-mortem.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>DevSecOps</h3>
+<p class="why">Security has to move as fast as delivery, so it gets built into the pipeline.</p>
+<div class="inbook">In this book <a href="#devsecops" data-goto="devsecops">Ch 8 &middot; DevSecOps</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Shift left</b> &mdash; threat modelling and security in design and code review</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Pipeline security</b> &mdash; SAST, DAST, SCA, IaC scanning, container scanning</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Secrets management</b> &mdash; Vault, cloud secret stores, OIDC instead of long-lived keys</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Supply chain security</b> &mdash; SBOMs, signing, SLSA levels</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Policy as code</b> &mdash; OPA/Kyverno admission rules</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how a compromised dependency could reach production, and the controls that stop it.</p>
+<p class="lab"><b>Hands-on</b>Replace a pipeline's static cloud keys with OIDC federation.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Platform engineering</h3>
+<p class="why">At scale, a platform team builds paved roads so product teams ship without friction.</p>
+<div class="inbook">In this book <a href="#platform" data-goto="platform">Ch 9 &middot; Putting It Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Internal developer platforms</b> &mdash; self-service environments, templates</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Golden paths</b> &mdash; opinionated, supported defaults</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Developer portals</b> &mdash; Backstage, service catalogues</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Platform as a product</b> &mdash; measuring developer experience</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a "new service in 15 minutes" golden path.</p>
+<p class="lab"><b>Hands-on</b>Create a repository template that includes CI, Dockerfile and deployment config.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Reliability engineering and continuous improvement</h3>
+<p class="why">Mastery is improving the system that delivers software, not just using it.</p>
+<div class="inbook">In this book <a href="#platform" data-goto="platform">Ch 9 &middot; Putting It Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>SRE practices</b> &mdash; toil reduction, capacity planning</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Chaos engineering</b> &mdash; controlled experiments to find weaknesses</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>FinOps in pipelines</b> &mdash; cost visibility per service</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Measuring improvement</b> &mdash; tracking DORA metrics over time</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Certifications</b> &mdash; AWS DevOps Pro, Azure AZ-400, CKA, Terraform Associate</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Run a chaos experiment and turn what you learn into an improvement.</p>
+<p class="lab"><b>Hands-on</b>Build a dashboard of your team's DORA metrics from pipeline data.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a full delivery platform for one service: trunk-based Git, a fast CI pipeline with quality and security gates, signed container images, Terraform-provisioned infrastructure, GitOps deploys with canary releases and automatic rollback, SLO-based alerting, a practised incident with a post-mortem, and a DORA metrics dashboard.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Docker%20and%20Kubernetes%20Picture%20Book.html">The Docker and Kubernetes Picture Book</a></li><li><a href="The%20Cloud%20Computing%20Picture%20Book.html">The Cloud Computing Picture Book</a></li><li><a href="The%20Git%20and%20GitHub%20Picture%20Book.html">The Git and GitHub Picture Book</a></li><li><a href="The%20System%20Design%20Picture%20Book.html">The System Design Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 CULTURE & METRICS -->
 <section class="spread" id="culture" data-name="Why DevOps">
   <div class="plate">
@@ -616,4 +890,53 @@ deploy: ; ./scripts/deploy.sh $(ENV)</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

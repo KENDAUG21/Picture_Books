@@ -124,6 +124,280 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master software architecture: design systems that stay easy to change</h2>
+<p class="lede">Eleven parts that build architectural judgement: the principles behind good code structure, the patterns that apply them, how to split a system, how to model a domain, how to weigh quality attributes, and how to document and evolve decisions over years.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 7&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 55 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>What architecture is and why it matters</h3>
+<p class="why">Architecture is the set of decisions that are expensive to change. Its main goal is to keep change cheap.</p>
+<div class="inbook">In this book <a href="#principles" data-goto="principles">Ch 1 &middot; Principles</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Definition</b> &mdash; the important structure, and the decisions behind it</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>The architect's job</b> &mdash; trade-offs, not perfect answers</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Coupling and cohesion</b> &mdash; the two forces in every design</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Complexity</b> &mdash; essential vs accidental</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Conway's law</b> &mdash; systems mirror the organisations that build them</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain coupling and cohesion with an example from code you've written.</p>
+<p class="lab"><b>Hands-on</b>Draw the module dependencies of an existing project and find the most-coupled module.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Design principles</h3>
+<p class="why">Principles are the reasoning tools behind every pattern.</p>
+<div class="inbook">In this book <a href="#principles" data-goto="principles">Ch 1 &middot; Principles</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>SOLID</b> &mdash; single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>DRY, KISS and YAGNI</b> &mdash; and when they conflict</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Separation of concerns</b> &mdash; one reason to change per part</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Composition over inheritance</b> &mdash; flexible building blocks</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Law of Demeter</b> &mdash; talk only to close friends</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Refactor a "god class" by applying single responsibility and dependency inversion.</p>
+<p class="lab"><b>Hands-on</b>Review a PR and name the principle behind each suggestion you make.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Layers and clean architecture</h3>
+<p class="why">Layering keeps business rules independent of frameworks, databases and UIs.</p>
+<div class="inbook">In this book <a href="#layers" data-goto="layers">Ch 2 &middot; Layers &amp; Clean Arch</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Layered architecture</b> &mdash; presentation, application, domain, infrastructure</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Hexagonal (ports and adapters)</b> &mdash; the core talks to the world through interfaces</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Clean and onion architecture</b> &mdash; dependencies point inward</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Dependency injection</b> &mdash; passing collaborators in</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Testing benefits</b> &mdash; test the core without a database</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show your domain logic running in a unit test with no database or web framework.</p>
+<p class="lab"><b>Hands-on</b>Refactor a feature so the database is behind a repository interface.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Design patterns</h3>
+<p class="why">Patterns are proven solutions with names, so teams can talk about design quickly.</p>
+<div class="inbook">In this book <a href="#patterns" data-goto="patterns">Ch 3 &middot; Design Patterns</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Creational</b> &mdash; factory, builder, singleton (and its dangers)</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Structural</b> &mdash; adapter, decorator, facade, proxy, composite</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Behavioural</b> &mdash; strategy, observer, command, state, template method</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Anti-patterns</b> &mdash; god object, spaghetti code, golden hammer</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Patterns in modern languages</b> &mdash; when a function replaces a class</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Pick the right pattern for five scenarios and explain why the others fit worse.</p>
+<p class="lab"><b>Hands-on</b>Replace a long if/else chain with the strategy pattern.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Monolith, modular monolith, microservices</h3>
+<p class="why">How you split a system is one of the most important and expensive decisions.</p>
+<div class="inbook">In this book <a href="#mono" data-goto="mono">Ch 4 &middot; Monolith vs Services</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Monolith</b> &mdash; simple to build, test and deploy</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Modular monolith</b> &mdash; strong internal boundaries, one deployable</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Microservices</b> &mdash; independent deploys and scaling, at the cost of distributed complexity</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Serverless</b> &mdash; functions and managed services</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Choosing and migrating</b> &mdash; the strangler fig pattern</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Argue for and against microservices for a 5-person team and a 300-person company.</p>
+<p class="lab"><b>Hands-on</b>Enforce module boundaries in a monolith with an architecture-test tool (ArchUnit, dependency-cruiser).</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Domain modelling and DDD</h3>
+<p class="why">Software that mirrors the business language is easier to change when the business changes.</p>
+<div class="inbook">In this book <a href="#ddd" data-goto="ddd">Ch 5 &middot; Domain Modeling</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Ubiquitous language</b> &mdash; one vocabulary shared by devs and experts</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Bounded contexts</b> &mdash; where a model applies, and context maps</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Entities, value objects and aggregates</b> &mdash; consistency boundaries</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Domain events</b> &mdash; things that happened</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Event storming</b> &mdash; discovering the domain together</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Identify bounded contexts and aggregates for an online shop.</p>
+<p class="lab"><b>Hands-on</b>Run a small event-storming session for a familiar process (for example, ordering food).</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Events, messaging and CQRS</h3>
+<p class="why">Events decouple parts of a system in time and in knowledge.</p>
+<div class="inbook">In this book <a href="#events" data-goto="events">Ch 6 &middot; Events &amp; CQRS</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Synchronous vs asynchronous communication</b> &mdash; request/response vs messages</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Event-driven architecture</b> &mdash; publish/subscribe</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>CQRS</b> &mdash; separate models for writing and reading</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Event sourcing</b> &mdash; storing events as the source of truth</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Sagas and the outbox pattern</b> &mdash; consistency across services</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Idempotency and ordering</b> &mdash; handling duplicates and out-of-order messages</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the outbox pattern and the bug it prevents.</p>
+<p class="lab"><b>Hands-on</b>Build an order flow where payment and shipping react to an OrderPlaced event.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Quality attributes and trade-offs</h3>
+<p class="why">Architecture is mainly about non-functional requirements: how well the system does things.</p>
+<div class="inbook">In this book <a href="#quality" data-goto="quality">Ch 7 &middot; Quality Attributes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Quality attributes</b> &mdash; performance, scalability, availability, security, maintainability, cost</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Measurable requirements</b> &mdash; "p95 under 200ms at 1,000 req/s"</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Trade-off analysis</b> &mdash; ATAM and simple decision matrices</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>CAP and PACELC</b> &mdash; consistency vs availability in distributed systems</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Fitness functions</b> &mdash; automated tests for architecture qualities</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write measurable quality attribute scenarios for a ticketing system.</p>
+<p class="lab"><b>Hands-on</b>Add a fitness function to CI (for example, a dependency rule or bundle-size budget).</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Refactoring and technical debt</h3>
+<p class="why">Every system decays. Architects keep it healthy deliberately.</p>
+<div class="inbook">In this book <a href="#debt" data-goto="debt">Ch 8 &middot; Refactoring &amp; Debt</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Code smells</b> &mdash; long methods, feature envy, shotgun surgery</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Refactoring safely</b> &mdash; tests first, small steps</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Technical debt</b> &mdash; intentional vs accidental, and the debt quadrant</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Measuring health</b> &mdash; churn vs complexity hot spots</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Large-scale change</b> &mdash; branch by abstraction, feature toggles</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find the top three hot spots (high churn and complexity) in a repo and plan their refactoring.</p>
+<p class="lab"><b>Hands-on</b>Refactor a legacy function under test using small, committed steps.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Decisions and documentation</h3>
+<p class="why">Good decisions are lost if no one remembers why they were made.</p>
+<div class="inbook">In this book <a href="#adr" data-goto="adr">Ch 9 &middot; Decisions &amp; Docs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Architecture decision records</b> &mdash; context, decision, consequences</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>C4 model</b> &mdash; context, container, component and code diagrams</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Diagrams as code</b> &mdash; Structurizr, Mermaid, PlantUML</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>RFCs and design reviews</b> &mdash; getting buy-in</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Architecture katas</b> &mdash; practising design</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write an ADR and a C4 container diagram for a real decision on your project.</p>
+<p class="lab"><b>Hands-on</b>Run a design review of a colleague's proposal using a checklist.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>The architect's role and growth</h3>
+<p class="why">Masters influence through people, not just diagrams.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Communicating trade-offs</b> &mdash; to engineers and executives</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Evolutionary architecture</b> &mdash; designing for change</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Platform thinking</b> &mdash; paved roads for teams</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Reading list</b> &mdash; "Fundamentals of Software Architecture", "Designing Data-Intensive Applications", "Domain-Driven Design Distilled"</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain a technical decision's business impact to a non-technical audience in two minutes.</p>
+<p class="lab"><b>Hands-on</b>Mentor someone through designing a small system.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Design and document a system (for example a food-delivery platform): bounded contexts, a C4 diagram set, five ADRs, quality attribute scenarios, an event flow with the outbox pattern, and a modular-monolith implementation with automated boundary tests.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20System%20Design%20Picture%20Book.html">The System Design Picture Book</a></li><li><a href="The%20App-Building%20Picture%20Book.html">The App-Building Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 PRINCIPLES -->
 <section class="spread" id="principles" data-name="Principles">
   <div class="plate">
@@ -632,4 +906,53 @@ flowchart LR
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

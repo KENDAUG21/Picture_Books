@@ -1,0 +1,125 @@
+title: Master cloud computing: build secure, reliable and affordable systems in the cloud
+intro: Twelve parts that teach cloud concepts once and show them across AWS, Azure and Google Cloud: compute, storage, networking, identity, managed services, infrastructure as code, cost, security and reliability. This map is the foundation for the AWS and Azure certification books in this library.
+
+## Foundations | Cloud models and concepts | models
+why: The cloud is renting someone else's data centre by the second. Its models decide who manages what.
+- Essential characteristics :: on-demand, broad access, pooling, elasticity, measured service
+- Service models :: IaaS, PaaS, SaaS, FaaS, and the shared responsibility model
+- Deployment models :: public, private, hybrid, multi-cloud
+- Global infrastructure :: regions, availability zones, edge locations
+- CapEx vs OpEx :: and why cloud changes budgeting
+check: For each service model, list what you manage and what the provider manages.
+lab: Create free-tier accounts with billing alerts and MFA on the root user.
+
+## Foundations | Accounts, consoles and CLIs
+why: Safe account setup prevents surprise bills and breaches.
+- Account structure :: AWS Organizations, Azure management groups and subscriptions, GCP projects
+- Consoles and CLIs :: `aws`, `az`, `gcloud`, and cloud shells
+- Billing alerts and budgets :: the first thing to set up
+- Tagging :: owner, environment, cost centre
+check: Explain how you would stop a forgotten test resource from costing hundreds of dollars.
+lab: Configure the CLI with a non-root identity and list your resources.
+
+## Core | Compute | compute
+why: Compute runs your code. Choosing the right kind saves money and effort.
+- Virtual machines :: EC2, Azure VMs, Compute Engine; instance families and sizes
+- Images and boot :: AMIs, user data, cloud-init
+- Scaling :: auto scaling groups, scale sets, managed instance groups
+- Containers :: ECS, EKS, AKS, GKE, Cloud Run, Fargate
+- Serverless functions :: Lambda, Azure Functions, Cloud Functions
+- Pricing options :: on-demand, reserved, savings plans, spot
+check: Pick the right compute option for a nightly batch job, a web API and an event-driven function.
+lab: Launch a VM with a startup script that installs a web server.
+
+## Core | Storage | store
+why: Different data needs different storage. The wrong choice is slow or expensive.
+- Object storage :: S3, Blob Storage, Cloud Storage; buckets, keys, storage classes
+- Block storage :: EBS, managed disks, persistent disks; types and snapshots
+- File storage :: EFS, Azure Files, Filestore
+- Lifecycle and archive :: moving cold data to cheaper tiers
+- Durability vs availability :: eleven nines explained
+check: Choose storage for user uploads, a database disk, shared config and 7-year archives.
+lab: Host a static website in object storage with a lifecycle rule.
+
+## Core | Networking | vpc
+why: Cloud networks isolate and connect your resources securely.
+- VPCs and VNets :: address ranges and subnets
+- Public vs private subnets :: internet gateways and NAT gateways
+- Route tables :: where traffic goes
+- Security groups and NACLs/NSGs :: stateful vs stateless filtering
+- Load balancers :: layer 7 (ALB, App Gateway) vs layer 4 (NLB)
+- DNS and CDN :: Route 53, Azure DNS, CloudFront, Front Door
+- Hybrid :: VPN, Direct Connect, ExpressRoute, peering and transit gateways
+check: Draw a VPC with public and private subnets across two AZs and trace traffic from a user to a private app.
+lab: Build that VPC and put a web tier behind a load balancer.
+
+## Core | Identity and access management | iam
+why: In the cloud, identity is the new perimeter. Most breaches are IAM mistakes.
+- Principals :: users, groups, roles, service accounts, managed identities
+- Policies :: allow/deny, actions, resources, conditions
+- Least privilege :: start with nothing and add
+- Temporary credentials :: assume role, workload identity federation
+- MFA and SSO :: Identity Center, Entra ID
+- Auditing :: CloudTrail, Activity Log, Cloud Audit Logs
+check: Write a policy that lets an app read one bucket only, and explain how it gets credentials without keys.
+lab: Give a VM access to a bucket using a role, with no access keys anywhere.
+
+## Core | Managed services | managed
+why: Managed services trade control for less operational work.
+- Databases :: RDS/Aurora, Azure SQL, Cloud SQL; DynamoDB, Cosmos DB, Firestore
+- Caching :: ElastiCache, Azure Cache for Redis, Memorystore
+- Messaging :: SQS, SNS, EventBridge, Service Bus, Pub/Sub
+- Analytics and AI :: data warehouses and AI model APIs
+check: Explain what the provider does for you in a managed database, and what you still own.
+lab: Create a managed database with automated backups and connect privately from your app.
+
+## Advanced | Infrastructure as code | iac
+why: Clicking in consoles doesn't scale or repeat. Code does.
+- Declarative IaC :: Terraform/OpenTofu, CloudFormation, Bicep, Pulumi
+- State :: remote state, locking, drift
+- Modules :: reusable building blocks
+- Plan and apply in CI :: reviewed infrastructure changes
+- Policy as code :: OPA, Sentinel, Checkov
+check: Explain Terraform state and what happens if two people apply at once without locking.
+lab: Recreate your VPC and web tier entirely in Terraform.
+
+## Advanced | Cost management (FinOps) | cost
+why: The cloud makes it easy to spend money. Masters spend it on purpose.
+- Pricing models :: compute, storage, data transfer (egress is the surprise)
+- Visibility :: cost explorer, tags, budgets, anomaly detection
+- Optimisation :: right-sizing, autoscaling, scheduling dev off at night, spot
+- Commitments :: reservations and savings plans
+- Unit economics :: cost per customer or request
+check: Find the three biggest costs in an account and propose savings for each.
+lab: Schedule non-production VMs to stop outside working hours.
+
+## Advanced | Security and reliability | wa
+why: Well-architected systems are secure and survive failures.
+- Well-Architected frameworks :: operational excellence, security, reliability, performance, cost, sustainability
+- Encryption :: KMS, key rotation, TLS everywhere
+- Detection :: GuardDuty, Defender for Cloud, Security Command Center
+- High availability :: multi-AZ, health checks, auto-healing
+- Disaster recovery :: RPO and RTO; backup, pilot light, warm standby, multi-site
+check: Design DR for an app with RPO 15 minutes and RTO 1 hour, and estimate its cost.
+lab: Run a Well-Architected review on one of your workloads.
+
+## Mastery | Observability and operations
+why: You can't operate what you can't see.
+- Monitoring :: CloudWatch, Azure Monitor, Cloud Monitoring; metrics, logs, alarms
+- Tracing :: X-Ray, Application Insights, OpenTelemetry
+- Automation :: Systems Manager, runbooks, event-driven remediation
+- Incident response in the cloud :: isolating compromised resources
+check: Build an alarm that pages you when error rate exceeds 1% for five minutes.
+lab: Create a dashboard and an automated remediation for one failure.
+
+## Mastery | Architecture patterns and certification
+why: Masters combine services into proven designs.
+- Patterns :: three-tier, serverless event-driven, microservices on containers, data lake
+- Multi-account/landing zones :: Control Tower, Azure landing zones
+- Migration :: the 7 Rs (rehost, replatform, refactor…)
+- Certifications :: AWS CloudOps (SysOps), Solutions Architect; Azure AZ-104, AZ-305; GCP ACE
+check: Choose a migration strategy for five legacy apps and justify each.
+lab: Deploy a serverless API (API Gateway + function + table) with IaC.
+
+capstone: Using only infrastructure as code, deploy a production-style three-tier app across two AZs: VPC with private subnets, load balancer, autoscaled compute, managed database with backups, role-based access with no static keys, encryption, monitoring dashboards and alarms, budgets with alerts, and a tested DR restore.
+next: The AWS CloudOps (SysOps) Picture Book; The Azure Administrator AZ-104 Picture Book; The Docker and Kubernetes Picture Book; The DevOps and CI-CD Picture Book

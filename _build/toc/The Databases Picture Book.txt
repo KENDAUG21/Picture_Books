@@ -1,0 +1,124 @@
+title: Master databases: SQL, design, performance and operations
+intro: Twelve parts that take you from your first SELECT to designing schemas, tuning queries, understanding transactions and running PostgreSQL in production. SQLite and Postgres are used throughout because the skills transfer to every relational database.
+
+## Foundations | What databases are for | choose
+why: Databases keep data correct, durable and fast to query. Knowing their kinds helps you choose well.
+- Why not files :: concurrency, integrity, querying and crash safety
+- Relational databases :: tables, rows, columns and SQL
+- SQLite vs PostgreSQL vs MySQL :: embedded vs server databases
+- NoSQL families :: document, key-value, wide-column, graph, time-series, vector
+- ACID :: atomicity, consistency, isolation, durability
+check: Choose a database for a mobile app, a web app and an analytics workload, and say why.
+lab: Install SQLite and PostgreSQL and connect to both from the terminal.
+
+## Foundations | Tables and data types | schema
+why: Correct types and constraints stop bad data at the door.
+- CREATE TABLE :: columns, types, defaults
+- Data types :: integer, numeric, text, boolean, date/timestamp(tz), uuid, json/jsonb
+- Constraints :: NOT NULL, UNIQUE, CHECK, PRIMARY KEY, FOREIGN KEY
+- Altering tables :: adding columns and constraints
+check: Create tables for a library with constraints that make invalid data impossible.
+lab: Try inserting bad data and confirm each constraint rejects it.
+
+## Foundations | Querying with SQL | crud
+why: SQL is the language of data. It's one of the most valuable skills in tech.
+- SELECT basics :: columns, WHERE, ORDER BY, LIMIT
+- Insert, update, delete :: and RETURNING
+- Filtering :: AND/OR, IN, BETWEEN, LIKE, IS NULL
+- Aggregates :: COUNT, SUM, AVG, GROUP BY, HAVING
+- NULL logic :: three-valued logic and COALESCE
+check: Answer ten business questions about a sample database using only SQL.
+lab: Load a sample dataset (Pagila or Chinook) and explore it.
+
+## Core | Joins and advanced queries | joins
+why: Real questions span several tables.
+- Join types :: INNER, LEFT, RIGHT, FULL, CROSS, self-joins
+- Subqueries :: in WHERE, FROM and SELECT; EXISTS
+- CTEs :: WITH clauses, and recursive CTEs for trees
+- Window functions :: ROW_NUMBER, RANK, LAG, running totals
+- Set operations :: UNION, INTERSECT, EXCEPT
+check: Find each customer's most recent order and their running total spend with window functions.
+lab: Solve 20 SQL problems on a practice site (for example, SQLBolt or pgexercises).
+
+## Core | Database design | design
+why: A good design makes queries simple and data trustworthy.
+- Entity-relationship modelling :: one-to-many, many-to-many, junction tables
+- Normalisation :: 1NF, 2NF, 3NF and why
+- Denormalisation :: when to break the rules for speed
+- Keys :: natural vs surrogate, UUID vs bigserial
+- Soft deletes, auditing and history :: common patterns
+check: Normalise a messy spreadsheet into a clean schema.
+lab: Design and build the schema for a marketplace with orders, products and reviews.
+
+## Core | Indexes and query performance | index
+why: Indexes turn slow queries fast. The wrong ones slow writes for nothing.
+- How B-tree indexes work :: sorted structures for lookups
+- Choosing indexes :: WHERE, JOIN and ORDER BY columns; composite index order
+- EXPLAIN and EXPLAIN ANALYZE :: reading query plans
+- Index types :: B-tree, hash, GIN, GiST, BRIN, partial and expression indexes
+- Common slowdowns :: functions on columns, leading wildcards, N+1 queries
+check: Take a slow query, read its plan, add the right index and show the improvement.
+lab: Load a million rows and benchmark queries before and after indexing.
+
+## Core | Transactions and concurrency | tx
+why: Concurrent users can corrupt data without transactions.
+- BEGIN, COMMIT, ROLLBACK :: all-or-nothing changes
+- Isolation levels :: read committed, repeatable read, serializable
+- Anomalies :: dirty reads, lost updates, phantoms, write skew
+- Locking :: row locks, SELECT … FOR UPDATE, deadlocks
+- MVCC :: how Postgres lets readers and writers not block each other
+check: Reproduce a lost update with two sessions, then fix it two ways.
+lab: Implement a safe "transfer money" operation and test it under concurrency.
+
+## Core | Using databases from code | apps
+why: Applications must talk to databases safely and efficiently.
+- Drivers and connection pools :: why pooling matters
+- Parameterised queries :: preventing SQL injection
+- ORMs and query builders :: benefits and leaky abstractions
+- Migrations :: versioned schema changes
+- Testing with databases :: real DB in containers
+check: Show the same query in raw SQL and your ORM, and the SQL the ORM generates.
+lab: Add migrations and a connection pool to an app.
+
+## Advanced | PostgreSQL administration | admin
+why: Running a database means keeping it backed up, healthy and secure.
+- Roles and privileges :: least privilege, GRANT and REVOKE
+- Backups :: pg_dump, base backups, point-in-time recovery
+- VACUUM and bloat :: autovacuum tuning
+- Configuration :: memory settings, connection limits, pgbouncer
+- Monitoring :: pg_stat_statements, slow-query logs
+- Upgrades :: major version upgrades with minimal downtime
+check: Restore a database to a point in time five minutes before a mistaken DELETE.
+lab: Set up daily backups and test a restore.
+
+## Advanced | Scaling databases
+why: Growth eventually outpaces one server.
+- Vertical vs horizontal scaling :: bigger box vs more boxes
+- Replication :: primary/replica, synchronous vs asynchronous, read replicas
+- Partitioning :: splitting big tables by range or hash
+- Sharding :: distributing data across servers
+- Caching :: Redis in front of the database
+check: Explain replication lag and how it can show users stale data.
+lab: Set up a Postgres primary and replica with Docker and watch replication.
+
+## Mastery | NoSQL and specialised databases
+why: Some problems fit other models better. Masters know when.
+- Document stores :: MongoDB and modelling for access patterns
+- Key-value stores :: Redis data structures
+- Wide-column :: Cassandra and DynamoDB single-table design
+- Search and vectors :: Elasticsearch/OpenSearch, pgvector
+- Graph databases :: Neo4j for connected data
+check: Model the same app in Postgres and DynamoDB and compare query flexibility.
+lab: Add full-text search or vector search to an app with Postgres extensions.
+
+## Mastery | Internals and security
+why: Understanding internals explains performance; security protects the most valuable asset.
+- Storage engines :: pages, the write-ahead log, B-trees vs LSM trees
+- Query planning :: statistics and the cost-based optimiser
+- Security :: encryption at rest and in transit, row-level security, auditing
+- Data privacy :: masking, retention, GDPR deletion
+check: Explain what the WAL is and how it enables crash recovery and replication.
+lab: Implement row-level security so each tenant only sees their own rows.
+
+capstone: Design, build and operate a database for a multi-tenant app: normalised schema with constraints, migrations, indexes justified by EXPLAIN plans, safe concurrent transactions, row-level security, a read replica, tested point-in-time recovery, and a monitoring dashboard for slow queries.
+next: The Data Engineering Picture Book; How to Build a Backend Picture Book; The System Design Picture Book

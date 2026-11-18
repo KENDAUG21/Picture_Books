@@ -127,6 +127,296 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master embedded systems and electronics: from Ohm's law to connected devices</h2>
+<p class="lede">Twelve parts that take you from basic electricity to designing, programming and debugging microcontroller projects that sense, act, save power and talk to the internet. Every part ends with something you build on the bench.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;3</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 4&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 61 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Electricity basics</h3>
+<p class="why">Every circuit obeys a few simple rules. Learn them and electronics stops being scary.</p>
+<div class="inbook">In this book <a href="#elec" data-goto="elec">Ch 1 &middot; Electricity Basics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Voltage, current, resistance</b> &mdash; pressure, flow and restriction</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Ohm's law</b> &mdash; V = I × R, and power P = V × I</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Series and parallel</b> &mdash; how resistances and voltages combine</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>AC vs DC</b> &mdash; and why electronics run on DC</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Ground</b> &mdash; the shared reference point</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Safety</b> &mdash; mains voltage, batteries, and short circuits</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Calculate the resistor needed for an LED on a 5 V supply.</p>
+<p class="lab"><b>Hands-on</b>Build an LED circuit on a breadboard and measure its current with a multimeter.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Tools of the bench</h3>
+<p class="why">Good tools make faults visible.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Breadboards and jumpers</b> &mdash; prototyping without soldering</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Multimeter</b> &mdash; voltage, current, resistance, continuity</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Soldering</b> &mdash; technique, flux, safe fumes</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Reading schematics</b> &mdash; symbols and nets</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Oscilloscope and logic analyser</b> &mdash; seeing signals over time</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Read a simple schematic and build it correctly first time.</p>
+<p class="lab"><b>Hands-on</b>Solder a small kit and test it.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Components</h3>
+<p class="why">Each component shapes current in a different way.</p>
+<div class="inbook">In this book <a href="#parts" data-goto="parts">Ch 2 &middot; Components</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Resistors</b> &mdash; colour codes, voltage dividers</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Capacitors</b> &mdash; storing charge, decoupling, filtering</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Diodes and LEDs</b> &mdash; one-way flow, flyback protection</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Transistors and MOSFETs</b> &mdash; switches and amplifiers</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Inductors, relays and crystals</b> &mdash; and where they're used</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>Datasheets</b> &mdash; absolute maximum ratings and key tables</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a MOSFET circuit to switch a 12 V motor from a 3.3 V pin.</p>
+<p class="lab"><b>Hands-on</b>Build a voltage divider and verify the output matches your calculation.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Microcontrollers</h3>
+<p class="why">Microcontrollers are tiny computers that run one program forever.</p>
+<div class="inbook">In this book <a href="#mcu" data-goto="mcu">Ch 3 &middot; Microcontrollers</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>MCU vs microprocessor</b> &mdash; Arduino/ESP32 vs Raspberry Pi</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Inside an MCU</b> &mdash; CPU, flash, RAM, peripherals</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Families</b> &mdash; AVR, ARM Cortex-M (STM32, RP2040), ESP32 (Xtensa/RISC-V)</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Toolchains</b> &mdash; Arduino IDE, PlatformIO, ESP-IDF, MicroPython</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>The super loop</b> &mdash; setup() and loop()</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Compare an Arduino Uno, an ESP32 and a Raspberry Pi Pico for a battery sensor project.</p>
+<p class="lab"><b>Hands-on</b>Flash Blink in C++ and in MicroPython on the same board.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>GPIO, ADC and PWM</h3>
+<p class="why">Pins are how a microcontroller touches the physical world.</p>
+<div class="inbook">In this book <a href="#gpio" data-goto="gpio">Ch 4 &middot; GPIO, ADC &amp; PWM</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Digital input and output</b> &mdash; HIGH/LOW, pull-up and pull-down resistors</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Debouncing buttons</b> &mdash; hardware and software</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Analog input</b> &mdash; ADC resolution and reference voltage</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>PWM</b> &mdash; dimming LEDs, controlling motor speed, servos</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Logic levels</b> &mdash; 3.3 V vs 5 V and level shifting</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Read a potentiometer and set an LED's brightness proportionally.</p>
+<p class="lab"><b>Hands-on</b>Build a debounced button that toggles a PWM-dimmed LED.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Sensors and communication buses</h3>
+<p class="why">Sensors and modules connect over a few standard buses.</p>
+<div class="inbook">In this book <a href="#buses" data-goto="buses">Ch 5 &middot; Sensors &amp; Buses</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>UART</b> &mdash; serial, baud rates, TX/RX crossing</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>I²C</b> &mdash; two wires, addresses, pull-ups</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>SPI</b> &mdash; fast, chip select lines</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>One-wire and others</b> &mdash; DS18B20, CAN bus in cars</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Common sensors</b> &mdash; temperature, humidity, IMU, distance</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when you'd choose I²C over SPI.</p>
+<p class="lab"><b>Hands-on</b>Read a BME280 over I²C and print readings over UART.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Timing and interrupts</h3>
+<p class="why">Real-time behaviour needs precise timing without blocking.</p>
+<div class="inbook">In this book <a href="#irq" data-goto="irq">Ch 6 &middot; Timing &amp; Interrupts</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Polling vs interrupts</b> &mdash; waiting vs being told</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Interrupt service routines</b> &mdash; short, no delays, volatile variables</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Hardware timers</b> &mdash; periodic tasks</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Non-blocking code</b> &mdash; millis() instead of delay()</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Watchdog timers</b> &mdash; recovering from hangs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Convert a blocking program with delay() into non-blocking code.</p>
+<p class="lab"><b>Hands-on</b>Count pulses from a rotary encoder with interrupts.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Power and sleep</h3>
+<p class="why">Battery devices live or die on power design.</p>
+<div class="inbook">In this book <a href="#power" data-goto="power">Ch 7 &middot; Power &amp; Sleep</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Power budgets</b> &mdash; average current and battery life calculations</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Regulators</b> &mdash; linear vs switching (buck/boost), dropout</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Sleep modes</b> &mdash; light and deep sleep, wake sources</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Batteries</b> &mdash; Li-ion charging, protection, capacity</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Measuring current</b> &mdash; in microamps</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Calculate how long a sensor waking every 10 minutes lasts on a 2000 mAh battery.</p>
+<p class="lab"><b>Hands-on</b>Put an ESP32 into deep sleep and measure the current with a meter.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>RTOS and firmware structure</h3>
+<p class="why">Larger firmware needs structure: tasks, queues and drivers.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Bare metal vs RTOS</b> &mdash; when to use FreeRTOS or Zephyr</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Tasks, priorities and scheduling</b> &mdash; preemption</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Queues, semaphores and mutexes</b> &mdash; safe sharing</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Drivers and HALs</b> &mdash; layering firmware</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Memory constraints</b> &mdash; stack sizes, static allocation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain priority inversion and how a mutex with priority inheritance helps.</p>
+<p class="lab"><b>Hands-on</b>Split a project into FreeRTOS tasks for sensing, display and networking.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>IoT and Raspberry Pi</h3>
+<p class="why">Connected devices send data to the cloud and get commands back.</p>
+<div class="inbook">In this book <a href="#iot" data-goto="iot">Ch 8 &middot; IoT &amp; Raspberry Pi</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Wi-Fi, BLE, LoRa, Zigbee/Thread</b> &mdash; choosing by range and power</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Protocols</b> &mdash; MQTT, HTTP, CoAP</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Brokers and platforms</b> &mdash; Mosquitto, Home Assistant, AWS IoT</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Raspberry Pi as a gateway</b> &mdash; Linux, Python, GPIO</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Security</b> &mdash; unique credentials, TLS, secure boot, OTA updates</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design the data flow from a garden sensor to a phone dashboard.</p>
+<p class="lab"><b>Hands-on</b>Publish sensor data over MQTT and display it in Home Assistant or Grafana.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Build and debug real projects</h3>
+<p class="why">Masters find faults quickly and turn prototypes into reliable products.</p>
+<div class="inbook">In this book <a href="#project" data-goto="project">Ch 9 &middot; Build &amp; Debug</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Debugging method</b> &mdash; power, ground, signals, then software</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Debug tools</b> &mdash; SWD/JTAG debuggers, breakpoints, logic analysers</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Common faults</b> &mdash; floating inputs, missing pull-ups, brownouts, noise</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Testing firmware</b> &mdash; unit tests on host, hardware-in-the-loop</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Diagnose a board that resets randomly, in a logical order.</p>
+<p class="lab"><b>Hands-on</b>Use a hardware debugger to step through firmware and inspect registers.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>From prototype to product</h3>
+<p class="why">Products need PCBs, enclosures, certification and updates.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>PCB design</b> &mdash; KiCad schematics, layout, design rules</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Manufacturing</b> &mdash; ordering PCBs, assembly services</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Enclosures</b> &mdash; 3D printing, thermal and mechanical needs</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Compliance</b> &mdash; FCC/CE basics, EMC</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Field updates</b> &mdash; secure OTA and rollback</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List everything needed to take a breadboard prototype to 100 units.</p>
+<p class="lab"><b>Hands-on</b>Design and order a simple PCB for one of your projects.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a battery-powered IoT sensor node from scratch: a KiCad PCB, sensors on I²C, interrupt-driven firmware with deep sleep, a calculated battery life, MQTT over TLS to a dashboard, secure OTA updates, and a debugging log of every fault you fixed.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Computer%20Hardware%20Picture%20Book.html">The Computer Hardware Picture Book</a></li><li><a href="The%20Operating%20Systems%20Picture%20Book.html">The Operating Systems Picture Book</a></li><li><a href="The%20Python%20Picture%20Book.html">The Python Picture Book</a></li><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 ELECTRICITY -->
 <section class="spread" id="elec" data-name="Electricity Basics">
   <div class="plate">
@@ -605,4 +895,53 @@ EOF</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

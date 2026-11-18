@@ -1,0 +1,115 @@
+title: Master applied cryptography: use the right primitive, the right way
+intro: Eleven parts that teach the purpose of each building block, how to use it safely with modern libraries, and how real protocols such as TLS combine them. The goal is to know what to use and what never to do, not to invent your own ciphers.
+
+## Foundations | What cryptography gives you | hash
+why: Crypto provides confidentiality, integrity, authenticity and non-repudiation. Each needs a different tool.
+- The goals :: confidentiality, integrity, authentication, non-repudiation
+- Kerckhoffs's principle :: only the key is secret
+- Encoding vs hashing vs encryption :: base64 is not encryption
+- Threat models :: passive eavesdroppers vs active attackers
+- Golden rule :: don't roll your own crypto; use vetted libraries (libsodium, Tink, platform APIs)
+check: For five scenarios, say whether you need encoding, hashing, a MAC, encryption or a signature.
+lab: Base64-encode, SHA-256 hash and AES-encrypt the same text, and explain the differences.
+
+## Foundations | Hash functions and MACs | hash
+why: Hashes prove data hasn't changed; MACs prove who sent it.
+- Properties :: preimage resistance, second preimage, collision resistance
+- Algorithms :: SHA-2, SHA-3, BLAKE2/3; MD5 and SHA-1 are broken
+- Uses :: integrity checks, content addressing, Git
+- HMAC :: keyed hashes for authenticity
+- Length extension attacks :: why HMAC instead of hash(key + message)
+check: Explain why a hash alone can't prove who sent a message, but an HMAC can.
+lab: Verify a downloaded file against its published SHA-256 checksum.
+
+## Core | Symmetric encryption | sym
+why: Symmetric ciphers protect most data in the world because they're fast.
+- Block vs stream ciphers :: AES and ChaCha20
+- Modes :: why ECB leaks patterns; CBC, CTR
+- AEAD :: AES-GCM and ChaCha20-Poly1305 encrypt and authenticate together
+- Nonces and IVs :: never reuse a nonce with the same key
+- Key sizes :: 128 vs 256 bits
+check: Explain what goes wrong if you reuse a nonce in AES-GCM.
+lab: Encrypt and decrypt a file with an AEAD cipher using libsodium or Python's cryptography library.
+
+## Core | Public-key cryptography | asym
+why: Public keys let strangers communicate securely without sharing a secret first.
+- Key pairs :: public to share, private to keep
+- RSA :: encryption and signatures, padding (OAEP, PSS)
+- Elliptic curves :: ECDSA, Ed25519, X25519
+- Digital signatures :: signing and verifying
+- Hybrid encryption :: public-key to share a symmetric key
+check: Explain why we don't encrypt large files directly with RSA.
+lab: Generate an Ed25519 key pair, sign a message and verify it.
+
+## Core | Key exchange | kex
+why: Key exchange lets two parties agree on a secret over a public network.
+- Diffie–Hellman :: the paint-mixing idea
+- ECDH and X25519 :: modern key exchange
+- Forward secrecy :: ephemeral keys protect past sessions
+- Man-in-the-middle :: why exchanges need authentication
+- Key derivation :: HKDF
+check: Explain why forward secrecy means a stolen server key can't decrypt yesterday's traffic.
+lab: Perform an X25519 key exchange between two scripts and derive a shared key with HKDF.
+
+## Core | Certificates, PKI and TLS | tls
+why: TLS protects the web, and certificates tell you who you're really talking to.
+- X.509 certificates :: subject, issuer, public key, validity, SANs
+- Certificate authorities and chains :: root, intermediate, leaf
+- The TLS 1.3 handshake :: key share, certificate, finished
+- Revocation :: CRLs, OCSP, short-lived certificates
+- Let's Encrypt and ACME :: automated certificates
+- Certificate transparency :: public logs
+check: Walk through a TLS 1.3 handshake and say which primitive is used at each step.
+lab: Inspect a site's certificate chain with `openssl s_client` and get a certificate with certbot.
+
+## Core | Randomness and key management | random
+why: Bad randomness and leaked keys break otherwise perfect crypto.
+- CSPRNGs :: `/dev/urandom`, `secrets`, `crypto.getRandomValues`; never `Math.random`
+- Generating keys :: correct lengths and sources
+- Storing keys :: KMS, HSMs, vaults, OS keychains
+- Rotation and lifecycle :: generate, use, rotate, retire, destroy
+- Envelope encryption :: data keys wrapped by master keys
+check: Explain envelope encryption and why cloud KMS uses it.
+lab: Encrypt data with a cloud KMS data key using envelope encryption.
+
+## Core | Password storage | pw
+why: Passwords need special, deliberately slow hashing.
+- Why not fast hashes :: GPUs try billions per second
+- Password hashing functions :: argon2id, scrypt, bcrypt, PBKDF2
+- Salts and peppers :: unique per user, optional secret
+- Tuning cost :: target time per hash
+check: Choose argon2id parameters for a login server and justify them.
+lab: Benchmark bcrypt vs argon2id and crack a weak MD5 hash with hashcat to see why slow hashes matter.
+
+## Advanced | Common mistakes and attacks | mistakes
+why: Most crypto failures are misuse, not broken algorithms.
+- Misuse patterns :: ECB, nonce reuse, unauthenticated encryption, hard-coded keys
+- Padding oracles :: why errors must not leak
+- Timing attacks :: constant-time comparisons
+- Downgrade attacks :: disabling old protocol versions
+- JWT and API pitfalls :: `alg: none`, key confusion
+check: Review a code snippet and find three crypto mistakes.
+lab: Complete the first set of Cryptopals challenges.
+
+## Advanced | Putting it together in real systems | apply
+why: Real security comes from combining primitives correctly in protocols.
+- Encrypting data at rest :: disk, database and field-level encryption
+- End-to-end encryption :: the Signal protocol idea (double ratchet)
+- Secure messaging and storage designs :: who holds which keys
+- Signing software :: code signing, Sigstore
+- Compliance :: FIPS 140-3, approved algorithms
+check: Design encryption for a notes app where the server can't read users' notes.
+lab: Build a small end-to-end encrypted message exchange with libsodium boxes.
+
+## Mastery | Advanced and future cryptography
+why: Masters know what's coming and the limits of today's tools.
+- Post-quantum cryptography :: ML-KEM (Kyber) and ML-DSA (Dilithium), hybrid TLS
+- Crypto agility :: designing to swap algorithms
+- Zero-knowledge proofs :: proving without revealing
+- Homomorphic encryption and MPC :: computing on encrypted data
+- Learning path :: "Serious Cryptography", Dan Boneh's course
+check: Explain "harvest now, decrypt later" and how hybrid post-quantum key exchange helps.
+lab: Connect to a server using hybrid post-quantum TLS and inspect the key share.
+
+capstone: Design and build a small secure file-sharing tool: AEAD file encryption, X25519 key exchange, Ed25519 signatures, argon2id-protected key files, keys in the OS keychain, TLS for transport, and a written threat model explaining what an attacker with server access can and can't do.
+next: Auth Systems and Security Picture Book; The Cybersecurity Picture Book; The Security+ Picture Book; The CISSP Picture Book

@@ -128,6 +128,274 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master ethical hacking with Kali Linux: methodology, tools and reporting</h2>
+<p class="lede">Eleven parts that follow a professional penetration test: rules and lab first, then recon, scanning, web testing, traffic analysis, passwords, exploitation, privilege escalation and the report. Only test systems you own or have written permission to test.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 49 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Ethics, law and your lab</h3>
+<p class="why">Permission is what separates a penetration tester from a criminal.</p>
+<div class="inbook">In this book <a href="#lab" data-goto="lab">Ch 1 &middot; Lab &amp; Rules</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Legal basics</b> &mdash; computer misuse laws; written authorisation is mandatory</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Scope and rules of engagement</b> &mdash; what's in, what's out, when, and who to call</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Pentest types</b> &mdash; black, grey and white box; external, internal, web, social engineering</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Building a lab</b> &mdash; Kali VM plus vulnerable targets (Metasploitable, DVWA, VulnHub, HTB)</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Isolated networks</b> &mdash; host-only or NAT networks so tools don't leak</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a one-page rules-of-engagement document for testing your own lab.</p>
+<p class="lab"><b>Hands-on</b>Build a lab with Kali and two vulnerable VMs on an isolated network.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Kali basics</h3>
+<p class="why">Kali is Debian Linux with hundreds of tools. You need Linux comfort first.</p>
+<div class="inbook">In this book <a href="#basics" data-goto="basics">Ch 2 &middot; Kali Basics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Linux essentials</b> &mdash; navigation, permissions, packages, services</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Kali specifics</b> &mdash; tool categories, <code>kali-linux-*</code> metapackages, keeping it updated</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Networking commands</b> &mdash; <code>ip</code>, <code>ss</code>, <code>nc</code>, <code>curl</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Scripting</b> &mdash; Bash and Python for automating tests</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Note-taking</b> &mdash; Obsidian or CherryTree; screenshot everything</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a Bash script that pings a range and lists live hosts.</p>
+<p class="lab"><b>Hands-on</b>Set up a note-taking template for engagements.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Reconnaissance</h3>
+<p class="why">The more you know before you touch a target, the better your test.</p>
+<div class="inbook">In this book <a href="#recon" data-goto="recon">Ch 3 &middot; Recon &amp; nmap</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Passive OSINT</b> &mdash; WHOIS, DNS records, certificate transparency (crt.sh), search engines</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Subdomain discovery</b> &mdash; amass, subfinder</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>People and email</b> &mdash; theHarvester (within scope)</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Recon-ng and Maltego</b> &mdash; organising findings</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Map the public footprint of a domain you own using only passive techniques.</p>
+<p class="lab"><b>Hands-on</b>Build a recon report for your own domain or a bug-bounty program in scope.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Scanning and enumeration</h3>
+<p class="why">Scanning finds live hosts, open ports and the services you can test.</p>
+<div class="inbook">In this book <a href="#recon" data-goto="recon">Ch 3 &middot; Recon &amp; nmap</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>nmap</b> &mdash; host discovery, <code>-sS</code>, <code>-sV</code>, <code>-sC</code>, <code>-O</code>, <code>-p-</code>, timing</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>NSE scripts</b> &mdash; targeted service checks</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Service enumeration</b> &mdash; SMB (enum4linux, smbclient), SNMP, FTP, SSH, HTTP</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Vulnerability scanners</b> &mdash; Nessus, OpenVAS, and their false positives</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Fully enumerate Metasploitable and list every service with its version.</p>
+<p class="lab"><b>Hands-on</b>Compare a fast nmap scan and a full <code>-p-</code> scan and explain what the fast one missed.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Web application testing</h3>
+<p class="why">Web apps are the most common target in real engagements.</p>
+<div class="inbook">In this book <a href="#web" data-goto="web">Ch 4 &middot; Web Testing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Burp Suite</b> &mdash; proxy, repeater, intruder, decoder</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Content discovery</b> &mdash; gobuster, ffuf, feroxbuster</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>OWASP Top 10 testing</b> &mdash; SQL injection, XSS, broken access control, SSRF</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Automated tools</b> &mdash; sqlmap, nikto, and their limits</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Authentication testing</b> &mdash; session handling, IDOR</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find and exploit SQL injection and XSS in DVWA manually, then with tools.</p>
+<p class="lab"><b>Hands-on</b>Complete PortSwigger Web Security Academy's apprentice labs.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Packets and network attacks</h3>
+<p class="why">Seeing traffic reveals credentials, protocols and weaknesses.</p>
+<div class="inbook">In this book <a href="#sniff" data-goto="sniff">Ch 5 &middot; Packets</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Wireshark and tcpdump</b> &mdash; capturing and filtering</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Cleartext protocols</b> &mdash; what FTP, Telnet and HTTP expose</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>MITM concepts</b> &mdash; ARP spoofing (lab only), Responder for LLMNR/NBT-NS</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Wireless testing</b> &mdash; monitor mode, WPA handshakes (aircrack-ng suite)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Capture a cleartext login in your lab and explain the fix.</p>
+<p class="lab"><b>Hands-on</b>Capture a WPA2 handshake on your own Wi-Fi test network.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Password attacks</h3>
+<p class="why">Weak and reused passwords are still the easiest way in.</p>
+<div class="inbook">In this book <a href="#pass" data-goto="pass">Ch 6 &middot; Passwords</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Hash identification</b> &mdash; hashid, hash formats</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Offline cracking</b> &mdash; John the Ripper, hashcat, wordlists and rules</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Online attacks</b> &mdash; Hydra, and lockout risks</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Password spraying</b> &mdash; one password, many accounts</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Defences to recommend</b> &mdash; MFA, long passphrases, slow hashes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Crack a set of lab hashes and explain why some resisted.</p>
+<p class="lab"><b>Hands-on</b>Use hashcat with rules against a test hash list and measure success.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Exploitation</h3>
+<p class="why">Exploitation proves a vulnerability is real and shows its impact.</p>
+<div class="inbook">In this book <a href="#msf" data-goto="msf">Ch 7 &middot; Exploitation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Finding exploits</b> &mdash; searchsploit, Exploit-DB, CVE research</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Metasploit</b> &mdash; modules, payloads, sessions, Meterpreter</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Reverse vs bind shells</b> &mdash; and stabilising shells</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Manual exploitation</b> &mdash; running and adapting public exploits safely</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Exploit two services on Metasploitable, one with Metasploit and one manually.</p>
+<p class="lab"><b>Hands-on</b>Complete three easy machines on Hack The Box or TryHackMe.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Post-exploitation and privilege escalation</h3>
+<p class="why">Initial access is rarely enough. Testers show how far an attacker could go.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Linux privilege escalation</b> &mdash; SUID, sudo misconfigurations, cron, kernel exploits; linPEAS</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Windows privilege escalation</b> &mdash; services, tokens, unquoted paths; winPEAS</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Active Directory basics</b> &mdash; users, groups, Kerberos; BloodHound</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Lateral movement and pivoting</b> &mdash; proxychains, chisel</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Cleaning up</b> &mdash; removing artefacts you created</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Escalate to root on two Linux machines and explain each misconfiguration.</p>
+<p class="lab"><b>Hands-on</b>Build a small AD lab and map attack paths with BloodHound.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Reporting</h3>
+<p class="why">The report is the product. Clients pay for findings they can fix.</p>
+<div class="inbook">In this book <a href="#report" data-goto="report">Ch 8 &middot; Reporting</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Report structure</b> &mdash; executive summary, scope, methodology, findings, remediation</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Writing findings</b> &mdash; description, impact, evidence, CVSS score, fix</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Communicating risk</b> &mdash; to executives and to engineers</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Retesting</b> &mdash; verifying fixes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a full report for one lab engagement that a manager could understand.</p>
+<p class="lab"><b>Hands-on</b>Peer-review someone else's report and give feedback.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Career and certifications</h3>
+<p class="why">Structured practice and certifications open doors in offensive security.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Practice platforms</b> &mdash; TryHackMe, Hack The Box, PortSwigger, VulnHub</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>CTFs</b> &mdash; jeopardy and attack-defence events</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Certifications</b> &mdash; eJPT, PenTest+, OSCP, PNPT</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Bug bounties</b> &mdash; HackerOne, Bugcrowd, responsible disclosure</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a 6-month plan toward OSCP or PNPT with weekly lab targets.</p>
+<p class="lab"><b>Hands-on</b>Publish a write-up of a retired machine.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Run a complete authorised test of your own lab (or an approved target): rules of engagement, passive recon, full enumeration, web testing with Burp, exploitation, privilege escalation, and a professional report with an executive summary, CVSS-scored findings, evidence and remediation steps, then retest after fixes.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Cybersecurity%20Picture%20Book.html">The Cybersecurity Picture Book</a></li><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li><li><a href="The%20Linux%20Picture%20Book.html">The Linux Picture Book</a></li><li><a href="The%20CySA+%20Picture%20Book.html">The CySA+ Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 LAB & LEGAL -->
 <section class="spread" id="lab" data-name="Lab &amp; Rules">
   <div class="plate">
@@ -477,4 +745,53 @@ svg .on{fill:var(--leaf)}
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

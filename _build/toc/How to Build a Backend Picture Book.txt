@@ -1,0 +1,129 @@
+title: Master backend development: build services that are correct, secure and scalable
+intro: Twelve parts that take you from what a server does with a request to running a tested, observable, scalable service. Language-agnostic ideas come with concrete examples so you can apply them in Node, Python, Go or Java.
+
+## Foundations | How a request flows | life
+why: Every backend bug sits somewhere on the path from socket to response. Know the path.
+- Client–server model :: requests, responses and statelessness
+- HTTP in depth :: methods, status codes, headers, bodies, cookies
+- The lifecycle :: DNS → TCP/TLS → load balancer → server → router → handler → database → response
+- Web servers and app servers :: nginx in front, your app behind
+- Concurrency models :: threads, event loops, processes
+check: Trace one request through every layer and say what could fail at each.
+lab: Use `curl -v` against an API and explain every line of the output.
+
+## Foundations | Project setup | setup
+why: A clean structure scales; a messy one slows every change.
+- Choosing a stack :: Node (Express/Fastify), Python (FastAPI/Django), Go, Java (Spring)
+- Project layout :: routes, controllers, services, data access
+- Configuration :: environment variables and the twelve-factor app
+- Dependency management :: lockfiles and reproducible installs
+- Local dev :: hot reload, `.env` files, Docker Compose for the database
+check: Explain each folder in your project and what must never go into the repo.
+lab: Scaffold a service with config, a health endpoint and a dev database in Compose.
+
+## Core | Designing REST APIs | rest
+why: APIs are contracts. Good ones are predictable, versioned and documented.
+- Resources and verbs :: nouns in URLs, HTTP methods for actions
+- Status codes :: 200, 201, 204, 400, 401, 403, 404, 409, 422, 500
+- Pagination, filtering and sorting :: cursor vs offset
+- Idempotency :: safe retries, idempotency keys
+- Versioning :: URL vs header versioning
+- OpenAPI :: documenting and generating clients
+- Alternatives :: GraphQL, gRPC and webhooks
+check: Design the endpoints for a library app (books, members, loans) with methods and status codes.
+lab: Write an OpenAPI spec first, then implement it.
+
+## Core | Validation and errors | valid
+why: Never trust input. Clear errors save hours for API users.
+- Input validation :: schemas (Zod, Pydantic, JSON Schema)
+- Error format :: consistent error bodies (RFC 9457 problem details)
+- Exception handling :: central error middleware
+- Defensive coding :: timeouts, limits on body size
+check: Show that every endpoint returns a consistent error shape for bad input.
+lab: Add schema validation and a global error handler to your service.
+
+## Core | The database layer | dblayer
+why: Most backend work is reading and writing data correctly.
+- SQL vs NoSQL :: and why Postgres is the safe default
+- Schema design :: keys, relations, constraints
+- Query builders and ORMs :: Prisma, Drizzle, SQLAlchemy and their trade-offs
+- Migrations :: versioned, reversible schema changes
+- Transactions :: keeping multi-step writes consistent
+- The N+1 problem :: and fixing it with joins or batching
+- Connection pooling :: why you don't open a connection per request
+check: Find and fix an N+1 query using query logs.
+lab: Add migrations and a transaction for a "transfer money" endpoint.
+
+## Core | Authentication and authorisation | auth
+why: Getting auth wrong is the fastest way to a breach.
+- Password storage :: argon2id or bcrypt, never plain or fast hashes
+- Sessions vs tokens :: cookies with server sessions vs JWTs
+- OAuth 2.0 and OIDC :: "sign in with Google"
+- Authorisation :: roles (RBAC), ownership checks, and object-level access
+- Securing cookies :: HttpOnly, Secure, SameSite
+check: Explain how you'd stop user A from reading user B's order by changing an ID in the URL.
+lab: Add login with sessions and an ownership check on every resource.
+
+## Core | Logging, health and observability | obs
+why: You can't fix what you can't see.
+- Structured logging :: JSON logs with request IDs
+- Health and readiness checks :: for load balancers and orchestrators
+- Metrics :: request rate, errors, duration (RED)
+- Tracing :: OpenTelemetry across services
+- Alerting :: alert on symptoms users feel
+check: Given a slow endpoint, show how logs, metrics and traces each help locate the cause.
+lab: Add request IDs, structured logs and a Prometheus metrics endpoint.
+
+## Core | Testing | test
+why: Tests are how backends change safely.
+- The test pyramid :: unit, integration, end-to-end
+- Integration tests with a real database :: Testcontainers
+- Test data :: factories and fixtures
+- Contract tests :: keeping clients and servers in sync
+- Load testing :: k6 or Locust
+check: Write an integration test that runs against a real Postgres in a container.
+lab: Load test an endpoint and find the throughput where latency spikes.
+
+## Advanced | Background work and messaging
+why: Slow or unreliable work (emails, reports, payments) shouldn't block a request.
+- Job queues :: BullMQ, Celery, Sidekiq
+- Message brokers :: RabbitMQ, Kafka, SQS
+- Retries and dead-letter queues :: and idempotent consumers
+- Scheduled jobs :: cron-style workers
+- Webhooks :: sending and receiving reliably
+check: Explain at-least-once delivery and why consumers must be idempotent.
+lab: Move email sending into a background queue with retries.
+
+## Advanced | Performance and caching
+why: Fast backends keep users and reduce costs.
+- Profiling :: find the real hot spot before optimising
+- Caching layers :: in-process, Redis, HTTP caching headers, CDN
+- Cache invalidation :: TTLs, write-through, and versioned keys
+- Database tuning :: indexes, EXPLAIN, read replicas
+- Rate limiting :: token bucket, per-user limits
+check: Add a cache to an endpoint and explain exactly when the cached data can be stale.
+lab: Cut an endpoint's p95 latency in half and prove it with a load test.
+
+## Advanced | Security hardening | auth
+why: Backends hold the data attackers want.
+- OWASP API Top 10 :: broken object-level auth, mass assignment, SSRF and more
+- Injection :: parameterised queries, never string-built SQL
+- Secrets management :: vaults and environment injection
+- Dependency security :: audits, Dependabot, SBOMs
+- Security headers and CORS :: configured on purpose
+check: Review your API against the OWASP API Top 10 and fix the findings.
+lab: Run OWASP ZAP against your service and fix what it finds.
+
+## Mastery | Deploy and scale | ship
+why: Masters run services reliably for real users.
+- Containers :: small, non-root Docker images
+- Deployment targets :: PaaS, VMs, Kubernetes, serverless
+- Scaling :: stateless horizontal scaling behind a load balancer
+- Zero-downtime deploys :: rolling, blue-green, migrations that don't lock tables
+- Reliability :: timeouts, retries with backoff, circuit breakers
+- Architecture choices :: modular monolith first, services when needed
+check: Explain how you'd deploy a schema change with no downtime.
+lab: Deploy your service with CI/CD, health checks and two replicas behind a load balancer.
+
+capstone: Build and deploy a complete API (for example a booking system): OpenAPI-documented REST endpoints, validation, auth with ownership checks, Postgres with migrations, background jobs, caching, structured logs, metrics, integration tests in CI, and a zero-downtime deploy.
+next: The Databases Picture Book; The System Design Picture Book; Auth Systems and Security Picture Book; The Docker and Kubernetes Picture Book

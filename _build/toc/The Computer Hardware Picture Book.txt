@@ -1,0 +1,140 @@
+title: Master computer hardware: understand, choose, build and fix any PC
+intro: Twelve parts from "what's inside the box" to diagnosing failures and planning builds. You'll learn how each part works, how the parts talk to each other, how to pick them, and how to troubleshoot them like a technician.
+
+## Foundations | The big picture: how a computer works | big
+why: Every part makes sense once you see the input → process → store → output loop and the buses that connect it.
+- The von Neumann model :: CPU, memory, storage, input and output, connected by buses
+- Bits, bytes and binary :: why everything is 0s and 1s; KB vs KiB
+- The fetch-decode-execute cycle :: what a CPU does billions of times a second
+- The memory hierarchy :: registers → cache → RAM → SSD → HDD, from fast and small to slow and big
+- Form factors :: desktop, laptop, small form factor, server, single-board computer
+- Measuring speed :: clock speed, cores, bandwidth and latency
+check: Draw the path of a keypress from keyboard to pixel on screen, naming each part it passes.
+lab: Open a desktop (powered off, unplugged) and name every component you see.
+
+## Foundations | Safety and tools
+why: Static, mains power and batteries can damage parts or people. Good habits come first.
+- ESD protection :: wrist straps, mats and touching grounded metal
+- Power safety :: never open PSUs or CRT monitors; capacitors hold charge
+- Tools :: Phillips #2 screwdriver, spudgers, thermal paste, cable ties, a multimeter
+- Lithium batteries :: swelling, puncture risk, and safe disposal
+- Documentation :: read the motherboard manual before you start
+check: Explain why you shouldn't work on carpet in socks, and what to do with a swollen laptop battery.
+lab: Use a multimeter to measure the voltage of a 9 V battery and a USB port.
+
+## Core | The CPU | cpu
+why: The CPU runs every instruction. Knowing how it's built explains performance specs.
+- Cores and threads :: physical cores, SMT/Hyper-Threading, performance vs efficiency cores
+- Clock speed and IPC :: why GHz alone doesn't tell you speed
+- Pipelines and branch prediction :: doing several instructions at once, and guessing ahead
+- Caches :: L1, L2, L3 and why cache misses hurt
+- Instruction sets :: x86-64 vs ARM (Apple M-series, Snapdragon) vs RISC-V
+- Sockets and chipsets :: AM5, LGA1700/1851 and what fits where
+- TDP and boost :: power limits, thermal throttling
+check: Compare two CPUs from spec sheets and explain which suits gaming, and which suits video encoding.
+lab: Run a CPU benchmark and watch clock speed and temperature with HWiNFO or `sensors`.
+
+## Core | Memory (RAM) | mem
+why: RAM holds what the CPU is working on now. Too little or the wrong kind slows everything.
+- What RAM does :: fast, volatile working space
+- DDR generations :: DDR4 vs DDR5, and why they aren't interchangeable
+- Speed and timings :: MT/s, CAS latency, and XMP/EXPO profiles
+- Channels :: dual channel and why two sticks beat one
+- Capacity planning :: how much for office, gaming, editing and VMs
+- ECC memory :: error correction in servers and workstations
+- Laptop memory :: SO-DIMM vs soldered LPDDR
+check: Explain why 2×16 GB is better than 1×32 GB for most desktops.
+lab: Check your RAM speed, channels and timings with CPU-Z or `dmidecode`.
+
+## Core | Storage | storage
+why: Storage holds everything permanently. It's the most common upgrade and the most painful failure.
+- HDD vs SSD :: spinning platters vs flash chips
+- Interfaces :: SATA, NVMe over PCIe, M.2 keys and form factors
+- Performance numbers :: sequential vs random speed, IOPS, latency
+- Endurance :: TBW ratings and wear levelling
+- Partitions and file systems :: GPT vs MBR, NTFS, ext4, APFS
+- RAID :: 0, 1, 5, 10, and why RAID is not a backup
+- Health monitoring :: SMART data
+check: Choose storage for a gaming PC, a NAS and a laptop, and justify each choice.
+lab: Read your drive's SMART data with CrystalDiskInfo or `smartctl -a`.
+
+## Core | The motherboard | board
+why: The motherboard connects everything. Its chipset and slots decide what's possible.
+- Form factors :: ATX, micro-ATX, mini-ITX
+- Chipset :: what it adds (lanes, USB, SATA) and why it matters
+- PCIe lanes and generations :: x16, x4, Gen 4 vs Gen 5 bandwidth
+- Front panel headers :: power switch, USB, audio and fan headers
+- VRMs :: power delivery to the CPU
+- BIOS/UEFI :: settings, boot order, updates, Secure Boot, TPM
+- CMOS battery :: what it does and when to replace it
+check: Read a motherboard spec sheet and say how many NVMe drives and GPUs it supports at full speed.
+lab: Explore UEFI settings: enable XMP, check boot order and find the TPM option.
+
+## Core | The GPU and displays | gpu
+why: The GPU renders graphics and now powers AI. Display tech decides what you actually see.
+- Integrated vs discrete :: graphics on the CPU vs a separate card
+- How GPUs differ from CPUs :: thousands of small cores for parallel work
+- VRAM :: why it matters for games, 3D and AI models
+- GPU compute :: CUDA, ROCm, and AI acceleration
+- Display connections :: HDMI, DisplayPort, USB-C alt mode
+- Display tech :: resolution, refresh rate, panel types (IPS, VA, OLED), HDR
+check: Explain why an AI developer might pick a GPU with more VRAM over a faster one.
+lab: Check your GPU model, driver version and VRAM; run a GPU benchmark.
+
+## Core | Power and cooling | power
+why: Bad power kills parts; bad cooling throttles them. Both are easy to get right with knowledge.
+- PSU basics :: wattage, efficiency ratings (80 Plus), modular cables
+- Rails and connectors :: 24-pin, EPS 8-pin, PCIe 8-pin, 12V-2x6
+- Sizing a PSU :: adding up component power with headroom
+- Heat and thermal paste :: why it matters and how to apply it
+- Air vs liquid cooling :: tower coolers, AIOs and custom loops
+- Airflow :: intake vs exhaust, positive pressure and dust
+- UPS and surge protection :: protecting against outages and spikes
+check: Size a PSU for a given CPU and GPU, and design airflow for a case with five fan mounts.
+lab: Re-paste a CPU cooler (on an old machine) and compare temperatures before and after.
+
+## Core | Ports, peripherals and networking hardware | io
+why: Everything you plug in uses a port and a protocol with real limits.
+- USB versions :: USB 2.0, 3.x, USB4, Thunderbolt, and reading the confusing names
+- USB-C and Power Delivery :: one connector, many capabilities
+- Audio :: analog jacks, USB audio and DACs
+- Network interfaces :: Ethernet speeds, Wi-Fi 6/6E/7, Bluetooth
+- Input devices :: keyboards, mice and the polling rate
+- Printers and scanners :: laser vs inkjet, drivers
+check: Explain why a USB-C cable might charge a laptop but not run a monitor.
+lab: Identify every port on your laptop or PC and its maximum speed.
+
+## Advanced | Building a PC | build
+why: Building one PC teaches how all the parts fit together better than any book.
+- Planning :: purpose, budget, compatibility (PCPartPicker)
+- Build order :: CPU, RAM and M.2 on the board first, then case, PSU, GPU, cables
+- Cable management :: for airflow and future upgrades
+- First boot :: POST, entering UEFI, installing the OS and drivers
+- Stress testing :: CPU, RAM and GPU tests to confirm stability
+check: Plan a complete parts list for a given budget and explain every compatibility check you did.
+lab: Build or rebuild a PC from parts and run a 1-hour stress test.
+
+## Advanced | Troubleshooting hardware | build
+why: Technicians fix machines by isolating faults, not by guessing.
+- A method :: identify the problem, theorise, test, plan, fix, verify, document (CompTIA's 7 steps)
+- No power and no POST :: PSU, power switch, reseat, beep codes and debug LEDs
+- Random crashes :: RAM tests (MemTest86), temperatures, PSU, drivers
+- Slow machines :: thermal throttling, failing drive, too little RAM
+- Minimal boot :: strip down to CPU, one RAM stick and onboard video
+- Laptop specifics :: battery health, hinge and screen faults, keyboard replacement
+check: Given "PC turns on, fans spin, no display", list your first five checks in order.
+lab: Remove a RAM stick on purpose and learn your board's error code or beep pattern.
+
+## Mastery | Servers, data centres and the future
+why: Masters understand where hardware is heading and how it runs at scale.
+- Server hardware :: rack units, redundant PSUs, hot-swap drives, IPMI/iDRAC/iLO
+- Virtualisation support :: VT-x/AMD-V, IOMMU and GPU passthrough
+- Data centre basics :: power, cooling and density
+- Chiplets and new architectures :: AMD chiplets, Apple unified memory, ARM servers
+- AI accelerators :: GPUs, TPUs and NPUs in laptops
+- Certification path :: CompTIA A+ proves these skills
+check: Explain why servers have ECC RAM, redundant PSUs and remote management.
+lab: Set up a home server or NAS from old parts and manage it remotely.
+
+capstone: Plan, build and document a complete PC for a specific purpose (gaming, editing or home lab): a justified parts list, a build log with photos, stress test results, thermals under load, and a one-page troubleshooting guide for its owner.
+next: The Operating Systems Picture Book; The Embedded Systems and Electronics Picture Book; The Networking Picture Book; The Linux Picture Book

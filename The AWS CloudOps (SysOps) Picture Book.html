@@ -1,0 +1,1367 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The AWS CloudOps (SysOps) Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An operator at the centre of five exam domains arranged around a cloud: monitor, reliability, automation, security and networking">
+      <use href="#cloudp" transform="translate(240 170) scale(2.3)"/>
+      <text x="240" y="176" text-anchor="middle" class="lbl" style="font-size:18px">Your AWS account</text>
+      <circle cx="240" cy="210" r="22" class="k fv"/><text x="240" y="215" text-anchor="middle" class="lbl on">Ops</text>
+      <g>
+        <rect x="20" y="24" width="130" height="44" rx="6" class="k fc"/><text x="85" y="44" text-anchor="middle" class="lbl on">Monitor</text><text x="85" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">22%</text>
+        <rect x="330" y="24" width="130" height="44" rx="6" class="k fg"/><text x="395" y="44" text-anchor="middle" class="lbl on">Reliability</text><text x="395" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">22%</text>
+        <rect x="20" y="300" width="130" height="44" rx="6" class="k fm"/><text x="85" y="320" text-anchor="middle" class="lbl">Automate</text><text x="85" y="336" text-anchor="middle" class="sm">22%</text>
+        <rect x="175" y="318" width="130" height="44" rx="6" class="k fr"/><text x="240" y="338" text-anchor="middle" class="lbl on">Security</text><text x="240" y="354" text-anchor="middle" class="sm on" style="fill:var(--leaf)">16%</text>
+        <rect x="330" y="300" width="130" height="44" rx="6" class="k s1"/><text x="395" y="320" text-anchor="middle" class="lbl">Networking</text><text x="395" y="336" text-anchor="middle" class="sm">18%</text>
+      </g>
+      <path d="M120 68 L200 140 M360 68 L280 140 M110 300 L205 240 M240 318 V236 M370 300 L275 240" class="k nf flow"/>
+    </svg>
+    <div class="caption">PLATE 0 — An operator keeps workloads watched, resilient, automated, locked down and reachable.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Certification picture book · AWS</div>
+    <h1>AWS CloudOps Engineer (SysOps)</h1>
+    <p class="lede">The exam formerly called <b>SysOps Administrator – Associate</b> is now <b>AWS Certified CloudOps Engineer – Associate (SOA-C03)</b>. It tests whether you can run real workloads on AWS: watch them, fix them, automate them, secure them and connect them.</p>
+    <p>Each spread is one exam domain: the picture, the services that matter, the CLI you'd type, and the traps the exam likes to set. The Contents page is your full study checklist.</p>
+    <div class="say"><b>Say it like a pro</b><p>"I alarm on what users feel, remediate with SSM Automation, deploy with CloudFormation, encrypt with KMS and keep everything private behind endpoints."</p></div>
+    <p class="note">Exam facts checked November 2026. Always confirm the current exam guide on aws.amazon.com/certification before booking.</p>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master AWS CloudOps Engineer – Associate (SOA-C03): the complete checklist</h2>
+<p class="lede">Fourteen parts that cover every task statement in the five SOA-C03 domains, plus the foundations the exam assumes and a final readiness stage. Work through them in order, build each one in a sandbox account, and tick a topic only when you could fix it in production.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Domain weights: Monitoring &amp; performance 22% · Reliability &amp; continuity 22% · Deployment &amp; automation 22% · Security &amp; compliance 16% · Networking &amp; content delivery 18%.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Part 1</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 2&ndash;13</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 14</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 88 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="tag">Prerequisite</span><span class="cnt">0/6</span></div>
+<h3>AWS foundations the exam assumes</h3>
+<p class="why">Associate questions assume you already know the core services and how AWS is organised.</p>
+<div class="inbook">In this book <a href="#exam" data-goto="exam">Ch 1 &middot; The Exam</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Global infrastructure</b> &mdash; regions, Availability Zones, edge locations, Local Zones</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Shared responsibility model</b> &mdash; AWS secures the cloud; you secure what's in it</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Core services</b> &mdash; EC2, EBS, S3, VPC, IAM, RDS, Lambda, CloudWatch at a basic level</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Interfaces</b> &mdash; console, CLI (<code>aws configure</code>, profiles), SDKs, CloudShell</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Organizations and accounts</b> &mdash; management account, OUs, member accounts</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Billing safety</b> &mdash; budgets, billing alarms, free tier limits, Cost Explorer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what you manage versus what AWS manages for EC2, RDS and Lambda.</p>
+<p class="lab"><b>Hands-on</b>Create a sandbox account with MFA, an admin role, a $5 budget alert and a CLI profile.</p>
+</li>
+<li class="toc-part lv-Core" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/7</span></div>
+<h3>CloudWatch metrics, logs and dashboards</h3>
+<p class="why">Everything in operations starts with seeing what's happening.</p>
+<div class="inbook">In this book <a href="#monitor" data-goto="monitor">Ch 2 &middot; Monitor &amp; Remediate</a><a href="#monitor-dd" data-goto="monitor-dd">Ch 3 &middot; Deep Dive: Monitoring &amp; Cost</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Metrics</b> &mdash; namespaces, dimensions, statistics, periods, standard vs detailed monitoring</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>The CloudWatch agent</b> &mdash; memory, disk and custom metrics; procstat; config in Parameter Store</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>CloudWatch Logs</b> &mdash; log groups, streams, retention, subscription filters, export to S3</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Metric filters</b> &mdash; turning log patterns into metrics</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Logs Insights</b> &mdash; query syntax for fields, filter, stats and sort</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Dashboards</b> &mdash; cross-account and cross-region dashboards</span></label></li>
+<li><label><input type="checkbox" data-k="2.7"><span><b>Other telemetry</b> &mdash; X-Ray traces, Container Insights, Lambda Insights, CloudWatch Synthetics canaries</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a dashboard showing CPU, memory, disk and a count of ERROR log lines for two instances.</p>
+<p class="lab"><b>Hands-on</b>Install the agent through SSM, publish memory and disk metrics, and query app logs with Logs Insights.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/7</span></div>
+<h3>Alarms, events and automatic remediation</h3>
+<p class="why">SOA-C03 rewards closing the loop: detect a problem and fix it without a human.</p>
+<div class="inbook">In this book <a href="#monitor" data-goto="monitor">Ch 2 &middot; Monitor &amp; Remediate</a><a href="#monitor-dd" data-goto="monitor-dd">Ch 3 &middot; Deep Dive: Monitoring &amp; Cost</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Alarm anatomy</b> &mdash; threshold, period, evaluation periods, datapoints to alarm, missing data treatment</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Alarm types</b> &mdash; static, anomaly detection, composite, metric math</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Alarm actions</b> &mdash; SNS, Auto Scaling, EC2 actions (stop, reboot, recover), Systems Manager OpsItems</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>EventBridge</b> &mdash; event patterns, schedules, targets, cross-account event buses</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>AWS Config</b> &mdash; managed and custom rules, conformance packs, auto-remediation</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>SSM Automation</b> &mdash; runbooks (AWS-RestartEC2Instance etc.), approvals, rate control</span></label></li>
+<li><label><input type="checkbox" data-k="3.7"><span><b>Health and notifications</b> &mdash; AWS Health Dashboard events, User Notifications</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design an alarm-to-fix flow that restarts a failed web service and notifies the on-call engineer.</p>
+<p class="lab"><b>Hands-on</b>Make an EventBridge rule trigger an SSM Automation runbook when an instance's status check fails.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="tag">Domain 1</span><span class="cnt">0/6</span></div>
+<h3>Performance and cost optimisation</h3>
+<p class="why">SOA-C03 folds optimisation into monitoring: use the data to right-size and speed up.</p>
+<div class="inbook">In this book <a href="#monitor" data-goto="monitor">Ch 2 &middot; Monitor &amp; Remediate</a><a href="#monitor-dd" data-goto="monitor-dd">Ch 3 &middot; Deep Dive: Monitoring &amp; Cost</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Compute</b> &mdash; Compute Optimizer, instance families, Graviton, right-sizing, Spot and Savings Plans</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>EBS</b> &mdash; gp3 vs gp2 vs io2 vs st1/sc1, IOPS and throughput, Elastic Volumes</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>S3 performance</b> &mdash; prefixes, multipart upload, Transfer Acceleration, storage classes, Intelligent-Tiering</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Databases</b> &mdash; RDS Performance Insights, RDS Proxy, read replicas, ElastiCache</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Networking performance</b> &mdash; placement groups (cluster, spread, partition), enhanced networking (ENA)</span></label></li>
+<li><label><input type="checkbox" data-k="4.6"><span><b>Cost tools</b> &mdash; Cost Explorer, Budgets, Trusted Advisor checks, cost allocation tags</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given a slow, expensive workload, recommend three changes and the metric that justifies each.</p>
+<p class="lab"><b>Hands-on</b>Change a gp2 volume to gp3 with Elastic Volumes and compare cost and IOPS.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/7</span></div>
+<h3>Scalability and elasticity</h3>
+<p class="why">Workloads must grow and shrink with demand automatically.</p>
+<div class="inbook">In this book <a href="#reliab" data-goto="reliab">Ch 4 &middot; Reliability &amp; DR</a><a href="#reliab-dd" data-goto="reliab-dd">Ch 5 &middot; Deep Dive: Reliability</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Auto Scaling groups</b> &mdash; launch templates, min/desired/max, multiple AZs</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Scaling policies</b> &mdash; target tracking, step, simple, scheduled, predictive</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Health checks</b> &mdash; EC2 vs ELB health checks, grace period, instance refresh</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Lifecycle hooks and warm pools</b> &mdash; running scripts during launch and terminate</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Load balancers</b> &mdash; ALB (layer 7, path/host routing), NLB (layer 4, static IPs), GWLB</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Target groups</b> &mdash; health checks, deregistration delay, stickiness, cross-zone</span></label></li>
+<li><label><input type="checkbox" data-k="5.7"><span><b>Caching for scale</b> &mdash; CloudFront, ElastiCache, DynamoDB DAX</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain which scaling policy you'd use for steady growth, a known 9 a.m. spike, and a queue backlog.</p>
+<p class="lab"><b>Hands-on</b>Build an ALB plus ASG that scales on CPU, then load-test it and watch instances launch.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/6</span></div>
+<h3>High availability and fault tolerance</h3>
+<p class="why">Single points of failure are the most common exam scenario.</p>
+<div class="inbook">In this book <a href="#reliab" data-goto="reliab">Ch 4 &middot; Reliability &amp; DR</a><a href="#reliab-dd" data-goto="reliab-dd">Ch 5 &middot; Deep Dive: Reliability</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Multi-AZ design</b> &mdash; spreading every tier across AZs</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>RDS</b> &mdash; Multi-AZ instance vs Multi-AZ cluster, read replicas, failover behaviour</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Aurora</b> &mdash; replicas, Global Database, Serverless v2</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>DynamoDB</b> &mdash; on-demand vs provisioned, global tables, auto scaling</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Route 53</b> &mdash; health checks, failover, latency and weighted routing</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Decoupling</b> &mdash; SQS, SNS and EventBridge to absorb failures</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Remove every single point of failure from a one-instance web app plus database design.</p>
+<p class="lab"><b>Hands-on</b>Force an RDS Multi-AZ failover and measure how long the app is unavailable.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="tag">Domain 2</span><span class="cnt">0/6</span></div>
+<h3>Backup, restore and disaster recovery</h3>
+<p class="why">When something is deleted or a region fails, backups and DR plans decide how much you lose.</p>
+<div class="inbook">In this book <a href="#reliab" data-goto="reliab">Ch 4 &middot; Reliability &amp; DR</a><a href="#reliab-dd" data-goto="reliab-dd">Ch 5 &middot; Deep Dive: Reliability</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>AWS Backup</b> &mdash; plans, vaults, Vault Lock, cross-region and cross-account copies</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Snapshots</b> &mdash; EBS snapshots, Data Lifecycle Manager, fast snapshot restore</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Database recovery</b> &mdash; automated backups, point-in-time recovery, manual snapshots</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>S3 protection</b> &mdash; versioning, MFA delete, Object Lock, replication (CRR and SRR)</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>DR strategies</b> &mdash; backup and restore, pilot light, warm standby, multi-site active/active</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>RPO and RTO</b> &mdash; choosing a strategy by cost and recovery targets</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Choose a DR strategy for RPO 1 hour/RTO 4 hours, and for RPO near-zero/RTO minutes. Explain the cost difference.</p>
+<p class="lab"><b>Hands-on</b>Restore an RDS database to a point in time and an EC2 instance from a backup in another region.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="tag">Domain 3</span><span class="cnt">0/7</span></div>
+<h3>Infrastructure as code</h3>
+<p class="why">Repeatable, reviewable provisioning is a core CloudOps skill.</p>
+<div class="inbook">In this book <a href="#deploy" data-goto="deploy">Ch 6 &middot; Deploy &amp; Automate</a><a href="#deploy-dd" data-goto="deploy-dd">Ch 7 &middot; Deep Dive: Deployment &amp; Automation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>CloudFormation templates</b> &mdash; parameters, mappings, conditions, resources, outputs, intrinsic functions</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Stacks</b> &mdash; change sets, rollback, drift detection, termination protection, stack policies</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Advanced</b> &mdash; nested stacks, StackSets across accounts and regions, exports and imports</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Helper scripts</b> &mdash; cfn-init, cfn-signal, cfn-hup, CreationPolicy, WaitCondition</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>DeletionPolicy and UpdateReplacePolicy</b> &mdash; Retain and Snapshot</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>AWS CDK</b> &mdash; constructs, <code>cdk synth</code>, <code>cdk diff</code>, <code>cdk deploy</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.7"><span><b>Third-party IaC</b> &mdash; recognising Terraform and Git-based workflows</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how to fix a stack stuck in UPDATE_ROLLBACK_FAILED and how to protect a database from deletion.</p>
+<p class="lab"><b>Hands-on</b>Deploy a VPC and web tier with CloudFormation, change it via a change set, then detect manual drift.</p>
+</li>
+<li class="toc-part lv-Core" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Core</span><span class="tag">Domain 3</span><span class="cnt">0/6</span></div>
+<h3>Deployment, AMIs and fleet management</h3>
+<p class="why">Operators build images, deploy safely and keep large fleets patched and consistent.</p>
+<div class="inbook">In this book <a href="#deploy" data-goto="deploy">Ch 6 &middot; Deploy &amp; Automate</a><a href="#deploy-dd" data-goto="deploy-dd">Ch 7 &middot; Deep Dive: Deployment &amp; Automation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Images</b> &mdash; AMIs, EC2 Image Builder pipelines, sharing and copying AMIs across regions</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Deployment strategies</b> &mdash; in-place, rolling, blue/green, canary; CodeDeploy, Elastic Beanstalk basics</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Systems Manager</b> &mdash; Run Command, Session Manager, Patch Manager, maintenance windows, State Manager</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Parameter Store</b> &mdash; standard vs advanced, SecureString, hierarchies</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Containers and serverless ops</b> &mdash; ECS, EKS and Lambda deployment basics, versions and aliases</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Troubleshooting deploys</b> &mdash; quotas (Service Quotas), insufficient capacity, IAM errors, subnet IP exhaustion</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Plan patching for 500 instances across three environments with no SSH and an approval step.</p>
+<p class="lab"><b>Hands-on</b>Patch a tagged group of instances with Patch Manager in a maintenance window and review compliance.</p>
+</li>
+<li class="toc-part lv-Core" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Core</span><span class="tag">Domain 4</span><span class="cnt">0/6</span></div>
+<h3>Identity and access management</h3>
+<p class="why">IAM mistakes are the most common cause of security incidents and exam traps.</p>
+<div class="inbook">In this book <a href="#security" data-goto="security">Ch 8 &middot; Security &amp; Compliance</a><a href="#security-dd" data-goto="security-dd">Ch 9 &middot; Deep Dive: Security &amp; Compliance</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Policy types</b> &mdash; identity, resource, SCP, permission boundary, session policies</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Policy evaluation</b> &mdash; explicit deny, then all applicable layers must allow</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Roles</b> &mdash; instance profiles, cross-account roles, <code>sts:AssumeRole</code>, external IDs</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>IAM Identity Center</b> &mdash; SSO with permission sets across accounts</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Auditing access</b> &mdash; credential reports, access advisor, IAM Access Analyzer</span></label></li>
+<li><label><input type="checkbox" data-k="10.6"><span><b>MFA and password policies</b> &mdash; protecting human users and the root user</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Troubleshoot an "AccessDenied" error through every layer that could block it.</p>
+<p class="lab"><b>Hands-on</b>Set up a cross-account read-only role and use it from the CLI with a profile.</p>
+</li>
+<li class="toc-part lv-Core" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Core</span><span class="tag">Domain 4</span><span class="cnt">0/7</span></div>
+<h3>Data protection, compliance and threat detection</h3>
+<p class="why">Encrypt everything, log everything, and detect problems early.</p>
+<div class="inbook">In this book <a href="#security" data-goto="security">Ch 8 &middot; Security &amp; Compliance</a><a href="#security-dd" data-goto="security-dd">Ch 9 &middot; Deep Dive: Security &amp; Compliance</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>KMS</b> &mdash; AWS-managed vs customer-managed keys, key policies, grants, rotation, multi-region keys</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Encryption at rest</b> &mdash; EBS default encryption, S3 SSE-S3/SSE-KMS/SSE-C, RDS (set at creation)</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Encryption in transit</b> &mdash; ACM certificates, TLS on ALB and CloudFront, enforcing HTTPS on S3</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Secrets</b> &mdash; Secrets Manager rotation vs Parameter Store SecureString</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Logging and evidence</b> &mdash; CloudTrail (management and data events, org trails, log validation), Config history</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Detection services</b> &mdash; GuardDuty, Security Hub, Inspector, Macie, Detective</span></label></li>
+<li><label><input type="checkbox" data-k="11.7"><span><b>Edge protection</b> &mdash; WAF rules, Shield Standard and Advanced</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how to encrypt an existing unencrypted RDS database and an unencrypted EBS volume.</p>
+<p class="lab"><b>Hands-on</b>Enable an org CloudTrail, GuardDuty and Security Hub, then generate a sample finding.</p>
+</li>
+<li class="toc-part lv-Core" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Core</span><span class="tag">Domain 5</span><span class="cnt">0/6</span></div>
+<h3>VPC networking and connectivity</h3>
+<p class="why">Most "it can't connect" problems come down to routes, security groups or NACLs.</p>
+<div class="inbook">In this book <a href="#network" data-goto="network">Ch 10 &middot; Networking &amp; CDN</a><a href="#network-dd" data-goto="network-dd">Ch 11 &middot; Deep Dive: Networking &amp; Content Delivery</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>VPC building blocks</b> &mdash; CIDR planning, subnets, route tables, IGW, NAT gateway (per AZ)</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Security groups vs NACLs</b> &mdash; stateful vs stateless, ephemeral ports</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>VPC endpoints</b> &mdash; gateway (S3, DynamoDB) vs interface (PrivateLink), endpoint policies</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Connecting VPCs</b> &mdash; peering (not transitive), Transit Gateway, shared VPCs</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Hybrid</b> &mdash; Site-to-Site VPN, Client VPN, Direct Connect</span></label></li>
+<li><label><input type="checkbox" data-k="12.6"><span><b>Troubleshooting</b> &mdash; VPC Flow Logs, Reachability Analyzer, Network Access Analyzer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Diagnose why private instances can't reach the internet, step by step through every layer.</p>
+<p class="lab"><b>Hands-on</b>Build a two-AZ VPC with public and private subnets, NAT and an S3 gateway endpoint; break and fix the NACL.</p>
+</li>
+<li class="toc-part lv-Core" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Core</span><span class="tag">Domain 5</span><span class="cnt">0/6</span></div>
+<h3>DNS, content delivery and edge</h3>
+<p class="why">Route 53 and CloudFront decide how users reach your applications.</p>
+<div class="inbook">In this book <a href="#network" data-goto="network">Ch 10 &middot; Networking &amp; CDN</a><a href="#network-dd" data-goto="network-dd">Ch 11 &middot; Deep Dive: Networking &amp; Content Delivery</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Route 53 records</b> &mdash; A, AAAA, CNAME, alias (zone apex), TTLs</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Routing policies</b> &mdash; simple, weighted, latency, failover, geolocation, geoproximity, multivalue, IP-based</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Private hosted zones and Resolver</b> &mdash; inbound and outbound endpoints for hybrid DNS</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>CloudFront</b> &mdash; origins, behaviours, cache policies, TTLs, invalidations, OAC for S3, signed URLs</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Global Accelerator</b> &mdash; static anycast IPs for TCP/UDP apps</span></label></li>
+<li><label><input type="checkbox" data-k="13.6"><span><b>Troubleshooting</b> &mdash; DNS resolution, cache hit ratio, origin errors (502/504)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Pick the routing policy for a blue/green 10% test, a global latency-sensitive app and active/passive DR.</p>
+<p class="lab"><b>Hands-on</b>Serve a private S3 site through CloudFront with OAC and a custom domain in Route 53.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Mastery</span><span class="tag">Final stage</span><span class="cnt">0/5</span></div>
+<h3>Exam readiness</h3>
+<p class="why">Knowing the services isn't enough. You must read scenarios quickly and spot the best AWS-native answer.</p>
+<div class="inbook">In this book <a href="#quiz" data-goto="quiz">Ch 12 &middot; Practice Questions</a><a href="#quiz2" data-goto="quiz2">Ch 13 &middot; Practice Set 2</a><a href="#cheat" data-goto="cheat">Ch 14 &middot; Cheat Sheet</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>Keyword decoding</b> &mdash; "least operational overhead", "most cost-effective", "highly available"</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>Elimination</b> &mdash; remove manual, insecure or single-AZ options first</span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>Timing</b> &mdash; two minutes per question, flag and return</span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>Official practice</b> &mdash; AWS Skill Builder exam prep and the official practice question set</span></label></li>
+<li><label><input type="checkbox" data-k="14.5"><span><b>Weak-domain review</b> &mdash; re-lab any domain scoring under 75%</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Score 80% or more on two full timed practice exams.</p>
+<p class="lab"><b>Hands-on</b>Write a one-page cheat sheet from memory, then compare it with this checklist.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>In one sandbox account, with infrastructure as code only: build a two-AZ web app with an ALB, ASG, RDS Multi-AZ and CloudFront; add CloudWatch dashboards and alarms with automatic SSM remediation; Config rules; an org CloudTrail; KMS encryption everywhere; Session Manager-only access; AWS Backup with cross-region copy; then perform and document a regional failover.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Cloud%20Computing%20Picture%20Book.html">The Cloud Computing Picture Book</a></li><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li><li><a href="The%20Linux%20Picture%20Book.html">The Linux Picture Book</a></li><li><a href="The%20DevOps%20and%20CI-CD%20Picture%20Book.html">The DevOps and CI-CD Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- EXAM -->
+<section class="spread" id="exam" data-name="The Exam">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A stacked bar showing the five domain weights and a four-step study loop: learn, build, practise, review">
+      <text x="240" y="34" text-anchor="middle" class="lbl">SOA-C03 · where the marks are</text>
+      <rect x="30" y="50" width="92" height="46" class="k fc"/><rect x="122" y="50" width="92" height="46" class="k fg"/><rect x="214" y="50" width="92" height="46" class="k fm"/><rect x="306" y="50" width="68" height="46" class="k fr"/><rect x="374" y="50" width="76" height="46" class="k s1"/>
+      <text x="76" y="78" text-anchor="middle" class="lbl on">D1 22</text><text x="168" y="78" text-anchor="middle" class="lbl on">D2 22</text><text x="260" y="78" text-anchor="middle" class="lbl">D3 22</text><text x="340" y="78" text-anchor="middle" class="lbl on">D4 16</text><text x="412" y="78" text-anchor="middle" class="lbl">D5 18</text>
+      <text x="240" y="118" text-anchor="middle" class="sm">monitor · reliability · deploy · security · network</text>
+      <circle cx="240" cy="250" r="86" class="k nf dash"/>
+      <rect x="190" y="146" width="100" height="40" rx="20" class="k fc"/><text x="240" y="171" text-anchor="middle" class="lbl on">1 Learn</text>
+      <rect x="306" y="230" width="110" height="40" rx="20" class="k fg"/><text x="361" y="255" text-anchor="middle" class="lbl on">2 Build it</text>
+      <rect x="185" y="316" width="110" height="40" rx="20" class="k fm"/><text x="240" y="341" text-anchor="middle" class="lbl">3 Practise</text>
+      <rect x="64" y="230" width="110" height="40" rx="20" class="k fv"/><text x="119" y="255" text-anchor="middle" class="lbl on">4 Review</text>
+      <text x="240" y="246" text-anchor="middle" class="sm">repeat per</text><text x="240" y="262" text-anchor="middle" class="sm">domain</text>
+    </svg>
+    <div class="caption">PLATE 1 — Three domains tie for the most marks. Weak spots in any of them will sink you.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The exam</div>
+    <h2>What you're signing up for</h2>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>SOA-C03</th></tr>
+      <tr><td>Questions</td><td>65 (50 scored + 15 unscored)</td></tr>
+      <tr><td>Types</td><td>multiple choice · multiple response</td></tr>
+      <tr><td>Time</td><td>130 minutes</td></tr>
+      <tr><td>Pass mark</td><td>720 on a 100–1000 scale</td></tr>
+      <tr><td>Valid for</td><td>3 years</td></tr>
+      <tr><td>Experience</td><td>~1 year operating workloads on AWS (recommended)</td></tr>
+    </table></div>
+    <div class="dom">
+      <div><span>1 · Monitoring, logging, analysis, remediation &amp; performance<i style="width:88%"></i></span><span class="w">22%</span></div>
+      <div><span>2 · Reliability &amp; business continuity<i style="width:88%"></i></span><span class="w">22%</span></div>
+      <div><span>3 · Deployment, provisioning &amp; automation<i style="width:88%"></i></span><span class="w">22%</span></div>
+      <div><span>4 · Security &amp; compliance<i style="width:64%;background:var(--coral)"></i></span><span class="w">16%</span></div>
+      <div><span>5 · Networking &amp; content delivery<i style="width:72%;background:var(--plum)"></i></span><span class="w">18%</span></div>
+    </div>
+    <div class="trap"><b>What changed from SOA-C02</b><p>Six domains became five. Cost and performance optimisation was folded into Domain 1, and there are no hands-on exam labs, only multiple-choice and multiple-response questions. Old SOA-C02 notes are still about 80% useful.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Scenario first: what's broken, what's the least-effort AWS-native fix, and what keeps it from happening again?"</p></div>
+  </div>
+</section>
+
+<!-- D1 MONITOR -->
+<section class="spread" id="monitor" data-name="Monitor &amp; Remediate">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Metrics and logs flow from EC2, RDS and Lambda into CloudWatch; an alarm fires to SNS and EventBridge, which triggers Systems Manager Automation to fix the problem">
+      <rect x="20" y="40" width="96" height="40" rx="6" class="k s2"/><text x="68" y="65" text-anchor="middle" class="lbl">EC2 + agent</text>
+      <rect x="20" y="96" width="96" height="40" rx="6" class="k s2"/><text x="68" y="121" text-anchor="middle" class="lbl">RDS</text>
+      <rect x="20" y="152" width="96" height="40" rx="6" class="k s2"/><text x="68" y="177" text-anchor="middle" class="lbl">Lambda</text>
+      <path d="M116 60 L170 100 M116 116 H170 M116 172 L170 132" class="k nf flow"/>
+      <rect x="170" y="70" width="140" height="92" rx="8" class="k fc"/><text x="240" y="98" text-anchor="middle" class="lbl on">CloudWatch</text><text x="240" y="118" text-anchor="middle" class="sm on" style="fill:var(--leaf)">metrics · logs</text><text x="240" y="136" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dashboards · Insights</text>
+      <path d="M310 116 H350" class="k nf flow lr"/>
+      <rect x="350" y="92" width="110" height="48" rx="8" class="k fr"/><text x="405" y="121" text-anchor="middle" class="lbl on">ALARM</text>
+      <path d="M380 140 L330 214 M430 140 L430 214" class="k nf flow"/>
+      <rect x="260" y="214" width="110" height="42" rx="8" class="k fm"/><text x="315" y="240" text-anchor="middle" class="lbl">EventBridge</text>
+      <rect x="384" y="214" width="76" height="42" rx="8" class="k s1"/><text x="422" y="240" text-anchor="middle" class="lbl">SNS</text>
+      <path d="M260 235 H200" class="k nf flow"/>
+      <rect x="40" y="214" width="160" height="42" rx="8" class="k fg"/><text x="120" y="240" text-anchor="middle" class="lbl on">SSM Automation</text>
+      <rect x="40" y="290" width="420" height="64" rx="6" class="k fpa"/>
+      <text x="56" y="314" class="sm">EC2 by default: CPU, network, disk ops, status checks</text>
+      <text x="56" y="336" class="sm">NOT by default: memory, disk space → install CloudWatch agent</text>
+    </svg>
+    <div class="caption">PLATE 2 — Observe → alarm → automatically fix. The exam rewards closing the loop without a human.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Domain 1 · 22%</div>
+    <h2>Monitor, alarm, remediate, optimise</h2>
+    <p>CloudWatch collects <b>metrics</b> and <b>logs</b>. Alarms watch a metric and change state (OK, ALARM, INSUFFICIENT_DATA). EventBridge reacts to events. Systems Manager fixes things.</p>
+    <div class="cfg"><span class="t">CLI you should recognise</span>
+<pre><span class="p">$</span> aws cloudwatch put-metric-alarm --alarm-name cpu-high \
+    --metric-name CPUUtilization --namespace AWS/EC2 \
+    --statistic Average --period 300 --threshold 80 \
+    --comparison-operator GreaterThanThreshold \
+    --evaluation-periods 2 --alarm-actions arn:aws:sns:...
+<span class="p">$</span> aws logs start-query --log-group-name /app \
+    --query-string 'fields @message | filter @message like /ERROR/'
+<span class="p">$</span> aws ssm start-automation-execution \
+    --document-name AWS-RestartEC2Instance --parameters InstanceId=i-0abc</pre></div>
+    <dl class="terms">
+      <dt>agent</dt><dd>unified CloudWatch agent sends memory, disk and custom logs; store its config in Parameter Store</dd>
+      <dt>metric filter</dt><dd>turn log lines (e.g. "ERROR") into a metric you can alarm on</dd>
+      <dt>composite</dt><dd>composite alarms combine alarms to cut noise</dd>
+      <dt>Config</dt><dd>AWS Config rule + auto-remediation via an SSM document</dd>
+      <dt>optimise</dt><dd>Compute Optimizer, gp3 volumes, RDS Performance Insights, RDS Proxy, placement groups</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>"Alarm on memory usage" means you must install the CloudWatch agent first. Detailed monitoring gives 1-minute EC2 metrics but still no memory metric.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Metric filter on the 5xx logs, alarm to EventBridge, SSM Automation restarts the service, and SNS tells the on-call."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="monitor-dd" data-name="Deep Dive: Monitoring &amp; Cost">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 3 · Domain 1 deep dive</div>
+    <h2>CloudWatch, EventBridge, Config, CloudTrail and cost, in detail</h2>
+    <p>Domain 1 is about noticing problems early and fixing them automatically. Learn which service answers which question: <b>CloudWatch</b> tells you how it's performing, <b>CloudTrail</b> who did what, <b>Config</b> how it's configured and whether that's allowed, and <b>EventBridge</b> what to do when something happens.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Metrics: what you get for free and what you don't</h3>
+        <ul>
+          <li>EC2 sends CPU, network, disk I/O (instance store) and status checks every <b>5 min</b> (basic) or <b>1 min</b> (detailed, paid).</li>
+          <li><b>Memory and disk space are not sent by default.</b> Install the CloudWatch agent with a config file (or SSM parameter) to collect them.</li>
+          <li>Custom metrics can be standard (1-minute) or high-resolution (down to 1 second).</li>
+          <li>Status checks: <i>system</i> (AWS host problem: stop/start moves the instance to new hardware) vs <i>instance</i> (your OS: reboot or fix the config).</li>
+        </ul>
+<pre><span class="p">$</span> sudo dnf install -y amazon-cloudwatch-agent
+<span class="p">$</span> sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+    -a fetch-config -m ec2 -c ssm:AmazonCloudWatch-linux -s</pre>
+      </div>
+      <div class="cell">
+        <h3>2 · Alarms that don't cry wolf</h3>
+        <ul>
+          <li>States: <code>OK</code>, <code>ALARM</code>, <code>INSUFFICIENT_DATA</code>.</li>
+          <li><b>M of N</b> ("datapoints to alarm"): e.g. 3 of 5 one-minute periods above 80% ignores single spikes.</li>
+          <li>Missing data can be treated as <i>missing</i>, <i>notBreaching</i>, <i>breaching</i> or <i>ignore</i>. Use <i>breaching</i> for heartbeats.</li>
+          <li><b>Composite alarms</b> combine alarms with AND/OR/NOT to cut noise.</li>
+          <li>Actions: SNS, Auto Scaling, EC2 actions (stop, terminate, reboot, <b>recover</b>), Systems Manager OpsItems and incidents.</li>
+        </ul>
+<pre><span class="p">$</span> aws cloudwatch put-metric-alarm --alarm-name web-cpu-high \
+  --namespace AWS/EC2 --metric-name CPUUtilization --statistic Average \
+  --dimensions Name=InstanceId,Value=i-0abc --period 60 \
+  --evaluation-periods 5 --datapoints-to-alarm 3 --threshold 80 \
+  --comparison-operator GreaterThanThreshold \
+  --alarm-actions arn:aws:sns:eu-west-1:111122223333:ops</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · Logs: collect, search, alert</h3>
+        <ul>
+          <li>Log groups keep data <b>forever by default</b>. Set a retention period to control cost.</li>
+          <li><b>Metric filters</b> turn log patterns (e.g. "ERROR") into metrics you can alarm on.</li>
+          <li><b>Subscription filters</b> stream logs in real time to Lambda, Kinesis or Firehose.</li>
+          <li>Export to S3 for cheap archival; it's not real time.</li>
+        </ul>
+<pre><span class="c"># Logs Insights: errors per 5 minutes, worst first</span>
+fields @timestamp, @message
+| filter @message like /ERROR/
+| stats count(*) as errors by bin(5m)
+| sort errors desc</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · EventBridge: react to events</h3>
+        <p>Rules match events from AWS services, your apps or SaaS partners, or run on a schedule, and send them to targets (Lambda, SSM Automation, SNS, SQS, Step Functions).</p>
+<pre>{
+  "source": ["aws.ec2"],
+  "detail-type": ["EC2 Instance State-change Notification"],
+  "detail": { "state": ["stopped", "terminated"] }
+}</pre>
+        <p>Common exam use: notify when an instance stops, or start a runbook when GuardDuty raises a finding.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Config + Systems Manager = auto-remediation</h3>
+        <ol>
+          <li>Turn on AWS Config recording in every region you use.</li>
+          <li>Add rules: managed (e.g. <code>s3-bucket-public-read-prohibited</code>, <code>restricted-ssh</code>) or custom (Lambda / Guard).</li>
+          <li>Attach a remediation: an SSM Automation runbook such as <code>AWS-DisablePublicAccessForSecurityGroup</code>, automatic or manual.</li>
+          <li>Group rules into <b>conformance packs</b> and use an aggregator for multi-account views.</li>
+        </ol>
+        <p>Config answers "what did this resource look like last Tuesday?" with its configuration timeline.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · CloudTrail: who did what</h3>
+        <ul>
+          <li><b>Event history</b> keeps 90 days of management events for free, per region.</li>
+          <li>Create a <b>trail</b> (ideally an organisation trail, all regions) to store logs in S3 for longer, and optionally send them to CloudWatch Logs for alarms.</li>
+          <li>Data events (S3 object-level, Lambda invoke) are off by default and cost extra.</li>
+          <li>Enable <b>log file integrity validation</b> to prove logs weren't changed.</li>
+          <li>CloudTrail Lake lets you query events with SQL.</li>
+        </ul>
+      </div>
+      <div class="cell full">
+        <h3>7 · Cost and performance optimisation</h3>
+        <div class="tbl"><table>
+          <tr><th>Need</th><th>Tool</th><th>Remember</th></tr>
+          <tr><td>See where the money goes</td><td>Cost Explorer</td><td>activate <b>cost allocation tags</b> first, or tags won't show</td></tr>
+          <tr><td>Alert before overspend</td><td>AWS Budgets</td><td>cost, usage, RI/Savings Plans budgets; actions can apply IAM/SCP policies</td></tr>
+          <tr><td>Spot unusual spend</td><td>Cost Anomaly Detection</td><td>ML-based, alerts via SNS or email</td></tr>
+          <tr><td>Right-size EC2, EBS, Lambda</td><td>Compute Optimizer</td><td>needs ~14 days of metrics; memory needs the agent</td></tr>
+          <tr><td>Best-practice checks</td><td>Trusted Advisor</td><td>full checks need Business support or higher</td></tr>
+          <tr><td>Cheaper compute</td><td>Savings Plans, Reserved Instances, Spot</td><td>Spot can be reclaimed with a 2-minute warning</td></tr>
+          <tr><td>Faster EBS</td><td>gp3</td><td>set IOPS and throughput separately from size; usually cheaper than gp2</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> the team must know within 5 minutes if any web server's disk is over 90% full, and old logs should be cleaned up automatically.</p>
+      <p><b>Answer:</b> the CloudWatch agent collects <code>disk_used_percent</code>; an alarm (1-minute period, 3 of 5) triggers an EventBridge rule or SNS topic, which runs an SSM Automation document that clears <code>/var/log/app/*.gz</code> older than 7 days. Note: CPU-only metrics would never catch this, which is why the agent is the key.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>"Track who deleted the S3 bucket" → CloudTrail. "Alert when a security group allows 0.0.0.0/0 on port 22 and fix it" → Config rule + SSM remediation. "Alert when CPU is high" → CloudWatch alarm. Don't mix them up.</p></div>
+  </div>
+</section>
+
+
+<!-- D2 RELIABILITY -->
+<section class="spread" id="reliab" data-name="Reliability &amp; DR">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Route 53 sends users to a load balancer spanning two availability zones with an Auto Scaling group; RDS primary in one zone replicates synchronously to a standby; backups copy to another region">
+      <rect x="180" y="16" width="120" height="36" rx="18" class="k fv"/><text x="240" y="39" text-anchor="middle" class="lbl on">Route 53</text>
+      <path d="M240 52 V72" class="k nf flow"/>
+      <rect x="140" y="72" width="200" height="36" rx="6" class="k fc"/><text x="240" y="95" text-anchor="middle" class="lbl on">Load balancer (ALB)</text>
+      <rect x="24" y="124" width="200" height="170" rx="8" class="k fpa dash"/><text x="124" y="144" text-anchor="middle" class="sm">AZ a</text>
+      <rect x="256" y="124" width="200" height="170" rx="8" class="k fpa dash"/><text x="356" y="144" text-anchor="middle" class="sm">AZ b</text>
+      <path d="M200 108 L124 160 M280 108 L356 160" class="k nf flow"/>
+      <use href="#srvr" transform="translate(94 190) scale(.7)"/><use href="#srvr" transform="translate(154 190) scale(.7)"/>
+      <use href="#srvr" transform="translate(326 190) scale(.7)"/><use href="#srvr" transform="translate(386 190) scale(.7)"/>
+      <text x="240" y="196" text-anchor="middle" class="sm">Auto Scaling</text>
+      <rect x="64" y="236" width="120" height="40" rx="6" class="k fg"/><text x="124" y="261" text-anchor="middle" class="lbl on">RDS primary</text>
+      <rect x="296" y="236" width="120" height="40" rx="6" class="k s3"/><text x="356" y="261" text-anchor="middle" class="lbl">standby</text>
+      <path d="M184 256 H296" class="k nf flow lg"/><text x="240" y="250" text-anchor="middle" class="sm">sync</text>
+      <rect x="40" y="310" width="400" height="54" rx="6" class="k s2"/>
+      <text x="56" y="332" class="sm">AWS Backup plan → vault (Vault Lock) → copy to another region</text>
+      <text x="56" y="352" class="sm">DR: backup → pilot light → warm standby → active/active</text>
+    </svg>
+    <div class="caption">PLATE 3 — Spread across AZs for high availability; copy across regions for disaster recovery.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Domain 2 · 22%</div>
+    <h2>Stay up, scale out, come back</h2>
+    <p><b>High availability</b> survives an AZ failure. <b>Disaster recovery</b> survives a region failure or a deleted database. Know which tool solves which.</p>
+    <div class="tbl"><table>
+      <tr><th>Need</th><th>Answer</th></tr>
+      <tr><td>survive AZ loss (DB)</td><td>RDS Multi-AZ (sync standby, auto failover)</td></tr>
+      <tr><td>scale reads / DR copy</td><td>Read replica (async, can be cross-region)</td></tr>
+      <tr><td>match capacity to load</td><td>ASG target tracking (e.g. CPU 50%)</td></tr>
+      <tr><td>known daily peak</td><td>scheduled or predictive scaling</td></tr>
+      <tr><td>undo deletes in S3</td><td>versioning (+ MFA delete, Object Lock)</td></tr>
+      <tr><td>central backups</td><td>AWS Backup plans, cross-region/account copy</td></tr>
+      <tr><td>DNS failover</td><td>Route 53 health check + failover routing</td></tr>
+    </table></div>
+<pre><span class="p">$</span> aws autoscaling put-scaling-policy --auto-scaling-group-name web \
+    --policy-name cpu50 --policy-type TargetTrackingScaling \
+    --target-tracking-configuration file://cpu50.json
+<span class="p">$</span> aws rds reboot-db-instance --db-instance-identifier prod --force-failover</pre>
+    <dl class="terms">
+      <dt>RPO / RTO</dt><dd>how much data you can lose / how long you can be down</dd>
+      <dt>lifecycle hook</dt><dd>pause an instance launch or terminate to run scripts</dd>
+      <dt>dereg. delay</dt><dd>connection draining before an instance leaves the ALB</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>A Multi-AZ standby (classic, single-standby) can't serve reads. If the question says "offload read traffic", the answer is a read replica.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"RPO 15 minutes, RTO an hour: pilot light in a second region with continuous backups, plus a Route 53 failover record."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="reliab-dd" data-name="Deep Dive: Reliability">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 5 · Domain 2 deep dive</div>
+    <h2>Scaling, load balancing, databases, backups and DR, in detail</h2>
+    <p>Reliability questions ask you to pick the setup that keeps running when an instance, an AZ or a region fails, at the lowest cost and effort.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Auto Scaling policies</h3>
+        <div class="tbl"><table>
+          <tr><th>Policy</th><th>Use it when</th></tr>
+          <tr><td>Target tracking</td><td>"keep average CPU at 50%" (first choice for most cases)</td></tr>
+          <tr><td>Step scaling</td><td>bigger alarms should add more instances</td></tr>
+          <tr><td>Scheduled</td><td>load is predictable (9 am Monday)</td></tr>
+          <tr><td>Predictive</td><td>cyclical traffic; ML forecasts and scales ahead</td></tr>
+        </table></div>
+        <ul>
+          <li>Turn on <b>ELB health checks</b> in the group, or it only replaces instances that fail EC2 status checks.</li>
+          <li><b>Lifecycle hooks</b> pause launch or terminate (e.g. drain logs, register in DNS).</li>
+          <li><b>Instance refresh</b> rolls out a new launch template version; <b>warm pools</b> speed up scale-out.</li>
+          <li>Default termination: rebalance AZs first, then the oldest launch template or configuration.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · Choosing a load balancer</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>ALB</th><th>NLB</th><th>GWLB</th></tr>
+          <tr><td>Layer</td><td>7 (HTTP/S, gRPC)</td><td>4 (TCP/UDP/TLS)</td><td>3 (appliances)</td></tr>
+          <tr><td>Routing</td><td>path, host, header, query</td><td>port</td><td>GENEVE to firewalls</td></tr>
+          <tr><td>Static IP</td><td>no (use Global Accelerator)</td><td>yes, Elastic IP per AZ</td><td>n/a</td></tr>
+          <tr><td>Cross-zone</td><td>on by default</td><td>off by default</td><td>off by default</td></tr>
+        </table></div>
+        <ul>
+          <li>Target unhealthy? Check the health check path and port, and that the target's <b>security group allows the LB's SG</b>.</li>
+          <li><b>Deregistration delay</b> (default 300 s) lets in-flight requests finish.</li>
+          <li>Errors: 502 bad response from target, 503 no healthy targets, 504 target timeout.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>3 · RDS and Aurora high availability</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>Multi-AZ</th><th>Read replica</th></tr>
+          <tr><td>Purpose</td><td>availability</td><td>read scaling, DR</td></tr>
+          <tr><td>Replication</td><td>synchronous</td><td>asynchronous</td></tr>
+          <tr><td>Readable?</td><td>instance: no · cluster: 2 readable standbys</td><td>yes</td></tr>
+          <tr><td>Failover</td><td>automatic, same endpoint, ~1–2 min</td><td>manual promotion, new endpoint</td></tr>
+        </table></div>
+        <ul>
+          <li>Automated backups: 0–35 days retention, point-in-time restore to <b>a new instance</b>. Manual snapshots are kept until you delete them.</li>
+          <li>Aurora: 6 copies across 3 AZs, up to 15 replicas, a reader endpoint, Global Database for cross-region DR (failover in about a minute).</li>
+          <li><b>RDS Proxy</b> pools connections (Lambda storms) and speeds up failover.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Protecting data</h3>
+        <ul>
+          <li><b>S3</b>: versioning (plus MFA Delete), lifecycle rules, replication (CRR/SRR <b>needs versioning on both buckets</b>, and only copies new objects unless you use Batch Replication), Object Lock (WORM).</li>
+          <li><b>EBS</b>: snapshots are incremental and stored in S3; automate with Data Lifecycle Manager; Fast Snapshot Restore removes first-read latency.</li>
+          <li><b>AWS Backup</b>: one plan for EC2, EBS, RDS, DynamoDB, EFS and more; vault lock; cross-region and cross-account copies.</li>
+          <li><b>EFS</b> (multi-AZ NFS, Linux) vs <b>EBS</b> (one AZ, one instance unless multi-attach io2) vs <b>FSx</b> (Windows, Lustre, NetApp, OpenZFS).</li>
+        </ul>
+<pre><span class="p">$</span> aws s3api put-bucket-versioning --bucket logs-prod \
+    --versioning-configuration Status=Enabled</pre>
+      </div>
+      <div class="cell full">
+        <h3>5 · Disaster recovery strategies</h3>
+        <div class="tbl"><table>
+          <tr><th>Strategy</th><th>What runs in the DR region</th><th>RPO / RTO</th><th>Cost</th></tr>
+          <tr><td>Backup &amp; restore</td><td>nothing; backups copied there</td><td>hours / hours</td><td>$</td></tr>
+          <tr><td>Pilot light</td><td>core data replicated (DB), servers off</td><td>minutes / tens of minutes</td><td>$$</td></tr>
+          <tr><td>Warm standby</td><td>a scaled-down full copy, running</td><td>seconds / minutes</td><td>$$$</td></tr>
+          <tr><td>Multi-site active/active</td><td>full capacity serving traffic</td><td>near zero / near zero</td><td>$$$$</td></tr>
+        </table></div>
+        <p>Route 53 <b>failover routing</b> with health checks moves users to the DR site. AWS Elastic Disaster Recovery (DRS) replicates servers continuously for fast recovery.</p>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> an app on an Auto Scaling group behind an ALB keeps serving errors from one instance whose web server crashed, but the instance is never replaced.</p>
+      <p><b>Answer:</b> the group uses EC2 health checks only, and the OS is still up. Set the ASG health check type to <b>ELB</b> with a sensible grace period, so the ALB's failed health checks mark the instance unhealthy and it's replaced.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Read replicas don't give automatic failover, and Multi-AZ (instance) standbys don't serve reads. "High availability" → Multi-AZ; "offload reporting queries" → read replica.</p></div>
+  </div>
+</section>
+
+
+<!-- D3 DEPLOY -->
+<section class="spread" id="deploy" data-name="Deploy &amp; Automate">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A CloudFormation template becomes a change set, then a stack of resources; StackSets push the same stack to many accounts and regions; Systems Manager patches and runs commands on the fleet">
+      <rect x="24" y="40" width="110" height="130" rx="4" class="k fp"/>
+      <text x="38" y="62" class="sm">Resources:</text><text x="38" y="80" class="sm">  Web:</text><text x="38" y="98" class="sm">   Type: EC2</text><text x="38" y="116" class="sm">  Bucket:</text><text x="38" y="134" class="sm">   Type: S3</text><text x="38" y="156" class="sm">Outputs: …</text>
+      <text x="79" y="190" text-anchor="middle" class="lbl">template</text>
+      <path d="M134 105 H170" class="k nf flow"/>
+      <rect x="170" y="80" width="100" height="50" rx="8" class="k fm"/><text x="220" y="102" text-anchor="middle" class="lbl">change set</text><text x="220" y="120" text-anchor="middle" class="sm">preview</text>
+      <path d="M270 105 H306" class="k nf flow"/>
+      <rect x="306" y="50" width="150" height="110" rx="8" class="k fc"/><text x="381" y="76" text-anchor="middle" class="lbl on">Stack</text>
+      <rect x="322" y="88" width="56" height="28" rx="4" class="k fp"/><text x="350" y="107" text-anchor="middle" class="sm">EC2</text>
+      <rect x="386" y="88" width="56" height="28" rx="4" class="k fp"/><text x="414" y="107" text-anchor="middle" class="sm">S3</text>
+      <text x="381" y="144" text-anchor="middle" class="sm on" style="fill:var(--leaf)">drift detection</text>
+      <rect x="306" y="190" width="150" height="44" rx="8" class="k fv"/><text x="381" y="217" text-anchor="middle" class="lbl on">StackSets</text>
+      <path d="M381 160 V190" class="k nf"/>
+      <text x="381" y="254" text-anchor="middle" class="sm">many accounts × regions</text>
+      <rect x="24" y="230" width="250" height="124" rx="8" class="k fg"/><text x="149" y="254" text-anchor="middle" class="lbl on">Systems Manager</text>
+      <text x="40" y="280" class="sm on" style="fill:var(--leaf)">Run Command · Session Manager</text>
+      <text x="40" y="300" class="sm on" style="fill:var(--leaf)">Patch Manager · State Manager</text>
+      <text x="40" y="320" class="sm on" style="fill:var(--leaf)">Automation · Parameter Store</text>
+      <text x="40" y="340" class="sm on" style="fill:var(--leaf)">Inventory · OpsCenter</text>
+    </svg>
+    <div class="caption">PLATE 4 — Infrastructure as code builds it; Systems Manager keeps the fleet in shape.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Domain 3 · 22%</div>
+    <h2>Provision with code, run the fleet with SSM</h2>
+    <p>CloudFormation (and the CDK, which generates it) creates resources from templates. Systems Manager runs commands, patches and gives shell access without SSH keys or open ports.</p>
+<pre><span class="p">$</span> aws cloudformation create-change-set --stack-name web \
+    --template-body file://web.yaml --change-set-name v2
+<span class="p">$</span> aws cloudformation detect-stack-drift --stack-name web
+<span class="p">$</span> aws ssm send-command --document-name AWS-RunShellScript \
+    --targets Key=tag:Env,Values=prod --parameters commands="uptime"
+<span class="p">$</span> aws ssm start-session --target i-0abc123</pre>
+    <dl class="terms">
+      <dt>DeletionPolicy</dt><dd><code>Retain</code> or <code>Snapshot</code> keeps data when a stack is deleted</dd>
+      <dt>cfn-signal</dt><dd>with CreationPolicy: wait until the instance says it's ready</dd>
+      <dt>rollback</dt><dd>failed update rolls back; UPDATE_ROLLBACK_FAILED needs <code>continue-update-rollback</code></dd>
+      <dt>AMI pipeline</dt><dd>EC2 Image Builder makes patched golden images</dd>
+      <dt>quotas</dt><dd>"LimitExceeded" → request an increase in Service Quotas</dd>
+      <dt>strategies</dt><dd>in-place, rolling, blue/green, canary (CodeDeploy)</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>"Access instances in private subnets without a bastion or port 22" means Session Manager: the SSM agent plus an instance role with <code>AmazonSSMManagedInstanceCore</code> (and VPC endpoints if there's no NAT).</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Change set first, StackSets for every account, Patch Manager on a maintenance window, and no SSH anywhere."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="deploy-dd" data-name="Deep Dive: Deployment &amp; Automation">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 7 · Domain 3 deep dive</div>
+    <h2>CloudFormation, Systems Manager and safe deployments, in detail</h2>
+    <p>CloudOps engineers don't click through the console. They describe infrastructure as code, patch fleets with Systems Manager, and roll out changes without downtime.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · CloudFormation essentials</h3>
+<pre>Parameters:
+  Env: { Type: String, AllowedValues: [dev, prod] }
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+Resources:              <span class="c"># the only required section</span>
+  Data:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain      <span class="c"># keep it if the stack is deleted</span>
+    Properties:
+      VersioningConfiguration: { Status: Enabled }
+Outputs:
+  BucketName:
+    Value: !Ref Data
+    Export: { Name: !Sub "${Env}-data-bucket" }</pre>
+        <ul>
+          <li>Other sections: Mappings (e.g. AMI per region), Metadata, Transform.</li>
+          <li>Cross-stack references: <code>Export</code> + <code>!ImportValue</code>. Nested stacks reuse templates.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · Changing stacks safely</h3>
+        <ul>
+          <li><b>Change sets</b> preview what will be added, modified or <b>replaced</b> before you execute.</li>
+          <li><b>Drift detection</b> finds manual changes made outside CloudFormation.</li>
+          <li><b>Stack policies</b> block updates to critical resources; <b>termination protection</b> blocks deleting the stack.</li>
+          <li><code>DeletionPolicy</code>: Delete (default for most), Retain, Snapshot (EBS, RDS…). <code>UpdateReplacePolicy</code> does the same when a resource is replaced.</li>
+          <li>Failed update → automatic rollback. Stuck in <code>UPDATE_ROLLBACK_FAILED</code>? Fix the cause, then <b>continue update rollback</b> (optionally skipping resources).</li>
+          <li><b>StackSets</b> deploy one template to many accounts and regions (with Organizations).</li>
+          <li>Instances: <code>cfn-init</code> applies Metadata config, <code>cfn-signal</code> + a <b>CreationPolicy</b> makes the stack wait until the software is actually installed.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>3 · Systems Manager toolkit</h3>
+        <div class="tbl"><table>
+          <tr><th>Capability</th><th>Does</th></tr>
+          <tr><td>Session Manager</td><td>shell access with no SSH keys, no open port 22; sessions logged to S3/CloudWatch</td></tr>
+          <tr><td>Run Command</td><td>run a document on many instances now (by tag)</td></tr>
+          <tr><td>State Manager</td><td>keep instances in a defined state on a schedule</td></tr>
+          <tr><td>Patch Manager</td><td>patch baselines, patch groups, maintenance windows, compliance</td></tr>
+          <tr><td>Automation</td><td>multi-step runbooks (e.g. create golden AMI, restart instance)</td></tr>
+          <tr><td>Parameter Store</td><td>config and secrets (SecureString with KMS); standard vs advanced tier</td></tr>
+          <tr><td>Inventory / Fleet Manager</td><td>what's installed where; GUI fleet management</td></tr>
+        </table></div>
+        <p><b>Instance not showing as managed?</b> Check: SSM Agent running, an instance profile with <code>AmazonSSMManagedInstanceCore</code>, and network access to SSM endpoints (NAT or VPC interface endpoints <code>ssm</code>, <code>ssmmessages</code>, <code>ec2messages</code>).</p>
+      </div>
+      <div class="cell">
+        <h3>4 · AMIs and images</h3>
+        <ul>
+          <li>AMIs are <b>regional</b>: copy them to use in another region. Share with accounts (and share the KMS key if encrypted).</li>
+          <li><b>EC2 Image Builder</b> pipelines build, harden, test and distribute golden AMIs on a schedule.</li>
+          <li>Launch templates are versioned; Auto Scaling groups can track <code>$Latest</code> or <code>$Default</code>.</li>
+        </ul>
+<pre><span class="p">$</span> aws ec2 copy-image --source-region eu-west-1 \
+    --source-image-id ami-0abc --name web-golden-v7 --region us-east-1</pre>
+      </div>
+      <div class="cell full">
+        <h3>5 · Deployment strategies</h3>
+        <div class="tbl"><table>
+          <tr><th>Strategy</th><th>How</th><th>Downtime</th><th>Rollback</th></tr>
+          <tr><td>All at once / in place</td><td>update every instance together</td><td>yes</td><td>slow (redeploy)</td></tr>
+          <tr><td>Rolling</td><td>batches of instances</td><td>reduced capacity</td><td>redeploy old version</td></tr>
+          <tr><td>Rolling with extra batch</td><td>add a batch first, keep capacity</td><td>no</td><td>redeploy</td></tr>
+          <tr><td>Immutable</td><td>new instances in a temporary ASG, then swap</td><td>no</td><td>fast: delete new ASG</td></tr>
+          <tr><td>Blue/green</td><td>whole new environment; switch DNS, ALB or Beanstalk URL</td><td>no</td><td>fastest: switch back</td></tr>
+          <tr><td>Canary / linear</td><td>shift a % of traffic over time (CodeDeploy, Lambda aliases, ALB weights)</td><td>no</td><td>automatic on alarm</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> 300 Linux instances in private subnets with no internet access must be patched every Sunday at 02:00, with a compliance report and no SSH.</p>
+      <p><b>Answer:</b> tag instances <code>Patch Group=prod</code>, create a patch baseline (auto-approve security updates after 7 days), add interface VPC endpoints for SSM, and schedule <code>AWS-RunPatchBaseline</code> in a maintenance window. View results in Patch Manager compliance.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>"The stack created the instance before the software finished installing" → add <code>cfn-signal</code> with a <b>CreationPolicy</b> (or WaitCondition). "Someone changed the security group by hand" → <b>drift detection</b>.</p></div>
+  </div>
+</section>
+
+
+<!-- D4 SECURITY -->
+<section class="spread" id="security" data-name="Security &amp; Compliance">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="IAM policy evaluation: an explicit deny anywhere wins; then SCPs, permission boundaries and identity or resource policies must allow; otherwise implicit deny. Beside it, KMS, CloudTrail, Config and GuardDuty">
+      <text x="140" y="30" text-anchor="middle" class="lbl">Is this request allowed?</text>
+      <rect x="30" y="44" width="220" height="40" rx="6" class="k fr"/><text x="140" y="69" text-anchor="middle" class="lbl on">explicit Deny? → DENY</text>
+      <path d="M140 84 V100" class="k nf"/>
+      <rect x="30" y="100" width="220" height="40" rx="6" class="k fm"/><text x="140" y="125" text-anchor="middle" class="lbl">SCP allows?</text>
+      <path d="M140 140 V156" class="k nf"/>
+      <rect x="30" y="156" width="220" height="40" rx="6" class="k fm"/><text x="140" y="181" text-anchor="middle" class="lbl">boundary allows?</text>
+      <path d="M140 196 V212" class="k nf"/>
+      <rect x="30" y="212" width="220" height="40" rx="6" class="k fm"/><text x="140" y="237" text-anchor="middle" class="lbl">policy allows?</text>
+      <path d="M140 252 V268" class="k nf"/>
+      <rect x="30" y="268" width="220" height="40" rx="6" class="k fg"/><text x="140" y="293" text-anchor="middle" class="lbl on">ALLOW</text>
+      <text x="140" y="332" text-anchor="middle" class="sm">any "no" along the way = implicit deny</text>
+      <rect x="280" y="44" width="180" height="46" rx="6" class="k fc"/><text x="370" y="66" text-anchor="middle" class="lbl on">KMS</text><text x="370" y="82" text-anchor="middle" class="sm on" style="fill:var(--leaf)">keys · key policies</text>
+      <rect x="280" y="104" width="180" height="46" rx="6" class="k fv"/><text x="370" y="126" text-anchor="middle" class="lbl on">CloudTrail</text><text x="370" y="142" text-anchor="middle" class="sm on" style="fill:var(--leaf)">who did what</text>
+      <rect x="280" y="164" width="180" height="46" rx="6" class="k fg"/><text x="370" y="186" text-anchor="middle" class="lbl on">Config</text><text x="370" y="202" text-anchor="middle" class="sm on" style="fill:var(--leaf)">is it compliant?</text>
+      <rect x="280" y="224" width="180" height="46" rx="6" class="k fr"/><text x="370" y="246" text-anchor="middle" class="lbl on">GuardDuty</text><text x="370" y="262" text-anchor="middle" class="sm on" style="fill:var(--leaf)">threat findings</text>
+      <rect x="280" y="284" width="180" height="46" rx="6" class="k s1"/><text x="370" y="306" text-anchor="middle" class="lbl">Security Hub</text><text x="370" y="322" text-anchor="middle" class="sm">one pane</text>
+    </svg>
+    <div class="caption">PLATE 5 — Deny beats allow. Every layer must say yes. Then log, check and detect.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Domain 4 · 16%</div>
+    <h2>Least privilege, encryption, evidence</h2>
+    <p>Use roles, not access keys. Restrict whole accounts with <b>SCPs</b> in AWS Organizations. Encrypt with <b>KMS</b>. Prove compliance with <b>CloudTrail</b> and <b>Config</b>.</p>
+    <dl class="terms">
+      <dt>role + STS</dt><dd>temporary credentials for EC2, Lambda and cross-account access</dd>
+      <dt>SCP</dt><dd>maximum permissions for an account; never grants anything by itself</dd>
+      <dt>boundary</dt><dd>maximum permissions for one user or role</dd>
+      <dt>Access Analyzer</dt><dd>finds resources shared outside your account</dd>
+      <dt>Secrets Mgr</dt><dd>stores and rotates DB passwords; Parameter Store SecureString is cheaper, with no built-in rotation</dd>
+      <dt>ACM</dt><dd>free public TLS certs for ALB and CloudFront, auto-renewed</dd>
+      <dt>Inspector</dt><dd>scans EC2, ECR images and Lambda for CVEs</dd>
+      <dt>Macie</dt><dd>finds PII in S3</dd>
+    </dl>
+<pre><span class="p">$</span> aws iam generate-credential-report
+<span class="p">$</span> aws ec2 enable-ebs-encryption-by-default
+<span class="p">$</span> aws cloudtrail create-trail --name org --s3-bucket-name logs \
+    --is-organization-trail --is-multi-region-trail --enable-log-file-validation</pre>
+    <div class="trap"><b>Exam trap</b><p>You can't encrypt an existing unencrypted RDS instance in place. Snapshot it, copy the snapshot with encryption, then restore from the copy.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Org-wide CloudTrail with log validation, Config conformance packs, GuardDuty in every region feeding Security Hub."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="security-dd" data-name="Deep Dive: Security &amp; Compliance">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 9 · Domain 4 deep dive</div>
+    <h2>IAM evaluation, encryption and security services, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · How IAM decides</h3>
+        <ol>
+          <li>Start with <b>implicit deny</b>.</li>
+          <li>Any <b>explicit Deny</b> anywhere → denied. Nothing overrides it.</li>
+          <li>Organisations <b>SCPs</b> must allow the action (they never grant, only limit; they don't apply to the management account).</li>
+          <li>A <b>resource-based policy</b> (S3 bucket, KMS key, SQS) can allow.</li>
+          <li>An <b>identity-based policy</b> must allow…</li>
+          <li>…and stay within any <b>permissions boundary</b> and <b>session policy</b>.</li>
+        </ol>
+        <p>Debug with the IAM policy simulator and CloudTrail's <code>errorCode: AccessDenied</code>. Use the <b>credential report</b> and <b>last-accessed</b> data to remove unused access.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Identities done right</h3>
+        <ul>
+          <li>People: <b>IAM Identity Center</b> (SSO) with permission sets across accounts. Avoid long-lived IAM users and enforce MFA.</li>
+          <li>Workloads: <b>roles</b> (instance profiles, Lambda execution roles), temporary credentials from STS.</li>
+          <li>Third parties: cross-account role with an <b>external ID</b>.</li>
+          <li><b>IAM Access Analyzer</b>: finds resources shared outside your account or organisation, unused access, and validates policies.</li>
+          <li>Root account: MFA, no access keys, use only for the few tasks that need it.</li>
+        </ul>
+<pre>{ "Effect": "Deny", "Action": "*", "Resource": "*",
+  "Condition": { "BoolIfExists": { "aws:MultiFactorAuthPresent": "false" } } }</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · KMS and encryption</h3>
+        <ul>
+          <li>AWS managed keys (<code>aws/s3</code>…) vs <b>customer managed keys</b> (you control the key policy, rotation, grants, cross-account use).</li>
+          <li>Every KMS key <b>must</b> have a key policy; IAM policies only work if the key policy allows the account.</li>
+          <li>Automatic rotation: on for AWS managed keys; optional for customer managed (default yearly, configurable). Old versions stay so old data still decrypts.</li>
+          <li><b>Envelope encryption</b>: KMS encrypts a data key; the data key encrypts the data.</li>
+          <li>Encrypting an existing unencrypted EBS volume: snapshot → <b>copy snapshot with encryption</b> → new volume. RDS: snapshot → encrypted copy → restore.</li>
+          <li>Turn on <b>EBS encryption by default</b> per region.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Secrets and certificates</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>Secrets Manager</th><th>Parameter Store</th></tr>
+          <tr><td>Auto-rotation</td><td>yes (built in for RDS, Lambda for others)</td><td>no</td></tr>
+          <tr><td>Cost</td><td>per secret per month</td><td>standard tier free</td></tr>
+          <tr><td>Cross-region replication</td><td>yes</td><td>no</td></tr>
+        </table></div>
+        <ul>
+          <li><b>ACM</b> public certificates are free and auto-renew with DNS validation. They're regional, and CloudFront needs the cert in <b>us-east-1</b>.</li>
+          <li>Certificates you import into ACM don't auto-renew. Watch the expiry event in EventBridge or Config.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>5 · Locking down S3</h3>
+        <ul>
+          <li><b>Block Public Access</b> at account and bucket level.</li>
+          <li>Default encryption SSE-S3 is on for all new objects; choose SSE-KMS for key control and audit.</li>
+          <li>Enforce TLS with a bucket policy that denies <code>aws:SecureTransport = false</code>.</li>
+          <li>Short-term sharing: <b>presigned URLs</b>. CloudFront to S3: <b>Origin Access Control</b>.</li>
+          <li>Object Ownership "bucket owner enforced" disables ACLs (recommended).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Security services: which does what</h3>
+        <div class="tbl"><table>
+          <tr><td><b>GuardDuty</b></td><td>threat detection from CloudTrail, VPC Flow Logs, DNS logs, and more</td></tr>
+          <tr><td><b>Inspector</b></td><td>vulnerability scans of EC2, ECR images, Lambda</td></tr>
+          <tr><td><b>Macie</b></td><td>finds PII and sensitive data in S3</td></tr>
+          <tr><td><b>Security Hub</b></td><td>one place for findings + standards (CIS, FSBP)</td></tr>
+          <tr><td><b>Detective</b></td><td>investigate root cause of findings</td></tr>
+          <tr><td><b>WAF / Shield</b></td><td>layer 7 filtering / DDoS protection</td></tr>
+          <tr><td><b>Firewall Manager</b></td><td>central WAF, SG and Network Firewall rules across accounts</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> a developer has <code>s3:*</code> in their IAM policy but gets AccessDenied reading objects encrypted with a customer managed KMS key.</p>
+      <p><b>Answer:</b> S3 access isn't enough; they also need <code>kms:Decrypt</code> on that key, and the <b>key policy</b> must allow it (directly, or by trusting the account's IAM policies). Check for an explicit Deny or an SCP as well.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>An SCP that allows <code>s3:*</code> gives nobody S3 access. SCPs only set the maximum; an identity policy still has to grant the permission.</p></div>
+  </div>
+</section>
+
+
+<!-- D5 NETWORK -->
+<section class="spread" id="network" data-name="Networking &amp; CDN">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A VPC with a public subnet holding a NAT gateway and load balancer, a private subnet with app servers, an internet gateway, a gateway endpoint to S3, and CloudFront in front">
+      <rect x="170" y="10" width="140" height="34" rx="17" class="k fv"/><text x="240" y="32" text-anchor="middle" class="lbl on">CloudFront</text>
+      <path d="M240 44 V62" class="k nf flow"/>
+      <rect x="200" y="62" width="80" height="30" rx="4" class="k fi"/><text x="240" y="82" text-anchor="middle" class="lbl on">IGW</text>
+      <rect x="20" y="100" width="440" height="230" rx="10" class="k fpa"/><text x="34" y="120" class="sm">VPC 10.0.0.0/16</text>
+      <rect x="40" y="130" width="400" height="70" rx="6" class="k s3"/><text x="54" y="148" class="sm">public subnet · route 0.0.0.0/0 → IGW</text>
+      <rect x="70" y="156" width="110" height="34" rx="4" class="k fc"/><text x="125" y="178" text-anchor="middle" class="lbl on">ALB</text>
+      <rect x="300" y="156" width="110" height="34" rx="4" class="k fm"/><text x="355" y="178" text-anchor="middle" class="lbl">NAT GW</text>
+      <path d="M240 92 V130" class="k nf"/>
+      <rect x="40" y="214" width="400" height="100" rx="6" class="k s1"/><text x="54" y="232" class="sm">private subnet · route 0.0.0.0/0 → NAT</text>
+      <use href="#srvr" transform="translate(110 272) scale(.6)"/><use href="#srvr" transform="translate(160 272) scale(.6)"/>
+      <path d="M125 190 V246" class="k nf flow"/>
+      <path d="M190 272 H300 V190" class="k nf flow lm"/><text x="250" y="266" text-anchor="middle" class="sm">updates out</text>
+      <rect x="330" y="252" width="100" height="40" rx="6" class="k fg"/><text x="380" y="270" text-anchor="middle" class="lbl on">S3 endpoint</text><text x="380" y="285" text-anchor="middle" class="sm on" style="fill:var(--leaf)">gateway, free</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">SG = stateful, allow only · NACL = stateless, allow + deny, subnet level</text>
+    </svg>
+    <div class="caption">PLATE 6 — Public subnets face the internet; private subnets reach out through NAT or privately via endpoints.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 10 · Domain 5 · 18%</div>
+    <h2>VPCs, DNS and delivery at the edge</h2>
+    <p>A subnet is "public" only because its route table sends 0.0.0.0/0 to an internet gateway. Most network questions are really route table, security group or NACL questions.</p>
+    <div class="tbl"><table>
+      <tr><th></th><th>Security group</th><th>Network ACL</th></tr>
+      <tr><td>applies to</td><td>ENI / instance</td><td>subnet</td></tr>
+      <tr><td>state</td><td>stateful</td><td>stateless (allow ephemeral ports back)</td></tr>
+      <tr><td>rules</td><td>allow only</td><td>allow and deny, numbered order</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>endpoints</dt><dd>gateway (S3, DynamoDB, free) vs interface (PrivateLink, most services)</dd>
+      <dt>peering</dt><dd>one-to-one and not transitive; Transit Gateway for hub-and-spoke</dd>
+      <dt>hybrid</dt><dd>Site-to-Site VPN (fast, over internet) vs Direct Connect (private, consistent)</dd>
+      <dt>Route 53</dt><dd>simple, weighted, latency, failover, geolocation, geoproximity, multivalue, IP-based; alias for AWS targets at the zone apex</dd>
+      <dt>CloudFront</dt><dd>cache at edge; OAC keeps the S3 bucket private; invalidate to refresh</dd>
+      <dt>Flow Logs</dt><dd>ACCEPT/REJECT records to troubleshoot traffic; Reachability Analyzer explains paths</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Instances in a private subnet can't download patches: check for a NAT gateway <i>in a public subnet</i>, a private route to it, and NACL outbound plus inbound ephemeral ports (1024–65535).</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Flow Logs show REJECT on the return traffic, so the NACL is missing the ephemeral port range."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="network-dd" data-name="Deep Dive: Networking &amp; Content Delivery">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 11 · Domain 5 deep dive</div>
+    <h2>VPC design, DNS, CDN and troubleshooting, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · VPC building blocks</h3>
+        <ul>
+          <li>VPC CIDR /16 to /28; you can add secondary CIDRs. AWS reserves <b>5 IPs per subnet</b> (first four and last).</li>
+          <li>A subnet is <b>public</b> only if its route table has <code>0.0.0.0/0 → igw-…</code>.</li>
+          <li>Private subnets reach the internet through a <b>NAT gateway</b> in a public subnet. Use one per AZ for HA, because a NAT gateway is zonal.</li>
+          <li>IPv6 outbound-only: <b>egress-only internet gateway</b>.</li>
+          <li>Private DNS names need <code>enableDnsSupport</code> and <code>enableDnsHostnames</code> turned on.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · Security groups vs network ACLs</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>Security group</th><th>Network ACL</th></tr>
+          <tr><td>Level</td><td>ENI / instance</td><td>subnet</td></tr>
+          <tr><td>State</td><td><b>stateful</b> (return traffic allowed)</td><td><b>stateless</b> (allow return explicitly)</td></tr>
+          <tr><td>Rules</td><td>allow only</td><td>allow and deny, numbered, lowest first</td></tr>
+          <tr><td>Default</td><td>deny in, allow out</td><td>default NACL allows all</td></tr>
+        </table></div>
+        <p>Custom NACL must allow <b>ephemeral ports 1024–65535</b> for responses. To block one bad IP, use a NACL deny (security groups can't deny).</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Connecting VPCs and private access</h3>
+        <ul>
+          <li><b>Gateway endpoints</b>: S3 and DynamoDB only, added to route tables, free.</li>
+          <li><b>Interface endpoints</b> (PrivateLink): an ENI with a private IP for most services; hourly cost; private DNS.</li>
+          <li><b>Peering</b>: one-to-one, <b>not transitive</b>, no overlapping CIDRs, update both route tables.</li>
+          <li><b>Transit Gateway</b>: hub for many VPCs and VPNs, transitive, route tables per attachment.</li>
+          <li>Hybrid: Site-to-Site VPN (two tunnels, over the internet, quick to set up) vs <b>Direct Connect</b> (private, consistent, weeks to provision; add VPN for encryption or backup).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Route 53 routing policies</h3>
+        <div class="tbl"><table>
+          <tr><td>Simple</td><td>one record, no health checks</td></tr>
+          <tr><td>Weighted</td><td>split traffic 90/10 (canary)</td></tr>
+          <tr><td>Latency</td><td>lowest-latency region</td></tr>
+          <tr><td>Failover</td><td>primary/secondary with health check</td></tr>
+          <tr><td>Geolocation</td><td>by user's country/continent (compliance, language)</td></tr>
+          <tr><td>Geoproximity</td><td>by distance with a bias (Traffic Flow)</td></tr>
+          <tr><td>Multivalue</td><td>up to 8 healthy records</td></tr>
+          <tr><td>IP-based</td><td>by client CIDR</td></tr>
+        </table></div>
+        <p><b>Alias</b> records point to AWS resources, work at the zone apex (example.com) and are free to query. Hybrid DNS uses <b>Resolver inbound/outbound endpoints</b>.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Content delivery</h3>
+        <ul>
+          <li><b>CloudFront</b>: edge caching; cache behaviours by path; TTLs and cache policies; <b>invalidations</b> to clear content (or use versioned file names).</li>
+          <li>Protect the S3 origin with <b>OAC</b>; restrict content with signed URLs or cookies; geo-restriction; WAF at the edge.</li>
+          <li>Low cache hit ratio? Check that the cache key doesn't include unneeded headers, cookies or query strings.</li>
+          <li><b>Global Accelerator</b>: two static anycast IPs, TCP/UDP, fast regional failover (not caching).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Troubleshooting connectivity</h3>
+<pre><span class="c"># VPC Flow Log record (default format)</span>
+2 111122223333 eni-0a1b 10.0.1.5 10.0.2.9 49152 5432 6 10 840 \
+  1700000000 1700000060 REJECT OK</pre>
+        <ol>
+          <li>REJECT inbound → security group or NACL inbound. ACCEPT in but REJECT out → the stateless NACL is missing the return rule.</li>
+          <li>Use <b>Reachability Analyzer</b> to test a path between two resources without sending traffic.</li>
+          <li>Check route tables (IGW, NAT, peering, TGW routes), DNS resolution, and the OS firewall.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> instances in a private subnet must download objects from S3 without internet access, and the security team wants no data on the public internet and no NAT cost.</p>
+      <p><b>Answer:</b> create an <b>S3 gateway endpoint</b> and associate it with the private subnets' route table. Optionally add a bucket policy with <code>aws:sourceVpce</code> so the bucket only accepts requests through that endpoint.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>VPC A peers with B and B peers with C. A <b>can't</b> reach C through B, because peering isn't transitive. Use a Transit Gateway or a direct A–C peering.</p></div>
+  </div>
+</section>
+
+
+<!-- QUIZ -->
+<section class="spread wide" id="quiz" data-name="Practice Questions">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 12 · Practice exam</div>
+    <h2>Ten scenario questions, exam-style</h2>
+    <p>Answer before you open the explanation. If you miss one, go back to the matching chapter and tick nothing on the Contents page until you can explain why every wrong option is wrong.</p>
+    <ol class="quiz">
+      <li><span class="q">1. You must alarm when free memory on Linux EC2 instances drops below 10%. What's the first step?</span><ol><li>Enable detailed monitoring</li><li>Install and configure the CloudWatch agent</li><li>Create a metric filter on /var/log/messages</li><li>Turn on AWS Config</li></ol><details><summary>Answer</summary><p><b>B.</b> Memory isn't a default EC2 metric. The agent publishes it to the CWAgent namespace. Detailed monitoring only makes default metrics 1-minute.</p></details></li>
+      <li><span class="q">2. A reporting job overloads the production RDS MySQL database every night. Least effort fix?</span><ol><li>Enable Multi-AZ and point reports at the standby</li><li>Create a read replica for the reports</li><li>Scale the instance up</li><li>Move to DynamoDB</li></ol><details><summary>Answer</summary><p><b>B.</b> A single-standby Multi-AZ instance can't be read. Read replicas offload read traffic.</p></details></li>
+      <li><span class="q">3. A CloudFormation stack update failed and is stuck in UPDATE_ROLLBACK_FAILED. What now?</span><ol><li>Delete the stack</li><li>Fix the cause, then run continue-update-rollback</li><li>Run detect-stack-drift</li><li>Create a new change set</li></ol><details><summary>Answer</summary><p><b>B.</b> Fix the blocking resource (or skip it) and continue the rollback to get back to UPDATE_ROLLBACK_COMPLETE.</p></details></li>
+      <li><span class="q">4. Admins need shell access to private instances with no bastion, no inbound ports and full session logging. Choose two.</span><ol><li>SSM Session Manager</li><li>An instance profile with AmazonSSMManagedInstanceCore</li><li>A security group allowing port 22 from the VPC</li><li>EC2 Instance Connect with a public IP</li></ol><details><summary>Answer</summary><p><b>A and B.</b> Session Manager needs the agent plus the role; sessions can log to S3 or CloudWatch Logs.</p></details></li>
+      <li><span class="q">5. Developers in member accounts must never disable CloudTrail, even as administrators. Best control?</span><ol><li>IAM policy in each account</li><li>Service control policy denying cloudtrail:StopLogging and DeleteTrail</li><li>A Config rule</li><li>A permissions boundary</li></ol><details><summary>Answer</summary><p><b>B.</b> SCPs limit everyone in the account, including admins. Config would only detect it after the fact.</p></details></li>
+      <li><span class="q">6. Private-subnet instances must reach S3 without the internet and at no extra cost per GB. Answer?</span><ol><li>NAT gateway</li><li>Interface endpoint for S3</li><li>Gateway endpoint for S3 with a route table entry</li><li>VPC peering</li></ol><details><summary>Answer</summary><p><b>C.</b> Gateway endpoints for S3 and DynamoDB are free and work through route tables.</p></details></li>
+      <li><span class="q">7. Users hit errors during deployments because instances are removed while still serving requests. What to tune?</span><ol><li>Health check grace period</li><li>Deregistration delay on the target group</li><li>Cooldown</li><li>Cross-zone load balancing</li></ol><details><summary>Answer</summary><p><b>B.</b> The deregistration delay (connection draining) lets in-flight requests finish.</p></details></li>
+      <li><span class="q">8. Traffic must go to a second region only if the primary is unhealthy. Which Route 53 setup?</span><ol><li>Weighted 100/0</li><li>Latency routing</li><li>Failover routing with a health check on the primary</li><li>Multivalue answer</li></ol><details><summary>Answer</summary><p><b>C.</b> Failover routing serves the secondary only when the primary's health check fails.</p></details></li>
+      <li><span class="q">9. An existing unencrypted RDS instance must be encrypted at rest. How?</span><ol><li>Modify the instance and tick encryption</li><li>Snapshot, copy the snapshot with a KMS key, restore</li><li>Enable EBS default encryption</li><li>Use SSL connections</li></ol><details><summary>Answer</summary><p><b>B.</b> Encryption is set at creation. Copy a snapshot with encryption on and restore a new instance from it.</p></details></li>
+      <li><span class="q">10. EC2 instances keep drifting from the approved configuration and must be fixed automatically. Best fit?</span><ol><li>AWS Config rule with SSM Automation remediation</li><li>A daily cron job</li><li>CloudTrail Insights</li><li>Trusted Advisor</li></ol><details><summary>Answer</summary><p><b>A.</b> Config detects non-compliance and can trigger an SSM Automation document automatically.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="quiz2" data-name="Practice Set 2">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 13 · Practice exam, set 2</div>
+    <h2>Ten harder scenario questions</h2>
+    <p>These match the deep-dive pages. Choose the answer that is the most operationally efficient or least effort; that's usually what AWS is asking for.</p>
+    <ol class="quiz">
+      <li><span class="q">11. An alarm on a heartbeat metric should fire if the app stops sending data. How should missing data be treated?</span><ol><li>missing</li><li>notBreaching</li><li>breaching</li><li>ignore</li></ol><details><summary>Answer</summary><p><b>C.</b> No data means the app is dead, so treat it as breaching.</p></details></li>
+      <li><span class="q">12. A CloudFormation stack is stuck in UPDATE_ROLLBACK_FAILED because a resource was deleted manually. What next?</span><ol><li>Delete the account</li><li>Continue update rollback, skipping that resource</li><li>Create a change set</li><li>Run drift detection only</li></ol><details><summary>Answer</summary><p><b>B.</b> ContinueUpdateRollback with resources to skip returns the stack to UPDATE_ROLLBACK_COMPLETE.</p></details></li>
+      <li><span class="q">13. EC2 instances don't appear in Systems Manager. The SSM Agent is installed. Which two things should you check?</span><ol><li>Instance profile with AmazonSSMManagedInstanceCore</li><li>Port 22 open</li><li>Network path to SSM endpoints</li><li>Detailed monitoring enabled</li></ol><details><summary>Answer</summary><p><b>A and C.</b> SSM needs permission plus HTTPS access to its endpoints (NAT or interface endpoints). SSH is not used.</p></details></li>
+      <li><span class="q">14. Users report 503 errors from an ALB. What's the likely cause?</span><ol><li>Target took too long</li><li>No healthy registered targets</li><li>Bad TLS certificate</li><li>WAF rule</li></ol><details><summary>Answer</summary><p><b>B.</b> 503 = no healthy targets; 504 = timeout; 502 = bad response.</p></details></li>
+      <li><span class="q">15. How do you encrypt an existing unencrypted EBS volume?</span><ol><li>Enable encryption on the volume</li><li>Snapshot, copy the snapshot with encryption, create a new volume</li><li>Use KMS rotation</li><li>Attach to a new instance</li></ol><details><summary>Answer</summary><p><b>B.</b> Encryption can't be turned on in place.</p></details></li>
+      <li><span class="q">16. A company needs RPO in minutes and RTO in tens of minutes for DR at the lowest cost, with the database always replicated. Which strategy?</span><ol><li>Backup and restore</li><li>Pilot light</li><li>Warm standby</li><li>Active/active</li></ol><details><summary>Answer</summary><p><b>B.</b> Pilot light keeps the data replicated and starts compute on demand.</p></details></li>
+      <li><span class="q">17. A custom NACL allows inbound 443 and outbound 443, but clients can't load the site. Why?</span><ol><li>Security group is stateful</li><li>Outbound ephemeral ports aren't allowed</li><li>Needs an IGW</li><li>DNS hostnames off</li></ol><details><summary>Answer</summary><p><b>B.</b> Responses go to the client's ephemeral port (1024–65535), and NACLs are stateless.</p></details></li>
+      <li><span class="q">18. You need a secret that rotates automatically for an RDS database. Which service?</span><ol><li>Parameter Store SecureString</li><li>Secrets Manager</li><li>KMS</li><li>ACM</li></ol><details><summary>Answer</summary><p><b>B.</b> Secrets Manager has built-in RDS rotation.</p></details></li>
+      <li><span class="q">19. A team wants the root domain example.com to point to an ALB. Which record?</span><ol><li>CNAME</li><li>A record with ALB IPs</li><li>Alias A record</li><li>MX</li></ol><details><summary>Answer</summary><p><b>C.</b> A CNAME isn't allowed at the zone apex, and ALB IPs change.</p></details></li>
+      <li><span class="q">20. Cost Explorer doesn't show costs by the "project" tag. Why?</span><ol><li>Tags only work on EC2</li><li>The tag hasn't been activated as a cost allocation tag</li><li>Budgets is disabled</li><li>Wrong region</li></ol><details><summary>Answer</summary><p><b>B.</b> Activate user-defined tags in Billing; data appears from then on.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="cheat" data-name="Cheat Sheet">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 14 · One-page review</div>
+    <h2>CloudOps cheat sheet</h2>
+    <p>Read this the night before the exam. Every line is something candidates commonly get wrong.</p>
+    <div class="deep">
+      <div class="cell"><h3>Monitoring</h3><ul><li>Memory/disk → CloudWatch agent</li><li>Basic 5 min, detailed 1 min, high-res 1 s</li><li>Log retention default = never expire</li><li>CloudTrail event history 90 days; trail for longer</li><li>Config = configuration + compliance; SSM = remediation</li></ul></div>
+      <div class="cell"><h3>Reliability</h3><ul><li>Multi-AZ = HA (sync); read replica = scale (async)</li><li>ASG: use ELB health checks</li><li>RDS backups 0–35 days; PITR → new instance</li><li>S3 replication needs versioning</li><li>DR: backup → pilot light → warm → active/active</li></ul></div>
+      <div class="cell"><h3>Deployment</h3><ul><li>Change set = preview; drift = manual changes</li><li>CreationPolicy + cfn-signal = wait for software</li><li>DeletionPolicy Retain / Snapshot</li><li>AMIs are regional; copy them</li><li>Immutable / blue-green = fastest rollback</li></ul></div>
+      <div class="cell"><h3>Security</h3><ul><li>Explicit deny always wins</li><li>SCPs limit, never grant</li><li>KMS needs a key policy</li><li>Encrypt EBS: snapshot → encrypted copy</li><li>CloudFront certs in us-east-1</li></ul></div>
+      <div class="cell"><h3>Networking</h3><ul><li>5 reserved IPs per subnet</li><li>SG stateful/allow; NACL stateless/allow+deny</li><li>Gateway endpoints: S3 + DynamoDB only</li><li>Peering not transitive → Transit Gateway</li><li>Alias at the zone apex</li></ul></div>
+      <div class="cell"><h3>Numbers</h3><ul><li>Exam: 65 questions, 130 min, pass 720</li><li>ALB deregistration delay 300 s</li><li>Spot interruption notice 2 min</li><li>Aurora: 6 copies, 3 AZs, 15 replicas</li><li>Route 53 multivalue: up to 8 records</li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- EXAM DAY -->
+<section class="spread" id="plan" data-name="Study Plan &amp; Exam Day">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An eight-week study timeline: weeks one and two monitoring, three and four reliability, five deployment, six security, seven networking, eight practice exams">
+      <text x="240" y="30" text-anchor="middle" class="lbl">An 8-week plan (≈8 hrs/week)</text>
+      <path d="M40 70 H440" class="k nf"/>
+      <g>
+        <circle cx="60" cy="70" r="14" class="k fc"/><text x="60" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1</text>
+        <circle cx="114" cy="70" r="14" class="k fc"/><text x="114" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2</text>
+        <circle cx="168" cy="70" r="14" class="k fg"/><text x="168" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3</text>
+        <circle cx="222" cy="70" r="14" class="k fg"/><text x="222" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">4</text>
+        <circle cx="276" cy="70" r="14" class="k fm"/><text x="276" y="75" text-anchor="middle" class="sm">5</text>
+        <circle cx="330" cy="70" r="14" class="k fr"/><text x="330" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">6</text>
+        <circle cx="384" cy="70" r="14" class="k fv"/><text x="384" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">7</text>
+        <circle cx="430" cy="70" r="14" class="k fi"/><text x="430" y="75" text-anchor="middle" class="sm on" style="fill:var(--leaf)">8</text>
+      </g>
+      <text x="87" y="106" text-anchor="middle" class="sm">monitor</text><text x="195" y="106" text-anchor="middle" class="sm">reliability</text><text x="276" y="106" text-anchor="middle" class="sm">deploy</text><text x="330" y="124" text-anchor="middle" class="sm">security</text><text x="384" y="106" text-anchor="middle" class="sm">network</text><text x="430" y="124" text-anchor="middle" class="sm">mocks</text>
+      <rect x="40" y="150" width="400" height="200" rx="8" class="k fpa"/>
+      <text x="58" y="178" class="lbl">Each week</text>
+      <text x="58" y="204" class="sm">• read the domain + watch one course section</text>
+      <text x="58" y="226" class="sm">• build it in a free-tier account (then delete it!)</text>
+      <text x="58" y="248" class="sm">• 30–50 practice questions, review every miss</text>
+      <text x="58" y="270" class="sm">• tick topics on the Contents page</text>
+      <text x="58" y="300" class="lbl">Ready when…</text>
+      <text x="58" y="326" class="sm">two full mock exams ≥ 80% with time to spare</text>
+    </svg>
+    <div class="caption">PLATE 7 — Hands-on time turns service names into instincts.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 15 · Plan &amp; exam day</div>
+    <h2>Study smart, then pass calmly</h2>
+    <ol>
+      <li><b>Set a budget alarm first.</b> Create a $5 billing alarm, then build every lab in a sandbox account.</li>
+      <li><b>Use official material.</b> The exam guide, AWS Skill Builder's official practice question set, and service FAQs for CloudWatch, Auto Scaling, RDS, VPC, Route 53 and CloudFormation.</li>
+      <li><b>Learn by breaking things.</b> Misconfigure a NACL, delete a route, stop the SSM agent, then fix each one using only AWS tools.</li>
+    </ol>
+    <h3>Exam-day technique</h3>
+    <ul>
+      <li>Read the <b>last sentence first</b>: "most cost-effective", "least operational overhead" and "most secure" point to different answers.</li>
+      <li>Prefer <b>managed, automated, AWS-native</b> options over custom scripts.</li>
+      <li>Eliminate answers that need manual steps every time, or that break least privilege.</li>
+      <li>Flag and move on after 2 minutes. 130 minutes for 65 questions is two minutes each.</li>
+      <li>Multiple-response questions say how many to pick. Every pick must be right.</li>
+    </ul>
+    <div class="mem"><b>Memory hooks</b>Memory needs the agent · Multi-AZ survives, replicas serve reads · SCP limits, never grants · gateway endpoint = S3/DynamoDB · NACL = stateless, mind the ephemeral ports.</div>
+    <div class="say"><b>After you pass</b><p>The certification lasts 3 years. Natural next steps: Solutions Architect – Associate, then DevOps Engineer – Professional.</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+</body></html>

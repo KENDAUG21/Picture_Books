@@ -1,0 +1,143 @@
+title: Master the RHCSA (EX200, RHEL 10): every objective as a checklist
+intro: Twelve parts: a lab setup stage, all ten official objective groups, and a final exam-readiness stage. This is a hands-on exam, so tick a topic only when you can do it on a VM from memory, using nothing but man pages, and it still works after a reboot.
+how: The EX200 is performance-based: about 3 hours of live tasks, pass mark 210/300. Red Hat publishes the objectives but no weights. Every task counts.
+
+## Foundations | Build your practice lab | exam | Setup
+why: The RHCSA can only be learned by doing. A good lab is the first task.
+- Free RHEL :: the Red Hat Developer subscription gives you RHEL 10 at no cost
+- Two VMs :: a server and a client, plus an extra disk on each for storage practice
+- Snapshots :: snapshot before each practice session so you can reset in seconds
+- Lab services :: a local repo, an NFS export and a time source on the second VM
+- Console access :: practise from the VM console, as networking tasks may cut SSH
+check: Restore both VMs from snapshot and have a working repo and NFS server within 15 minutes.
+lab: Install two RHEL 10 VMs with an extra 5 GB disk each, register them, and take a clean snapshot.
+
+## Core | Understand and use essential tools | tools,tools-dd | Objective 1
+why: Every other task is done through the shell. Speed and accuracy here save time everywhere.
+- Shell syntax :: prompts, commands, options, arguments, quoting
+- Redirection and pipes :: `>`, `>>`, `2>`, `2>&1`, `|`, `tee`
+- grep and regular expressions :: `grep -E`, anchors, character classes
+- Remote access :: `ssh`, switching users with `su -`
+- Archives :: `tar` with gzip and bzip2, creating and extracting
+- Files and directories :: create, delete, copy, move; edit with vim
+- Links :: hard vs soft links with `ln`
+- Standard permissions :: ugo/rwx, numeric and symbolic `chmod`, `chown`
+- Documentation :: `man`, `man -k` (and `mandb`), `info`, `/usr/share/doc`
+check: In five minutes, find all files owned by a user, archive them with bzip2, and save matching log lines to a file.
+lab: Answer 10 "find/grep/tar" tasks using only man pages for syntax.
+
+## Core | Create simple shell scripts | tools,tools-dd | Objective 3
+why: The exam asks for small, working scripts saved at an exact path.
+- Script basics :: shebang, `chmod +x`, running by path
+- Conditionals :: `if`, `test`, `[ ]`, `[[ ]]`, exit codes, `&&` and `||`
+- Loops :: `for` over lists or command output, `while read`
+- Script inputs :: `$1`, `$2`, `$#`, `$@`, usage messages
+- Command output :: `$(command)` substitution and processing output
+check: Write a script that takes a directory argument, errors without one, and prints each file with its line count.
+lab: Write a script that creates users from a text file, skipping ones that already exist.
+
+## Core | Manage software | software,running-dd | Objective 2
+why: Repositories must work before you can install anything else.
+- RPM repositories :: `.repo` files, `dnf config-manager --add-repo`, BaseOS and AppStream
+- GPG keys :: `gpgcheck`, `rpm --import`
+- Installing and removing :: `dnf install`, `remove`, `search`, `provides`, `history undo`
+- Querying RPMs :: `rpm -qa`, `-qf`, `-ql`, `-qi`
+- Flatpak repositories :: `flatpak remote-add`, `remote-list`, system vs user
+- Flatpak software :: `flatpak install`, `list`, `uninstall`
+check: Configure two repos by hand from URLs, install a package, then find which package provides a missing command.
+lab: Add Flathub as a system remote, install an app, list it, and remove it.
+
+## Core | Operate running systems | running,running-dd | Objective 4
+why: Booting, recovery and process control are classic exam tasks.
+- Boot control :: reboot and power off normally; boot into a different target manually
+- Interrupting boot :: reset the root password with `rd.break`, `chroot` and `/.autorelabel`
+- Processes :: find CPU- and memory-intensive processes; kill them
+- Scheduling priority :: `nice` and `renice`
+- Tuning profiles :: `tuned-adm list`, `active`, `recommend`, `profile`
+- Logs :: `/var/log`, `journalctl` filters
+- Persistent journals :: `/var/log/journal`, `Storage=persistent`
+- Network services :: start, stop and check status
+- Secure transfer :: `scp`, `sftp`, `rsync` over SSH
+check: Reset an unknown root password, then make the journal survive reboots, from memory.
+lab: Run a CPU-heavy process, find it, renice it, then kill it; apply the recommended tuned profile.
+
+## Core | Configure local storage | storage,storage-dd | Objective 5
+why: Storage tasks are worth a lot of marks, and a mistake can make the system unbootable.
+- Partitions :: list, create and delete on MBR and GPT (`parted`, `fdisk`, `gdisk`)
+- Physical volumes :: `pvcreate`, `pvs`, `pvremove`
+- Volume groups :: `vgcreate` with PE size, `vgextend`, `vgs`
+- Logical volumes :: `lvcreate` by size or extents, `lvremove`, `lvs`
+- Mount at boot :: `/etc/fstab` with UUID or label; `mount -a`; `findmnt --verify`
+- Non-destructive changes :: adding partitions, LVs and swap without touching existing data
+- Swap :: `mkswap`, `swapon`, fstab entry
+check: Add a new partition, LV and swap, all persistent, without disturbing existing ones, and survive a reboot.
+lab: Build a VG with a custom PE size, create two LVs, then tear everything down in reverse order.
+
+## Core | Create and configure file systems | fs,fs-dd | Objective 6
+why: File systems, network mounts and automounts are tested on almost every exam.
+- Local file systems :: create, mount and use vfat, ext4 and xfs
+- Labels and UUIDs :: `blkid`, `xfs_admin -L`, `e2label`
+- NFS :: `showmount -e`, mounting NFS shares, `_netdev` in fstab
+- autofs :: master map, indirect maps, wildcard `*` and `&`
+- Extending volumes :: `lvextend -r`, `xfs_growfs`, `resize2fs`
+- Diagnosing permission problems :: parent directories, ownership, special bits, SELinux
+check: Configure autofs so each user's NFS home mounts on demand under a given path.
+lab: Extend an xfs LV online, and explain why you can't shrink it.
+
+## Core | Deploy, configure and maintain systems | deploy,deploy-dd | Objective 7
+why: Day-to-day administration tasks make up a large share of the exam.
+- Scheduling :: `cron` (user and system), `at`, systemd timers
+- Services :: start, stop, enable at boot, check status
+- Default target :: `systemctl set-default`
+- Time :: chrony client configuration, `chronyc sources`, time zones
+- Installing and updating :: from Red Hat repos, remote repos and local RPM files
+- Boot loader :: `grubby` to change kernel arguments and the default kernel
+check: Schedule a weekday cron job, a one-time at job and a daily systemd timer; confirm each is registered.
+lab: Point chrony at your lab server, set a persistent kernel argument with grubby, and verify after reboot.
+
+## Core | Manage basic networking | netusers,netusers-dd | Objective 8
+why: Networking is usually the first thing to fix, because remote repos, NFS and NTP depend on it.
+- IPv4 and IPv6 :: static addresses, gateway and DNS with `nmcli`
+- Hostname resolution :: `hostnamectl`, `/etc/hosts`, DNS servers
+- Start at boot :: `connection.autoconnect`, enabled network services
+- Restrict access :: firewalld basics (see security)
+- Verifying :: `ip -br a`, `ip r`, `ping`, `getent hosts`
+check: Configure static IPv4 and IPv6, hostname and DNS from the console so they survive a reboot.
+lab: Break a connection profile on purpose and fix it using only nmcli and its man page.
+
+## Core | Manage users and groups | netusers,netusers-dd | Objective 9
+why: Users, groups and sudo appear on every RHCSA.
+- Local users :: `useradd` with UID, shell and groups; `usermod`; `userdel -r`
+- Passwords and ageing :: `passwd`, `chage`, `/etc/login.defs` defaults
+- Groups :: `groupadd`, `gpasswd`, primary vs supplementary, `usermod -aG`
+- Superuser access :: `/etc/sudoers.d/`, `visudo -c`, group rules, NOPASSWD
+- Service accounts :: non-login shells, fixed UIDs
+check: Create a user with a specific UID and no login shell, and a group whose members get passwordless sudo.
+lab: Make password ageing defaults apply to new users only, and prove an old user is unaffected.
+
+## Core | Manage security | security,security-dd | Objective 10
+why: SELinux and the firewall are where well-prepared candidates still lose marks.
+- firewalld :: zones, services and ports with `--permanent` and `--reload`
+- Default permissions :: `umask` for users and system-wide; setgid and sticky directories
+- SSH key authentication :: `ssh-keygen`, `ssh-copy-id`, permissions on `~/.ssh`
+- SELinux modes :: enforcing and permissive, now and persistent
+- Contexts :: list file and process contexts (`ls -Z`, `ps -Z`)
+- Restoring contexts :: `semanage fcontext` plus `restorecon`
+- Port labels :: `semanage port`
+- Booleans :: `getsebool`, `setsebool -P`
+- Policy violations :: `ausearch -m AVC`, `sealert`, journal messages
+check: Serve web content from a non-default directory and port with SELinux enforcing and the firewall open.
+lab: Create five SELinux problems on purpose (wrong context, port, boolean) and fix each from the AVC logs.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Speed, verification and persistence turn knowledge into a pass.
+- Task order :: root access, networking, repos, storage first
+- Verification habits :: check every task right after doing it
+- Reboot discipline :: once mid-exam, once at the end with time to spare
+- Man page fluency :: knowing which page and section holds each example
+- Timed mocks :: full practice runs in 2.5 hours
+check: Complete all ten practice tasks in under 2 hours, reboot, and have everything still working.
+lab: Do two full timed mock exams from snapshot and grade them strictly.
+
+capstone: From a fresh RHEL 10 snapshot, with only man pages, configure everything in one sitting: repos and a Flatpak remote, static networking, users with sudo, LVM storage with swap, NFS autofs homes, a cron job and a timer, chrony, a tuned profile, a persistent journal, and an SELinux-enforcing web server on a custom port. Then reboot and prove every item works.
+next: The Linux Picture Book; The Operating Systems Picture Book; The Networking Picture Book; The Docker and Kubernetes Picture Book

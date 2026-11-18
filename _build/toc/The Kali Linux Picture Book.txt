@@ -1,0 +1,109 @@
+title: Master ethical hacking with Kali Linux: methodology, tools and reporting
+intro: Eleven parts that follow a professional penetration test: rules and lab first, then recon, scanning, web testing, traffic analysis, passwords, exploitation, privilege escalation and the report. Only test systems you own or have written permission to test.
+
+## Foundations | Ethics, law and your lab | lab
+why: Permission is what separates a penetration tester from a criminal.
+- Legal basics :: computer misuse laws; written authorisation is mandatory
+- Scope and rules of engagement :: what's in, what's out, when, and who to call
+- Pentest types :: black, grey and white box; external, internal, web, social engineering
+- Building a lab :: Kali VM plus vulnerable targets (Metasploitable, DVWA, VulnHub, HTB)
+- Isolated networks :: host-only or NAT networks so tools don't leak
+check: Write a one-page rules-of-engagement document for testing your own lab.
+lab: Build a lab with Kali and two vulnerable VMs on an isolated network.
+
+## Foundations | Kali basics | basics
+why: Kali is Debian Linux with hundreds of tools. You need Linux comfort first.
+- Linux essentials :: navigation, permissions, packages, services
+- Kali specifics :: tool categories, `kali-linux-*` metapackages, keeping it updated
+- Networking commands :: `ip`, `ss`, `nc`, `curl`
+- Scripting :: Bash and Python for automating tests
+- Note-taking :: Obsidian or CherryTree; screenshot everything
+check: Write a Bash script that pings a range and lists live hosts.
+lab: Set up a note-taking template for engagements.
+
+## Core | Reconnaissance | recon
+why: The more you know before you touch a target, the better your test.
+- Passive OSINT :: WHOIS, DNS records, certificate transparency (crt.sh), search engines
+- Subdomain discovery :: amass, subfinder
+- People and email :: theHarvester (within scope)
+- Recon-ng and Maltego :: organising findings
+check: Map the public footprint of a domain you own using only passive techniques.
+lab: Build a recon report for your own domain or a bug-bounty program in scope.
+
+## Core | Scanning and enumeration | recon
+why: Scanning finds live hosts, open ports and the services you can test.
+- nmap :: host discovery, `-sS`, `-sV`, `-sC`, `-O`, `-p-`, timing
+- NSE scripts :: targeted service checks
+- Service enumeration :: SMB (enum4linux, smbclient), SNMP, FTP, SSH, HTTP
+- Vulnerability scanners :: Nessus, OpenVAS, and their false positives
+check: Fully enumerate Metasploitable and list every service with its version.
+lab: Compare a fast nmap scan and a full `-p-` scan and explain what the fast one missed.
+
+## Core | Web application testing | web
+why: Web apps are the most common target in real engagements.
+- Burp Suite :: proxy, repeater, intruder, decoder
+- Content discovery :: gobuster, ffuf, feroxbuster
+- OWASP Top 10 testing :: SQL injection, XSS, broken access control, SSRF
+- Automated tools :: sqlmap, nikto, and their limits
+- Authentication testing :: session handling, IDOR
+check: Find and exploit SQL injection and XSS in DVWA manually, then with tools.
+lab: Complete PortSwigger Web Security Academy's apprentice labs.
+
+## Core | Packets and network attacks | sniff
+why: Seeing traffic reveals credentials, protocols and weaknesses.
+- Wireshark and tcpdump :: capturing and filtering
+- Cleartext protocols :: what FTP, Telnet and HTTP expose
+- MITM concepts :: ARP spoofing (lab only), Responder for LLMNR/NBT-NS
+- Wireless testing :: monitor mode, WPA handshakes (aircrack-ng suite)
+check: Capture a cleartext login in your lab and explain the fix.
+lab: Capture a WPA2 handshake on your own Wi-Fi test network.
+
+## Core | Password attacks | pass
+why: Weak and reused passwords are still the easiest way in.
+- Hash identification :: hashid, hash formats
+- Offline cracking :: John the Ripper, hashcat, wordlists and rules
+- Online attacks :: Hydra, and lockout risks
+- Password spraying :: one password, many accounts
+- Defences to recommend :: MFA, long passphrases, slow hashes
+check: Crack a set of lab hashes and explain why some resisted.
+lab: Use hashcat with rules against a test hash list and measure success.
+
+## Advanced | Exploitation | msf
+why: Exploitation proves a vulnerability is real and shows its impact.
+- Finding exploits :: searchsploit, Exploit-DB, CVE research
+- Metasploit :: modules, payloads, sessions, Meterpreter
+- Reverse vs bind shells :: and stabilising shells
+- Manual exploitation :: running and adapting public exploits safely
+check: Exploit two services on Metasploitable, one with Metasploit and one manually.
+lab: Complete three easy machines on Hack The Box or TryHackMe.
+
+## Advanced | Post-exploitation and privilege escalation
+why: Initial access is rarely enough. Testers show how far an attacker could go.
+- Linux privilege escalation :: SUID, sudo misconfigurations, cron, kernel exploits; linPEAS
+- Windows privilege escalation :: services, tokens, unquoted paths; winPEAS
+- Active Directory basics :: users, groups, Kerberos; BloodHound
+- Lateral movement and pivoting :: proxychains, chisel
+- Cleaning up :: removing artefacts you created
+check: Escalate to root on two Linux machines and explain each misconfiguration.
+lab: Build a small AD lab and map attack paths with BloodHound.
+
+## Mastery | Reporting | report
+why: The report is the product. Clients pay for findings they can fix.
+- Report structure :: executive summary, scope, methodology, findings, remediation
+- Writing findings :: description, impact, evidence, CVSS score, fix
+- Communicating risk :: to executives and to engineers
+- Retesting :: verifying fixes
+check: Write a full report for one lab engagement that a manager could understand.
+lab: Peer-review someone else's report and give feedback.
+
+## Mastery | Career and certifications
+why: Structured practice and certifications open doors in offensive security.
+- Practice platforms :: TryHackMe, Hack The Box, PortSwigger, VulnHub
+- CTFs :: jeopardy and attack-defence events
+- Certifications :: eJPT, PenTest+, OSCP, PNPT
+- Bug bounties :: HackerOne, Bugcrowd, responsible disclosure
+check: Write a 6-month plan toward OSCP or PNPT with weekly lab targets.
+lab: Publish a write-up of a retired machine.
+
+capstone: Run a complete authorised test of your own lab (or an approved target): rules of engagement, passive recon, full enumeration, web testing with Burp, exploitation, privilege escalation, and a professional report with an executive summary, CVSS-scored findings, evidence and remediation steps, then retest after fixes.
+next: The Cybersecurity Picture Book; The Networking Picture Book; The Linux Picture Book; The CySA+ Picture Book

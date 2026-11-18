@@ -1,0 +1,133 @@
+title: Master CySA+ (CS0-004): every analyst skill as a checklist
+intro: Twelve parts: a lab setup stage, the four domains split into learnable parts, and a final exam-readiness stage. CySA+ is about evidence, so tick a topic only when you've found it yourself in real logs, scans or packet captures in your lab.
+how: CS0-004 weights: Security operations 34% · Vulnerability management ~26% · Incident response & management ~24% · Reporting & communication ~16%.
+
+## Foundations | Build a home SOC lab | exam | Setup
+why: Analysts learn by watching attacks happen in their own logs.
+- SIEM :: install Wazuh, Security Onion or Splunk Free
+- Endpoints :: a Windows VM with Sysmon and a Linux VM with auditd
+- Attacker :: a Kali VM on an isolated network
+- Log shipping :: agents, syslog forwarding, time synchronisation
+- Security+ refresher :: ports, attacks and controls you're assumed to know
+check: Run an Nmap scan from Kali and find it in the SIEM within five minutes.
+lab: Build the four-VM lab and save a clean snapshot of each.
+
+## Core | System and network architecture | secops,secops-dd | Domain 1
+why: You can't spot abnormal behaviour until you know what normal looks like.
+- Log ingestion :: time sync, logging levels, what to log and where
+- Operating system concepts :: Windows registry, processes, services, scheduled tasks; Linux file system, cron, systemd
+- Infrastructure :: serverless, virtualisation, containers, on-prem vs cloud, hybrid
+- Network architecture :: segmentation, zero trust, SASE, SDN
+- Identity and access :: MFA, SSO, federation, PAM, CASB
+- Encryption and sensitive data :: PKI, SSL inspection, DLP, PII and cardholder data
+check: Explain where to collect logs to see lateral movement in a hybrid network.
+lab: Enable Windows audit policies and Sysmon, then map which event IDs each action creates.
+
+## Core | Indicators of malicious activity | secops,secops-dd | Domain 1
+why: Recognising indicators is the core analyst skill.
+- Network indicators :: bandwidth spikes, beaconing, irregular P2P, rogue devices, scans and sweeps, unusual ports, activity on unexpected ports
+- Host indicators :: CPU, memory and drive spikes, unauthorised software, malicious processes, unauthorised changes, data exfiltration, registry changes, unexpected scheduled tasks
+- Application indicators :: anomalous activity, new accounts, unexpected output or outbound traffic, service interruption, application logs
+- Other indicators :: social engineering, obfuscated links
+check: Read five log excerpts and name the indicator in each.
+lab: Simulate beaconing with a script and find it by its timing pattern in the SIEM.
+
+## Core | Tools and techniques | secops,secops-dd | Domain 1
+why: PBQs expect you to read tool output fluently.
+- Packet capture :: Wireshark filters, tcpdump, following streams, extracting files
+- Log analysis and correlation :: SIEM queries, SOAR playbooks
+- Endpoint :: EDR/XDR telemetry, process trees
+- DNS and IP reputation :: WHOIS, AbuseIPDB, passive DNS
+- File analysis :: hashes, strings, VirusTotal, sandboxing (Joe Sandbox, Cuckoo)
+- Common techniques :: pattern recognition, C2 detection, email header analysis (SPF, DKIM, DMARC), regex, scripting with Python and PowerShell
+check: Find the malicious download in a pcap, extract the file and identify it by hash.
+lab: Write a PowerShell one-liner and a Python script that pull failed logons from logs.
+
+## Core | Threat intelligence and hunting | secops,secops-dd2 | Domain 1
+why: Intel and hunting find attackers before they trigger alerts.
+- Threat actors :: APTs, hacktivists, organised crime, nation-state, insiders, supply chain
+- TTPs and IoCs :: and the Pyramid of Pain
+- Intel sources :: open (OSINT, government bulletins, CERTs), closed (paid feeds, ISACs, dark web monitoring)
+- Confidence levels :: timeliness, relevancy, accuracy
+- Sharing :: STIX/TAXII, incident response, vulnerability management, risk, detection engineering
+- Threat hunting :: hypotheses, IoC collection, focus areas (configurations, isolated networks, business-critical assets), active defence and honeypots
+check: Write a hunting hypothesis from an ATT&CK technique and the query that tests it.
+lab: Hunt for persistence (Run keys, scheduled tasks, new services) in your Windows VM.
+
+## Core | Efficiency and process improvement | secops,secops-dd2 | Domain 1
+why: Automation lets a small team cope with a large alert volume.
+- Standardise processes :: playbooks, runbooks
+- Streamline :: automation and orchestration, SOAR, single pane of glass
+- Technology interoperability :: APIs, webhooks, plugins
+- Scripting :: Python, PowerShell, shell, JSON and XML parsing
+- AI-assisted operations :: triage, summarising alerts, risks of trusting outputs (CS0-004)
+check: Design a SOAR playbook that enriches a phishing alert and auto-quarantines the email.
+lab: Automate IP reputation lookups for every alert with a small script calling a public API.
+
+## Core | Vulnerability scanning and analysis | vuln,vuln-dd | Domain 2
+why: Finding vulnerabilities and judging their real risk is half of vulnerability management.
+- Asset discovery :: mapping, scanning, device fingerprinting
+- Scan types :: internal/external, agent/agentless, credentialed/non-credentialed, active/passive, static/dynamic, fuzzing, critical infrastructure (ICS, OT, SCADA)
+- Industry frameworks :: PCI DSS, CIS benchmarks, OWASP, ISO 27000
+- Tools :: Nessus, OpenVAS, Nmap, Nikto, Burp Suite, ZAP, Metasploit, Arachni, Prowler, ScoutSuite, Pacu
+- CVSS :: vector strings, base/temporal/environmental, reading each metric
+- Validation :: true/false positives and negatives; context (internal, external, isolated); exploitability; asset value; zero-day
+check: Prioritise ten scan findings using CVSS, exposure, exploit availability and asset value.
+lab: Run a credentialed and a non-credentialed scan of the same VM and compare the results.
+
+## Core | Attacks and mitigations | vuln,vuln-dd | Domain 2
+why: You must recognise vulnerabilities in code and logs and recommend the right fix.
+- Injection :: SQL, command, XML (XXE), LDAP
+- Web attacks :: XSS (reflected, persistent, DOM), CSRF, SSRF, directory traversal, LFI and RFI, RCE
+- Memory and logic :: buffer overflow, data poisoning, race conditions, broken access control, insecure design
+- Cryptographic failures :: weak ciphers, missing TLS, hard-coded secrets
+- Misconfiguration and outdated components :: default creds, exposed admin panels, end-of-life software
+- Mitigations :: input validation, output encoding, parameterised queries, least privilege, secure session management, security headers
+check: Look at five snippets of vulnerable code or request logs and name the attack and fix.
+lab: Exploit and then fix SQLi, XSS and SSRF in OWASP Juice Shop or DVWA.
+
+## Core | Vulnerability response and handling | vuln,vuln-dd | Domain 2
+why: A finding is only useful when it gets fixed or properly managed.
+- Controls :: managerial, operational, technical; preventive, detective, responsive, corrective
+- Patching and configuration management :: testing, implementation, rollback, validation
+- Maintenance windows and exceptions :: risk acceptance, transference, avoidance, mitigation
+- Policies and governance :: SLOs, SLAs
+- Prioritisation :: CVSS, KEV, EPSS, exploitability, weaponisation, asset value, zero-days
+- Secure coding and SDLC :: input validation, output encoding, session management, authentication, data protection, parameterised queries; threat modelling
+- Attack surface management :: edge discovery, passive discovery, security controls testing, pen testing, bug bounty
+check: Write a remediation plan with SLA deadlines for a critical, high and medium finding.
+lab: Track three lab vulnerabilities from discovery to verified fix with tickets.
+
+## Core | Incident response lifecycle | ir,ir-dd | Domain 3
+why: When an incident hits, a structured response limits damage.
+- Attack methodology frameworks :: cyber kill chain, Diamond Model, MITRE ATT&CK, OSSTMM, OWASP testing guide
+- Detection and analysis :: IoCs, evidence acquisition, chain of custody, legal hold, preservation, validating data integrity, data and log analysis
+- Containment, eradication, recovery :: scope, impact, isolation, remediation, re-imaging, compensating controls
+- Preparation :: IR plan, tools, playbooks, tabletop, training, BC/DR
+- Post-incident :: forensic analysis, root cause analysis, lessons learned
+check: Walk a ransomware incident through every NIST phase with concrete actions.
+lab: Infect a lab VM with a harmless test file (EICAR), detect it, contain it, image it, and recover.
+
+## Core | Reporting and communication | report,report-dd | Domain 4
+why: Findings that aren't communicated clearly don't get acted on.
+- Vulnerability reporting :: compliance reports, action plans, stakeholders, top 10s, critical vulnerabilities, recurring issues
+- Remediation inhibitors :: MOUs, SLAs, governance, business process interruption, degraded functionality, legacy and proprietary systems
+- Metrics and KPIs :: trends, top risks, ageing, MTTD, MTTR, mean time to remediate, alert volume
+- Incident communication :: stakeholder identification, escalation, legal, PR (customer, media), regulatory reporting, law enforcement
+- Incident reports :: executive summary, who/what/when/where/why, recommendations, timeline, impact, scope, evidence
+- Lessons learned :: root cause, improving plans and tools
+check: Write a one-page executive summary and a technical appendix for the same incident.
+lab: Build a vulnerability dashboard with ageing and SLA metrics from your lab scans.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Log-reading PBQs and a long exam need practised technique.
+- PBQ drills :: log, pcap, scan-report and SIEM-query questions
+- Event IDs :: 4624, 4625, 4634, 4672, 4688, 4720, 4732, 7045, 1102
+- Pacing :: 165 minutes; take a short break after the PBQs
+- Practice tests :: timed, with review of every miss
+- Blue-team platforms :: BTLO, LetsDefend, CyberDefenders
+check: Score 85% or more on two full practice exams and solve five BTLO-style investigations.
+lab: Do a full mock incident in your lab from alert to final report in under three hours.
+
+capstone: Run a full investigation in your home SOC: attack the lab from Kali (scan, brute force, web exploit, persistence, exfiltration), detect each stage in the SIEM, map it to ATT&CK, contain and image the hosts, scan and prioritise the vulnerabilities that were exploited, verify the fixes, and deliver an executive summary, a technical report and a metrics dashboard.
+next: The CISSP Picture Book; The Cybersecurity Picture Book; The Kali Linux Picture Book; The Networking Picture Book

@@ -1,0 +1,166 @@
+title: Master Python: from your first script to professional code
+intro: Sixteen parts that take you from installing Python to writing tested, typed, packaged programs. Each part lists exactly what to learn, links the picture chapter that explains it, and gives you a small task that proves you've got it.
+
+## Foundations | Setting up like a professional | setup
+why: A clean setup avoids most of the confusing errors beginners hit.
+- Installing Python 3 :: python.org, Microsoft Store, Homebrew, or your Linux package manager; check with `python --version`
+- The REPL :: try ideas interactively; `help()` and `dir()`
+- Virtual environments :: `python -m venv .venv`, activate, and why every project gets its own
+- pip :: `pip install`, `pip freeze > requirements.txt`, `pip install -r`
+- Modern tools :: `uv` and `poetry` for fast, reproducible environments
+- An editor :: VS Code with the Python extension, a linter and a formatter
+check: Create a project with its own venv, install requests, and recreate it from requirements.txt on another folder.
+lab: Set up VS Code to use your venv's interpreter and run a script with the debugger.
+
+## Foundations | Your first programs | first
+why: Running and reading code builds the habit of experimenting.
+- Running scripts :: `python app.py`, and `if __name__ == "__main__":`
+- print and input :: output and reading from the keyboard
+- Comments and docstrings :: `#` and triple-quoted strings
+- Indentation :: blocks are defined by indentation, not braces
+- Reading errors :: tracebacks read bottom-up; the last line names the problem
+check: Write a script that asks for a name and age and prints the year they turn 100.
+lab: Break your script three different ways and read each traceback.
+
+## Foundations | Values, variables and types | vars
+why: Everything in Python is an object with a type. Knowing the core types prevents many bugs.
+- Numbers :: `int`, `float`, `decimal.Decimal` for money, integer division `//`, `%`, `**`
+- Booleans and None :: `True`, `False`, truthiness and `None`
+- Variables are names :: names point to objects; assignment doesn't copy
+- Mutability :: lists and dicts change in place; ints, strings and tuples don't
+- Conversion :: `int("3")`, `str(3)`, `float()`, and handling bad input
+- Type hints :: `age: int = 3`, and why they help
+check: Explain why `a = [1]; b = a; b.append(2)` changes `a`, but the same with numbers doesn't.
+lab: Build a tip calculator that handles bad input without crashing.
+
+## Foundations | Strings and text | strings
+why: Most programs read, clean and produce text.
+- Indexing and slicing :: `s[0]`, `s[-1]`, `s[1:4]`, `s[::-1]`
+- String methods :: `strip`, `split`, `join`, `replace`, `lower`, `startswith`
+- f-strings :: `f"{name!r} is {age:>3}"` and number formatting
+- Unicode and encodings :: `str` vs `bytes`, UTF-8
+- Regular expressions :: `re.search`, `re.findall`, groups
+check: Turn "  Hello,   WORLD  " into "hello world" in one expression.
+lab: Write a word counter that prints the ten most common words in a text file.
+
+## Core | Lists, tuples and sequences | lists
+why: Collections hold your data. Choosing the right one makes code simpler and faster.
+- Lists :: append, extend, insert, pop, remove, sort vs sorted
+- Slicing and copying :: `lst[:]`, `copy`, and `deepcopy`
+- Tuples :: fixed records, unpacking `x, y = point`
+- Iteration helpers :: `enumerate`, `zip`, `reversed`, `range`
+- Sorting with keys :: `sorted(people, key=lambda p: p.age)`
+check: Sort a list of (name, score) tuples by score descending, then by name.
+lab: Write a to-do list program that adds, removes and lists items.
+
+## Core | Dicts and sets | dicts
+why: Dictionaries are Python's workhorse; sets answer "is it in there?" instantly.
+- Dict basics :: create, read with `get`, update, delete, loop over `items()`
+- Counting and grouping :: `collections.Counter`, `defaultdict`
+- Sets :: membership, union, intersection, difference
+- Hashing :: why keys must be immutable
+- Nested data :: lists of dicts, and JSON with the `json` module
+check: Group a list of words by their first letter into a dict of lists.
+lab: Load a JSON file of products and print totals per category.
+
+## Core | Decisions and pattern matching | if
+why: Programs branch based on data. Clear branching is clear thinking.
+- if, elif, else :: and comparison operators
+- Boolean logic :: `and`, `or`, `not`, short-circuiting
+- Conditional expressions :: `x if cond else y`
+- match/case :: structural pattern matching on values and shapes
+- Guard clauses :: return early to avoid deep nesting
+check: Rewrite a deeply nested if-block using guard clauses and match.
+lab: Build a simple command interpreter using match on user input.
+
+## Core | Loops and iteration | loops
+why: Loops do the repetitive work. Iterators make them memory-efficient.
+- for and while :: and when to use each
+- break, continue, else on loops :: the loop-else clause
+- Iterators and iterables :: `iter()`, `next()`, and the iteration protocol
+- Generators :: `yield` for lazy sequences
+- itertools :: `chain`, `groupby`, `islice`, `product`
+check: Write a generator that yields Fibonacci numbers forever, and take the first 20.
+lab: Process a 1 GB log file line by line with a generator without running out of memory.
+
+## Core | Comprehensions | comps
+why: Comprehensions turn loops-that-build-collections into one clear line.
+- List comprehensions :: `[x*2 for x in nums if x > 0]`
+- Dict and set comprehensions :: `{k: v for ...}`, `{x for ...}`
+- Generator expressions :: `sum(x*x for x in nums)`
+- Readability limits :: when a normal loop is clearer
+check: Convert five loops in an old script into comprehensions, and leave one as a loop on purpose.
+lab: Build an index of {word: [line numbers]} from a text file with comprehensions.
+
+## Core | Functions | funcs
+why: Functions are how you name ideas and reuse code.
+- Defining and returning :: `def`, `return`, multiple returns via tuples
+- Arguments :: positional, keyword, defaults, `*args`, `**kwargs`, keyword-only
+- The mutable default trap :: why `def f(x=[])` is a bug
+- Scope :: local, enclosing, global, built-in (LEGB)
+- First-class functions :: passing functions, lambdas, closures
+- Decorators :: wrapping functions, `functools.wraps`, `lru_cache`
+check: Write a decorator that times any function and prints how long it took.
+lab: Refactor a 100-line script into small, named functions.
+
+## Core | Errors and exceptions | errors
+why: Robust programs expect failure and handle it clearly.
+- try, except, else, finally :: what runs when
+- Catching specific exceptions :: never a bare `except:`
+- Raising :: `raise ValueError("...")`, and custom exception classes
+- Context managers :: `with` statements and `contextlib`
+- Logging :: the `logging` module instead of print
+check: Write a function that reads a config file and gives clear errors for missing files and bad JSON.
+lab: Add logging with levels to an existing script and log to a file.
+
+## Core | Files and the filesystem | files
+why: Real programs read and write files: data, configs and reports.
+- Opening files :: `open()` modes, encodings, always with `with`
+- pathlib :: `Path`, `/` joining, `glob`, `read_text`, `exists`
+- CSV and JSON :: the `csv` and `json` modules
+- Working with folders :: `shutil` copy, move, archive
+check: Rename every .jpeg in a folder tree to .jpg using pathlib.
+lab: Write a script that converts a CSV of expenses into a JSON summary.
+
+## Advanced | Objects and classes | classes
+why: Classes bundle data with behaviour. Python's data model makes your objects feel built-in.
+- Classes and instances :: `__init__`, attributes, methods, `self`
+- Dataclasses :: `@dataclass` for simple records
+- Dunder methods :: `__repr__`, `__eq__`, `__lt__`, `__len__`, `__iter__`
+- Properties :: computed attributes with `@property`
+- Inheritance vs composition :: and when to prefer composition
+- Protocols and ABCs :: duck typing with type hints
+check: Model a bank account with a dataclass that prevents overdrafts and prints nicely.
+lab: Build a small inventory system with classes and save it to JSON.
+
+## Advanced | Modules, packages and the ecosystem | modules
+why: Python's power is its libraries. You need to organise your code and use others' well.
+- Modules and imports :: `import`, `from x import y`, the import path
+- Packages :: folders with `__init__.py`, relative imports
+- The standard library tour :: `datetime`, `collections`, `itertools`, `subprocess`, `argparse`
+- Third-party packages :: requests, httpx, pandas, rich
+- Packaging your own :: `pyproject.toml`, building and publishing
+check: Split a single-file program into a package with three modules and a CLI entry point.
+lab: Build a CLI tool with argparse or typer and install it with `pip install -e .`.
+
+## Mastery | Testing, typing and quality | together
+why: Professional Python is tested, typed and formatted automatically.
+- pytest :: test functions, fixtures, parametrize
+- Mocking :: `unittest.mock` and monkeypatch
+- Static typing :: mypy or pyright, generics, `TypedDict`
+- Linting and formatting :: ruff and black
+- Pre-commit hooks :: run checks before every commit
+check: Get a project to 90% test coverage with mypy passing in strict mode.
+lab: Add pytest, ruff and mypy to a project and run them in GitHub Actions.
+
+## Mastery | Concurrency, performance and where to specialise | together
+why: Masters know how to make Python fast enough and where to go next.
+- Profiling :: `cProfile`, `timeit`, and finding the real bottleneck
+- Threads, processes and the GIL :: `concurrent.futures`, and free-threaded Python 3.13+
+- asyncio :: `async`/`await` for many network calls at once
+- Specialisations :: web (FastAPI, Django), data (pandas, Polars), AI (PyTorch), automation and scripting
+check: Speed up a slow script 10× by profiling it and fixing the hot spot.
+lab: Download 100 web pages sequentially, then with asyncio, and compare the time.
+
+capstone: Build and publish a real tool: a command-line app with typed, tested modules, a pyproject.toml, logging, error handling, a README, CI running pytest, ruff and mypy, and a release to PyPI or a GitHub release.
+next: The Data Structures and Algorithms Picture Book; How to Build a Backend Picture Book; How to Build an AI Picture Book; The Data Engineering Picture Book

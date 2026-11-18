@@ -134,6 +134,294 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master databases: SQL, design, performance and operations</h2>
+<p class="lede">Twelve parts that take you from your first SELECT to designing schemas, tuning queries, understanding transactions and running PostgreSQL in production. SQLite and Postgres are used throughout because the skills transfer to every relational database.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;3</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 4&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 59 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>What databases are for</h3>
+<p class="why">Databases keep data correct, durable and fast to query. Knowing their kinds helps you choose well.</p>
+<div class="inbook">In this book <a href="#choose" data-goto="choose">Ch 1 &middot; SQLite vs Postgres</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Why not files</b> &mdash; concurrency, integrity, querying and crash safety</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Relational databases</b> &mdash; tables, rows, columns and SQL</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>SQLite vs PostgreSQL vs MySQL</b> &mdash; embedded vs server databases</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>NoSQL families</b> &mdash; document, key-value, wide-column, graph, time-series, vector</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>ACID</b> &mdash; atomicity, consistency, isolation, durability</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Choose a database for a mobile app, a web app and an analytics workload, and say why.</p>
+<p class="lab"><b>Hands-on</b>Install SQLite and PostgreSQL and connect to both from the terminal.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Tables and data types</h3>
+<p class="why">Correct types and constraints stop bad data at the door.</p>
+<div class="inbook">In this book <a href="#schema" data-goto="schema">Ch 2 &middot; Tables &amp; Types</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>CREATE TABLE</b> &mdash; columns, types, defaults</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Data types</b> &mdash; integer, numeric, text, boolean, date/timestamp(tz), uuid, json/jsonb</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Constraints</b> &mdash; NOT NULL, UNIQUE, CHECK, PRIMARY KEY, FOREIGN KEY</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Altering tables</b> &mdash; adding columns and constraints</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Create tables for a library with constraints that make invalid data impossible.</p>
+<p class="lab"><b>Hands-on</b>Try inserting bad data and confirm each constraint rejects it.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Querying with SQL</h3>
+<p class="why">SQL is the language of data. It's one of the most valuable skills in tech.</p>
+<div class="inbook">In this book <a href="#crud" data-goto="crud">Ch 3 &middot; Querying</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>SELECT basics</b> &mdash; columns, WHERE, ORDER BY, LIMIT</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Insert, update, delete</b> &mdash; and RETURNING</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Filtering</b> &mdash; AND/OR, IN, BETWEEN, LIKE, IS NULL</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Aggregates</b> &mdash; COUNT, SUM, AVG, GROUP BY, HAVING</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>NULL logic</b> &mdash; three-valued logic and COALESCE</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Answer ten business questions about a sample database using only SQL.</p>
+<p class="lab"><b>Hands-on</b>Load a sample dataset (Pagila or Chinook) and explore it.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Joins and advanced queries</h3>
+<p class="why">Real questions span several tables.</p>
+<div class="inbook">In this book <a href="#joins" data-goto="joins">Ch 4 &middot; Joins</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Join types</b> &mdash; INNER, LEFT, RIGHT, FULL, CROSS, self-joins</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Subqueries</b> &mdash; in WHERE, FROM and SELECT; EXISTS</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>CTEs</b> &mdash; WITH clauses, and recursive CTEs for trees</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Window functions</b> &mdash; ROW_NUMBER, RANK, LAG, running totals</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Set operations</b> &mdash; UNION, INTERSECT, EXCEPT</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find each customer's most recent order and their running total spend with window functions.</p>
+<p class="lab"><b>Hands-on</b>Solve 20 SQL problems on a practice site (for example, SQLBolt or pgexercises).</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Database design</h3>
+<p class="why">A good design makes queries simple and data trustworthy.</p>
+<div class="inbook">In this book <a href="#design" data-goto="design">Ch 5 &middot; Design</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Entity-relationship modelling</b> &mdash; one-to-many, many-to-many, junction tables</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Normalisation</b> &mdash; 1NF, 2NF, 3NF and why</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Denormalisation</b> &mdash; when to break the rules for speed</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Keys</b> &mdash; natural vs surrogate, UUID vs bigserial</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Soft deletes, auditing and history</b> &mdash; common patterns</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Normalise a messy spreadsheet into a clean schema.</p>
+<p class="lab"><b>Hands-on</b>Design and build the schema for a marketplace with orders, products and reviews.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Indexes and query performance</h3>
+<p class="why">Indexes turn slow queries fast. The wrong ones slow writes for nothing.</p>
+<div class="inbook">In this book <a href="#index" data-goto="index">Ch 6 &middot; Indexes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>How B-tree indexes work</b> &mdash; sorted structures for lookups</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Choosing indexes</b> &mdash; WHERE, JOIN and ORDER BY columns; composite index order</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>EXPLAIN and EXPLAIN ANALYZE</b> &mdash; reading query plans</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Index types</b> &mdash; B-tree, hash, GIN, GiST, BRIN, partial and expression indexes</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Common slowdowns</b> &mdash; functions on columns, leading wildcards, N+1 queries</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Take a slow query, read its plan, add the right index and show the improvement.</p>
+<p class="lab"><b>Hands-on</b>Load a million rows and benchmark queries before and after indexing.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Transactions and concurrency</h3>
+<p class="why">Concurrent users can corrupt data without transactions.</p>
+<div class="inbook">In this book <a href="#tx" data-goto="tx">Ch 7 &middot; Transactions</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>BEGIN, COMMIT, ROLLBACK</b> &mdash; all-or-nothing changes</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Isolation levels</b> &mdash; read committed, repeatable read, serializable</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Anomalies</b> &mdash; dirty reads, lost updates, phantoms, write skew</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Locking</b> &mdash; row locks, SELECT … FOR UPDATE, deadlocks</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>MVCC</b> &mdash; how Postgres lets readers and writers not block each other</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Reproduce a lost update with two sessions, then fix it two ways.</p>
+<p class="lab"><b>Hands-on</b>Implement a safe "transfer money" operation and test it under concurrency.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Using databases from code</h3>
+<p class="why">Applications must talk to databases safely and efficiently.</p>
+<div class="inbook">In this book <a href="#apps" data-goto="apps">Ch 9 &middot; From Code</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Drivers and connection pools</b> &mdash; why pooling matters</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Parameterised queries</b> &mdash; preventing SQL injection</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>ORMs and query builders</b> &mdash; benefits and leaky abstractions</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Migrations</b> &mdash; versioned schema changes</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Testing with databases</b> &mdash; real DB in containers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show the same query in raw SQL and your ORM, and the SQL the ORM generates.</p>
+<p class="lab"><b>Hands-on</b>Add migrations and a connection pool to an app.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>PostgreSQL administration</h3>
+<p class="why">Running a database means keeping it backed up, healthy and secure.</p>
+<div class="inbook">In this book <a href="#admin" data-goto="admin">Ch 8 &middot; Postgres Admin</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Roles and privileges</b> &mdash; least privilege, GRANT and REVOKE</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Backups</b> &mdash; pg_dump, base backups, point-in-time recovery</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>VACUUM and bloat</b> &mdash; autovacuum tuning</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Configuration</b> &mdash; memory settings, connection limits, pgbouncer</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Monitoring</b> &mdash; pg_stat_statements, slow-query logs</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Upgrades</b> &mdash; major version upgrades with minimal downtime</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Restore a database to a point in time five minutes before a mistaken DELETE.</p>
+<p class="lab"><b>Hands-on</b>Set up daily backups and test a restore.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Scaling databases</h3>
+<p class="why">Growth eventually outpaces one server.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Vertical vs horizontal scaling</b> &mdash; bigger box vs more boxes</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Replication</b> &mdash; primary/replica, synchronous vs asynchronous, read replicas</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Partitioning</b> &mdash; splitting big tables by range or hash</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Sharding</b> &mdash; distributing data across servers</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Caching</b> &mdash; Redis in front of the database</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain replication lag and how it can show users stale data.</p>
+<p class="lab"><b>Hands-on</b>Set up a Postgres primary and replica with Docker and watch replication.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>NoSQL and specialised databases</h3>
+<p class="why">Some problems fit other models better. Masters know when.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Document stores</b> &mdash; MongoDB and modelling for access patterns</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Key-value stores</b> &mdash; Redis data structures</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Wide-column</b> &mdash; Cassandra and DynamoDB single-table design</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Search and vectors</b> &mdash; Elasticsearch/OpenSearch, pgvector</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Graph databases</b> &mdash; Neo4j for connected data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Model the same app in Postgres and DynamoDB and compare query flexibility.</p>
+<p class="lab"><b>Hands-on</b>Add full-text search or vector search to an app with Postgres extensions.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Internals and security</h3>
+<p class="why">Understanding internals explains performance; security protects the most valuable asset.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Storage engines</b> &mdash; pages, the write-ahead log, B-trees vs LSM trees</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Query planning</b> &mdash; statistics and the cost-based optimiser</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Security</b> &mdash; encryption at rest and in transit, row-level security, auditing</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Data privacy</b> &mdash; masking, retention, GDPR deletion</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what the WAL is and how it enables crash recovery and replication.</p>
+<p class="lab"><b>Hands-on</b>Implement row-level security so each tenant only sees their own rows.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Design, build and operate a database for a multi-tenant app: normalised schema with constraints, migrations, indexes justified by EXPLAIN plans, safe concurrent transactions, row-level security, a read replica, tested point-in-time recovery, and a monitoring dashboard for slow queries.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Data%20Engineering%20Picture%20Book.html">The Data Engineering Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20System%20Design%20Picture%20Book.html">The System Design Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 SQLITE vs POSTGRES -->
 <section class="spread" id="choose" data-name="SQLite vs Postgres">
   <div class="plate">
@@ -634,4 +922,53 @@ CREATE INDEX idx_users_last_login ON users (last_login);</pre></div>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

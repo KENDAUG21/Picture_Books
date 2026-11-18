@@ -1,0 +1,133 @@
+title: Master TypeScript and Node.js: typed code from the editor to the server
+intro: Twelve parts that teach TypeScript's type system the way the compiler sees it, then put it to work in Node.js: async I/O, validation at the edges, a typed API, testing and shipping. By the end, type errors stop feeling like obstacles and start working as a safety net.
+
+## Foundations | JavaScript you must know first | setup
+why: TypeScript is JavaScript plus types. Gaps in JS show up as confusing TS errors.
+- Modern syntax :: `const`/`let`, arrow functions, destructuring, spread, optional chaining `?.`, nullish `??`
+- Objects, arrays and classes :: and how `this` works
+- Modules :: ES modules `import`/`export` vs CommonJS `require`
+- Promises and async/await :: the basis of all Node I/O
+- Equality and truthiness :: `===`, falsy values
+check: Explain the difference between `a ?? b` and `a || b` with an example where they differ.
+lab: Rewrite an old callback-style script using async/await.
+
+## Foundations | Setting up TypeScript | setup
+why: A correct project setup makes the compiler your teammate instead of your enemy.
+- What tsc does :: type-checks, then strips types to emit JavaScript
+- tsconfig.json :: `strict`, `target`, `module`, `moduleResolution`, `outDir`
+- Running TS :: `tsc`, `tsx`, `ts-node`, and Node's built-in type stripping
+- Editor integration :: hover types, go-to-definition, quick fixes
+- Basic annotations :: `string`, `number`, `boolean`, arrays, `any` vs `unknown`
+check: Explain why you should start every project with `"strict": true`.
+lab: Initialise a Node + TS project with npm, tsconfig and a dev script that reloads on save.
+
+## Core | Typing objects and data | objects
+why: Most TS code is describing the shape of data.
+- Type aliases vs interfaces :: and when the difference matters
+- Optional and readonly properties :: `?` and `readonly`
+- Union and literal types :: `"draft" | "published"`
+- Intersection types :: combining shapes with `&`
+- Index signatures and Record :: `Record<string, number>`
+- Enums vs union literals :: and why many teams prefer unions
+- Structural typing :: shapes, not names, decide compatibility
+check: Model a blog post with author, status and optional tags, and make illegal states unrepresentable.
+lab: Type a real JSON API response (for example GitHub's user endpoint).
+
+## Core | Functions and generics | generics
+why: Generics let you write one function that stays fully typed for many types.
+- Function types :: parameters, return types, optional and default parameters
+- Overloads :: several call signatures for one function
+- Generic functions :: `function first<T>(xs: T[]): T | undefined`
+- Constraints :: `<T extends { id: string }>`
+- Generic types :: `Box<T>`, `Result<T, E>`, `Promise<T>`
+- Inference :: letting TS figure out types for you
+check: Write a typed `groupBy<T, K>` function and show it inferring types at the call site.
+lab: Build a small typed event emitter with generic event maps.
+
+## Core | Narrowing and type safety | narrow
+why: Narrowing is how TypeScript follows your if-statements to know exactly what a value is.
+- typeof, instanceof and in :: built-in narrowing checks
+- Discriminated unions :: a `kind` field that tells TS which variant you have
+- Exhaustiveness checking :: the `never` trick in a switch default
+- Type guards :: functions returning `x is Cat`
+- Assertion functions :: `asserts x is string`
+- unknown over any :: forcing yourself to check before use
+check: Model API results as `{ok: true, data} | {ok: false, error}` and handle both with exhaustive checks.
+lab: Replace every `any` in a small codebase with real types or `unknown`.
+
+## Core | Modules, classes and project structure | modules
+why: Larger codebases need clear boundaries and predictable imports.
+- ES modules in Node :: `"type": "module"`, file extensions in imports
+- Classes in TS :: access modifiers, parameter properties, abstract classes
+- Implementing interfaces :: `class Repo implements Store`
+- Path aliases and barrels :: tidy imports and their trade-offs
+- Declaration files :: `.d.ts`, `@types/*` packages
+check: Explain how TS finds the types for a library that is written in plain JavaScript.
+lab: Split a project into `domain`, `services` and `http` folders with clean imports.
+
+## Core | Async programming in Node | async
+why: Node's speed comes from non-blocking I/O. Writing async code well is the core Node skill.
+- The event loop :: phases, microtasks vs macrotasks
+- Promise patterns :: `Promise.all`, `allSettled`, `race`, `any`
+- Error handling :: try/catch with await, unhandled rejections
+- Built-in modules :: `fs/promises`, `path`, `http`, `crypto`, `child_process`
+- Streams :: reading big files without loading them into memory
+- Timers and cancellation :: `AbortController`
+check: Fetch ten URLs in parallel with a concurrency limit of three and a timeout on each.
+lab: Stream a large CSV file, transform each row and write the output to a new file.
+
+## Advanced | Validation at the edge | zod
+why: Types vanish at runtime. Anything from outside (HTTP, files, env vars) must be checked.
+- Why runtime validation :: TypeScript can't check data that arrives after compiling
+- Zod schemas :: `z.object`, `z.string().email()`, `z.infer` to get types from schemas
+- Parsing env vars :: fail fast at startup on bad config
+- Errors users can understand :: formatting validation errors
+- Alternatives :: Valibot, TypeBox, ArkType
+check: Validate a request body and env vars with one source of truth for both types and checks.
+lab: Add Zod validation to every input of a small API.
+
+## Advanced | Building a typed API | api
+why: Putting it all together: a real HTTP service with typed routes, data access and errors.
+- Frameworks :: Express, Fastify and Hono compared
+- Routing and middleware :: request → middleware → handler → response
+- Typed handlers :: typing params, query and body
+- Database access :: Prisma or Drizzle for type-safe queries
+- Error handling :: central error middleware and HTTP status codes
+- End-to-end types :: tRPC or OpenAPI-generated clients
+check: Build a CRUD API where changing a database column causes compile errors everywhere it's misused.
+lab: Build a notes API with Fastify, Zod and Drizzle on SQLite.
+
+## Advanced | Testing and tooling | tooling
+why: Professional TS projects are linted, formatted and tested automatically.
+- Testing :: Vitest or Node's built-in test runner, mocking, test doubles
+- Testing APIs :: supertest or `fetch` against a test server
+- Linting :: ESLint with typescript-eslint
+- Formatting :: Prettier or Biome
+- Package scripts :: `npm run build`, `test`, `lint`, and `npx`
+check: Reach 80% coverage on the notes API including error paths.
+lab: Run lint, type-check and tests in GitHub Actions on every push.
+
+## Mastery | Advanced types
+why: Library authors and senior engineers use the type system as a design tool.
+- Utility types :: `Partial`, `Pick`, `Omit`, `ReturnType`, `Awaited`
+- keyof and indexed access :: `T[K]`
+- Mapped types :: transform every property of a type
+- Conditional types and infer :: types that branch
+- Template literal types :: typed string patterns like `` `on${string}` ``
+- Variance and soundness holes :: where TS deliberately allows unsafe code
+check: Write a `DeepReadonly<T>` type and a typed `get(obj, "a.b.c")` path function.
+lab: Solve ten easy and five medium challenges from type-challenges.
+
+## Mastery | Running Node in production | tooling
+why: Shipping is part of mastery: performance, security and operations.
+- Building and bundling :: tsc, tsup, esbuild
+- Containers :: a small multi-stage Docker image for Node
+- Config and secrets :: env vars, never in the repo
+- Observability :: structured logging (pino), health checks, OpenTelemetry
+- Performance :: profiling with `--inspect` and clinic.js, worker threads for CPU work
+- Security :: `npm audit`, lockfiles, supply-chain risks
+check: Explain how you'd find a memory leak in a production Node service.
+lab: Containerise the notes API and run it with health checks and structured logs.
+
+capstone: Build and deploy a typed full API: Zod-validated inputs and env, a type-safe ORM, central error handling, tests in CI, OpenAPI docs, Docker image, structured logs and a typed client used by a small frontend.
+next: How to Build a Backend Picture Book; How to Build a Frontend Picture Book; The Full-Stack Picture Book; The Docker and Kubernetes Picture Book

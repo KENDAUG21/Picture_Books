@@ -123,6 +123,306 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master building with AI: from machine learning basics to reliable LLM apps</h2>
+<p class="lede">Thirteen parts that go from how machines learn, through data, training and neural networks, to building, evaluating and safely shipping applications on large language models with retrieval and tools. Maths is introduced only when it explains something you'll use.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;13</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 61 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>How machines learn</h3>
+<p class="why">Every AI system, from spam filters to chatbots, learns patterns from examples.</p>
+<div class="inbook">In this book <a href="#ml" data-goto="ml">Ch 1 &middot; How Machines Learn</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>AI vs ML vs deep learning</b> &mdash; nested ideas</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Learning types</b> &mdash; supervised, unsupervised, self-supervised, reinforcement</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Models, features and labels</b> &mdash; inputs, outputs and what's learned</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Training vs inference</b> &mdash; learning once, predicting many times</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Generalisation</b> &mdash; overfitting and underfitting</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain overfitting using a student memorising past exam answers.</p>
+<p class="lab"><b>Hands-on</b>Train a scikit-learn classifier on the Iris dataset and measure accuracy.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>The maths you actually need</h3>
+<p class="why">A little maths makes models stop being magic.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Vectors and matrices</b> &mdash; data as numbers, dot products, similarity</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Probability</b> &mdash; distributions, conditional probability, likelihood</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Statistics</b> &mdash; mean, variance, correlation, sampling</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Calculus intuition</b> &mdash; gradients as "which way is downhill"</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain cosine similarity and why it's used to compare embeddings.</p>
+<p class="lab"><b>Hands-on</b>Compute cosine similarity between word vectors with NumPy.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Data</h3>
+<p class="why">Models are only as good as their data.</p>
+<div class="inbook">In this book <a href="#data" data-goto="data">Ch 2 &middot; Data</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Collecting and labelling</b> &mdash; sources, annotation, consent and licensing</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Cleaning</b> &mdash; missing values, duplicates, outliers</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Feature engineering</b> &mdash; scaling, encoding categories</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Train/validation/test splits</b> &mdash; and data leakage</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Bias in data</b> &mdash; whose data is missing</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find a leakage bug in a pipeline where the test score is suspiciously high.</p>
+<p class="lab"><b>Hands-on</b>Clean and explore a messy dataset with pandas and plot its distributions.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Training and evaluating models</h3>
+<p class="why">Choosing, training and evaluating models correctly is the core ML skill.</p>
+<div class="inbook">In this book <a href="#train" data-goto="train">Ch 3 &middot; Train a Model</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Classic algorithms</b> &mdash; linear/logistic regression, decision trees, random forests, gradient boosting</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Loss functions and optimisation</b> &mdash; gradient descent</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Metrics</b> &mdash; accuracy, precision, recall, F1, ROC-AUC, RMSE</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Cross-validation and hyperparameter tuning</b> &mdash; honest estimates</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Baselines</b> &mdash; always beat the simple approach first</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when precision matters more than recall, with an example.</p>
+<p class="lab"><b>Hands-on</b>Compare three models on a tabular dataset with cross-validation.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Neural networks and deep learning</h3>
+<p class="why">Neural networks power vision, speech and language models.</p>
+<div class="inbook">In this book <a href="#nn" data-goto="nn">Ch 4 &middot; Neural Networks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Neurons, layers and activations</b> &mdash; building blocks</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Backpropagation</b> &mdash; how errors teach every weight</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Training tricks</b> &mdash; batches, learning rates, regularisation, dropout</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Architectures</b> &mdash; CNNs for images, RNNs, and transformers</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Frameworks and hardware</b> &mdash; PyTorch, GPUs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain backpropagation in plain words to a non-programmer.</p>
+<p class="lab"><b>Hands-on</b>Train a small image classifier in PyTorch on MNIST or CIFAR-10.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>How LLMs work</h3>
+<p class="why">Understanding LLM internals explains their strengths, limits and costs.</p>
+<div class="inbook">In this book <a href="#llm" data-goto="llm">Ch 5 &middot; How LLMs Work</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Tokens</b> &mdash; text broken into pieces; why token counts matter for cost and limits</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Embeddings</b> &mdash; meaning as vectors</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Transformers and attention</b> &mdash; each token looks at the others</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Pre-training, fine-tuning and RLHF</b> &mdash; how chat models are made</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Context windows</b> &mdash; what the model can "see" at once</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Hallucinations</b> &mdash; why models produce confident wrong answers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why an LLM can write fluent text about a fact it gets wrong.</p>
+<p class="lab"><b>Hands-on</b>Count tokens for different texts and compare their costs with a tokenizer.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Building with an LLM API</h3>
+<p class="why">Most AI products today are built on hosted models through an API.</p>
+<div class="inbook">In this book <a href="#api" data-goto="api">Ch 6 &middot; Build with an LLM API</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>API basics</b> &mdash; messages, system prompts, parameters, streaming</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Prompt engineering</b> &mdash; clear instructions, examples, roles, structured output (JSON)</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Choosing models</b> &mdash; capability vs speed vs cost</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Handling errors</b> &mdash; rate limits, retries, timeouts</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Cost and latency control</b> &mdash; caching prompts, smaller models for simple tasks</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Turn a vague prompt into a reliable one that returns valid JSON every time.</p>
+<p class="lab"><b>Hands-on</b>Build a CLI chatbot with streaming responses and conversation history.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>RAG: answering from your own data</h3>
+<p class="why">Retrieval lets models answer from your documents instead of their memory.</p>
+<div class="inbook">In this book <a href="#rag" data-goto="rag">Ch 7 &middot; RAG: Your Data</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>The RAG pipeline</b> &mdash; load → chunk → embed → store → retrieve → generate</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Chunking strategies</b> &mdash; size, overlap, structure-aware</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Vector databases</b> &mdash; pgvector, Pinecone, Qdrant, Chroma</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Hybrid search and re-ranking</b> &mdash; keyword + vector, cross-encoders</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Citations and grounding</b> &mdash; show where answers came from</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Diagnose why a RAG system gives wrong answers: retrieval or generation?</p>
+<p class="lab"><b>Hands-on</b>Build a RAG app over your own notes with citations.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Tools and agents</h3>
+<p class="why">Tools let models act: search, calculate, call APIs. Agents chain those actions.</p>
+<div class="inbook">In this book <a href="#agents" data-goto="agents">Ch 8 &middot; Tools &amp; Agents</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Tool use / function calling</b> &mdash; describing tools with schemas</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>The agent loop</b> &mdash; think, act, observe, repeat</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>MCP</b> &mdash; a standard way to connect models to tools and data</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Planning and memory</b> &mdash; multi-step tasks</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Guardrails</b> &mdash; permissions, confirmations, limits on actions</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what can go wrong when an agent can send emails, and the safeguards you'd add.</p>
+<p class="lab"><b>Hands-on</b>Build an agent that answers questions using a web search tool and a calculator.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Evals and safety</h3>
+<p class="why">You can't improve or trust what you don't measure.</p>
+<div class="inbook">In this book <a href="#eval" data-goto="eval">Ch 9 &middot; Evals &amp; Safety</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Evaluation sets</b> &mdash; realistic, labelled examples</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Metrics</b> &mdash; exact match, rubric grading, LLM-as-judge (with checks)</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Regression testing</b> &mdash; running evals on every prompt change</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Safety risks</b> &mdash; prompt injection, data leakage, harmful outputs</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Responsible AI</b> &mdash; fairness, transparency, human oversight</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build an eval set of 50 cases and show a prompt change improving the score.</p>
+<p class="lab"><b>Hands-on</b>Red-team your own app with prompt-injection attempts and fix what gets through.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Fine-tuning and customising models</h3>
+<p class="why">Sometimes prompting and RAG aren't enough.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>When to fine-tune</b> &mdash; style, format, narrow tasks vs knowledge</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Techniques</b> &mdash; full fine-tuning, LoRA/QLoRA, distillation</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Open-weight models</b> &mdash; running models locally (Ollama, llama.cpp, vLLM)</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Datasets for tuning</b> &mdash; quality over quantity</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Decide between prompting, RAG and fine-tuning for three use cases.</p>
+<p class="lab"><b>Hands-on</b>Run an open-weight model locally and compare its answers with a hosted model.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Production AI systems</h3>
+<p class="why">Shipping AI means reliability, monitoring and cost control.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Architecture</b> &mdash; gateways, caching, fallbacks across models</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Observability</b> &mdash; tracing prompts, latency, cost, user feedback</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Privacy and compliance</b> &mdash; PII handling, data retention, EU AI Act basics</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>MLOps</b> &mdash; model registries, versioning, monitoring drift</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design monitoring for an AI support bot: what you log and what you alert on.</p>
+<p class="lab"><b>Hands-on</b>Add tracing and a cost dashboard to your RAG app.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/3</span></div>
+<h3>Staying current and specialising</h3>
+<p class="why">AI moves fast. Masters learn from primary sources and specialise.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Reading papers</b> &mdash; "Attention Is All You Need" and how to read an ML paper</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Specialisations</b> &mdash; computer vision, NLP, MLOps, AI engineering, research</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Communities and courses</b> &mdash; fast.ai, Hugging Face, Andrej Karpathy's videos</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Summarise a recent paper and explain what it changes for builders.</p>
+<p class="lab"><b>Hands-on</b>Reproduce a small result from a paper or tutorial.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Ship an AI assistant for a real document collection: RAG with hybrid search and citations, two tools, structured outputs, an eval suite run in CI, prompt-injection defences, tracing with cost and latency dashboards, and a written model card describing limits and risks.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Python%20Picture%20Book.html">The Python Picture Book</a></li><li><a href="The%20Data%20Engineering%20Picture%20Book.html">The Data Engineering Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20Data%20Structures%20and%20Algorithms%20Picture%20Book.html">The Data Structures and Algorithms Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 WHAT IS ML -->
 <section class="spread" id="ml" data-name="How Machines Learn">
   <div class="plate">
@@ -613,4 +913,53 @@ run_eval(answer)                           # re-run after every prompt or retrie
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

@@ -1,0 +1,164 @@
+title: Master the CISSP: all eight domains as a checklist
+intro: Fourteen parts: a mindset stage, all eight domains (the larger ones split in two), and a final exam-readiness stage. CISSP tests judgement, so tick a topic only when you can explain it to a non-technical manager and say which option you'd choose in a scenario, and why.
+how: Weights (2024 outline): D1 Security & risk management 16% · D2 Asset security 10% · D3 Architecture & engineering 13% · D4 Communication & network 13% · D5 IAM 13% · D6 Assessment & testing 12% · D7 Security operations 13% · D8 Software development 10%.
+
+## Foundations | The exam and the manager's mindset | exam | Mindset
+why: Most people who fail CISSP know the material but answer like a technician.
+- Eligibility :: 5 years in 2+ domains, waivers, Associate of ISC2 route, endorsement
+- CAT format :: 100–150 items, 3 hours, no going back, 700/1000 to pass
+- Decision ladder :: life safety, law and ethics, business goals, root cause, cost-effective control
+- Advise vs implement :: the security professional advises; management decides and accepts risk
+- Qualifier words :: BEST, FIRST, MOST, LEAST, PRIMARY
+check: For five practice questions where every option is true, explain why the best one beats the rest.
+lab: Write your experience against each domain to confirm eligibility.
+
+## Core | Governance, ethics and law | d1,d1-dd | Domain 1
+why: Security exists to serve the business, within the law and professional ethics.
+- ISC2 Code of Ethics :: preamble and four canons in order
+- Security concepts :: CIA, authenticity, non-repudiation
+- Governance principles :: alignment to strategy, organisational processes (acquisitions, divestitures, committees), roles and responsibilities
+- Due care and due diligence :: and their legal meaning
+- Legal and regulatory :: cybercrime, licensing, IP, import/export, transborder data flow, privacy laws (GDPR and others)
+- Investigation types :: administrative, criminal, civil, regulatory, industry standards
+- Policy framework :: policies, standards, procedures, guidelines, baselines
+check: Explain the difference between due care and due diligence with an example of each.
+lab: Map one of your organisation's policies to the standards and procedures beneath it.
+
+## Core | Risk, continuity and people | d1,d1-dd | Domain 1
+why: Risk management is the heart of the CISSP way of thinking.
+- Business continuity requirements :: BIA, MTD, RTO, RPO, critical processes
+- Personnel security :: screening, employment agreements, onboarding, transfers, termination, vendor and contractor controls
+- Risk management concepts :: threats and vulnerabilities, assessment and analysis (qualitative and quantitative), response, countermeasures, control types, monitoring, reporting, continuous improvement, maturity models
+- Risk frameworks :: NIST RMF, ISO 31000, COSO, ISACA Risk IT
+- Threat modelling :: STRIDE, PASTA, DREAD, attack trees
+- Supply chain risk management :: product tampering, counterfeits, implants, minimum security requirements, SLAs
+- Security awareness and training :: methods (social engineering, phishing, gamification, champions), periodic content review, effectiveness
+check: Calculate SLE and ALE for a scenario and decide whether a $40k control is justified.
+lab: Run a STRIDE threat model on a simple web app and list one control per threat.
+
+## Core | Asset security | d2,d2-dd | Domain 2
+why: You can only protect data you have identified, classified and owned.
+- Identify and classify :: data and assets, labelling and marking
+- Information handling :: secure storage, transmission, and use
+- Provision resources securely :: ownership, inventory, asset management
+- Data lifecycle :: roles (owners, controllers, custodians, processors, users, subjects), collection, location, maintenance, retention, remanence, destruction
+- Asset retention :: EOL and EOS planning
+- Data security controls :: data states, scoping and tailoring, standards selection, protection methods (DRM, DLP, CASB)
+- Sanitisation :: clearing, purging, destruction; SSD vs HDD
+check: Pick the right sanitisation method for HDDs, SSDs, tapes and paper at three classification levels.
+lab: Write a data classification scheme with handling rules for a small company.
+
+## Core | Secure design and security models | d3,d3-dd | Domain 3
+why: Secure architecture prevents whole classes of attack by design.
+- Secure design principles :: threat modelling, least privilege, defence in depth, secure defaults, fail securely, SoD, KISS, zero trust, privacy by design, trust but verify, shared responsibility, SASE
+- Security models :: Bell-LaPadula, Biba, Clark-Wilson, Brewer-Nash, Graham-Denning, Take-Grant, lattice, state machine, information flow
+- Evaluation :: Common Criteria (EAL, protection profiles, targets of evaluation)
+- System security capabilities :: memory protection, TPM, encryption, TCB, reference monitor, security kernel
+- Vulnerabilities of architectures :: client, server, database, ICS, cloud, distributed, IoT, microservices, containers, serverless, embedded, HPC, edge, virtualised
+check: Choose the right security model for five scenarios (confidentiality, integrity, conflict of interest).
+lab: Draw your organisation's architecture and mark where each design principle is or isn't applied.
+
+## Core | Cryptography and physical security | d3,d3-dd | Domain 3
+why: Crypto and physical controls are the foundations other controls depend on.
+- Cryptographic lifecycle :: keys, algorithm selection, key length, retirement
+- Methods :: symmetric, asymmetric, elliptic curve, quantum, hashing, salting
+- PKI :: CAs, certificates, revocation (CRL, OCSP), trust models
+- Key management :: generation, distribution, storage, rotation, escrow, destruction
+- Digital signatures and certificates :: non-repudiation, integrity
+- Cryptanalytic attacks :: brute force, known plaintext, chosen ciphertext, side channel, fault injection, timing, MITM, pass the hash, Kerberos exploitation, ransomware
+- Site and facility :: CPTED, wiring closets, server rooms, media and evidence storage, restricted areas
+- Environmental controls :: HVAC, power (UPS, generators), fire prevention, detection and suppression classes
+check: Given a scenario, choose symmetric, asymmetric or hashing, and explain why.
+lab: Walk your workplace and list each physical control you see by CPTED principle.
+
+## Core | Secure network architecture | d4,d4-dd | Domain 4
+why: Networks connect everything, so a weak network design exposes everything.
+- Models :: OSI and TCP/IP layers, protocols and devices at each
+- IP networking :: IPv4 and IPv6, IPsec (AH, ESP, transport vs tunnel), secure protocols
+- Multilayer and converged protocols :: DNP3, Modbus, iSCSI, FCoE, VoIP
+- Segmentation :: physical, logical, micro-segmentation, VLANs, VXLAN, SDN, SD-WAN
+- Wireless :: Wi-Fi (WPA2/WPA3, EAP methods), Bluetooth, Zigbee, satellite, cellular (4G/5G)
+- Performance and CDNs :: bandwidth, latency, jitter, throughput, emanations
+check: Place ten protocols and attacks on the correct OSI layer.
+lab: Capture traffic with Wireshark and identify the protocol at each layer of one packet.
+
+## Core | Network components and channels | d4,d4-dd | Domain 4
+why: Choosing the right component and channel is a typical CISSP scenario.
+- Network components :: firewalls (packet filter, stateful, proxy, NGFW, WAF), IDS/IPS, NAC, endpoint security
+- Transmission media :: physical security of media, signal propagation
+- Hardware operations :: redundant power, warranties, support
+- Secure communication channels :: voice, video, collaboration, remote access (VPN, VDI, jump boxes), data communications, third-party connectivity
+- Network attacks :: DDoS, SYN flood, spoofing, ARP and DNS poisoning, VLAN hopping, session hijacking, rogue and evil-twin APs
+check: Choose the best remote access design for a third-party vendor that must reach one server.
+lab: Design a network with a DMZ, a NAC-protected user zone and a jump-box admin zone.
+
+## Core | Identity and access management | d5,d5-dd | Domain 5
+why: Identity controls who can do what to which asset.
+- Physical and logical access :: to information, systems, devices, facilities, applications, services
+- Identification and authentication :: groups and roles, AAA, MFA, SSO, session management, registration and proofing, federated identity, credential management, single and mutual authentication, passwordless
+- Biometrics :: FRR, FAR, CER/EER
+- Federation with third parties :: on-premises, cloud, hybrid; SAML, OAuth, OIDC
+- Authorisation mechanisms :: RBAC, rule-based, MAC, DAC, ABAC, risk-based access
+- Identity lifecycle :: provisioning, access reviews, role transitions, privilege escalation, service accounts, de-provisioning
+- Authentication systems :: Kerberos, RADIUS, TACACS+, LDAP
+check: Trace a Kerberos logon to a file server step by step.
+lab: Run an access review of one system and find three cases of privilege creep.
+
+## Core | Security assessment and testing | d6,d6-dd | Domain 6
+why: You need evidence that controls actually work.
+- Assessment and audit strategies :: internal, external, third-party; on-premises, cloud, hybrid
+- Security control testing :: vulnerability assessment, pen testing, log reviews, synthetic transactions, code review, misuse cases, coverage analysis, interface testing, breach attack simulations, compliance checks
+- Security process data :: account management, management review, KPIs and KRIs, backup verification, training, DR/BC
+- Test outputs and reports :: remediation, exception handling, ethical disclosure
+- Audits :: SOC 1/2/3, Type I vs Type II, ISO certification
+check: Choose the right test or report for five assurance needs.
+lab: Write a rules-of-engagement document for an internal pen test.
+
+## Core | Investigations, monitoring and incidents | d7,d7-dd | Domain 7
+why: Operations is where security happens day to day.
+- Investigations :: evidence collection and handling, reporting, techniques, forensic tools, artefacts
+- Logging and monitoring :: IDS/IPS, SIEM, continuous monitoring, egress monitoring, log management, threat intelligence, UEBA
+- Configuration management :: provisioning, baselining, automation
+- Foundational concepts :: need to know, least privilege, SoD, job rotation, privileged account management, SLAs
+- Resource protection :: media management and protection
+- Incident management :: detection, response, mitigation, reporting, recovery, remediation, lessons learned
+- Detective and preventive measures :: firewalls, IDS/IPS, allow/deny lists, third-party services, sandboxing, honeypots, anti-malware, ML/AI tools
+- Patch and change management :: process, approval, testing, rollback
+check: Run an incident through every step from detection to lessons learned.
+lab: Write a one-page evidence-handling procedure with a chain-of-custody form.
+
+## Core | Recovery, continuity and physical operations | d7,d7-dd | Domain 7
+why: Recovery plans decide whether the business survives a disaster.
+- Recovery strategies :: backup types (full, incremental, differential), storage, recovery sites (hot, warm, cold, mobile, cloud), resilience, HA, QoS, fault tolerance
+- Disaster recovery processes :: response, personnel, communications, assessment, restoration, training
+- DR plan testing :: read-through, walkthrough/tabletop, simulation, parallel, full interruption
+- Business continuity :: participation in planning and exercises
+- Physical security :: perimeter and internal controls
+- Personnel safety :: travel, security training, emergency management, duress
+check: Choose a recovery site and backup strategy for MTDs of 4 hours, 3 days and 2 weeks.
+lab: Facilitate a 30-minute tabletop exercise for a data centre outage.
+
+## Core | Software development security | d8,d8-dd | Domain 8
+why: Most breaches exploit software, and fixing flaws early costs far less.
+- SDLC :: Agile, Waterfall, DevOps, DevSecOps, scaled Agile; maturity models (CMM, SAMM); operations, change management, IPT
+- Development ecosystems :: languages, libraries, tool sets, IDE, runtime, CI/CD, SOAR, SCM, code repositories, AST (SAST, DAST, SCA, IAST)
+- Effectiveness :: auditing and logging of changes, risk analysis
+- Acquired software :: COTS, open source, third-party, managed services; SBOM
+- Secure coding :: source code weaknesses, API security, secure coding practices, software-defined security
+- Database security :: ACID, aggregation, inference, polyinstantiation, views
+- Emerging risks :: AI/ML (data poisoning, prompt injection, model theft), supply chain
+check: Name the security activity in each SDLC phase and the cost of skipping it.
+lab: Add SAST and SCA to a sample CI pipeline and review the first report.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Judgement under adaptive testing needs practice.
+- CAT technique :: no going back, last line first, steady pace
+- Mindset review :: rank options with the decision ladder
+- Practice tests :: official and third-party, explained answers
+- Weak-domain loop :: re-study anything under 75%
+- Exam day :: rest, the optional break, confidence on hard items
+check: Score 75% or more consistently on full adaptive practice tests from two sources.
+lab: Explain the reasoning for 50 practice answers aloud, including why each wrong option is wrong.
+
+capstone: Write a security programme for a mid-size company: a governance structure and policy set, a risk register with quantified risks, a data classification and handling scheme, a secure reference architecture with network zones and IAM design, an assessment plan with pen test and audit schedule, incident response and DR plans with test schedules, and secure SDLC requirements. Then present it in 15 minutes to a non-technical board.
+next: The Cybersecurity Picture Book; The Cryptography Picture Book; Auth Systems and Security Picture Book; The Software Architecture Picture Book

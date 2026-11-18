@@ -150,6 +150,348 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master the web: HTML, CSS and JavaScript from zero to real sites</h2>
+<p class="lede">Fifteen parts that follow the order professionals learn in: how the web works, structure with HTML, style and layout with CSS, then behaviour with JavaScript. Every chapter in this book has live examples you can edit, so tick topics only once you've built them yourself.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;4</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 5&ndash;12</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 13&ndash;14</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 15</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 81 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/7</span></div>
+<h3>How the web works</h3>
+<p class="why">Knowing what happens between typing a URL and seeing a page explains every later topic.</p>
+<div class="inbook">In this book <a href="#web" data-goto="web">Ch 1 &middot; How the Web Works</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Clients and servers</b> &mdash; browsers request; servers respond</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>URLs</b> &mdash; scheme, host, path, query string, fragment</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>DNS</b> &mdash; turning a name into an IP address</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>HTTP</b> &mdash; methods (GET, POST), status codes (200, 301, 404, 500), headers</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>HTTPS and TLS</b> &mdash; why the padlock matters</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>How browsers render</b> &mdash; HTML → DOM, CSS → CSSOM, layout, paint</span></label></li>
+<li><label><input type="checkbox" data-k="1.7"><span><b>Developer tools</b> &mdash; Elements, Console, Network panels</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain, step by step, what happens when you type a URL and press Enter.</p>
+<p class="lab"><b>Hands-on</b>Open DevTools on a news site and find the largest file it downloads and its status code.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>HTML document structure</h3>
+<p class="why">HTML is the skeleton every page hangs on. Get it right and everything else is easier.</p>
+<div class="inbook">In this book <a href="#skeleton" data-goto="skeleton">Ch 2 &middot; HTML Skeleton</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Elements, tags and attributes</b> &mdash; opening, closing, void elements</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>The document skeleton</b> &mdash; <code>&lt;!doctype html&gt;</code>, <code>&lt;html lang&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Metadata</b> &mdash; <code>&lt;title&gt;</code>, <code>&lt;meta charset&gt;</code>, the viewport meta tag</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Text elements</b> &mdash; headings h1–h6, paragraphs, lists, emphasis</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Nesting and validity</b> &mdash; the W3C validator</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a valid page from memory with a title, heading, paragraph and list.</p>
+<p class="lab"><b>Hands-on</b>Validate one of your pages and fix every error.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Semantic layout</h3>
+<p class="why">Semantic HTML helps screen readers, search engines and the next developer.</p>
+<div class="inbook">In this book <a href="#semantic" data-goto="semantic">Ch 3 &middot; Semantic Layout</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Landmarks</b> &mdash; <code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code>, <code>section</code>, <code>aside</code>, <code>footer</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Heading outline</b> &mdash; one h1, logical order</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Why not div soup</b> &mdash; meaning vs appearance</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>SEO basics</b> &mdash; titles, descriptions and structured data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Turn a page built from divs into semantic HTML without changing how it looks.</p>
+<p class="lab"><b>Hands-on</b>Navigate your page with a screen reader (NVDA or VoiceOver) by landmarks.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Links, images and media</h3>
+<p class="why">Links make the web a web; media makes it rich.</p>
+<div class="inbook">In this book <a href="#media" data-goto="media">Ch 4 &middot; Links &amp; Media</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Links</b> &mdash; absolute vs relative URLs, <code>target</code>, <code>rel="noopener"</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Images</b> &mdash; <code>alt</code> text, width and height, <code>loading="lazy"</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Responsive images</b> &mdash; <code>srcset</code>, <code>sizes</code>, <code>&lt;picture&gt;</code>, modern formats (WebP, AVIF)</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Audio and video</b> &mdash; <code>&lt;video controls&gt;</code>, captions with <code>&lt;track&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Tables</b> &mdash; for tabular data only, with <code>&lt;th&gt;</code> and <code>scope</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Add a responsive image that serves a smaller file on phones.</p>
+<p class="lab"><b>Hands-on</b>Build a recipe page with an image, a video and an ingredients table.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Forms and accessibility</h3>
+<p class="why">Forms are how users talk to your site. Accessibility makes sure everyone can.</p>
+<div class="inbook">In this book <a href="#forms" data-goto="forms">Ch 5 &middot; Forms &amp; Accessibility</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Inputs</b> &mdash; text, email, number, date, checkbox, radio, select, textarea</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Labels</b> &mdash; every input needs a <code>&lt;label for&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Built-in validation</b> &mdash; <code>required</code>, <code>pattern</code>, <code>min</code>, <code>max</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Buttons</b> &mdash; <code>&lt;button&gt;</code> for actions, <code>&lt;a&gt;</code> for navigation</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>WCAG basics</b> &mdash; perceivable, operable, understandable, robust</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Keyboard and focus</b> &mdash; tab order, visible focus</span></label></li>
+<li><label><input type="checkbox" data-k="5.7"><span><b>ARIA</b> &mdash; when to use it (rarely) and the first rule of ARIA</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a sign-up form you can complete with the keyboard alone that announces errors to screen readers.</p>
+<p class="lab"><b>Hands-on</b>Run Lighthouse and axe on your form and fix every accessibility issue.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Selectors and the cascade</h3>
+<p class="why">CSS problems are usually cascade problems. Understanding it ends the "why won't my style apply?" frustration.</p>
+<div class="inbook">In this book <a href="#cascade" data-goto="cascade">Ch 6 &middot; Selectors &amp; Cascade</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Selectors</b> &mdash; type, class, id, attribute, descendant, child, pseudo-classes</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Specificity</b> &mdash; how the browser picks the winner</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>The cascade order</b> &mdash; origin, importance, specificity, source order</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Inheritance</b> &mdash; which properties pass down</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Cascade layers and :where()</b> &mdash; modern ways to manage specificity</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Predict the colour of an element given five competing rules, then verify in DevTools.</p>
+<p class="lab"><b>Hands-on</b>Restyle a page using only classes, with no ids and no !important.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>The box model and units</h3>
+<p class="why">Every element is a box. Sizing and spacing all come from the box model.</p>
+<div class="inbook">In this book <a href="#box" data-goto="box">Ch 7 &middot; Box Model</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Content, padding, border, margin</b> &mdash; and <code>box-sizing: border-box</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Display types</b> &mdash; block, inline, inline-block</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Margin collapsing</b> &mdash; and how to avoid surprises</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Units</b> &mdash; px, %, em, rem, vw, vh, ch</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Overflow</b> &mdash; hidden, scroll, auto</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why two 50% boxes with padding don't fit side by side, and fix it.</p>
+<p class="lab"><b>Hands-on</b>Recreate a card component pixel for pixel from a screenshot.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Flexbox</h3>
+<p class="why">Flexbox handles one-dimensional layout: rows and columns of items.</p>
+<div class="inbook">In this book <a href="#flex" data-goto="flex">Ch 8 &middot; Flexbox</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Container vs items</b> &mdash; <code>display: flex</code> on the parent</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Main and cross axis</b> &mdash; <code>justify-content</code> vs <code>align-items</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Wrapping and gaps</b> &mdash; <code>flex-wrap</code>, <code>gap</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Growing and shrinking</b> &mdash; <code>flex: 1</code>, <code>flex-basis</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Common patterns</b> &mdash; nav bars, centring, sticky footers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a nav bar with a logo left and links right that wraps neatly on small screens.</p>
+<p class="lab"><b>Hands-on</b>Complete Flexbox Froggy.</p>
+</li>
+<li class="toc-part lv-Core" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>CSS Grid</h3>
+<p class="why">Grid handles two-dimensional layout: whole pages and galleries.</p>
+<div class="inbook">In this book <a href="#grid" data-goto="grid">Ch 9 &middot; Grid</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Tracks</b> &mdash; <code>grid-template-columns</code>, <code>fr</code> units, <code>repeat()</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Placement</b> &mdash; line numbers and named areas</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Auto-fit and minmax</b> &mdash; responsive grids without media queries</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Grid vs flexbox</b> &mdash; when to use which</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Subgrid</b> &mdash; aligning nested content</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a page layout with header, sidebar, main and footer using named grid areas.</p>
+<p class="lab"><b>Hands-on</b>Complete Grid Garden, then build a photo gallery with auto-fit.</p>
+</li>
+<li class="toc-part lv-Core" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Responsive design and variables</h3>
+<p class="why">Most visitors use phones. Responsive design makes one site work everywhere.</p>
+<div class="inbook">In this book <a href="#responsive" data-goto="responsive">Ch 10 &middot; Responsive &amp; Variables</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Mobile first</b> &mdash; start small, add complexity with min-width queries</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Media queries</b> &mdash; breakpoints and feature queries like <code>prefers-color-scheme</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Container queries</b> &mdash; components that respond to their container</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Custom properties</b> &mdash; <code>--brand: #2F5BEA</code>, theming, dark mode</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Fluid type</b> &mdash; <code>clamp()</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Make one page work at 320px, 768px and 1440px wide, with a dark mode.</p>
+<p class="lab"><b>Hands-on</b>Build a theme switcher using custom properties.</p>
+</li>
+<li class="toc-part lv-Core" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>JavaScript basics</h3>
+<p class="why">JavaScript makes pages interactive. Learn the language before frameworks.</p>
+<div class="inbook">In this book <a href="#jsbasics" data-goto="jsbasics">Ch 11 &middot; JS Basics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Variables</b> &mdash; <code>const</code> vs <code>let</code>, and why to avoid <code>var</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Types</b> &mdash; string, number, boolean, null, undefined, object</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Operators</b> &mdash; <code>===</code> vs <code>==</code>, truthy and falsy</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Control flow</b> &mdash; if, switch, for, while</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Functions</b> &mdash; declarations, arrow functions, parameters, return</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Scope and closures</b> &mdash; what a function remembers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a function that returns a counter, and explain why it remembers its count.</p>
+<p class="lab"><b>Hands-on</b>Build FizzBuzz and a temperature converter in the console.</p>
+</li>
+<li class="toc-part lv-Core" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Arrays and objects</h3>
+<p class="why">Real data is lists of objects. Array methods make it easy to work with.</p>
+<div class="inbook">In this book <a href="#arrays" data-goto="arrays">Ch 12 &middot; Arrays &amp; Objects</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Objects</b> &mdash; properties, methods, destructuring, spread</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Arrays</b> &mdash; push, slice, splice, includes</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Array methods</b> &mdash; <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, <code>some</code>, <code>sort</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>JSON</b> &mdash; <code>JSON.parse</code> and <code>JSON.stringify</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Modules</b> &mdash; <code>import</code> and <code>export</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>From an array of products, get the total price of in-stock items using filter and reduce.</p>
+<p class="lab"><b>Hands-on</b>Build a grade-book that calculates averages from an array of student objects.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>The DOM and events</h3>
+<p class="why">The DOM is how JavaScript reads and changes the page.</p>
+<div class="inbook">In this book <a href="#dom" data-goto="dom">Ch 13 &middot; DOM &amp; Events</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Selecting</b> &mdash; <code>querySelector</code>, <code>querySelectorAll</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Changing</b> &mdash; <code>textContent</code>, <code>classList</code>, attributes, creating elements</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Events</b> &mdash; <code>addEventListener</code>, the event object, <code>preventDefault</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Event delegation</b> &mdash; one listener for many children</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Forms in JS</b> &mdash; reading values, custom validation</span></label></li>
+<li><label><input type="checkbox" data-k="13.6"><span><b>Storing state</b> &mdash; <code>localStorage</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a to-do list that adds, completes and deletes items and survives a refresh.</p>
+<p class="lab"><b>Hands-on</b>Rebuild the to-do list using event delegation with a single listener.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Async JavaScript and fetch</h3>
+<p class="why">The web is asynchronous. Talking to servers without freezing the page is essential.</p>
+<div class="inbook">In this book <a href="#async" data-goto="async">Ch 14 &middot; Async &amp; Fetch</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>The event loop</b> &mdash; call stack, task queue, why JS doesn't block</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>Promises</b> &mdash; pending, fulfilled, rejected; <code>then</code> and <code>catch</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>async/await</b> &mdash; writing async code that reads top to bottom</span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>fetch</b> &mdash; GET and POST JSON, checking <code>response.ok</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.5"><span><b>Loading and error states</b> &mdash; what the user sees while waiting</span></label></li>
+<li><label><input type="checkbox" data-k="14.6"><span><b>CORS</b> &mdash; why some requests are blocked</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Fetch data from a public API, show a spinner while loading, and show a friendly error on failure.</p>
+<p class="lab"><b>Hands-on</b>Build a weather or Pokémon lookup page using a public API.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-15">
+<div class="top"><span class="pn">Part 15</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>All together, and what comes next</h3>
+<p class="why">Masters combine HTML, CSS and JS into fast, accessible, maintainable sites, then choose tools wisely.</p>
+<div class="inbook">In this book <a href="#together" data-goto="together">Ch 15 &middot; All Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="15.1"><span><b>Project structure</b> &mdash; folders, naming and components without a framework</span></label></li>
+<li><label><input type="checkbox" data-k="15.2"><span><b>Performance</b> &mdash; Core Web Vitals, lazy loading, minimising JS</span></label></li>
+<li><label><input type="checkbox" data-k="15.3"><span><b>Deploying</b> &mdash; GitHub Pages, Netlify or Vercel</span></label></li>
+<li><label><input type="checkbox" data-k="15.4"><span><b>Tooling</b> &mdash; npm, Vite, Prettier, ESLint</span></label></li>
+<li><label><input type="checkbox" data-k="15.5"><span><b>Next steps</b> &mdash; TypeScript, React or another framework</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Score 90+ on all four Lighthouse categories for a site you built.</p>
+<p class="lab"><b>Hands-on</b>Deploy a multi-page portfolio site with a custom domain.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and deploy a portfolio site from scratch with semantic HTML, a responsive grid layout, dark mode, an accessible contact form with validation, a projects page that loads data from a JSON file with fetch, and Lighthouse scores of 90+ everywhere.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="How%20to%20Build%20a%20Frontend%20Picture%20Book.html">How to Build a Frontend Picture Book</a></li><li><a href="The%20TypeScript%20and%20Node%20Picture%20Book.html">The TypeScript and Node Picture Book</a></li><li><a href="The%20Full-Stack%20Picture%20Book.html">The Full-Stack Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 HOW THE WEB WORKS -->
 <section class="spread" id="web" data-name="How the Web Works" data-part="HTML">
   <div class="plate">
@@ -1893,4 +2235,53 @@ render();</textarea>
   go(s<0?0:s);
 })();
 </script>
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

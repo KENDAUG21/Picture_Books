@@ -1,0 +1,1070 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A RHEL server at the centre with the exam's task areas around it: tools, software, scripts, running systems, storage, file systems, deployment, networking, users and security">
+      <use href="#srvr" transform="translate(240 190) scale(1.6)"/>
+      <text x="240" y="268" text-anchor="middle" class="lbl">RHEL 10</text>
+      <g>
+        <rect x="16" y="20" width="120" height="34" rx="17" class="k fc"/><text x="76" y="42" text-anchor="middle" class="lbl on">Tools</text>
+        <rect x="180" y="16" width="120" height="34" rx="17" class="k fg"/><text x="240" y="38" text-anchor="middle" class="lbl on">Software</text>
+        <rect x="344" y="20" width="120" height="34" rx="17" class="k fm"/><text x="404" y="42" text-anchor="middle" class="lbl">Scripts</text>
+        <rect x="16" y="110" width="120" height="34" rx="17" class="k fv"/><text x="76" y="132" text-anchor="middle" class="lbl on">Running</text>
+        <rect x="344" y="110" width="120" height="34" rx="17" class="k fr"/><text x="404" y="132" text-anchor="middle" class="lbl on">Storage</text>
+        <rect x="16" y="200" width="120" height="34" rx="17" class="k s1"/><text x="76" y="222" text-anchor="middle" class="lbl">File systems</text>
+        <rect x="344" y="200" width="120" height="34" rx="17" class="k s2"/><text x="404" y="222" text-anchor="middle" class="lbl">Deploy</text>
+        <rect x="16" y="290" width="120" height="34" rx="17" class="k s3"/><text x="76" y="312" text-anchor="middle" class="lbl">Network</text>
+        <rect x="180" y="320" width="120" height="34" rx="17" class="k fc"/><text x="240" y="342" text-anchor="middle" class="lbl on">Users</text>
+        <rect x="344" y="290" width="120" height="34" rx="17" class="k fr"/><text x="404" y="312" text-anchor="middle" class="lbl on">Security</text>
+      </g>
+      <path d="M136 54 L200 150 M240 50 V140 M344 54 L280 150 M136 127 H200 M344 127 H280 M136 217 L200 200 M344 217 L280 200 M136 300 L200 230 M240 320 V270 M344 300 L280 230" class="k nf dash"/>
+    </svg>
+    <div class="caption">PLATE 0 — Ten objective groups, one live system, and every change must survive a reboot.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Certification picture book · Red Hat</div>
+    <h1>RHCSA: Red Hat Certified System Administrator</h1>
+    <p class="lede">The <b>EX200</b> exam is fully hands-on. There are no multiple-choice questions. You get real RHEL systems and a list of tasks, and a script checks the result after a reboot. This book follows the current RHEL 10 objectives.</p>
+    <p>Each spread is one objective group with the exact commands, and the gotchas that cost people points. The Contents page lists every objective as a checklist.</p>
+    <div class="say"><b>Say it like a pro</b><p>"If it isn't persistent, it isn't done: fstab with UUIDs, enabled services, permanent firewall rules, and SELinux contexts restored."</p></div>
+    <p class="note">Objectives checked November 2026: the RHEL 10 version added Flatpak and tuning profiles and dropped container management. Always re-check the EX200 page on redhat.com before booking.</p>
+  </div>
+</section>
+
+<!-- EXAM -->
+<section class="spread" id="exam" data-name="The Exam">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Exam workflow: read every task, do the quick ones, configure, verify, reboot, verify again; nothing is graded until after a reboot">
+      <text x="240" y="30" text-anchor="middle" class="lbl">How tasks get graded</text>
+      <rect x="20" y="50" width="130" height="50" rx="8" class="k fc"/><text x="85" y="80" text-anchor="middle" class="lbl on">1 Read all</text>
+      <rect x="175" y="50" width="130" height="50" rx="8" class="k fg"/><text x="240" y="80" text-anchor="middle" class="lbl on">2 Configure</text>
+      <rect x="330" y="50" width="130" height="50" rx="8" class="k fm"/><text x="395" y="80" text-anchor="middle" class="lbl">3 Verify</text>
+      <path d="M150 75 H175 M305 75 H330" class="k nf flow"/>
+      <path d="M395 100 V130 H85 V150" class="k nf flow"/>
+      <rect x="20" y="150" width="130" height="50" rx="8" class="k fr"/><text x="85" y="180" text-anchor="middle" class="lbl on">4 Reboot</text>
+      <rect x="175" y="150" width="130" height="50" rx="8" class="k fm"/><text x="240" y="180" text-anchor="middle" class="lbl">5 Verify again</text>
+      <rect x="330" y="150" width="130" height="50" rx="8" class="k fv"/><text x="395" y="180" text-anchor="middle" class="lbl on">6 Grader</text>
+      <path d="M150 175 H175 M305 175 H330" class="k nf flow"/>
+      <rect x="20" y="230" width="440" height="126" rx="8" class="k fpa"/>
+      <text x="38" y="256" class="lbl">Rules of thumb</text>
+      <text x="38" y="280" class="sm">• No internet. man pages and /usr/share/doc are allowed</text>
+      <text x="38" y="300" class="sm">• Tasks depend on each other: root access and networking first</text>
+      <text x="38" y="320" class="sm">• A broken /etc/fstab = an unbootable system = lost marks</text>
+      <text x="38" y="340" class="sm">• Reboot once in the middle and once at the end</text>
+    </svg>
+    <div class="caption">PLATE 1 — The grader only sees the system after it reboots. Persistence is everything.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The exam</div>
+    <h2>A practical exam on live systems</h2>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>EX200 (RHEL 10)</th></tr>
+      <tr><td>Format</td><td>performance-based tasks on VMs</td></tr>
+      <tr><td>Time</td><td>about 3 hours</td></tr>
+      <tr><td>Pass mark</td><td>210 out of 300</td></tr>
+      <tr><td>Resources</td><td>man, info, <code>/usr/share/doc</code>; no internet</td></tr>
+      <tr><td>Delivery</td><td>test centre or remote exam</td></tr>
+      <tr><td>Valid for</td><td>3 years (then RHCE or other exams renew it)</td></tr>
+    </table></div>
+    <h3>The ten objective groups</h3>
+    <ol>
+      <li>Understand and use essential tools</li>
+      <li>Manage software (RPM repositories and Flatpak)</li>
+      <li>Create simple shell scripts</li>
+      <li>Operate running systems</li>
+      <li>Configure local storage</li>
+      <li>Create and configure file systems</li>
+      <li>Deploy, configure and maintain systems</li>
+      <li>Manage basic networking</li>
+      <li>Manage users and groups</li>
+      <li>Manage security</li>
+    </ol>
+    <div class="trap"><b>Exam trap</b><p>Red Hat doesn't publish per-objective weights, and every task counts. Skipping "small" tasks like time sync or a cron job adds up fast.</p></div>
+  </div>
+</section>
+
+<!-- TOOLS & SCRIPTS -->
+<section class="spread" id="tools" data-name="Tools &amp; Scripts">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Command-line essentials: redirection and pipes into grep, links as two kinds of pointers, tar archives, and a script with a loop and a test">
+      <rect x="20" y="20" width="440" height="70" rx="8" class="k fpa"/>
+      <text x="36" y="46" class="lbl">find /etc -name "*.conf" 2&gt;/dev/null | grep ssh &gt; out.txt</text>
+      <text x="36" y="72" class="sm">stdout → pipe → grep → file · stderr → /dev/null</text>
+      <rect x="20" y="104" width="210" height="110" rx="8" class="k s1"/><text x="125" y="126" text-anchor="middle" class="lbl">Links</text>
+      <rect x="36" y="140" width="80" height="30" rx="4" class="k fc"/><text x="76" y="160" text-anchor="middle" class="sm on" style="fill:var(--leaf)">hard: inode</text>
+      <rect x="134" y="140" width="80" height="30" rx="4" class="k fg"/><text x="174" y="160" text-anchor="middle" class="sm on" style="fill:var(--leaf)">soft: path</text>
+      <text x="125" y="192" text-anchor="middle" class="sm">ln file hard · ln -s /path soft</text>
+      <rect x="250" y="104" width="210" height="110" rx="8" class="k s2"/><text x="355" y="126" text-anchor="middle" class="lbl">Archives</text>
+      <text x="266" y="152" class="sm">tar -czvf a.tar.gz dir/   gzip</text>
+      <text x="266" y="172" class="sm">tar -cjvf a.tar.bz2 dir/  bzip2</text>
+      <text x="266" y="192" class="sm">tar -xvf a.tar.gz -C /dst</text>
+      <rect x="20" y="228" width="440" height="130" rx="8" class="k fp"/>
+      <text x="36" y="252" class="sm">#!/bin/bash</text>
+      <text x="36" y="272" class="sm">if [ $# -ne 1 ]; then echo "usage: $0 dir" &gt;&amp;2; exit 1; fi</text>
+      <text x="36" y="292" class="sm">for f in "$1"/*; do</text>
+      <text x="36" y="312" class="sm">  [ -f "$f" ] &amp;&amp; echo "$(wc -l &lt; "$f") $f"</text>
+      <text x="36" y="332" class="sm">done | sort -n</text>
+    </svg>
+    <div class="caption">PLATE 2 — Redirect, filter, link, archive, script. The building blocks of every other task.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Essential tools &amp; scripting</div>
+    <h2>Use the shell fluently</h2>
+    <p>Expect tasks like "find all files owned by user X and copy them to /root/found", "save lines matching a regex to a file", or "write a script that takes an argument".</p>
+<pre><span class="p">#</span> find / -user harry -type f -exec cp --parents {} /root/found \; 2&gt;/dev/null
+<span class="p">#</span> grep -E '^[a-z]+:x:[0-9]{4}' /etc/passwd &gt; /root/users.txt
+<span class="p">#</span> tar -cjvf /root/etc.tar.bz2 /etc
+<span class="p">#</span> ssh student@server2 'hostname'; su - harry
+<span class="p">#</span> man -k partition ; man 5 fstab ; ls /usr/share/doc</pre>
+    <div class="cfg"><span class="t">Script skills the exam names</span>
+<pre>if [ -d "$1" ]; then …; elif …; else …; fi   <span class="c"># conditions</span>
+for u in $(cat users.txt); do useradd "$u"; done  <span class="c"># loops</span>
+while read line; do …; done &lt; file
+echo "args: $# first: $1 all: $@"           <span class="c"># inputs</span>
+count=$(grep -c error /var/log/messages)     <span class="c"># command output</span></pre></div>
+    <dl class="terms">
+      <dt>permissions</dt><dd><code>chmod 750</code>, <code>chmod g+s dir</code>, <code>chown user:group</code></dd>
+      <dt>docs</dt><dd><code>man -k</code> needs <code>mandb</code> run once if it finds nothing</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Scripts must be executable (<code>chmod +x</code>) and saved at the exact path asked. Quote variables, or a filename with spaces breaks your loop.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"man -k to find the page, EXAMPLES section to copy the syntax, and test before I move on."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="tools-dd" data-name="Deep Dive: Tools &amp; Scripts">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objectives 1 &amp; 3 walkthrough</div>
+    <h2>Finding, archiving, permissions and scripts, step by step</h2>
+    <p>These skills appear inside almost every other task. Practise them until you don't have to think about syntax, and know where to look it up: <code>man find</code>, <code>man tar</code>, <code>man bash</code>.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · find: the most-tested command</h3>
+<pre><span class="c"># every file owned by harry, copied with attributes into /root/found</span>
+<span class="p">#</span> mkdir -p /root/found
+<span class="p">#</span> find / -user harry -type f -exec cp -a {} /root/found/ \; 2&gt;/dev/null
+<span class="c"># bigger than 1 MiB under /etc, modified in the last 2 days</span>
+<span class="p">#</span> find /etc -type f -size +1M -mtime -2
+<span class="c"># SUID files (a classic security check)</span>
+<span class="p">#</span> find / -perm -4000 -type f 2&gt;/dev/null
+<span class="c"># by name, case-insensitive, then list details</span>
+<span class="p">#</span> find /usr/share -iname "*.conf" -ls</pre>
+        <p><code>-size +1M</code> means larger than 1 MiB, <code>-mtime -2</code> less than 2 days ago, <code>-perm -4000</code> has at least that bit set.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · grep, redirection and regular expressions</h3>
+<pre><span class="c"># lines starting with "ab" from /usr/share/dict/words, in order, to a file</span>
+<span class="p">#</span> grep '^ab' /usr/share/dict/words &gt; /root/ab.txt
+<span class="c"># extended regex: lines with "error" or "fail", case-insensitive, numbered</span>
+<span class="p">#</span> grep -Ein 'error|fail' /var/log/messages
+<span class="c"># non-comment, non-empty lines of a config</span>
+<span class="p">#</span> grep -Ev '^\s*(#|$)' /etc/chrony.conf
+<span class="c"># stdout and stderr to one file; or show and save with tee</span>
+<span class="p">#</span> ./job.sh &gt; /tmp/all.log 2&gt;&amp;1
+<span class="p">#</span> df -h | tee /root/disk.txt</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · tar archives</h3>
+        <div class="tbl"><table>
+          <tr><th>Goal</th><th>Command</th></tr>
+          <tr><td>gzip archive</td><td><code>tar -czvf /root/etc.tar.gz /etc</code></td></tr>
+          <tr><td>bzip2 archive</td><td><code>tar -cjvf /root/etc.tar.bz2 /etc</code></td></tr>
+          <tr><td>xz archive</td><td><code>tar -cJvf /root/etc.tar.xz /etc</code></td></tr>
+          <tr><td>list contents</td><td><code>tar -tf file.tar.gz</code></td></tr>
+          <tr><td>extract elsewhere</td><td><code>tar -xf file.tar.gz -C /tmp/restore</code></td></tr>
+        </table></div>
+        <p>Memory hook: <b>c</b>reate, e<b>x</b>tract, lis<b>t</b>; <b>z</b> gzip, <b>j</b> bzip2, <b>J</b> xz; <b>f</b> always comes last before the file name.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Links and permissions</h3>
+<pre><span class="p">#</span> ln /etc/hosts /root/hosts.hard         <span class="c"># same inode, same filesystem only</span>
+<span class="p">#</span> ln -s /var/log/messages /root/msgs     <span class="c"># points to a path; can cross filesystems</span>
+<span class="p">#</span> chmod 640 report ; chmod u=rw,g=r,o= report
+<span class="p">#</span> chown harry:sales report
+<span class="p">#</span> mkdir /shared ; chgrp sales /shared
+<span class="p">#</span> chmod 2770 /shared    <span class="c"># setgid: new files get group "sales"</span>
+<span class="p">#</span> chmod 1777 /drop      <span class="c"># sticky: users can only delete their own files</span></pre>
+        <div class="tbl"><table>
+          <tr><th>Bit</th><th>Value</th><th>On a directory</th></tr>
+          <tr><td>SUID</td><td>4</td><td>(files) run as the file owner</td></tr>
+          <tr><td>SGID</td><td>2</td><td>new files inherit the directory's group</td></tr>
+          <tr><td>Sticky</td><td>1</td><td>only the owner can delete a file</td></tr>
+        </table></div>
+      </div>
+      <div class="cell full">
+        <h3>5 · A script that passes the grader</h3>
+<pre>#!/bin/bash
+# /usr/local/bin/countlines DIR : print each regular file and its line count
+if [ $# -ne 1 ]; then
+    echo "usage: $(basename "$0") DIR" &gt;&amp;2
+    exit 1
+fi
+if [ ! -d "$1" ]; then
+    echo "error: $1 is not a directory" &gt;&amp;2
+    exit 2
+fi
+for f in "$1"/*; do
+    [ -f "$f" ] &amp;&amp; echo "$f $(wc -l &lt; "$f")"
+done
+exit 0</pre>
+<pre><span class="p">#</span> chmod +x /usr/local/bin/countlines
+<span class="p">#</span> countlines ; echo "exit=$?"        <span class="c"># usage message, exit=1</span>
+<span class="p">#</span> countlines /etc/sysconfig</pre>
+        <p>Checklist: correct path and name, shebang on line 1, executable bit, quoted <code>"$1"</code>, messages to stderr, meaningful exit codes. Reading a file line by line: <code>while read -r user; do id "$user" &amp;&gt;/dev/null || useradd "$user"; done &lt; users.txt</code>.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>The grader checks output files <b>exactly</b>. If a task says "save the lines in their original order to /root/lines", don't sort them, don't add extra lines, and put the file at exactly that path.</p></div>
+  </div>
+</section>
+
+
+<!-- SOFTWARE -->
+<section class="spread" id="software" data-name="Software">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="dnf reads repository definitions in yum.repos.d to install RPM packages; flatpak installs sandboxed apps from configured remotes such as Flathub">
+      <rect x="20" y="30" width="200" height="90" rx="8" class="k fp"/>
+      <text x="34" y="52" class="sm">/etc/yum.repos.d/local.repo</text>
+      <text x="34" y="72" class="sm">[baseos]</text><text x="34" y="88" class="sm">baseurl=http://repo/BaseOS</text><text x="34" y="104" class="sm">gpgcheck=1 enabled=1</text>
+      <path d="M220 75 H260" class="k nf flow"/>
+      <rect x="260" y="50" width="100" height="50" rx="8" class="k fc"/><text x="310" y="80" text-anchor="middle" class="lbl on">dnf</text>
+      <path d="M360 75 H390" class="k nf flow"/>
+      <rect x="390" y="50" width="70" height="50" rx="8" class="k fg"/><text x="425" y="80" text-anchor="middle" class="lbl on">.rpm</text>
+      <text x="240" y="150" text-anchor="middle" class="sm">BaseOS = core OS · AppStream = apps, languages, tools</text>
+      <rect x="20" y="180" width="440" height="2" class="fi"/>
+      <rect x="20" y="210" width="140" height="60" rx="8" class="k fv"/><text x="90" y="236" text-anchor="middle" class="lbl on">flatpak</text><text x="90" y="254" text-anchor="middle" class="sm on" style="fill:var(--leaf)">remote-add</text>
+      <path d="M160 240 H210" class="k nf flow"/>
+      <use href="#cloudp" transform="translate(275 236) scale(.9)"/><text x="275" y="244" text-anchor="middle" class="lbl">remote</text>
+      <path d="M330 240 H360" class="k nf flow"/>
+      <rect x="360" y="210" width="100" height="60" rx="8" class="k fm"/><text x="410" y="236" text-anchor="middle" class="lbl">app</text><text x="410" y="254" text-anchor="middle" class="sm">sandboxed</text>
+      <text x="240" y="310" text-anchor="middle" class="sm">RHEL 10 ships Firefox and Thunderbird as Flatpaks</text>
+      <text x="240" y="332" text-anchor="middle" class="sm">--system installs for all users · --user for one user</text>
+    </svg>
+    <div class="caption">PLATE 3 — RPMs come from dnf repositories; desktop apps can come from Flatpak remotes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Manage software</div>
+    <h2>Repositories, RPMs and Flatpak</h2>
+    <p>You'll often be given a repository URL and told to configure the system to use it. Do this early, because many later tasks need packages.</p>
+<pre><span class="p">#</span> dnf config-manager --add-repo http://repo.example.com/BaseOS
+<span class="p">#</span> vi /etc/yum.repos.d/repo.example.com_BaseOS.repo  <span class="c"># add gpgcheck / key</span>
+<span class="p">#</span> dnf repolist ; dnf search tree ; dnf install -y tree
+<span class="p">#</span> dnf provides */semanage ; dnf remove httpd
+<span class="p">#</span> dnf history ; dnf history undo 7
+<span class="p">#</span> rpm -qa | grep ssh ; rpm -qf /etc/ssh/sshd_config ; rpm -ql chrony
+<span class="p">#</span> rpm --import http://repo.example.com/RPM-GPG-KEY</pre>
+    <div class="cfg"><span class="t">Flatpak</span>
+<pre><span class="p">#</span> flatpak remote-add --if-not-exists --system flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo
+<span class="p">#</span> flatpak remote-list ; flatpak search gimp
+<span class="p">#</span> flatpak install --system flathub org.gimp.GIMP
+<span class="p">#</span> flatpak list ; flatpak uninstall org.gimp.GIMP</pre></div>
+    <div class="trap"><b>Exam trap</b><p>A hand-written .repo file needs a <code>[section]</code> header, a <code>baseurl</code> and <code>enabled=1</code>. If no GPG key is given, the task may require <code>gpgcheck=0</code>. Read the task carefully.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Repos first, then <code>dnf provides</code> to find whatever package holds the command I'm missing."</p></div>
+  </div>
+</section>
+
+<!-- RUNNING -->
+<section class="spread" id="running" data-name="Running Systems">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Resetting the root password: interrupt GRUB, add rd.break, remount sysroot read-write, chroot, passwd, touch autorelabel, exit twice">
+      <text x="240" y="28" text-anchor="middle" class="lbl">Lost root password? Break into the boot</text>
+      <g>
+        <rect x="20" y="44" width="200" height="36" rx="6" class="k fc"/><text x="120" y="67" text-anchor="middle" class="lbl on">1 GRUB: press e</text>
+        <rect x="20" y="88" width="200" height="36" rx="6" class="k fc"/><text x="120" y="111" text-anchor="middle" class="lbl on">2 linux … rd.break</text>
+        <rect x="20" y="132" width="200" height="36" rx="6" class="k fc"/><text x="120" y="155" text-anchor="middle" class="lbl on">3 Ctrl+X to boot</text>
+        <rect x="260" y="44" width="200" height="36" rx="6" class="k fg"/><text x="360" y="67" text-anchor="middle" class="sm on" style="fill:var(--leaf)">mount -o remount,rw /sysroot</text>
+        <rect x="260" y="88" width="200" height="36" rx="6" class="k fg"/><text x="360" y="111" text-anchor="middle" class="sm on" style="fill:var(--leaf)">chroot /sysroot ; passwd</text>
+        <rect x="260" y="132" width="200" height="36" rx="6" class="k fr"/><text x="360" y="155" text-anchor="middle" class="sm on" style="fill:var(--leaf)">touch /.autorelabel</text>
+      </g>
+      <path d="M220 150 C240 150 240 62 260 62" class="k nf flow"/>
+      <text x="360" y="190" text-anchor="middle" class="sm">exit · exit → relabel → reboot</text>
+      <rect x="20" y="214" width="440" height="142" rx="8" class="k fpa"/>
+      <text x="38" y="240" class="lbl">Targets</text>
+      <text x="38" y="264" class="sm">multi-user · graphical · rescue · emergency (.target)</text>
+      <text x="38" y="290" class="lbl">tuned profiles</text>
+      <text x="38" y="314" class="sm">tuned-adm list · active · recommend · profile virtual-guest</text>
+      <text x="38" y="340" class="sm">persistent journal: /var/log/journal + Storage=persistent</text>
+    </svg>
+    <div class="caption">PLATE 4 — Forget /.autorelabel and SELinux will block logins after the reset.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Operate running systems</div>
+    <h2>Boot, processes, tuning, logs</h2>
+<pre><span class="p">#</span> systemctl reboot ; systemctl poweroff
+<span class="p">#</span> systemctl isolate rescue.target       <span class="c"># switch target now</span>
+<span class="p">#</span> ps aux --sort=-%cpu | head ; top    <span class="c"># find hogs</span>
+<span class="p">#</span> kill -15 1234 ; pkill -9 -u harry
+<span class="p">#</span> nice -n 10 ./job.sh ; renice -n 5 -p 1234
+<span class="p">#</span> dnf install -y tuned ; systemctl enable --now tuned
+<span class="p">#</span> tuned-adm recommend ; tuned-adm profile virtual-guest ; tuned-adm active
+<span class="p">#</span> journalctl -u sshd --since today ; journalctl -p err -b
+<span class="p">#</span> mkdir -p /var/log/journal ; systemctl restart systemd-journald
+<span class="p">#</span> scp file root@server2:/tmp/ ; rsync -av dir/ server2:/backup/</pre>
+    <dl class="terms">
+      <dt>nice</dt><dd>-20 (most favoured) to 19 (least); only root can lower it</dd>
+      <dt>journal</dt><dd>persistent if <code>/var/log/journal</code> exists (or <code>Storage=persistent</code> in journald.conf)</dd>
+      <dt>logs</dt><dd><code>/var/log/messages</code>, <code>/var/log/secure</code>, <code>/var/log/audit/audit.log</code></dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>If you edit GRUB at boot, the change is one-time only. That's right for a password reset. Persistent kernel arguments go through <code>grubby</code> (see Chapter 7).</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"rd.break, remount rw, chroot, passwd, autorelabel. Ninety seconds and I'm back in."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="running-dd" data-name="Deep Dive: Boot, Processes &amp; Logs">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objectives 2 &amp; 4 walkthrough</div>
+    <h2>Repositories, Flatpak, root password reset, tuning and logs, step by step</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Configure repositories by hand</h3>
+<pre><span class="p">#</span> vim /etc/yum.repos.d/exam.repo
+[BaseOS]
+name=BaseOS
+baseurl=http://repo.lab.example.com/rhel10/BaseOS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+
+[AppStream]
+name=AppStream
+baseurl=http://repo.lab.example.com/rhel10/AppStream
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</pre>
+<pre><span class="p">#</span> dnf clean all ; dnf repolist
+<span class="p">#</span> dnf provides */semanage      <span class="c"># which package gives a command</span>
+<span class="p">#</span> rpm -qf /usr/bin/ssh ; rpm -ql chrony | grep conf</pre>
+        <p>If the task says no GPG check, use <code>gpgcheck=0</code>. Each repo needs its own <code>[id]</code> section.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Flatpak</h3>
+<pre><span class="p">#</span> dnf install -y flatpak
+<span class="p">#</span> flatpak remote-add --if-not-exists flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo
+<span class="p">#</span> flatpak remotes
+<span class="p">#</span> flatpak search calculator
+<span class="p">#</span> flatpak install -y flathub org.gnome.Calculator
+<span class="p">#</span> flatpak list --app
+<span class="p">#</span> flatpak uninstall -y org.gnome.Calculator
+<span class="p">$</span> flatpak remote-add --user ...   <span class="c"># per-user instead of system-wide</span></pre>
+        <p>The exam may give you a local remote URL instead of Flathub. The steps are the same.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Reset a forgotten root password</h3>
+        <ol>
+          <li>Reboot; at the GRUB menu press <kbd>e</kbd> on the default entry.</li>
+          <li>On the line starting <code>linux</code>, add <code>rd.break</code> at the end. Press <kbd>Ctrl</kbd>+<kbd>x</kbd>.</li>
+          <li>At the <code>switch_root:/#</code> prompt:</li>
+        </ol>
+<pre>mount -o remount,rw /sysroot
+chroot /sysroot
+passwd root
+touch /.autorelabel       <span class="c"># essential: relabel SELinux on next boot</span>
+exit
+exit</pre>
+        <p>The relabel reboot takes a minute or two. Without <code>/.autorelabel</code>, <code>/etc/shadow</code> has the wrong SELinux context and nobody can log in.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Targets and services</h3>
+<pre><span class="p">#</span> systemctl get-default
+<span class="p">#</span> systemctl set-default multi-user.target    <span class="c"># persistent</span>
+<span class="p">#</span> systemctl isolate rescue.target            <span class="c"># switch now</span>
+<span class="p">#</span> systemctl enable --now httpd ; systemctl is-enabled httpd
+<span class="p">#</span> systemctl status sshd ; systemctl list-units --failed</pre>
+        <p>To boot into a target once, add <code>systemd.unit=rescue.target</code> to the kernel line in GRUB.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Processes, priority and tuning</h3>
+<pre><span class="p">#</span> ps -eo pid,user,ni,pcpu,pmem,comm --sort=-pcpu | head
+<span class="p">#</span> top            <span class="c"># P = sort by CPU, M = memory, k = kill, r = renice</span>
+<span class="p">#</span> nice -n 10 tar -czf /tmp/big.tgz /usr &amp;
+<span class="p">#</span> renice -n 5 -p 4321
+<span class="p">#</span> kill 4321 ; kill -9 4321 ; pkill -u harry
+<span class="p">#</span> tuned-adm recommend
+<span class="p">#</span> tuned-adm profile virtual-guest ; tuned-adm active</pre>
+        <p>Nice values run from −20 (highest priority) to 19. Only root can lower a nice value.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Logs and persistent journals</h3>
+<pre><span class="p">#</span> journalctl -u sshd --since "1 hour ago"
+<span class="p">#</span> journalctl -p err -b         <span class="c"># errors since this boot</span>
+<span class="p">#</span> journalctl -f                <span class="c"># follow</span>
+<span class="p">#</span> mkdir -p /etc/systemd/journald.conf.d
+<span class="p">#</span> printf '[Journal]\nStorage=persistent\n' &gt; /etc/systemd/journald.conf.d/persist.conf
+<span class="p">#</span> systemctl restart systemd-journald
+<span class="p">#</span> journalctl --list-boots      <span class="c"># after a reboot, more than one boot is listed</span></pre>
+        <p>Secure copies: <code>scp file user@host:/tmp/</code>, <code>rsync -avz dir/ host:/backup/</code>, <code>sftp host</code>.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Forgetting <code>touch /.autorelabel</code> after resetting the root password is the classic RHCSA failure: the password is changed, but SELinux blocks every login, and you may lose access to the whole exam system.</p></div>
+  </div>
+</section>
+
+
+<!-- STORAGE -->
+<section class="spread" id="storage" data-name="Local Storage &amp; LVM">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="LVM layers: disks and partitions become physical volumes, which are pooled into a volume group, which is carved into logical volumes holding file systems and swap">
+      <text x="240" y="26" text-anchor="middle" class="lbl">LVM: pool disks, carve volumes</text>
+      <rect x="30" y="300" width="120" height="44" rx="6" class="k s2"/><text x="90" y="327" text-anchor="middle" class="lbl">/dev/vdb1</text>
+      <rect x="180" y="300" width="120" height="44" rx="6" class="k s2"/><text x="240" y="327" text-anchor="middle" class="lbl">/dev/vdc1</text>
+      <rect x="330" y="300" width="120" height="44" rx="6" class="k s2"/><text x="390" y="327" text-anchor="middle" class="lbl">/dev/vdd</text>
+      <text x="240" y="290" text-anchor="middle" class="sm">pvcreate → physical volumes (PV)</text>
+      <path d="M90 300 V258 M240 300 V258 M390 300 V258" class="k nf flow"/>
+      <rect x="30" y="198" width="420" height="60" rx="8" class="k fc"/><text x="240" y="224" text-anchor="middle" class="lbl on">volume group: vgdata</text><text x="240" y="244" text-anchor="middle" class="sm on" style="fill:var(--leaf)">vgcreate -s 8M vgdata /dev/vdb1 /dev/vdc1</text>
+      <path d="M120 198 V160 M240 198 V160 M360 198 V160" class="k nf flow"/>
+      <rect x="40" y="110" width="160" height="50" rx="6" class="k fg"/><text x="120" y="132" text-anchor="middle" class="lbl on">lvdata (xfs)</text><text x="120" y="150" text-anchor="middle" class="sm on" style="fill:var(--leaf)">/data</text>
+      <rect x="210" y="110" width="100" height="50" rx="6" class="k fm"/><text x="260" y="132" text-anchor="middle" class="lbl">lvswap</text><text x="260" y="150" text-anchor="middle" class="sm">swap</text>
+      <rect x="320" y="110" width="120" height="50" rx="6" class="k fpa dash"/><text x="380" y="140" text-anchor="middle" class="sm">free extents</text>
+      <rect x="40" y="42" width="400" height="52" rx="6" class="k fp"/>
+      <text x="56" y="64" class="sm">/etc/fstab:  UUID=…  /data  xfs  defaults  0 0</text>
+      <text x="56" y="84" class="sm">             UUID=…  none   swap defaults  0 0</text>
+    </svg>
+    <div class="caption">PLATE 5 — Partitions → PVs → VG → LVs → file systems, mounted by UUID in fstab.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Configure local storage</div>
+    <h2>Partitions, LVM and swap, without losing data</h2>
+<pre><span class="p">#</span> lsblk ; blkid
+<span class="p">#</span> parted /dev/vdb mklabel gpt                <span class="c"># or msdos for MBR</span>
+<span class="p">#</span> parted /dev/vdb mkpart primary 1MiB 1GiB
+<span class="p">#</span> parted /dev/vdb set 1 lvm on ; udevadm settle
+<span class="p">#</span> pvcreate /dev/vdb1 ; vgcreate -s 8M vgdata /dev/vdb1
+<span class="p">#</span> lvcreate -n lvdata -L 500M vgdata           <span class="c"># or -l 50 extents</span>
+<span class="p">#</span> mkfs.xfs /dev/vgdata/lvdata ; mkdir /data
+<span class="p">#</span> lvcreate -n lvswap -L 256M vgdata ; mkswap /dev/vgdata/lvswap
+<span class="p">#</span> vi /etc/fstab ; systemctl daemon-reload
+<span class="p">#</span> mount -a ; swapon -a ; swapon --show ; findmnt --verify</pre>
+    <dl class="terms">
+      <dt>extents</dt><dd><code>-s 8M</code> sets PE size; "LV of 50 extents" means <code>-l 50</code></dd>
+      <dt>non-destructive</dt><dd>add partitions in free space; never repartition a disk that's in use</dd>
+      <dt>fdisk/gdisk</dt><dd>interactive alternatives; <code>gdisk</code> for GPT</dd>
+      <dt>remove</dt><dd>umount → lvremove → vgremove → pvremove (reverse order)</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Always run <code>mount -a</code> (or <code>findmnt --verify</code>) after editing fstab. A typo there drops the system into emergency mode at boot. On a real exam that can wipe out your score.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"UUIDs in fstab, mount -a to prove it, swapon --show to confirm, then reboot to be sure."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="storage-dd" data-name="Deep Dive: Partitions, LVM &amp; Swap">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objective 5 walkthrough</div>
+    <h2>From a blank disk to persistent LVM and swap</h2>
+    <p>Do every step in this order, and verify before you move on. A wrong <code>/etc/fstab</code> line can stop the system booting, so always test with <code>mount -a</code> and <code>findmnt --verify</code>.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Partition the disk</h3>
+<pre><span class="p">#</span> lsblk ; blkid
+<span class="p">#</span> parted /dev/vdb mklabel gpt
+<span class="p">#</span> parted /dev/vdb mkpart lvmdata 1MiB 2GiB
+<span class="p">#</span> parted /dev/vdb set 1 lvm on
+<span class="p">#</span> parted /dev/vdb mkpart swap1 2GiB 2.5GiB
+<span class="p">#</span> udevadm settle ; lsblk /dev/vdb</pre>
+        <p>MBR alternative: <code>fdisk /dev/vdb</code> → n, p, size <code>+2G</code>, t → 8e (LVM), w. Don't touch existing partitions: add new ones in free space.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Create PV, VG and LV</h3>
+<pre><span class="p">#</span> pvcreate /dev/vdb1
+<span class="p">#</span> vgcreate -s 16M vgdata /dev/vdb1     <span class="c"># PE size 16 MiB</span>
+<span class="p">#</span> lvcreate -n lvdata -l 60 vgdata      <span class="c"># 60 extents = 960 MiB</span>
+<span class="p">#</span> lvcreate -n lvlogs -L 500M vgdata     <span class="c"># by size</span>
+<span class="p">#</span> pvs ; vgs ; lvs ; vgdisplay vgdata | grep "PE Size"</pre>
+        <p><code>-l</code> (lower case) = extents, <code>-L</code> = size. If a task gives extents, the PE size matters.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · File systems and fstab</h3>
+<pre><span class="p">#</span> mkfs.xfs /dev/vgdata/lvdata
+<span class="p">#</span> mkfs.ext4 /dev/vgdata/lvlogs
+<span class="p">#</span> mkdir -p /data /logs
+<span class="p">#</span> blkid /dev/vgdata/lvdata
+<span class="p">#</span> vim /etc/fstab
+UUID=3f1c...e9  /data  xfs   defaults  0 0
+/dev/vgdata/lvlogs  /logs  ext4  defaults  0 0
+<span class="p">#</span> systemctl daemon-reload
+<span class="p">#</span> mount -a ; findmnt --verify ; df -hT /data /logs</pre>
+        <p>Fields: device, mount point, type, options, dump, fsck order. LV paths are stable; UUIDs are safest for partitions.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Swap</h3>
+<pre><span class="p">#</span> mkswap /dev/vdb2
+<span class="p">#</span> blkid /dev/vdb2
+<span class="p">#</span> echo 'UUID=8a2d...41  none  swap  defaults  0 0' &gt;&gt; /etc/fstab
+<span class="p">#</span> swapon -a ; swapon --show ; free -h</pre>
+        <p>Or on LVM: <code>lvcreate -n lvswap -L 512M vgdata</code>, then <code>mkswap</code>. Add new swap without removing the existing swap.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Grow things later</h3>
+<pre><span class="p">#</span> vgextend vgdata /dev/vdc1               <span class="c"># add a disk to the VG</span>
+<span class="p">#</span> lvextend -r -L +500M /dev/vgdata/lvdata  <span class="c"># -r grows the FS too</span>
+<span class="p">#</span> lvextend -r -l +100%FREE /dev/vgdata/lvlogs
+<span class="c"># without -r:</span>
+<span class="p">#</span> xfs_growfs /data           <span class="c"># xfs: by mount point</span>
+<span class="p">#</span> resize2fs /dev/vgdata/lvlogs   <span class="c"># ext4: by device</span></pre>
+        <p><b>XFS can grow but never shrink.</b> Ext4 can shrink, but only when unmounted.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Removing in reverse order</h3>
+<pre><span class="p">#</span> umount /data ; vim /etc/fstab   <span class="c"># delete its line first</span>
+<span class="p">#</span> lvremove /dev/vgdata/lvdata
+<span class="p">#</span> vgremove vgdata
+<span class="p">#</span> pvremove /dev/vdb1
+<span class="p">#</span> parted /dev/vdb rm 1</pre>
+        <p>Always remove the fstab line before deleting the LV. A missing device listed in fstab drops boot into emergency mode.</p>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Recovery drill</b>
+      <p><b>The machine boots into emergency mode after your fstab edit.</b> Enter the root password, run <code>mount -o remount,rw /</code>, fix the bad line in <code>/etc/fstab</code> (or add <code>nofail</code>), run <code>systemctl daemon-reload</code>, check with <code>mount -a</code>, then reboot.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>An LV created with the wrong PE size can't be fixed by resizing; the grader checks extents. Read whether the task says "size", "extents" or "PE size" before you type.</p></div>
+  </div>
+</section>
+
+
+<!-- FILE SYSTEMS -->
+<section class="spread" id="fs" data-name="File Systems, NFS &amp; autofs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Local file systems vfat, ext4 and xfs; an NFS server exporting a share; autofs mounting home directories on demand when a user changes into them; and extending a logical volume with its file system">
+      <rect x="20" y="20" width="130" height="50" rx="6" class="k fc"/><text x="85" y="50" text-anchor="middle" class="lbl on">xfs</text>
+      <rect x="175" y="20" width="130" height="50" rx="6" class="k fg"/><text x="240" y="50" text-anchor="middle" class="lbl on">ext4</text>
+      <rect x="330" y="20" width="130" height="50" rx="6" class="k fm"/><text x="395" y="50" text-anchor="middle" class="lbl">vfat</text>
+      <text x="85" y="88" text-anchor="middle" class="sm">grow only</text><text x="240" y="88" text-anchor="middle" class="sm">grow + shrink</text><text x="395" y="88" text-anchor="middle" class="sm">USB / EFI</text>
+      <use href="#srvr" transform="translate(70 170) scale(.9)"/><text x="70" y="218" text-anchor="middle" class="sm">nfs server</text>
+      <path d="M100 170 H190" class="k nf flow"/><text x="145" y="160" text-anchor="middle" class="sm">/exports/home</text>
+      <rect x="190" y="140" width="270" height="94" rx="8" class="k fpa"/>
+      <text x="204" y="162" class="lbl">autofs on the client</text>
+      <text x="204" y="186" class="sm">/etc/auto.master.d/home.autofs</text>
+      <text x="204" y="204" class="sm">  /rhome  /etc/auto.rhome</text>
+      <text x="204" y="222" class="sm">auto.rhome: * -rw srv:/home/&amp;</text>
+      <rect x="20" y="256" width="440" height="100" rx="8" class="k s2"/>
+      <text x="38" y="282" class="lbl">Grow a volume and its file system</text>
+      <text x="38" y="308" class="sm">lvextend -r -L +300M /dev/vgdata/lvdata</text>
+      <text x="38" y="330" class="sm">-r runs xfs_growfs / resize2fs for you</text>
+    </svg>
+    <div class="caption">PLATE 6 — autofs mounts a share only when someone walks into it, and unmounts it when idle.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Create &amp; configure file systems</div>
+    <h2>Local, network and on-demand mounts</h2>
+<pre><span class="p">#</span> mkfs.ext4 /dev/vdb2 ; mkfs.vfat /dev/vdb3 ; mkfs.xfs -L DATA /dev/vdb4
+<span class="p">#</span> mount LABEL=DATA /mnt ; umount /mnt
+<span class="p">#</span> showmount -e nfs.example.com
+<span class="p">#</span> mount -t nfs nfs.example.com:/share /mnt/share
+<span class="c"># fstab: nfs.example.com:/share  /mnt/share  nfs  defaults,_netdev  0 0</span>
+<span class="p">#</span> dnf install -y autofs nfs-utils ; systemctl enable --now autofs
+<span class="p">#</span> echo '/rhome /etc/auto.rhome' &gt; /etc/auto.master.d/rhome.autofs
+<span class="p">#</span> echo '* -rw nfs.example.com:/home/&amp;' &gt; /etc/auto.rhome
+<span class="p">#</span> systemctl restart autofs ; cd /rhome/harry   <span class="c"># triggers mount</span>
+<span class="p">#</span> lvextend -r -L 800M /dev/vgdata/lvdata</pre>
+    <dl class="terms">
+      <dt>&amp; and *</dt><dd>wildcard map: <code>*</code> matches the key, <code>&amp;</code> reuses it</dd>
+      <dt>_netdev</dt><dd>wait for the network before mounting NFS at boot</dd>
+      <dt>xfs</dt><dd>can grow (<code>xfs_growfs</code>) but can never shrink</dd>
+      <dt>perm problems</dt><dd>check <code>ls -ld</code> on each parent dir, ACLs with <code>getfacl</code>, then SELinux</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Without <code>-r</code>, <code>lvextend</code> grows the volume but not the file system, so <code>df -h</code> still shows the old size. Use <code>-r</code>, or run <code>xfs_growfs /mount</code> yourself.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Indirect autofs map with a wildcard, so every user's home mounts on first cd and expires when idle."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="fs-dd" data-name="Deep Dive: NFS, autofs &amp; Access">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objective 6 walkthrough</div>
+    <h2>Network mounts, automounting and diagnosing "permission denied"</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Mount an NFS share permanently</h3>
+<pre><span class="p">#</span> dnf install -y nfs-utils
+<span class="p">#</span> showmount -e nfs.lab.example.com
+<span class="p">#</span> mkdir -p /mnt/shared
+<span class="p">#</span> mount -t nfs nfs.lab.example.com:/exports/shared /mnt/shared   <span class="c"># test</span>
+<span class="p">#</span> umount /mnt/shared
+<span class="p">#</span> echo 'nfs.lab.example.com:/exports/shared /mnt/shared nfs defaults,_netdev 0 0' &gt;&gt; /etc/fstab
+<span class="p">#</span> systemctl daemon-reload ; mount -a ; findmnt /mnt/shared</pre>
+        <p><code>_netdev</code> tells systemd to wait for the network before mounting.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · autofs indirect map (user homes)</h3>
+<pre><span class="p">#</span> dnf install -y autofs nfs-utils
+<span class="p">#</span> vim /etc/auto.master.d/home.autofs
+/rhome  /etc/auto.rhome
+<span class="p">#</span> vim /etc/auto.rhome
+*  -rw,sync  nfs.lab.example.com:/exports/home/&amp;
+<span class="p">#</span> systemctl enable --now autofs
+<span class="p">#</span> su - remoteuser1 ; pwd ; touch test   <span class="c"># mounts on access</span></pre>
+        <p><code>*</code> matches any key (the user name) and <code>&amp;</code> repeats it. Don't create <code>/rhome/user</code> yourself; autofs creates it on demand.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · autofs direct map</h3>
+<pre><span class="p">#</span> vim /etc/auto.master.d/direct.autofs
+/-  /etc/auto.direct
+<span class="p">#</span> vim /etc/auto.direct
+/mnt/docs  -ro  nfs.lab.example.com:/exports/docs
+<span class="p">#</span> systemctl restart autofs ; ls /mnt/docs</pre>
+        <p>Use direct maps when the mount point is a fixed full path; indirect maps when there are many keys under one base directory.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Local file systems: vfat, labels</h3>
+<pre><span class="p">#</span> mkfs.vfat -n USBDATA /dev/vdb3
+<span class="p">#</span> xfs_admin -L DATA /dev/vgdata/lvdata   <span class="c"># unmounted</span>
+<span class="p">#</span> e2label /dev/vgdata/lvlogs LOGS
+<span class="p">#</span> echo 'LABEL=USBDATA /mnt/usb vfat defaults 0 0' &gt;&gt; /etc/fstab
+<span class="p">#</span> lsblk -f</pre>
+      </div>
+      <div class="cell full">
+        <h3>5 · Diagnosing "permission denied", in order</h3>
+        <ol>
+          <li><b>Path</b>: every parent directory needs <code>x</code> for the user. Run <code>namei -l /path/to/file</code>.</li>
+          <li><b>Owner, group, mode</b>: <code>ls -l</code>; is the user in the group? (<code>id user</code>; group changes need a new login.)</li>
+          <li><b>Special bits</b>: sticky bit on the directory prevents deleting others' files.</li>
+          <li><b>SELinux</b>: <code>ls -Z</code>, <code>ausearch -m AVC -ts recent</code>. If <code>setenforce 0</code> makes it work, it's SELinux. Fix the context, then <code>setenforce 1</code>.</li>
+          <li><b>Mount options</b>: <code>ro</code>, <code>noexec</code>, NFS <code>root_squash</code> (root on the client is mapped to nobody).</li>
+        </ol>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>autofs reads <code>/etc/auto.master</code> and files in <code>/etc/auto.master.d/</code> ending in <b>.autofs</b>. A file named <code>home.conf</code> there is silently ignored.</p></div>
+  </div>
+</section>
+
+
+<!-- DEPLOY -->
+<section class="spread" id="deploy" data-name="Deploy &amp; Maintain">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Scheduling with cron, at and systemd timers; services enabled at boot; default target; chrony syncing to a time server; grubby changing kernel arguments">
+      <rect x="20" y="20" width="140" height="80" rx="8" class="k fc"/><text x="90" y="48" text-anchor="middle" class="lbl on">cron</text><text x="90" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">*/5 * * * * cmd</text><text x="90" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">repeating</text>
+      <rect x="170" y="20" width="140" height="80" rx="8" class="k fg"/><text x="240" y="48" text-anchor="middle" class="lbl on">at</text><text x="240" y="70" text-anchor="middle" class="sm on" style="fill:var(--leaf)">at now + 1 hour</text><text x="240" y="88" text-anchor="middle" class="sm on" style="fill:var(--leaf)">once</text>
+      <rect x="320" y="20" width="140" height="80" rx="8" class="k fm"/><text x="390" y="48" text-anchor="middle" class="lbl">systemd timer</text><text x="390" y="70" text-anchor="middle" class="sm">OnCalendar=daily</text><text x="390" y="88" text-anchor="middle" class="sm">+ .service</text>
+      <rect x="20" y="124" width="210" height="96" rx="8" class="k fpa"/>
+      <text x="36" y="148" class="lbl">Services</text>
+      <text x="36" y="172" class="sm">enable = at boot</text><text x="36" y="190" class="sm">start = now</text><text x="36" y="208" class="sm">enable --now = both</text>
+      <rect x="250" y="124" width="210" height="96" rx="8" class="k fpa"/>
+      <text x="266" y="148" class="lbl">Default target</text>
+      <text x="266" y="172" class="sm">get-default</text><text x="266" y="190" class="sm">set-default multi-user</text><text x="266" y="208" class="sm">.target</text>
+      <use href="#srvr" transform="translate(70 290) scale(.8)"/><text x="70" y="336" text-anchor="middle" class="sm">this host</text>
+      <path d="M100 290 H170" class="k nf flow"/>
+      <circle cx="210" cy="290" r="34" class="k s2"/><path d="M210 290 V268 M210 290 L226 298" class="k nf"/><text x="210" y="344" text-anchor="middle" class="sm">chronyd</text>
+      <rect x="270" y="252" width="190" height="80" rx="8" class="k fv"/><text x="365" y="278" text-anchor="middle" class="lbl on">grubby</text><text x="365" y="300" text-anchor="middle" class="sm on" style="fill:var(--leaf)">--update-kernel ALL</text><text x="365" y="318" text-anchor="middle" class="sm on" style="fill:var(--leaf)">--args="…"</text>
+    </svg>
+    <div class="caption">PLATE 7 — Schedule it, enable it, keep time, and change the boot loader the persistent way.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Deploy, configure &amp; maintain</div>
+    <h2>Schedules, services, time and the boot loader</h2>
+<pre><span class="p">#</span> crontab -e -u harry      <span class="c"># 30 14 * * 1-5 /usr/bin/echo hi</span>
+<span class="p">#</span> crontab -l -u harry
+<span class="p">#</span> echo "tar -czf /root/b.tgz /etc" | at 23:00 ; atq ; atrm 3
+<span class="p">#</span> systemctl enable --now httpd ; systemctl is-enabled httpd
+<span class="p">#</span> systemctl set-default multi-user.target
+<span class="p">#</span> vi /etc/chrony.conf     <span class="c"># server time.example.com iburst</span>
+<span class="p">#</span> systemctl restart chronyd ; chronyc sources -v
+<span class="p">#</span> timedatectl set-timezone Europe/London
+<span class="p">#</span> grubby --update-kernel=ALL --args="console=ttyS0"
+<span class="p">#</span> grubby --default-kernel ; grubby --info=ALL</pre>
+    <div class="cfg"><span class="t">A systemd timer (backup.timer + backup.service)</span>
+<pre>[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+<span class="p">#</span> systemctl daemon-reload ; systemctl enable --now backup.timer</pre></div>
+    <div class="trap"><b>Exam trap</b><p>Cron's PATH is minimal: use full paths to commands. A timer needs a matching <code>.service</code> unit, and you enable the <b>.timer</b>, not the service.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"chronyc sources shows a caret-star on the right server, so we're synced."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="deploy-dd" data-name="Deep Dive: Scheduling, Time &amp; Boot">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objective 7 walkthrough</div>
+    <h2>cron, at, systemd timers, chrony and grubby, step by step</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · cron</h3>
+<pre><span class="c"># ┌ minute ┬ hour ┬ day of month ┬ month ┬ day of week (0/7=Sun)</span>
+<span class="p">#</span> crontab -e -u harry
+30 14 * * 1-5   /usr/bin/logger "weekday reminder"
+*/10 * * * *    /usr/local/bin/check.sh
+0 2 1 * *       /usr/local/bin/monthly.sh
+<span class="p">#</span> crontab -l -u harry</pre>
+        <p>System-wide jobs go in <code>/etc/cron.d/name</code> with an extra <b>user</b> field: <code>0 3 * * * root /usr/local/bin/backup.sh</code>. Use full paths; cron has a minimal PATH.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · at (one-time jobs)</h3>
+<pre><span class="p">#</span> systemctl enable --now atd
+<span class="p">#</span> echo "/usr/local/bin/report.sh" | at now + 2 hours
+<span class="p">#</span> at 23:30 tomorrow &lt;&lt;&lt; "shutdown -h now"
+<span class="p">#</span> atq ; atrm 3</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · systemd timer</h3>
+<pre><span class="p">#</span> vim /etc/systemd/system/backup.service
+[Unit]
+Description=Nightly backup
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup.sh
+
+<span class="p">#</span> vim /etc/systemd/system/backup.timer
+[Unit]
+Description=Run backup daily
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+
+<span class="p">#</span> systemctl daemon-reload
+<span class="p">#</span> systemctl enable --now backup.timer
+<span class="p">#</span> systemctl list-timers backup.timer</pre>
+        <p>Check calendar syntax with <code>systemd-analyze calendar "Mon..Fri 09:00"</code>. <code>Persistent=true</code> runs missed jobs after boot.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Time with chrony</h3>
+<pre><span class="p">#</span> vim /etc/chrony.conf
+server classroom.lab.example.com iburst
+<span class="p">#</span> systemctl enable --now chronyd ; systemctl restart chronyd
+<span class="p">#</span> chronyc sources -v           <span class="c"># ^* = currently synced</span>
+<span class="p">#</span> timedatectl set-timezone Europe/London
+<span class="p">#</span> timedatectl                   <span class="c"># "System clock synchronized: yes"</span></pre>
+        <p>Comment out or replace the default <code>pool</code> line if the task says to use only the given server.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Kernel arguments and default kernel</h3>
+<pre><span class="p">#</span> grubby --default-kernel
+<span class="p">#</span> grubby --info=ALL | grep -E '^(index|kernel|args)'
+<span class="p">#</span> grubby --update-kernel=ALL --args="audit=1"
+<span class="p">#</span> grubby --update-kernel=ALL --remove-args="quiet"
+<span class="p">#</span> grubby --set-default=/boot/vmlinuz-&lt;version&gt;
+<span class="p">#</span> reboot ; cat /proc/cmdline</pre>
+      </div>
+      <div class="cell">
+        <h3>6 · Installing and updating software</h3>
+<pre><span class="p">#</span> dnf install -y httpd                  <span class="c"># from repos</span>
+<span class="p">#</span> dnf install -y ./tool-1.2.rpm          <span class="c"># local RPM, deps from repos</span>
+<span class="p">#</span> dnf install -y http://repo/x.rpm       <span class="c"># remote RPM</span>
+<span class="p">#</span> dnf update kernel                      <span class="c"># new kernel installed alongside the old</span>
+<span class="p">#</span> dnf history ; dnf history undo 7
+<span class="p">#</span> dnf group list ; dnf group install "Development Tools"</pre>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>A timer that is started but not <b>enabled</b> won't survive the grader's reboot. Use <code>enable --now</code> on the <b>.timer</b> unit, not the .service.</p></div>
+  </div>
+</section>
+
+
+<!-- NETWORK & USERS -->
+<section class="spread" id="netusers" data-name="Networking &amp; Users">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="nmcli changes a NetworkManager connection profile with static IPv4 and IPv6 addresses, gateway and DNS; user accounts link to groups, password ageing and sudo rules">
+      <rect x="20" y="20" width="440" height="150" rx="8" class="k fpa"/>
+      <text x="36" y="44" class="lbl">nmcli connection profile "eth0"</text>
+      <text x="36" y="70" class="sm">ipv4.addresses 192.168.1.10/24   ipv4.gateway 192.168.1.1</text>
+      <text x="36" y="90" class="sm">ipv4.dns 192.168.1.1             ipv4.method manual</text>
+      <text x="36" y="110" class="sm">ipv6.addresses fd00::10/64       ipv6.method manual</text>
+      <text x="36" y="130" class="sm">connection.autoconnect yes</text>
+      <text x="36" y="154" class="sm">hostname: hostnamectl set-hostname server1.example.com</text>
+      <circle cx="80" cy="250" r="36" class="k fg"/><text x="80" y="255" text-anchor="middle" class="lbl on">harry</text>
+      <rect x="160" y="210" width="130" height="34" rx="6" class="k fc"/><text x="225" y="232" text-anchor="middle" class="sm on" style="fill:var(--leaf)">primary: harry</text>
+      <rect x="160" y="254" width="130" height="34" rx="6" class="k fm"/><text x="225" y="276" text-anchor="middle" class="sm">extra: sysadmin</text>
+      <path d="M116 240 H160 M116 262 H160" class="k nf"/>
+      <rect x="310" y="210" width="150" height="78" rx="6" class="k fr"/><text x="385" y="234" text-anchor="middle" class="lbl on">sudo</text><text x="385" y="254" text-anchor="middle" class="sm on" style="fill:var(--leaf)">%sysadmin ALL=(ALL)</text><text x="385" y="272" text-anchor="middle" class="sm on" style="fill:var(--leaf)">NOPASSWD: ALL</text>
+      <rect x="20" y="306" width="440" height="50" rx="6" class="k s2"/><text x="36" y="330" class="sm">chage -M 90 harry · login.defs = defaults for NEW users</text><text x="36" y="346" class="sm">useradd -u 2000 -s /sbin/nologin svc</text>
+    </svg>
+    <div class="caption">PLATE 8 — Get networking right first. Remote tasks (repos, NFS, NTP) all depend on it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Networking · users &amp; groups</div>
+    <h2>Addresses, names, accounts and sudo</h2>
+<pre><span class="p">#</span> nmcli con show ; nmcli dev status
+<span class="p">#</span> nmcli con mod eth0 ipv4.addresses 192.168.1.10/24 \
+    ipv4.gateway 192.168.1.1 ipv4.dns 192.168.1.1 ipv4.method manual \
+    ipv6.addresses fd00::10/64 ipv6.method manual connection.autoconnect yes
+<span class="p">#</span> nmcli con up eth0 ; ip -br a ; ip r
+<span class="p">#</span> hostnamectl set-hostname server1.example.com
+<span class="p">#</span> echo "192.168.1.20 server2.example.com server2" &gt;&gt; /etc/hosts</pre>
+<pre><span class="p">#</span> groupadd sysadmin ; useradd -G sysadmin harry ; passwd harry
+<span class="p">#</span> usermod -aG sysadmin sally ; gpasswd -d sally sysadmin
+<span class="p">#</span> useradd -s /sbin/nologin -u 2000 svc
+<span class="p">#</span> chage -M 90 -m 1 -W 7 harry ; chage -l harry ; chage -d 0 harry
+<span class="p">#</span> echo '%sysadmin ALL=(ALL) NOPASSWD: ALL' &gt; /etc/sudoers.d/sysadmin
+<span class="p">#</span> visudo -c</pre>
+    <dl class="terms">
+      <dt>-aG</dt><dd>append; plain <code>-G</code> replaces all supplementary groups</dd>
+      <dt>login.defs</dt><dd><code>PASS_MAX_DAYS</code> etc. apply to users created afterwards</dd>
+      <dt>chage -d 0</dt><dd>force a password change at next login</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>If you're working over SSH, changing the IP drops your connection. Use the console for network tasks. Also, <code>nmcli con mod</code> only takes effect after <code>nmcli con up</code>.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Static profile, autoconnect on, hostname set, and the name resolves both ways before I touch anything remote."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="netusers-dd" data-name="Deep Dive: Networking, Users &amp; sudo">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objectives 8 &amp; 9 walkthrough</div>
+    <h2>nmcli, hostnames, users, password ageing and sudo, step by step</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Static IPv4 and IPv6 with nmcli</h3>
+<pre><span class="p">#</span> nmcli device status ; nmcli con show
+<span class="p">#</span> nmcli con mod "Wired connection 1" \
+    ipv4.method manual ipv4.addresses 192.168.122.10/24 \
+    ipv4.gateway 192.168.122.1 ipv4.dns 192.168.122.1 \
+    ipv6.method manual ipv6.addresses fd00:122::10/64 \
+    ipv6.gateway fd00:122::1 connection.autoconnect yes
+<span class="p">#</span> nmcli con up "Wired connection 1"
+<span class="p">#</span> ip -br a ; ip r ; ip -6 r ; cat /etc/resolv.conf</pre>
+        <p>Or create a new profile: <code>nmcli con add con-name static ifname enp1s0 type ethernet ipv4.method manual …</code>. Profiles live in <code>/etc/NetworkManager/system-connections/</code>. If you're unsure of the syntax, <code>nmtui</code> is allowed.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Hostname and name resolution</h3>
+<pre><span class="p">#</span> hostnamectl set-hostname server1.lab.example.com
+<span class="p">#</span> hostnamectl
+<span class="p">#</span> echo '192.168.122.20 client1.lab.example.com client1' &gt;&gt; /etc/hosts
+<span class="p">#</span> getent hosts client1
+<span class="p">#</span> ping -c2 client1 ; ping -c2 fd00:122::1</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · Users and groups</h3>
+<pre><span class="p">#</span> groupadd -g 4000 sysadm
+<span class="p">#</span> useradd -u 3001 -G sysadm -c "Harry Admin" harry
+<span class="p">#</span> useradd -s /sbin/nologin -u 3005 appsvc     <span class="c"># no interactive login</span>
+<span class="p">#</span> echo 'Passw0rd!' | passwd --stdin harry
+<span class="p">#</span> usermod -aG wheel natasha   <span class="c"># -a: append, don't replace groups</span>
+<span class="p">#</span> id harry ; getent group sysadm
+<span class="p">#</span> userdel -r olduser         <span class="c"># also removes the home directory</span></pre>
+      </div>
+      <div class="cell">
+        <h3>4 · Password ageing</h3>
+<pre><span class="p">#</span> chage -M 90 -m 1 -W 7 harry    <span class="c"># max, min, warn days</span>
+<span class="p">#</span> chage -E 2027-12-31 contractor <span class="c"># account expiry</span>
+<span class="p">#</span> chage -d 0 harry               <span class="c"># force change at next login</span>
+<span class="p">#</span> chage -l harry
+<span class="p">#</span> vim /etc/login.defs
+PASS_MAX_DAYS   60     <span class="c"># default for users created from now on</span></pre>
+        <p><code>/etc/login.defs</code> affects <b>new</b> users only. Existing users need <code>chage</code>.</p>
+      </div>
+      <div class="cell full">
+        <h3>5 · sudo access</h3>
+<pre><span class="p">#</span> vim /etc/sudoers.d/sysadm
+%sysadm  ALL=(ALL)  NOPASSWD: ALL
+harry    ALL=(root) /usr/bin/systemctl restart httpd
+<span class="p">#</span> chmod 440 /etc/sudoers.d/sysadm ; visudo -cf /etc/sudoers.d/sysadm
+<span class="p">#</span> su - harry -c 'sudo -l'</pre>
+        <p><code>%</code> means a group. Members of <code>wheel</code> already have full sudo (with password) on RHEL. Always check syntax with <code>visudo -c</code>; a broken sudoers file can lock everyone out of sudo.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p><code>usermod -G sysadm harry</code> (without <code>-a</code>) <b>removes</b> harry from every other supplementary group, including wheel. Always use <code>-aG</code>.</p></div>
+  </div>
+</section>
+
+
+<!-- SECURITY -->
+<section class="spread" id="security" data-name="Security &amp; SELinux">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two checks on every access: standard permissions then SELinux; SELinux compares the process type httpd_t with the file type httpd_sys_content_t; firewalld zones allow services; SSH key login">
+      <text x="240" y="26" text-anchor="middle" class="lbl">Every access passes two gates</text>
+      <rect x="20" y="40" width="130" height="56" rx="8" class="k fv"/><text x="85" y="64" text-anchor="middle" class="lbl on">httpd</text><text x="85" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">httpd_t</text>
+      <path d="M150 68 H182" class="k nf flow"/>
+      <rect x="182" y="40" width="100" height="56" rx="8" class="k fm"/><text x="232" y="64" text-anchor="middle" class="lbl">rwx?</text><text x="232" y="84" text-anchor="middle" class="sm">DAC</text>
+      <path d="M282 68 H314" class="k nf flow"/>
+      <rect x="314" y="40" width="146" height="56" rx="8" class="k fr"/><text x="387" y="64" text-anchor="middle" class="lbl on">SELinux</text><text x="387" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">type match?</text>
+      <rect x="20" y="116" width="440" height="96" rx="8" class="k fpa"/>
+      <text x="36" y="140" class="sm">/var/www/html/index.html   system_u:object_r:httpd_sys_content_t:s0  ✓</text>
+      <text x="36" y="162" class="sm">/web/index.html            unconfined_u:object_r:default_t:s0        ✗</text>
+      <text x="36" y="188" class="sm">fix: semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?"</text>
+      <text x="36" y="204" class="sm">     restorecon -Rv /web</text>
+      <rect x="20" y="230" width="210" height="126" rx="8" class="k fc"/><text x="125" y="254" text-anchor="middle" class="lbl on">firewalld</text>
+      <text x="36" y="280" class="sm on" style="fill:var(--leaf)">zone public</text><text x="36" y="300" class="sm on" style="fill:var(--leaf)">+ service http</text><text x="36" y="320" class="sm on" style="fill:var(--leaf)">+ port 82/tcp</text><text x="36" y="340" class="sm on" style="fill:var(--leaf)">--permanent + reload</text>
+      <rect x="250" y="230" width="210" height="126" rx="8" class="k fg"/><text x="355" y="254" text-anchor="middle" class="lbl on">SSH keys</text>
+      <text x="266" y="280" class="sm on" style="fill:var(--leaf)">ssh-keygen</text><text x="266" y="300" class="sm on" style="fill:var(--leaf)">ssh-copy-id user@host</text><text x="266" y="320" class="sm on" style="fill:var(--leaf)">~/.ssh 700</text><text x="266" y="340" class="sm on" style="fill:var(--leaf)">authorized_keys 600</text>
+    </svg>
+    <div class="caption">PLATE 9 — Permissions can say yes while SELinux says no. Fix the label, not the mode.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Manage security</div>
+    <h2>Firewall, SELinux, keys and default permissions</h2>
+<pre><span class="p">#</span> firewall-cmd --permanent --add-service=http --add-port=82/tcp
+<span class="p">#</span> firewall-cmd --reload ; firewall-cmd --list-all
+<span class="p">#</span> getenforce ; setenforce 0|1 ; vi /etc/selinux/config  <span class="c"># persistent</span>
+<span class="p">#</span> ls -Z /var/www/html ; ps -eZ | grep httpd
+<span class="p">#</span> semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?"
+<span class="p">#</span> restorecon -Rv /web
+<span class="p">#</span> semanage port -a -t http_port_t -p tcp 82 ; semanage port -l | grep http
+<span class="p">#</span> getsebool -a | grep httpd ; setsebool -P httpd_enable_homedirs on
+<span class="p">#</span> ausearch -m AVC -ts recent ; sealert -a /var/log/audit/audit.log
+<span class="p">#</span> ssh-keygen -t ed25519 ; ssh-copy-id harry@server2
+<span class="p">#</span> umask 027 ; chmod g+s /shared ; chmod +t /shared</pre>
+    <dl class="terms">
+      <dt>-P</dt><dd>makes a boolean persistent; without it, the change is lost at reboot</dd>
+      <dt>chcon</dt><dd>temporary label change; <code>restorecon</code> undoes it. Use semanage for lasting changes</dd>
+      <dt>umask</dt><dd>set for users in <code>~/.bashrc</code> or system-wide in <code>/etc/profile.d/*.sh</code></dd>
+      <dt>setgid dir</dt><dd>new files inherit the directory's group; sticky bit stops deleting others' files</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Never "solve" SELinux by setting permissive mode. The task will usually require enforcing at the end. Find the AVC denial and fix the context, port label or boolean instead.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Web server on port 82: firewall permanent, http_port_t label for 82, content labelled httpd_sys_content_t, and still enforcing."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="security-dd" data-name="Deep Dive: firewalld, SSH &amp; SELinux">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Objective 10 walkthrough</div>
+    <h2>A web server on a custom directory and port, with SELinux enforcing</h2>
+    <p>This one task covers most of the security objective. Learn it end to end.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Serve /web on port 82</h3>
+<pre><span class="p">#</span> dnf install -y httpd
+<span class="p">#</span> mkdir -p /web ; echo "hello" &gt; /web/index.html
+<span class="p">#</span> vim /etc/httpd/conf/httpd.conf
+Listen 82
+DocumentRoot "/web"
+&lt;Directory "/web"&gt;
+    Require all granted
+&lt;/Directory&gt;
+<span class="p">#</span> httpd -t                    <span class="c"># syntax check</span></pre>
+      </div>
+      <div class="cell">
+        <h3>2 · Fix the SELinux file context</h3>
+<pre><span class="p">#</span> ls -Zd /web                  <span class="c"># default_t: httpd can't read it</span>
+<span class="p">#</span> semanage fcontext -a -t httpd_sys_content_t '/web(/.*)?'
+<span class="p">#</span> restorecon -Rv /web
+<span class="p">#</span> ls -Z /web/index.html        <span class="c"># httpd_sys_content_t</span></pre>
+        <p><code>chcon</code> also changes the label, but a relabel undoes it. <code>semanage fcontext</code> + <code>restorecon</code> is the persistent way. Use <code>man semanage-fcontext</code> for the example.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Label the port and open the firewall</h3>
+<pre><span class="p">#</span> semanage port -l | grep http_port_t
+<span class="p">#</span> semanage port -a -t http_port_t -p tcp 82
+<span class="p">#</span> systemctl enable --now httpd
+<span class="p">#</span> firewall-cmd --permanent --add-port=82/tcp
+<span class="p">#</span> firewall-cmd --permanent --add-service=http
+<span class="p">#</span> firewall-cmd --reload ; firewall-cmd --list-all
+<span class="p">#</span> curl http://server1:82/</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · Booleans and troubleshooting</h3>
+<pre><span class="p">#</span> getsebool -a | grep httpd
+<span class="p">#</span> setsebool -P httpd_enable_homedirs on    <span class="c"># -P = persistent</span>
+<span class="p">#</span> ausearch -m AVC -ts recent
+<span class="p">#</span> dnf install -y setroubleshoot-server
+<span class="p">#</span> sealert -a /var/log/audit/audit.log      <span class="c"># suggests the fix</span>
+<span class="p">#</span> journalctl -t setroubleshoot</pre>
+      </div>
+      <div class="cell">
+        <h3>5 · SELinux modes</h3>
+<pre><span class="p">#</span> getenforce ; sestatus
+<span class="p">#</span> setenforce 0      <span class="c"># permissive until reboot (for testing only)</span>
+<span class="p">#</span> setenforce 1
+<span class="p">#</span> vim /etc/selinux/config
+SELINUX=enforcing</pre>
+        <p>Never leave a system permissive to "pass" a task. The grader expects enforcing.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · SSH keys and default permissions</h3>
+<pre><span class="p">$</span> ssh-keygen -t ed25519
+<span class="p">$</span> ssh-copy-id harry@server1
+<span class="p">$</span> chmod 700 ~/.ssh ; chmod 600 ~/.ssh/authorized_keys
+<span class="p">#</span> vim /etc/ssh/sshd_config.d/50-local.conf
+PermitRootLogin no
+<span class="p">#</span> systemctl reload sshd
+<span class="p">$</span> umask ; echo 'umask 027' &gt;&gt; ~/.bashrc
+<span class="p">#</span> echo 'umask 027' &gt; /etc/profile.d/umask.sh   <span class="c"># everyone</span></pre>
+        <p>umask 027 → new files 640, new directories 750.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p><code>firewall-cmd --add-port=82/tcp</code> without <code>--permanent</code> works now and disappears at the reboot. Add with <code>--permanent</code>, then <code>--reload</code>, so both runtime and permanent configs match.</p></div>
+  </div>
+</section>
+
+
+<!-- QUIZ -->
+<section class="spread wide" id="quiz" data-name="Practice Tasks">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice tasks</div>
+    <h2>Ten exam-style tasks. Do them on a VM, then check.</h2>
+    <p>The real exam has no multiple choice, so practise by doing. Use two RHEL 10 VMs (free with a Red Hat Developer subscription). After all ten, reboot and confirm everything still works.</p>
+    <ol class="quiz">
+      <li><span class="q">1. Configure repositories BaseOS and AppStream from http://repo.example.com/ and install the "tree" package.</span><details><summary>Solution</summary><p><code>dnf config-manager --add-repo http://repo.example.com/BaseOS</code>, same for AppStream; add <code>gpgcheck=0</code> if no key is given; <code>dnf install -y tree</code>.</p></details></li>
+      <li><span class="q">2. The root password is unknown. Reset it to "redhat".</span><details><summary>Solution</summary><p>At GRUB press <code>e</code>, append <code>rd.break</code>, Ctrl+X; <code>mount -o remount,rw /sysroot; chroot /sysroot; passwd root; touch /.autorelabel; exit; exit</code>.</p></details></li>
+      <li><span class="q">3. Create a 500 MiB logical volume "lvdata" in VG "vgdata" (PE size 8 MiB), formatted xfs and mounted at /data on boot.</span><details><summary>Solution</summary><p>Partition, <code>pvcreate</code>, <code>vgcreate -s 8M vgdata</code>, <code>lvcreate -n lvdata -L 500M vgdata</code>, <code>mkfs.xfs</code>, UUID line in fstab, <code>mount -a</code>.</p></details></li>
+      <li><span class="q">4. Add 256 MiB of swap that activates at boot, without changing existing swap.</span><details><summary>Solution</summary><p>New partition or LV; <code>mkswap</code>; fstab <code>UUID=… none swap defaults 0 0</code>; <code>swapon -a</code>; <code>swapon --show</code>.</p></details></li>
+      <li><span class="q">5. Users' homes from nfs.example.com:/home/&lt;user&gt; must auto-mount under /rhome/&lt;user&gt;.</span><details><summary>Solution</summary><p>Install autofs; <code>/etc/auto.master.d/rhome.autofs</code> → <code>/rhome /etc/auto.rhome</code>; map <code>* -rw nfs.example.com:/home/&amp;</code>; enable autofs.</p></details></li>
+      <li><span class="q">6. Serve /web/index.html with Apache on port 82, reachable from other hosts, in enforcing mode.</span><details><summary>Solution</summary><p>Set DocumentRoot/Listen 82; <code>semanage fcontext … httpd_sys_content_t "/web(/.*)?"</code> + <code>restorecon -Rv /web</code>; <code>semanage port -a -t http_port_t -p tcp 82</code>; firewall permanent 82/tcp; <code>systemctl enable --now httpd</code>.</p></details></li>
+      <li><span class="q">7. Create group sysadmin; users harry and sally in it; sysadmin may run any command with sudo without a password.</span><details><summary>Solution</summary><p><code>groupadd sysadmin; useradd -G sysadmin harry</code>…; <code>/etc/sudoers.d/sysadmin</code> with <code>%sysadmin ALL=(ALL) NOPASSWD: ALL</code>; <code>visudo -c</code>.</p></details></li>
+      <li><span class="q">8. Make /shared owned by group sysadmin so new files inherit the group, and users can't delete each other's files.</span><details><summary>Solution</summary><p><code>chgrp sysadmin /shared; chmod 3770 /shared</code> (setgid 2 + sticky 1).</p></details></li>
+      <li><span class="q">9. Sync time with time.example.com and set the recommended tuning profile.</span><details><summary>Solution</summary><p><code>server time.example.com iburst</code> in chrony.conf; restart chronyd; <code>chronyc sources</code>. <code>tuned-adm profile $(tuned-adm recommend)</code>.</p></details></li>
+      <li><span class="q">10. Extend lvdata by 300 MiB, file system included, with no downtime.</span><details><summary>Solution</summary><p><code>lvextend -r -L +300M /dev/vgdata/lvdata</code>; confirm with <code>df -h /data</code>. If the VG is full, add a PV with <code>vgextend</code> first.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="quiz2" data-name="Practice Tasks 2">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Practice exam, set 2</div>
+    <h2>Ten more hands-on tasks</h2>
+    <p>Do each task on a VM, reboot, then check it still works. Open the solution only afterwards.</p>
+    <ol class="quiz">
+      <li><span class="q">11. Create a shared directory /projects owned by group devs, where new files get group devs and users can't delete each other's files.</span><details><summary>Solution</summary><p><code>groupadd devs; mkdir /projects; chgrp devs /projects; chmod 3770 /projects</code> (2 = setgid, 1 = sticky).</p></details></li>
+      <li><span class="q">12. Make the system boot to a text console by default.</span><details><summary>Solution</summary><p><code>systemctl set-default multi-user.target</code>; verify with <code>systemctl get-default</code>.</p></details></li>
+      <li><span class="q">13. Add 300 MiB to LV /dev/vgdata/lvdata (xfs, mounted on /data) without unmounting.</span><details><summary>Solution</summary><p><code>lvextend -r -L +300M /dev/vgdata/lvdata</code>; check <code>df -h /data</code>. If the VG is full, <code>vgextend</code> it first.</p></details></li>
+      <li><span class="q">14. Run /usr/local/bin/cleanup.sh as root every Sunday at 03:15.</span><details><summary>Solution</summary><p><code>crontab -e</code> as root: <code>15 3 * * 0 /usr/local/bin/cleanup.sh</code>; check with <code>crontab -l</code>.</p></details></li>
+      <li><span class="q">15. User contractor must change their password at next login, and the account must expire on 2027-06-30.</span><details><summary>Solution</summary><p><code>chage -d 0 -E 2027-06-30 contractor</code>; verify with <code>chage -l contractor</code>.</p></details></li>
+      <li><span class="q">16. Allow the https service through the firewall permanently in the public zone.</span><details><summary>Solution</summary><p><code>firewall-cmd --permanent --zone=public --add-service=https; firewall-cmd --reload</code>.</p></details></li>
+      <li><span class="q">17. Mount nfs.lab.example.com:/exports/docs read-only on /mnt/docs on demand using autofs.</span><details><summary>Solution</summary><p><code>/etc/auto.master.d/docs.autofs</code>: <code>/- /etc/auto.direct</code>; <code>/etc/auto.direct</code>: <code>/mnt/docs -ro nfs.lab.example.com:/exports/docs</code>; <code>systemctl enable --now autofs</code>.</p></details></li>
+      <li><span class="q">18. Save every line containing "Failed password" from the journal for sshd to /root/failed.txt.</span><details><summary>Solution</summary><p><code>journalctl -u sshd | grep 'Failed password' &gt; /root/failed.txt</code>.</p></details></li>
+      <li><span class="q">19. Allow httpd to serve content from users' home directories, persistently.</span><details><summary>Solution</summary><p><code>setsebool -P httpd_enable_homedirs on</code>; also check the home directory permissions allow traversal.</p></details></li>
+      <li><span class="q">20. Add the kernel argument "audit=1" to all kernels and confirm it is active.</span><details><summary>Solution</summary><p><code>grubby --update-kernel=ALL --args="audit=1"</code>; reboot; <code>grep audit=1 /proc/cmdline</code>.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="cheat" data-name="Cheat Sheet">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · One-page review</div>
+    <h2>RHCSA command cheat sheet</h2>
+    <p>The commands and files you'll reach for most often. Practise them so you rarely need this page.</p>
+    <div class="deep">
+      <div class="cell"><h3>Boot &amp; recovery</h3><ul><li><code>rd.break</code> → remount rw → chroot → passwd → <code>touch /.autorelabel</code></li><li><code>systemctl set-default</code> / <code>isolate</code></li><li>Emergency mode? Fix <code>/etc/fstab</code></li><li><code>grubby --update-kernel=ALL --args=</code></li></ul></div>
+      <div class="cell"><h3>Storage</h3><ul><li><code>parted</code> → <code>pvcreate</code> → <code>vgcreate -s</code> → <code>lvcreate -l/-L</code></li><li><code>mkfs.xfs</code>, <code>mkswap</code>, UUID in fstab</li><li><code>mount -a</code>, <code>swapon -a</code>, <code>findmnt --verify</code></li><li><code>lvextend -r</code>; XFS never shrinks</li></ul></div>
+      <div class="cell"><h3>Network &amp; mounts</h3><ul><li><code>nmcli con mod … ipv4.method manual</code> → <code>con up</code></li><li><code>hostnamectl set-hostname</code></li><li>NFS fstab: <code>_netdev</code></li><li>autofs: <code>/etc/auto.master.d/*.autofs</code>, <code>* … :/path/&amp;</code></li></ul></div>
+      <div class="cell"><h3>Users</h3><ul><li><code>useradd -u -G -s</code>; <code>usermod -aG</code></li><li><code>passwd --stdin</code>; <code>chage -M -W -d 0 -E</code></li><li><code>login.defs</code> = new users only</li><li><code>/etc/sudoers.d/</code> + <code>visudo -cf</code></li></ul></div>
+      <div class="cell"><h3>Security</h3><ul><li><code>semanage fcontext -a -t … '/dir(/.*)?'</code> + <code>restorecon -Rv</code></li><li><code>semanage port -a -t http_port_t -p tcp N</code></li><li><code>setsebool -P</code></li><li><code>firewall-cmd --permanent</code> + <code>--reload</code></li></ul></div>
+      <div class="cell"><h3>Services &amp; time</h3><ul><li><code>systemctl enable --now</code> everything</li><li>timer: .service + .timer, <code>WantedBy=timers.target</code></li><li><code>chronyc sources</code>; <code>timedatectl</code></li><li><code>tuned-adm profile</code>; <code>Storage=persistent</code></li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLAN -->
+<section class="spread" id="plan" data-name="Study Plan &amp; Exam Day">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Order to do exam tasks: root access, network, repositories, then storage, then everything else, with reboots in the middle and at the end">
+      <text x="240" y="28" text-anchor="middle" class="lbl">Exam-day task order</text>
+      <g>
+        <rect x="140" y="44" width="200" height="38" rx="19" class="k fr"/><text x="240" y="68" text-anchor="middle" class="lbl on">1 Root access</text>
+        <rect x="140" y="92" width="200" height="38" rx="19" class="k fv"/><text x="240" y="116" text-anchor="middle" class="lbl on">2 Network + hostname</text>
+        <rect x="140" y="140" width="200" height="38" rx="19" class="k fc"/><text x="240" y="164" text-anchor="middle" class="lbl on">3 Repositories</text>
+        <rect x="140" y="188" width="200" height="38" rx="19" class="k fg"/><text x="240" y="212" text-anchor="middle" class="lbl on">4 Storage + fstab</text>
+        <rect x="140" y="236" width="200" height="38" rx="19" class="k fm"/><text x="240" y="260" text-anchor="middle" class="lbl">REBOOT · check</text>
+        <rect x="140" y="284" width="200" height="38" rx="19" class="k s1"/><text x="240" y="308" text-anchor="middle" class="lbl">5 Everything else</text>
+      </g>
+      <path d="M240 82 V92 M240 130 V140 M240 178 V188 M240 226 V236 M240 274 V284" class="k nf"/>
+      <text x="240" y="350" text-anchor="middle" class="sm">final reboot with 15+ minutes left</text>
+    </svg>
+    <div class="caption">PLATE 10 — Unlock the system, connect it, give it software, then build on solid storage.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 11 · Plan &amp; exam day</div>
+    <h2>Practise until it's muscle memory</h2>
+    <ol>
+      <li><b>Build a lab:</b> two RHEL 10 VMs (free Red Hat Developer subscription), one acting as the NFS/repo/time server.</li>
+      <li><b>Six to eight weeks:</b> one or two objective groups a week, every command typed by hand, then the practice tasks from scratch.</li>
+      <li><b>Final fortnight:</b> full timed mock exams. Snapshot the VM, attempt everything in 2.5 hours, reboot, grade yourself honestly.</li>
+    </ol>
+    <h3>Exam-day technique</h3>
+    <ul>
+      <li>Read every task before starting. Some reference users or groups that other tasks create.</li>
+      <li>Verify each task right after doing it (<code>mount -a</code>, <code>systemctl is-enabled</code>, <code>firewall-cmd --list-all</code>).</li>
+      <li>Learn the man pages you'll need: <code>man 5 fstab</code>, <code>man nmcli-examples</code>, <code>man semanage-fcontext</code>, <code>man 5 crontab</code>, <code>man autofs</code>.</li>
+      <li>Never leave SELinux permissive, never leave a broken fstab, and reboot before the end.</li>
+    </ul>
+    <div class="mem"><b>Memory hooks</b>rd.break → remount rw → chroot → passwd → autorelabel · semanage + restorecon · --permanent then --reload · setsebool -P · lvextend -r · fstab by UUID, then mount -a.</div>
+    <div class="say"><b>After you pass</b><p>RHCSA is valid for 3 years. Next: RHCE (EX294, Ansible automation), which also renews your RHCSA.</p></div>
+  </div>
+</section>

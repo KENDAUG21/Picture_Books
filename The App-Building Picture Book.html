@@ -128,6 +128,271 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master building apps: from an idea to a product in production</h2>
+<p class="lede">Eleven parts that follow the real lifecycle of an app: plan, design, build, secure, test, ship and run. It's the project-manager-plus-engineer view, so you know what to do next at every stage.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 46 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Plan the product</h3>
+<p class="why">Most failed apps fail because they build the wrong thing, not because of bad code.</p>
+<div class="inbook">In this book <a href="#plan" data-goto="plan">Ch 1 &middot; Plan</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Problem and users</b> &mdash; who has the problem, and how they solve it today</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>User stories and acceptance criteria</b> &mdash; "As a… I want… so that…"</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>MVP scoping</b> &mdash; the smallest thing that tests the idea</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Wireframes and prototypes</b> &mdash; Figma, paper, clickable mockups</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Estimating and prioritising</b> &mdash; MoSCoW, t-shirt sizes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a one-page spec with users, stories, MVP scope and success metrics.</p>
+<p class="lab"><b>Hands-on</b>Interview three potential users and adjust your MVP scope from what they say.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Choose an architecture</h3>
+<p class="why">Early technical choices are expensive to change. Make them deliberately.</p>
+<div class="inbook">In this book <a href="#arch" data-goto="arch">Ch 2 &middot; Architecture</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Client types</b> &mdash; web, mobile, desktop, or several</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Monolith first</b> &mdash; and when to split</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Hosting models</b> &mdash; PaaS, serverless, containers</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Picking a stack</b> &mdash; team skills, ecosystem, hiring</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Architecture decision records</b> &mdash; writing down why</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write two ADRs: your stack choice and your hosting choice.</p>
+<p class="lab"><b>Hands-on</b>Draw a C4 context and container diagram for your app.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Design the data</h3>
+<p class="why">Your data model shapes every feature.</p>
+<div class="inbook">In this book <a href="#data" data-goto="data">Ch 3 &middot; Data</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Entities and relationships</b> &mdash; ER diagrams</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Relational schema</b> &mdash; keys, constraints, indexes</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Migrations</b> &mdash; evolving the schema safely</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Seed data</b> &mdash; realistic test data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a schema that supports your MVP stories without nulls everywhere.</p>
+<p class="lab"><b>Hands-on</b>Create the schema with migrations and seed it.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Build the API</h3>
+<p class="why">The API is the contract between your frontend and your data.</p>
+<div class="inbook">In this book <a href="#api" data-goto="api">Ch 4 &middot; API</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>REST design</b> &mdash; resources, methods, status codes</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Validation and errors</b> &mdash; consistent responses</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Pagination and filtering</b> &mdash; for lists that grow</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Documentation</b> &mdash; OpenAPI</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Implement every endpoint the MVP needs with validation and docs.</p>
+<p class="lab"><b>Hands-on</b>Generate a typed client from your OpenAPI spec.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Build the frontend</h3>
+<p class="why">The UI is the product for your users.</p>
+<div class="inbook">In this book <a href="#ui" data-goto="ui">Ch 5 &middot; Frontend</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Components and state</b> &mdash; a framework such as React</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Routing and forms</b> &mdash; pages and inputs</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Design systems</b> &mdash; consistent spacing, colours and components</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Accessibility and responsiveness</b> &mdash; from day one</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build every MVP screen with loading, empty and error states.</p>
+<p class="lab"><b>Hands-on</b>Run an accessibility audit and fix every issue.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Auth and security</h3>
+<p class="why">Security is a feature users assume you have.</p>
+<div class="inbook">In this book <a href="#auth" data-goto="auth">Ch 6 &middot; Auth &amp; Security</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Authentication</b> &mdash; email + password, OAuth, passkeys, or a provider (Auth0, Clerk, Supabase)</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Authorisation</b> &mdash; roles and ownership checks</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>OWASP Top 10</b> &mdash; the most common web risks</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Secrets and privacy</b> &mdash; env vars, GDPR basics, data minimisation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show that a user can't access another user's data by editing requests.</p>
+<p class="lab"><b>Hands-on</b>Run a ZAP scan and fix the high findings.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Testing</h3>
+<p class="why">Tests let you ship quickly without breaking things.</p>
+<div class="inbook">In this book <a href="#test" data-goto="test">Ch 7 &middot; Testing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>The test pyramid</b> &mdash; unit, integration, end-to-end</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>What to test</b> &mdash; business rules and critical flows</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Test data and mocks</b> &mdash; realistic, isolated</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Manual QA</b> &mdash; exploratory testing checklists</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write tests for your three most critical user flows.</p>
+<p class="lab"><b>Hands-on</b>Add Playwright E2E tests for sign-up and the main action.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Git and CI/CD</h3>
+<p class="why">Automated pipelines make shipping routine instead of risky.</p>
+<div class="inbook">In this book <a href="#cicd" data-goto="cicd">Ch 8 &middot; Git &amp; CI/CD</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Branching and PRs</b> &mdash; small changes, reviewed</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>CI</b> &mdash; lint, type-check, test on every PR</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>CD</b> &mdash; deploy automatically on merge</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Environments</b> &mdash; preview, staging, production</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Prove that a failing test blocks a merge.</p>
+<p class="lab"><b>Hands-on</b>Set up a pipeline that deploys a preview for every PR.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Deploy and observe</h3>
+<p class="why">Production is where you learn what really happens.</p>
+<div class="inbook">In this book <a href="#deploy" data-goto="deploy">Ch 9 &middot; Deploy &amp; Observe</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Deployment</b> &mdash; containers or PaaS, zero-downtime releases</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Domains and HTTPS</b> &mdash; DNS records and certificates</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Monitoring</b> &mdash; logs, metrics, uptime checks, error tracking</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Backups</b> &mdash; tested restores</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Restore your production database from a backup into staging.</p>
+<p class="lab"><b>Hands-on</b>Add uptime monitoring and an error alert to your phone.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Launch and iterate</h3>
+<p class="why">Launch is the start, not the end.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Analytics</b> &mdash; measure the success metrics from your spec</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Feedback loops</b> &mdash; support channels, user interviews</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Feature flags</b> &mdash; release gradually</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Performance and cost reviews</b> &mdash; monthly</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Define the three numbers you'll review weekly and where each comes from.</p>
+<p class="lab"><b>Hands-on</b>Ship one improvement based on real user feedback.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Scale the product and the team</h3>
+<p class="why">Growing apps need growing processes.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Scaling technically</b> &mdash; caching, queues, read replicas</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Reliability</b> &mdash; SLOs, on-call, incident reviews</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Team process</b> &mdash; planning cadence, code review norms, documentation</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Technical debt</b> &mdash; tracking and paying it down deliberately</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write an SLO for your main user flow and an incident review template.</p>
+<p class="lab"><b>Hands-on</b>Run a game-day: break something in staging and practise the response.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Take one idea from spec to launch: a one-page spec, ADRs, schema with migrations, documented API, accessible UI, auth, tests, a CI/CD pipeline with previews, monitored production deployment, tested backups, and a post-launch review of your success metrics.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Full-Stack%20Picture%20Book.html">The Full-Stack Picture Book</a></li><li><a href="The%20Software%20Architecture%20Picture%20Book.html">The Software Architecture Picture Book</a></li><li><a href="The%20DevOps%20and%20CI-CD%20Picture%20Book.html">The DevOps and CI-CD Picture Book</a></li><li><a href="The%20Mobile%20Apps%20Picture%20Book.html">The Mobile Apps Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 PLAN -->
 <section class="spread" id="plan" data-name="Plan">
   <div class="plate">
@@ -557,4 +822,53 @@ CMD ["node", "server.js"]</pre></div>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

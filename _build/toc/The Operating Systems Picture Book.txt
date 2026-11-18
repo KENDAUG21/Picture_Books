@@ -1,0 +1,152 @@
+title: Master operating systems: what really happens under every program
+intro: Thirteen parts that explain how the OS shares one machine among many programs: the kernel boundary, processes and threads, scheduling, memory, files, devices and isolation. You'll be able to reason about performance and bugs that most developers find mysterious.
+
+## Foundations | What an operating system does | syscall
+why: An OS has three jobs: share the hardware, hide its ugliness behind clean abstractions, and protect programs from each other.
+- The three jobs :: resource manager, abstraction layer (files, processes, sockets), and protection
+- Hardware it manages :: CPU cores, RAM, storage, network cards and other devices
+- Kernel mode vs user mode :: the CPU's privilege rings and why your code can't touch hardware directly
+- Kernel designs :: monolithic (Linux), microkernel (seL4, QNX), hybrid (Windows NT, macOS XNU)
+- The big three OSes :: Linux, Windows and macOS compared at a high level
+- Firmware and the OS :: BIOS/UEFI hand the machine to a bootloader, which loads the kernel
+check: Explain why a bug in a user program can't usually crash the whole machine, but a driver bug can.
+lab: Run `uname -a` (or `winver`) and list which kernel, version and architecture you're on.
+
+## Foundations | System calls: the doorway into the kernel | syscall
+why: Every file read, network packet and new process passes through a system call. They define the OS's real API.
+- What a syscall is :: a controlled jump from user mode into the kernel to ask for a service
+- Common syscalls :: `open`, `read`, `write`, `close`, `fork`, `execve`, `mmap`, `socket`
+- libc wrappers :: `printf` eventually calls `write`; the C library hides the raw call
+- Cost of crossing :: mode switches are cheap but not free; batching and buffering matter
+- Interrupts and traps :: hardware interrupts, software traps, and exceptions like page faults
+- Tracing syscalls :: `strace` on Linux, `dtruss` on macOS, Process Monitor on Windows
+check: Trace `cat file.txt` and point out where the file is opened, read, written to the terminal, and closed.
+lab: Count the syscalls made by `ls` with `strace -c ls`.
+
+## Core | Processes | proc
+why: A process is a running program with its own memory, files and identity. It's the basic unit the OS manages.
+- Process vs program :: the code on disk vs a running instance with state
+- Process memory layout :: text (code), data, heap, stack, and memory-mapped regions
+- The process control block :: PID, state, registers, open files, owner
+- Process states :: new, ready, running, waiting (blocked), terminated
+- Creating processes :: `fork` then `exec` on Unix; `CreateProcess` on Windows
+- Exit and wait :: exit codes, parents waiting, zombies and orphans
+- Inter-process communication :: pipes, signals, shared memory, message queues, sockets
+- Context switches :: saving one process's registers and loading another's
+check: Explain what happens, step by step, when the shell runs `ls | wc -l`.
+lab: Write a small C or Python program that forks, and watch parent and child with `ps -ef --forest`.
+
+## Core | Threads and concurrency | threads
+why: Threads let a program do several things at once and use all cores, but sharing memory brings a whole new class of bugs.
+- Threads vs processes :: threads share memory and files; processes are isolated
+- User vs kernel threads :: and the models that map one onto the other
+- Race conditions :: two threads update shared data and the result depends on timing
+- Critical sections and mutexes :: only one thread inside at a time
+- Semaphores and condition variables :: counting access and waiting for a condition
+- Deadlock :: the four conditions (mutual exclusion, hold and wait, no preemption, circular wait) and how to break them
+- Atomic operations and memory ordering :: lock-free counters and why CPUs reorder memory
+- Async I/O and event loops :: one thread juggling many waiting tasks (epoll, kqueue, IOCP)
+check: Show a counter race in code, explain why it happens, then fix it two different ways.
+lab: Write the dining philosophers problem, make it deadlock, then fix it with lock ordering.
+
+## Core | CPU scheduling | sched
+why: The scheduler decides who runs next. It shapes responsiveness, throughput and fairness.
+- Goals :: throughput, latency, fairness, and the trade-offs between them
+- Preemptive vs cooperative :: the timer interrupt that lets the OS take the CPU back
+- Classic algorithms :: FCFS, shortest job first, round robin, priority, multilevel feedback queues
+- Linux schedulers :: CFS and its successor EEVDF, nice values, real-time classes
+- Multicore scheduling :: run queues per core, load balancing, CPU affinity
+- Starvation and priority inversion :: and how aging and priority inheritance fix them
+check: Given five jobs with arrival and burst times, draw the round-robin and SJF timelines and compare average wait.
+lab: Pin a CPU-heavy process to one core with `taskset` and change its niceness; watch it in `htop`.
+
+## Core | Memory management and virtual memory | vm
+why: Every process believes it owns all of memory. Virtual memory makes that illusion work, safely and efficiently.
+- Address spaces :: each process gets its own virtual addresses
+- Paging :: fixed-size pages mapped to physical frames by page tables
+- The MMU and TLB :: hardware translation and its cache
+- Page faults :: minor vs major, and demand paging
+- Swapping and thrashing :: when RAM runs out, and why the machine crawls
+- Copy-on-write :: why `fork` is cheap
+- Memory-mapped files :: `mmap` and shared libraries
+- Allocation :: `malloc`, the heap, fragmentation, and the OOM killer
+check: Explain what happens, from the CPU to the disk, when a program touches a page that is swapped out.
+lab: Watch page faults and memory with `vmstat 1` while running a memory-hungry program.
+
+## Core | File systems and storage | fs
+why: File systems turn raw blocks into named, safe, durable files.
+- Files and directories :: names, inodes, metadata and data blocks
+- Allocation methods :: contiguous, linked, indexed, extents
+- Journaling :: how ext4, XFS and NTFS survive a crash mid-write
+- Copy-on-write file systems :: Btrfs, ZFS and APFS, snapshots and checksums
+- The VFS layer :: one API in front of many file system types
+- Caching :: the page cache, write-back, and `fsync` for durability
+- Hard links, soft links and permissions :: in terms of inodes
+check: Explain why a power cut while saving a file can lose data, and what journaling and fsync do about it.
+lab: Use `stat`, `ls -i` and `df -i` to explore inodes, and create both kinds of links.
+
+## Advanced | I/O, devices and drivers | io
+why: Devices are slow, varied and asynchronous. The I/O stack hides that from programs.
+- Device types :: block, character and network devices
+- Device drivers :: kernel code that speaks one device's language
+- Polling, interrupts and DMA :: three ways to move data
+- Buffering and the I/O scheduler :: merging and ordering disk requests
+- Storage technologies :: HDD seek times vs SSD/NVMe queues
+- Blocking, non-blocking and async I/O :: and io_uring on Linux
+check: Explain why reading one byte from disk is slow but reading the next byte is fast.
+lab: Compare sequential and random read speed with `fio` or `dd`.
+
+## Advanced | Protection, isolation and security | iso
+why: The OS is the first line of defence between users, programs and the hardware.
+- Users and permissions :: UIDs, groups and access control lists
+- Capabilities :: splitting root's powers into small pieces
+- Mandatory access control :: SELinux, AppArmor
+- Sandboxes :: seccomp filters, Windows integrity levels, macOS sandbox
+- Namespaces and cgroups :: the building blocks of containers
+- Virtual machines and hypervisors :: type 1 vs type 2, hardware virtualisation
+- Memory protections :: ASLR, NX/DEP, stack canaries
+check: Explain the difference between a container and a VM in terms of what each one shares.
+lab: Create a new namespace with `unshare` and see an isolated process list.
+
+## Advanced | Booting and system startup | boot
+why: Knowing the boot chain lets you fix a machine that won't start.
+- The boot chain :: firmware (UEFI) → bootloader (GRUB, Windows Boot Manager) → kernel → initramfs → init (systemd)
+- Secure Boot :: signed bootloaders and kernels
+- Kernel modules :: loading drivers at runtime (`lsmod`, `modprobe`)
+- Init systems and services :: systemd units, Windows services, launchd
+- Recovery modes :: single user, rescue target, Windows Recovery Environment
+check: Name each stage of booting and what you'd see if each one failed.
+lab: Measure boot time with `systemd-analyze blame` and find the slowest unit.
+
+## Advanced | Diagnosing a running system | boot
+why: Real mastery is turning symptoms into causes with the right tools.
+- Process tools :: `ps`, `top`, `htop`, Task Manager, Activity Monitor
+- Memory tools :: `free`, `vmstat`, `/proc/meminfo`, RAMMap
+- I/O tools :: `iostat`, `iotop`, Resource Monitor
+- Tracing :: `strace`, `ltrace`, `perf`, eBPF tools, Windows ETW
+- Kernel logs :: `dmesg`, `journalctl -k`, Event Viewer
+check: Given "the machine is slow", list the four resources you check first and the command for each.
+lab: Use `perf top` or a flame graph to find the hottest function in a running program.
+
+## Mastery | Distributed and modern OS ideas
+why: Modern systems stretch the OS across many machines and new hardware.
+- Multicore and NUMA :: memory that is closer to some cores than others
+- Real-time operating systems :: deadlines, determinism, FreeRTOS and Zephyr
+- Mobile operating systems :: Android and iOS process lifecycles and power management
+- Unikernels and microVMs :: Firecracker and very small kernels
+- Distributed systems basics :: clocks, consensus and why the network is not a bus
+check: Explain why a real-time OS might choose a slower but predictable scheduler.
+lab: Boot a Firecracker microVM or a FreeRTOS demo in an emulator.
+
+## Mastery | Build and read a kernel
+why: The deepest understanding comes from reading and changing real kernel code.
+- Reading Linux source :: `kernel/sched`, `mm`, `fs` directories, and the Elixir cross-referencer
+- Building a kernel :: configure, compile, boot it in a VM
+- Writing a kernel module :: hello world, printk and /proc entries
+- Teaching OSes :: xv6, Pintos and the "OS in Rust" blog series
+- Further reading :: "Operating Systems: Three Easy Pieces" (free online)
+check: Explain one real kernel data structure (task_struct or the page cache) and where it's used.
+lab: Write, load and unload a kernel module that prints a message to dmesg.
+
+capstone: Write a tiny shell in C or Rust that runs programs with fork/exec, supports pipes and redirection, handles Ctrl+C with signals, and reports exit codes. Then explain every system call it makes using strace output.
+next: The Linux Picture Book; The Computer Hardware Picture Book; The Embedded Systems and Electronics Picture Book; The Docker and Kubernetes Picture Book

@@ -137,6 +137,278 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master data engineering: reliable pipelines from source to insight</h2>
+<p class="lede">Eleven parts that teach how data moves from apps and APIs into warehouses and lakes, gets modelled and transformed, runs on schedules or streams, and stays trustworthy. You'll finish able to design and run a modern data platform.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 53 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>What data engineers do</h3>
+<p class="why">Data engineers build the roads that analysts, scientists and AI systems drive on.</p>
+<div class="inbook">In this book <a href="#basics" data-goto="basics">Ch 1 &middot; ETL vs ELT</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The data lifecycle</b> &mdash; generate, ingest, store, transform, serve</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>ETL vs ELT</b> &mdash; transform before loading or after</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Batch vs streaming</b> &mdash; scheduled loads vs continuous events</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Roles</b> &mdash; data engineer, analytics engineer, data scientist, ML engineer</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Core skills</b> &mdash; SQL, Python, cloud, orchestration</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why modern stacks prefer ELT and what made it possible.</p>
+<p class="lab"><b>Hands-on</b>Write a Python script that pulls data from a public API and saves it as CSV and Parquet.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>SQL and Python for data</h3>
+<p class="why">These two languages do almost all data engineering work.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Advanced SQL</b> &mdash; joins, CTEs, window functions, aggregations</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Python for data</b> &mdash; pandas, Polars, requests</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>File formats</b> &mdash; CSV, JSON, Parquet, Avro, and why columnar formats are faster</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Working with dates and time zones</b> &mdash; the most common data bug</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Rewrite a pandas transformation as SQL and compare the results.</p>
+<p class="lab"><b>Hands-on</b>Convert a large CSV to Parquet and compare file size and query speed with DuckDB.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Ingestion</h3>
+<p class="why">Getting data in reliably is harder than it looks.</p>
+<div class="inbook">In this book <a href="#ingest" data-goto="ingest">Ch 2 &middot; Ingestion</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Sources</b> &mdash; databases, APIs, files, event streams, SaaS tools</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Full vs incremental loads</b> &mdash; watermarks and cursors</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Change data capture</b> &mdash; reading database logs (Debezium)</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Managed connectors</b> &mdash; Fivetran, Airbyte, dlt</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Idempotent loads</b> &mdash; rerunning without duplicates</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how to incrementally load an API that has no "updated_at" field.</p>
+<p class="lab"><b>Hands-on</b>Build an incremental, idempotent ingestion job for an API.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Storage: lakes, warehouses and lakehouses</h3>
+<p class="why">Where data lives decides cost, speed and flexibility.</p>
+<div class="inbook">In this book <a href="#storage" data-goto="storage">Ch 3 &middot; Lakes &amp; Warehouses</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Data warehouses</b> &mdash; Snowflake, BigQuery, Redshift</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Data lakes</b> &mdash; object storage (S3, GCS, ADLS) with open files</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Lakehouse table formats</b> &mdash; Apache Iceberg, Delta Lake, Hudi</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Partitioning and clustering</b> &mdash; pruning data you don't need to scan</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Cost models</b> &mdash; storage vs compute, pay-per-query</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Choose between a warehouse and a lakehouse for a startup and a large enterprise.</p>
+<p class="lab"><b>Hands-on</b>Load data into DuckDB or BigQuery's free tier and partition a large table.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Data modelling</h3>
+<p class="why">A good model makes data easy to understand and fast to query.</p>
+<div class="inbook">In this book <a href="#model" data-goto="model">Ch 4 &middot; Data Modelling</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Dimensional modelling</b> &mdash; facts and dimensions, star schemas</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Slowly changing dimensions</b> &mdash; type 1 vs type 2</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Grain</b> &mdash; what one row represents</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Layers</b> &mdash; raw/bronze → cleaned/silver → marts/gold</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Data vault and one big table</b> &mdash; alternatives</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a star schema for e-commerce orders and declare the grain of each fact table.</p>
+<p class="lab"><b>Hands-on</b>Model a sales dataset into facts and dimensions.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Transformation with dbt</h3>
+<p class="why">dbt brings software engineering practices to SQL transformations.</p>
+<div class="inbook">In this book <a href="#dbt" data-goto="dbt">Ch 5 &middot; Transform with dbt</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Models and ref()</b> &mdash; building a dependency graph of SQL</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Materialisations</b> &mdash; view, table, incremental, ephemeral</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Tests</b> &mdash; unique, not_null, relationships, accepted_values</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Documentation and lineage</b> &mdash; auto-generated docs</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Macros and packages</b> &mdash; reusable SQL with Jinja</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a dbt project with staging, intermediate and mart models and tests on each.</p>
+<p class="lab"><b>Hands-on</b>Make one model incremental and prove it only processes new rows.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Orchestration</h3>
+<p class="why">Pipelines need scheduling, dependencies, retries and visibility.</p>
+<div class="inbook">In this book <a href="#airflow" data-goto="airflow">Ch 6 &middot; Orchestration</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>DAGs</b> &mdash; tasks and dependencies</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Orchestrators</b> &mdash; Airflow, Dagster, Prefect</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Scheduling and backfills</b> &mdash; rerunning history safely</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Retries, SLAs and alerting</b> &mdash; handling failure</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Sensors and data-aware scheduling</b> &mdash; run when data arrives</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how to backfill one year of data without overloading the source.</p>
+<p class="lab"><b>Hands-on</b>Orchestrate ingestion → dbt → tests in Airflow or Dagster.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Streaming</h3>
+<p class="why">Some decisions can't wait for tomorrow's batch.</p>
+<div class="inbook">In this book <a href="#stream" data-goto="stream">Ch 7 &middot; Streaming</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Event streaming</b> &mdash; Kafka topics, partitions, consumer groups</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Delivery guarantees</b> &mdash; at-most-once, at-least-once, exactly-once</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Stream processing</b> &mdash; Flink, Spark Structured Streaming, ksqlDB</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Windows</b> &mdash; tumbling, sliding, session; event time vs processing time</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Late data and watermarks</b> &mdash; handling out-of-order events</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how exactly-once processing works and what it costs.</p>
+<p class="lab"><b>Hands-on</b>Stream events through Kafka and compute a 5-minute rolling count.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Data quality and governance</h3>
+<p class="why">Bad data quietly destroys trust in every dashboard and model.</p>
+<div class="inbook">In this book <a href="#quality" data-goto="quality">Ch 8 &middot; Data Quality</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Quality dimensions</b> &mdash; completeness, accuracy, freshness, uniqueness, validity</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Testing data</b> &mdash; dbt tests, Great Expectations, Soda</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Data contracts</b> &mdash; agreements with producers</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Observability</b> &mdash; freshness and volume monitoring, anomaly alerts</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Governance</b> &mdash; catalogues, lineage, access control, PII handling</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design checks that would catch a source system silently sending duplicate rows.</p>
+<p class="lab"><b>Hands-on</b>Add freshness, volume and schema checks to your pipeline with alerts.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Big data processing</h3>
+<p class="why">When data outgrows one machine, distributed processing is required.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Apache Spark</b> &mdash; DataFrames, lazy evaluation, partitions, shuffles</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Performance</b> &mdash; skew, broadcast joins, caching</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Engines</b> &mdash; Spark, Trino/Presto, DuckDB for single-node speed</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Cloud platforms</b> &mdash; Databricks, EMR, Dataproc</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain a shuffle and how to reduce one in a slow Spark job.</p>
+<p class="lab"><b>Hands-on</b>Process a multi-gigabyte dataset in Spark and tune its partitions.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>The modern data stack and platform</h3>
+<p class="why">Masters design whole platforms that are reliable, affordable and easy to use.</p>
+<div class="inbook">In this book <a href="#stack" data-goto="stack">Ch 9 &middot; The Modern Stack</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Reference architecture</b> &mdash; sources → ingestion → lakehouse → dbt → BI and ML</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Serving data</b> &mdash; BI tools, semantic layers, reverse ETL, feature stores</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Infrastructure as code and CI for data</b> &mdash; Terraform, dbt CI, environments</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Cost optimisation</b> &mdash; right-sizing warehouses, query tuning</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Data for AI</b> &mdash; embeddings, vector stores and training datasets</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Draw a full platform for a mid-size company and justify every tool.</p>
+<p class="lab"><b>Hands-on</b>Add CI that runs dbt tests on every pull request.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build an end-to-end platform: incremental ingestion from an API and a database (CDC), a lakehouse or warehouse, dbt models with tests and docs, orchestration with backfills and alerts, a streaming feed for one real-time metric, data-quality monitoring, and a dashboard on top.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Databases%20Picture%20Book.html">The Databases Picture Book</a></li><li><a href="The%20Python%20Picture%20Book.html">The Python Picture Book</a></li><li><a href="The%20Cloud%20Computing%20Picture%20Book.html">The Cloud Computing Picture Book</a></li><li><a href="How%20to%20Build%20an%20AI%20Picture%20Book.html">How to Build an AI Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 PIPELINE BASICS -->
 <section class="spread" id="basics" data-name="ETL vs ELT">
   <div class="plate">
@@ -638,4 +910,53 @@ print(v.validate().success)</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

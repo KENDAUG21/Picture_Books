@@ -1,0 +1,178 @@
+title: Master Security+ (SY0-701 / SY0-801): every objective as a checklist
+intro: Fifteen parts: a foundations stage, every objective grouped into learnable parts across the five domains, and a final exam-readiness stage. Tick a topic when you can explain it in plain words, give a real example, and pick it out of a scenario question.
+how: SY0-801 weights: Concepts 16% · Threats, vulnerabilities & attacks 24% · Architecture 19% · Operations 27% · Programme management 14%. (SY0-701: 12 · 22 · 18 · 28 · 20.)
+
+## Foundations | Networking and IT you need first | exam | Prerequisite
+why: Security+ assumes Network+ and A+ level knowledge.
+- Ports and protocols :: 22 SSH, 25 SMTP, 53 DNS, 80/443 HTTP(S), 389/636 LDAP(S), 3389 RDP and more
+- OSI and TCP/IP :: where each attack and control lives
+- Network devices :: routers, switches, firewalls, APs, proxies
+- Operating systems :: Windows, Linux and mobile basics, permissions, logs
+- Exam format :: PBQs, qualifiers (BEST, FIRST), timing
+check: Name the port and secure alternative for ten common protocols from memory.
+lab: Capture a web login in Wireshark over HTTP and HTTPS and compare what you can see.
+
+## Core | Controls and fundamental concepts | concepts,concepts-dd | Domain 1
+why: Every question is ultimately about choosing the right control.
+- Control categories :: technical, managerial, operational, physical
+- Control types :: preventive, deterrent, detective, corrective, compensating, directive
+- CIA and non-repudiation :: and examples of each
+- AAA :: authenticating people and systems, authorisation models
+- Gap analysis :: current vs target state
+- Physical security :: bollards, vestibules, guards, sensors, lighting, badges
+- Deception :: honeypots, honeynets, honeyfiles, honeytokens
+check: Classify 10 example controls by both category and type.
+lab: Audit your home or office for one control of each type and write them down.
+
+## Core | Zero trust and change management | concepts,concepts-dd | Domain 1
+why: Zero trust is the modern architecture; change management keeps systems stable.
+- Zero trust control plane :: adaptive identity, threat scope reduction, policy engine and administrator
+- Zero trust data plane :: implicit trust zones, subject/system, policy enforcement point
+- Change process :: approval, owners, stakeholders, impact analysis, test results, backout plans
+- Change constraints :: maintenance windows, SOPs, allow/deny lists, restricted activities, downtime, legacy apps, dependencies
+- Documentation :: updating diagrams and policies; version control
+check: Explain how a PEP and policy engine work together on a single login request.
+lab: Write a one-page change request with a backout plan for a firewall rule change.
+
+## Core | Cryptographic solutions | concepts,concepts-dd | Domain 1
+why: Crypto underpins confidentiality, integrity and trust.
+- Symmetric vs asymmetric :: AES vs RSA/ECC, key exchange, key length
+- Hashing :: SHA-2/SHA-3, salting, key stretching (PBKDF2, bcrypt)
+- Digital signatures :: integrity, authentication, non-repudiation
+- PKI :: CAs, CSRs, CRL vs OCSP, wildcard and SAN certs, self-signed, root of trust
+- Key protection :: TPM, HSM, KMS, secure enclave, key escrow
+- Obfuscation :: steganography, tokenisation, data masking
+- Blockchain and open public ledgers :: basic concept
+check: Say which key (whose, public or private) is used to encrypt, decrypt, sign and verify.
+lab: Create a CSR with openssl, sign it with a lab CA, and inspect the certificate.
+
+## Core | Threat actors and vectors | threats,threats-dd | Domain 2
+why: Knowing who attacks and how tells you where to defend.
+- Actors :: nation-state, unskilled, hacktivist, insider, organised crime, shadow IT
+- Attributes :: internal/external, resources, sophistication
+- Motivations :: data theft, espionage, disruption, financial gain, revenge, ethical
+- Message-based vectors :: email, SMS, IM; images and files
+- Other vectors :: voice, removable media, vulnerable software, unsupported systems, unsecure networks, open ports, default credentials, supply chain
+- Human vectors :: phishing, vishing, smishing, BEC, pretexting, impersonation, watering hole, brand impersonation, typosquatting, misinformation
+- AI-enabled threats :: deepfakes, AI-assisted phishing, prompt injection (801)
+check: For five scenarios, name the actor, motive and vector.
+lab: Analyse the headers of a real phishing email (SPF, DKIM, DMARC results, Reply-To).
+
+## Core | Vulnerabilities | threats,threats-dd | Domain 2
+why: Every attack exploits a weakness. Learn the weaknesses first.
+- Application :: memory injection, buffer overflow, race conditions (TOCTOU), malicious updates
+- Web :: SQL injection, XSS
+- OS and hardware :: firmware, end-of-life, legacy
+- Virtualisation :: VM escape, resource reuse
+- Cloud :: misconfiguration, exposed storage
+- Supply chain :: service, hardware and software providers
+- Mobile :: side loading, jailbreaking
+- Zero-day :: and why defence in depth matters
+check: Match ten vulnerabilities to the best mitigation for each.
+lab: Exploit SQLi and XSS on DVWA or Juice Shop in a lab, then fix the code.
+
+## Core | Indicators of attack and mitigations | threats,threats-dd | Domain 2
+why: PBQs show you evidence and ask what is happening.
+- Malware :: ransomware, trojan, worm, spyware, bloatware, virus, keylogger, logic bomb, rootkit
+- Physical attacks :: brute force, RFID cloning, environmental
+- Network attacks :: DDoS (amplified, reflected), DNS attacks, wireless, on-path, credential replay
+- Application attacks :: injection, buffer overflow, replay, privilege escalation, forgery, directory traversal
+- Crypto and password attacks :: downgrade, collision, birthday, spraying, brute force
+- Indicators :: account lockout, concurrent sessions, impossible travel, resource consumption, missing logs
+- Mitigations :: segmentation, access control, allow lists, isolation, patching, encryption, monitoring, least privilege, hardening
+check: Read five log excerpts and name the attack in each.
+lab: Run a password spray against a lab domain and find it in the event logs.
+
+## Core | Architecture models and infrastructure | arch,arch-dd | Domain 3
+why: Different architectures bring different risks.
+- Models :: cloud (responsibility matrix, hybrid, third-party), IaC, serverless, microservices
+- Network models :: physical isolation (air gap), logical segmentation, SDN
+- Special systems :: on-premises, centralised vs decentralised, containers, virtualisation, IoT, ICS/SCADA, RTOS, embedded
+- Considerations :: availability, resilience, cost, responsiveness, scalability, patching, power, compute
+- Infrastructure :: device placement, zones, attack surface, connectivity, fail modes
+- Appliances :: jump server, proxy, IPS/IDS, load balancer, sensors, firewalls (WAF, UTM, NGFW, L4/L7)
+- Secure communication :: VPN, remote access, tunnelling (TLS, IPsec), SD-WAN, SASE
+check: Place a WAF, IPS, jump server and VPN gateway correctly on a network diagram.
+lab: Draw your organisation's network (or a lab) into zones and mark every trust boundary.
+
+## Core | Data protection and resilience | arch,arch-dd | Domain 3
+why: Data is what attackers want; resilience is what keeps the business running.
+- Data types and classification :: regulated, trade secret, IP, legal, financial; public, private, sensitive, confidential, restricted, critical
+- Data states :: at rest, in transit, in use
+- Considerations :: data sovereignty, geolocation
+- Protection methods :: geographic restrictions, encryption, hashing, masking, tokenisation, obfuscation, segmentation, permission restrictions
+- High availability :: load balancing vs clustering
+- Site considerations :: hot, cold, warm, geographic dispersion
+- Platform diversity, multi-cloud and capacity planning :: people, technology, infrastructure
+- Testing :: tabletop, failover, simulation, parallel processing
+- Backups and power :: onsite/offsite, frequency, encryption, snapshots, replication, journaling; UPS and generators
+check: Choose a backup and site strategy for a given RPO and RTO.
+lab: Back up a VM, restore it to a new host and time how long it takes.
+
+## Core | Hardening and asset management | ops,ops-dd | Domain 4
+why: Secure baselines stop most attacks before they start.
+- Secure baselines :: establish, deploy, maintain (CIS benchmarks)
+- Hardening targets :: mobile, workstations, switches, routers, cloud, servers, ICS, embedded, IoT
+- Wireless :: site surveys, heat maps, WPA3, RADIUS/802.1X
+- Mobile solutions :: MDM, BYOD, COPE, CYOD; connection methods
+- Application security :: input validation, secure cookies, static analysis, code signing, sandboxing
+- Asset management :: acquisition, assignment, inventory, disposal (sanitisation, destruction, certification, retention)
+check: Write a hardening checklist for a new Linux web server.
+lab: Run a CIS benchmark scan (e.g. with Lynis or CIS-CAT Lite) and fix three findings.
+
+## Core | Vulnerability management and monitoring | ops,ops-dd | Domain 4
+why: Finding weaknesses and watching for attacks is daily security operations work.
+- Identification :: scanning, application analysis, threat feeds (OSINT, ISACs, dark web), pen testing, bug bounty, audits
+- Analysis :: confirmation, false positives/negatives, prioritisation, CVSS, CVE, classification, exposure, environment, risk tolerance
+- Response :: patching, insurance, segmentation, compensating controls, exceptions; validation (rescan, audit, verify); reporting
+- Monitoring :: systems, applications, infrastructure; log aggregation, alerting, scanning, reporting, archiving, quarantine, tuning
+- Tools :: SCAP, benchmarks, agents, SIEM, antivirus, DLP, SNMP traps, NetFlow, vulnerability scanners
+check: Given a scan report, prioritise five findings using CVSS and asset exposure.
+lab: Scan a lab VM with OpenVAS, patch the top finding, and rescan to validate.
+
+## Core | Identity, access and automation | ops,ops-dd2 | Domain 4
+why: Identity is the new perimeter.
+- Enterprise capabilities :: firewall rules, IDS/IPS signatures, web filtering, OS security (Group Policy, SELinux), secure protocols, DNS filtering, email security (DMARC, DKIM, SPF), FIM, DLP, NAC, EDR/XDR, user behaviour analytics
+- Identity lifecycle :: provisioning and de-provisioning, permission assignments, identity proofing
+- Federation and SSO :: LDAP, OAuth, SAML, interoperability, attestation
+- Access models :: MAC, DAC, RBAC, rule-based, ABAC, time-of-day, least privilege
+- MFA :: implementations, biometrics, hard/soft tokens, security keys; something you know, have, are, somewhere you are
+- Passwords and PAM :: length, complexity, reuse, managers, passwordless; just-in-time, vaulting, ephemeral credentials
+- Automation :: provisioning, guardrails, security groups, ticketing, escalation, CI testing, APIs; benefits and risks
+check: Choose the access control model for five scenarios.
+lab: Set up MFA and SSO for a lab app with an identity provider such as Keycloak.
+
+## Core | Incident response and forensics | ops,ops-dd2 | Domain 4
+why: When prevention fails, a practised response limits the damage.
+- Process :: preparation, detection, analysis, containment, eradication, recovery, lessons learned
+- Training and testing :: tabletop exercises, simulations
+- Root cause analysis and threat hunting :: proactive searching
+- Digital forensics :: legal hold, chain of custody, acquisition, reporting, preservation, e-discovery
+- Investigation data sources :: firewall, application, endpoint, OS, IPS/IDS, network logs, metadata; vulnerability scans, dashboards, packet captures
+check: Walk through a ransomware incident step by step, naming the IR phase of each action.
+lab: Run a tabletop exercise for a phishing-led account compromise with two friends or colleagues.
+
+## Core | Governance, risk and compliance | program,program-dd | Domain 5
+why: Security programmes must be governed, measured and audited.
+- Governance documents :: policies, standards, procedures, guidelines; external considerations (regulatory, legal, industry)
+- Governance structures :: boards, committees, government entities, centralised vs decentralised; roles (owner, controller, processor, custodian/steward)
+- Risk management :: identification, assessment (ad hoc, recurring, one-time, continuous), analysis (SLE, ALE, ARO, probability, impact), register, tolerance, appetite, strategies, reporting, BIA (RTO, RPO, MTTR, MTBF)
+- Third-party risk :: vendor assessment and selection, agreement types (SLA, MOA, MOU, MSA, WO/SOW, NDA, BPA), monitoring, questionnaires, rules of engagement
+- Compliance :: reporting, consequences, monitoring, privacy (legal implications, data subject, controller vs processor, right to be forgotten)
+- Audits and assessments :: attestation, internal and external, penetration testing types and environments
+- Security awareness :: phishing campaigns, anomalous behaviour, user guidance, reporting and monitoring, development and execution
+check: Calculate SLE and ALE for three scenarios and choose a treatment for each.
+lab: Build a five-row risk register for a small business with owners and treatments.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Technique and pacing turn knowledge into a passing score.
+- PBQ strategy :: flag and skip, return with time saved
+- Qualifiers :: BEST, FIRST, MOST, LEAST
+- Acronym fluency :: the full acronym list from the objectives
+- Practice tests :: timed, with review of every wrong answer
+- Weak-domain loop :: re-study anything under 80%
+check: Score 85% or more on two full practice exams from different providers.
+lab: Do 20 PBQ-style drills: log analysis, firewall rules, control matching, attack identification.
+
+capstone: Secure a small company end to end: classify its data, design a segmented network with a DMZ and VPN, harden its servers to CIS baselines, deploy MFA with SSO, run and act on a vulnerability scan, set up a SIEM with three tuned alerts, write an incident response plan and test it with a tabletop, and present a risk register with ALE calculations.
+next: The CySA+ Picture Book; The CISSP Picture Book; The Cybersecurity Picture Book; The Cryptography Picture Book

@@ -128,6 +128,299 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master frontend development: from HTML to shipped, accessible apps</h2>
+<p class="lede">Twelve parts that take you from structuring a page to building, testing and shipping a fast component-based app. The order matters: browser fundamentals first, then a framework, then quality and delivery.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;3</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 4&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;11</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 64 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>HTML that means something</h3>
+<p class="why">Good HTML gives you accessibility, SEO and easier styling for free.</p>
+<div class="inbook">In this book <a href="#html" data-goto="html">Ch 1 &middot; HTML</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Document structure</b> &mdash; doctype, head, meta viewport, landmarks</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Semantic elements</b> &mdash; header, nav, main, article, section, aside, footer</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Text and lists</b> &mdash; headings in order, lists, links</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Media</b> &mdash; images with alt text, video, responsive images</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Forms</b> &mdash; inputs, labels, buttons and native validation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a blog post page with no divs that passes the HTML validator.</p>
+<p class="lab"><b>Hands-on</b>Mark up a real site's homepage semantically from a screenshot.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>CSS layout</h3>
+<p class="why">Layout is where most frontend time goes. Flexbox and Grid make it predictable.</p>
+<div class="inbook">In this book <a href="#css" data-goto="css">Ch 2 &middot; CSS Layout</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>The cascade and specificity</b> &mdash; and keeping it simple with classes</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>The box model</b> &mdash; <code>box-sizing: border-box</code>, margin, padding</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Flexbox</b> &mdash; one-dimensional rows and columns</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Grid</b> &mdash; two-dimensional pages and galleries</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Positioning</b> &mdash; relative, absolute, fixed, sticky, z-index</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Custom properties</b> &mdash; design tokens for colour and spacing</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Rebuild a landing page layout with Grid for the page and Flexbox for components.</p>
+<p class="lab"><b>Hands-on</b>Create a design token file (colours, spacing, type scale) and use it everywhere.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Responsive design</h3>
+<p class="why">Your users are on phones, tablets and wide screens. One codebase must serve them all.</p>
+<div class="inbook">In this book <a href="#resp" data-goto="resp">Ch 3 &middot; Responsive</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Mobile-first CSS</b> &mdash; start small, add with <code>min-width</code> queries</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Fluid layouts</b> &mdash; %, fr, <code>minmax</code>, <code>clamp()</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Container queries</b> &mdash; components that adapt to their space</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Responsive images</b> &mdash; <code>srcset</code> and <code>sizes</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Touch targets and viewport units</b> &mdash; 44px minimum, <code>dvh</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show a page working at 320px, 768px and 1440px with no horizontal scroll.</p>
+<p class="lab"><b>Hands-on</b>Make a card grid that goes from 1 to 4 columns with no media queries.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>JavaScript and the DOM</h3>
+<p class="why">Frameworks are built on the DOM and events. Understanding them makes framework bugs obvious.</p>
+<div class="inbook">In this book <a href="#js" data-goto="js">Ch 4 &middot; JavaScript &amp; DOM</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Language core</b> &mdash; types, functions, closures, arrays, objects, modules</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>The DOM</b> &mdash; selecting, creating and updating elements</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Events</b> &mdash; listeners, bubbling, delegation, <code>preventDefault</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Async</b> &mdash; promises, async/await, fetch</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Browser storage</b> &mdash; localStorage, sessionStorage, cookies</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build an interactive tabs component in plain JS that's keyboard accessible.</p>
+<p class="lab"><b>Hands-on</b>Build a filterable product list with vanilla JS from a JSON file.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Components and frameworks</h3>
+<p class="why">Components let you build big UIs from small, reusable, testable pieces.</p>
+<div class="inbook">In this book <a href="#react" data-goto="react">Ch 5 &middot; Components</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Thinking in components</b> &mdash; splitting a UI into a tree</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Props and state</b> &mdash; data passed down vs data owned</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Rendering</b> &mdash; JSX, lists with keys, conditional rendering</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Hooks</b> &mdash; <code>useState</code>, <code>useEffect</code>, <code>useRef</code>, <code>useMemo</code>, custom hooks</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Other frameworks</b> &mdash; Vue, Svelte, Solid and Angular compared</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Styling options</b> &mdash; CSS modules, Tailwind, CSS-in-JS</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when state should live in a component vs be lifted to a parent.</p>
+<p class="lab"><b>Hands-on</b>Build a React app with Vite: a list, a detail view and a form.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>State management</h3>
+<p class="why">As apps grow, where state lives decides how easy they are to change.</p>
+<div class="inbook">In this book <a href="#react" data-goto="react">Ch 5 &middot; Components</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Local vs shared vs server state</b> &mdash; three different problems</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Lifting state and context</b> &mdash; sharing without prop drilling</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Reducers</b> &mdash; <code>useReducer</code> for complex updates</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Stores</b> &mdash; Zustand, Redux Toolkit, and when you need one</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>URL as state</b> &mdash; filters and pagination in the query string</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Classify every piece of state in an app as local, shared, server or URL state.</p>
+<p class="lab"><b>Hands-on</b>Refactor a prop-drilled app to use context or Zustand.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Talking to the API</h3>
+<p class="why">Almost every frontend loads and saves data. Doing it well means handling loading, errors and caching.</p>
+<div class="inbook">In this book <a href="#data" data-goto="data">Ch 6 &middot; Talking to the API</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>fetch and HTTP</b> &mdash; methods, headers, JSON, status codes</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Loading, error and empty states</b> &mdash; designing for each</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Server-state libraries</b> &mdash; TanStack Query or SWR for caching and refetching</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Mutations</b> &mdash; optimistic updates and rollbacks</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Auth tokens and CORS</b> &mdash; cookies vs bearer tokens</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a list with pagination, a loading skeleton, an error retry and an empty state.</p>
+<p class="lab"><b>Hands-on</b>Add TanStack Query to an app and show cached data instantly on revisits.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Routing and forms</h3>
+<p class="why">Real apps have many pages and many forms.</p>
+<div class="inbook">In this book <a href="#routes" data-goto="routes">Ch 7 &middot; Routing &amp; Forms</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Client-side routing</b> &mdash; React Router or framework routers, nested routes, params</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Protected routes</b> &mdash; redirecting when not logged in</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Form libraries</b> &mdash; React Hook Form with Zod validation</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Accessible errors</b> &mdash; linking errors to inputs, focus management</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>File uploads</b> &mdash; previews and progress</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a multi-step form with validation that keeps data if the user goes back.</p>
+<p class="lab"><b>Hands-on</b>Add a protected settings page behind a fake login.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Accessibility and performance</h3>
+<p class="why">Fast and accessible apps reach more people and rank better.</p>
+<div class="inbook">In this book <a href="#quality" data-goto="quality">Ch 8 &middot; A11y &amp; Speed</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>WCAG 2.2</b> &mdash; contrast, keyboard access, focus, labels</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Testing a11y</b> &mdash; axe, Lighthouse, screen readers</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Core Web Vitals</b> &mdash; LCP, INP, CLS and how to improve each</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Bundle size</b> &mdash; code splitting, lazy loading, tree shaking</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Images and fonts</b> &mdash; modern formats, <code>font-display: swap</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Rendering strategies</b> &mdash; CSR, SSR, SSG and streaming</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Raise an app's Lighthouse performance and accessibility scores above 90.</p>
+<p class="lab"><b>Hands-on</b>Audit a slow page with DevTools Performance and fix the top two problems.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Testing</h3>
+<p class="why">Tests let you change code without fear.</p>
+<div class="inbook">In this book <a href="#ship" data-goto="ship">Ch 9 &middot; Test &amp; Ship</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Unit tests</b> &mdash; Vitest for functions and hooks</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Component tests</b> &mdash; Testing Library: test what users see, not internals</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>End-to-end tests</b> &mdash; Playwright for real user flows</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Mocking the network</b> &mdash; MSW</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Visual regression</b> &mdash; screenshot comparisons</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a component test, an E2E test and explain what each one catches that the other doesn't.</p>
+<p class="lab"><b>Hands-on</b>Add Playwright tests for login and checkout flows.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Build and ship</h3>
+<p class="why">Shipping safely and repeatedly is part of the job.</p>
+<div class="inbook">In this book <a href="#ship" data-goto="ship">Ch 9 &middot; Test &amp; Ship</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Build tools</b> &mdash; Vite, bundling, environment variables</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Linting and formatting</b> &mdash; ESLint and Prettier</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>CI</b> &mdash; run checks on every PR</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Hosting</b> &mdash; Netlify, Vercel, Cloudflare Pages, S3 + CloudFront</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Monitoring</b> &mdash; error tracking (Sentry) and real-user metrics</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Ship a change from PR to production with automated checks and a preview URL.</p>
+<p class="lab"><b>Hands-on</b>Set up preview deployments for every pull request.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Meta-frameworks and architecture</h3>
+<p class="why">Larger apps need structure, server rendering and design systems.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Meta-frameworks</b> &mdash; Next.js, Remix/React Router, Nuxt, SvelteKit, Astro</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Server components and actions</b> &mdash; rendering and mutating on the server</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Design systems</b> &mdash; component libraries, Storybook, tokens</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Internationalisation</b> &mdash; translations, dates and numbers</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Security</b> &mdash; XSS, CSP, safe HTML rendering</span></label></li>
+<li><label><input type="checkbox" data-k="12.6"><span><b>Micro-frontends</b> &mdash; and when they're worth the complexity</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when you would choose SSR, SSG or a plain single-page app.</p>
+<p class="lab"><b>Hands-on</b>Build a small Storybook design system and use it in two apps.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and deploy a production-quality app (for example a recipe or habit tracker): responsive, accessible (axe clean), routed, using a real API with caching, validated forms, unit + E2E tests in CI, preview deploys, error tracking and Lighthouse 90+ scores.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Web%20Picture%20Book.html">The Web Picture Book</a></li><li><a href="The%20TypeScript%20and%20Node%20Picture%20Book.html">The TypeScript and Node Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20Full-Stack%20Picture%20Book.html">The Full-Stack Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 HTML -->
 <section class="spread" id="html" data-name="HTML">
   <div class="plate">
@@ -639,4 +932,53 @@ test('submits a trimmed title and clears the field', async () =&gt; {
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>
