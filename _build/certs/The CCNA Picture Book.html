@@ -1,0 +1,972 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A small enterprise network: router to the internet, a layer 3 switch, two access switches with VLANs, a wireless controller and access point, and PCs">
+      <use href="#cloudp" transform="translate(240 40) scale(1.1)"/><text x="240" y="50" text-anchor="middle" class="lbl">Internet</text>
+      <path d="M240 72 V96" class="k nf flow"/>
+      <rect x="185" y="96" width="110" height="40" rx="20" class="k fr"/><text x="240" y="121" text-anchor="middle" class="lbl on">R1 · NAT</text>
+      <path d="M240 136 V160" class="k nf"/>
+      <rect x="170" y="160" width="140" height="40" rx="6" class="k fc"/><text x="240" y="185" text-anchor="middle" class="lbl on">L3 switch · OSPF</text>
+      <path d="M200 200 L110 240 M280 200 L370 240" class="k nf"/><text x="140" y="214" class="sm">trunk</text><text x="320" y="214" class="sm">trunk</text>
+      <rect x="50" y="240" width="120" height="36" rx="6" class="k fg"/><text x="110" y="263" text-anchor="middle" class="lbl on">SW1 · VLAN 10</text>
+      <rect x="310" y="240" width="120" height="36" rx="6" class="k fg"/><text x="370" y="263" text-anchor="middle" class="lbl on">SW2 · VLAN 20</text>
+      <use href="#box" transform="translate(70 320) scale(.6)"/><use href="#box" transform="translate(150 320) scale(.6)"/>
+      <use href="#box" transform="translate(330 320) scale(.6)"/>
+      <circle cx="410" cy="320" r="18" class="k fm"/><text x="410" y="325" text-anchor="middle" class="sm">AP</text>
+      <path d="M110 276 L70 300 M110 276 L150 300 M370 276 L330 300 M370 276 L410 302" class="k nf"/>
+      <path d="M432 308 a20 20 0 0 1 0 24 M440 302 a30 30 0 0 1 0 36" class="k nf lm"/>
+    </svg>
+    <div class="caption">PLATE 0 — By the end of this book you can build, secure and troubleshoot every box in this picture.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Certification picture book · Cisco</div>
+    <h1>CCNA (200-301)</h1>
+    <p class="lede">The <b>Cisco Certified Network Associate</b> is the classic networking certification. It covers subnetting, switching, routing, network services, security basics and automation. It mixes multiple-choice questions with hands-on simulations on Cisco IOS.</p>
+    <p>Each spread gives the picture, the IOS commands and the verification <code>show</code> commands. For a gentler introduction, read The Networking Picture Book first.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Subnet it with VLSM, trunk the VLANs, route with OSPF, NAT out the edge, lock the ports down, and automate the backups."</p></div>
+    <p class="note">Version note (Nov 2026): CCNA <b>v1.1</b> is tested until 2 Feb 2027; <b>v2.0</b> starts 3 Feb 2027 with the same 200-301 code. This book covers both. Check cisco.com before booking.</p>
+  </div>
+</section>
+
+<!-- EXAM -->
+<section class="spread" id="exam" data-name="The Exam">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two stacked bars comparing CCNA v1.1 six domains and v2.0 five domains with their percentage weights">
+      <text x="240" y="32" text-anchor="middle" class="lbl">v1.1 · until 2 Feb 2027</text>
+      <rect x="20" y="46" width="88" height="44" class="k fc"/><rect x="108" y="46" width="88" height="44" class="k fg"/><rect x="196" y="46" width="110" height="44" class="k fm"/><rect x="306" y="46" width="44" height="44" class="k fv"/><rect x="350" y="46" width="66" height="44" class="k fr"/><rect x="416" y="46" width="44" height="44" class="k s1"/>
+      <text x="64" y="73" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Fund 20</text><text x="152" y="73" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Access 20</text><text x="251" y="73" text-anchor="middle" class="sm">IP conn 25</text><text x="328" y="73" text-anchor="middle" class="sm on" style="fill:var(--leaf)">10</text><text x="383" y="73" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Sec 15</text><text x="438" y="73" text-anchor="middle" class="sm">10</text>
+      <text x="240" y="112" text-anchor="middle" class="sm">IP services 10 · Automation 10</text>
+      <text x="240" y="170" text-anchor="middle" class="lbl">v2.0 · from 3 Feb 2027</text>
+      <rect x="20" y="184" width="110" height="44" class="k fc"/><rect x="130" y="184" width="110" height="44" class="k fg"/><rect x="240" y="184" width="88" height="44" class="k fm"/><rect x="328" y="184" width="88" height="44" class="k fr"/><rect x="416" y="184" width="44" height="44" class="k fv"/>
+      <text x="75" y="211" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Infra 25</text><text x="185" y="211" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Switch 25</text><text x="284" y="211" text-anchor="middle" class="sm">Routing 20</text><text x="372" y="211" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Svc+Sec 20</text><text x="438" y="211" text-anchor="middle" class="sm on" style="fill:var(--leaf)">AI 10</text>
+      <rect x="20" y="262" width="440" height="94" rx="8" class="k fpa"/>
+      <text x="38" y="288" class="lbl">Same skills, regrouped</text>
+      <text x="38" y="312" class="sm">v2.0 puts more weight on switching and infrastructure,</text>
+      <text x="38" y="332" class="sm">and gives AI-assisted operations its own domain</text>
+    </svg>
+    <div class="caption">PLATE 1 — The weights move, but subnetting, switching and routing are still the core of both versions.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The exam</div>
+    <h2>Format and blueprint</h2>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>200-301</th></tr>
+      <tr><td>Time</td><td>120 minutes</td></tr>
+      <tr><td>Questions</td><td>about 100 (not published); multiple choice, drag-and-drop, simulations</td></tr>
+      <tr><td>Pass mark</td><td>not published (scaled score)</td></tr>
+      <tr><td>Navigation</td><td>no going back to earlier questions</td></tr>
+      <tr><td>Valid for</td><td>3 years (recertify with exams or CE credits)</td></tr>
+    </table></div>
+    <div class="dom">
+      <div><span>v1.1 Network fundamentals<i style="width:80%"></i></span><span class="w">20%</span></div>
+      <div><span>v1.1 Network access<i style="width:80%;background:var(--mint)"></i></span><span class="w">20%</span></div>
+      <div><span>v1.1 IP connectivity<i style="width:100%;background:var(--marigold)"></i></span><span class="w">25%</span></div>
+      <div><span>v1.1 IP services<i style="width:40%;background:var(--plum)"></i></span><span class="w">10%</span></div>
+      <div><span>v1.1 Security fundamentals<i style="width:60%;background:var(--coral)"></i></span><span class="w">15%</span></div>
+      <div><span>v1.1 Automation &amp; programmability<i style="width:40%;background:var(--muted)"></i></span><span class="w">10%</span></div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>You can't return to a question once you move on, and simulations take time. Budget about one minute per multiple-choice question so you have time for the labs.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Configure, then prove it: every change gets a show command."</p></div>
+  </div>
+</section>
+
+<!-- FUNDAMENTALS -->
+<section class="spread" id="fund" data-name="Fundamentals &amp; Subnetting">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Subnetting 192.168.10.0/24 with VLSM into /25 for 100 hosts, /26 for 50 hosts, /27 for 25 hosts and /28 for 10 hosts; and IPv6 address types">
+      <text x="240" y="26" text-anchor="middle" class="lbl">VLSM: 192.168.10.0/24, biggest first</text>
+      <rect x="20" y="40" width="220" height="56" class="k fc"/><text x="130" y="64" text-anchor="middle" class="lbl on">.0/25 · 126 hosts</text><text x="130" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Sales (100)</text>
+      <rect x="240" y="40" width="110" height="56" class="k fg"/><text x="295" y="64" text-anchor="middle" class="lbl on">.128/26</text><text x="295" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">62 · Eng (50)</text>
+      <rect x="350" y="40" width="55" height="56" class="k fm"/><text x="377" y="64" text-anchor="middle" class="sm">.192/27</text><text x="377" y="84" text-anchor="middle" class="sm">30</text>
+      <rect x="405" y="40" width="28" height="56" class="k fv"/><rect x="433" y="40" width="27" height="56" class="k s1"/>
+      <text x="418" y="112" text-anchor="middle" class="sm">.224/28</text>
+      <rect x="20" y="130" width="440" height="100" rx="8" class="k fpa"/>
+      <text x="36" y="154" class="lbl">The magic number</text>
+      <text x="36" y="178" class="sm">/26 → mask 255.255.255.192 → block size 256 − 192 = 64</text>
+      <text x="36" y="198" class="sm">subnets start at .0 .64 .128 .192 · usable hosts = 2^6 − 2 = 62</text>
+      <text x="36" y="218" class="sm">broadcast = next subnet − 1 (e.g. .127)</text>
+      <rect x="20" y="246" width="440" height="110" rx="8" class="k s2"/>
+      <text x="36" y="270" class="lbl">IPv6 quick map</text>
+      <text x="36" y="294" class="sm">2001:db8::/32 global unicast (2000::/3) · fe80::/10 link-local</text>
+      <text x="36" y="314" class="sm">fc00::/7 unique local · ff00::/8 multicast · ::1 loopback</text>
+      <text x="36" y="334" class="sm">EUI-64: MAC split + FFFE + flip 7th bit · SLAAC uses RA prefix</text>
+    </svg>
+    <div class="caption">PLATE 2 — Allocate the biggest subnet first, and the block size tells you where every subnet starts.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Network fundamentals</div>
+    <h2>Models, cables, TCP/UDP, IPv4 and IPv6</h2>
+    <p>You must subnet fast and accurately: practise until a /27 question takes under 30 seconds. Know the OSI layers, cable types, TCP vs UDP, and how to read and abbreviate IPv6 addresses.</p>
+<pre>R1(config)# interface g0/0
+R1(config-if)# ip address 192.168.10.1 255.255.255.128
+R1(config-if)# ipv6 address 2001:db8:acad:10::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+R1(config)# ipv6 unicast-routing
+R1# show ip interface brief ; show ipv6 interface brief</pre>
+    <dl class="terms">
+      <dt>TCP vs UDP</dt><dd>handshake, acknowledgements, windowing vs connectionless and low overhead</dd>
+      <dt>cabling</dt><dd>UTP Cat5e/6, single-mode vs multimode fibre, PoE, auto-MDIX</dd>
+      <dt>errors</dt><dd>duplex mismatch → late collisions; bad cable → CRC and input errors</dd>
+      <dt>private</dt><dd>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16; 169.254.0.0/16 = APIPA</dd>
+      <dt>architectures</dt><dd>two-tier (collapsed core), three-tier, spine-leaf, SOHO, cloud</dd>
+      <dt>virtualisation</dt><dd>VMs, containers and VRFs (awareness)</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>IPv6 abbreviation: drop leading zeros in each group, and use <code>::</code> <b>once only</b> for the longest run of zero groups. <code>2001:0db8:0000:0000:0000:ff00:0042:8329</code> → <code>2001:db8::ff00:42:8329</code>.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Fifty hosts needs six host bits: a /26, block size 64."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="fund-dd" data-name="Deep Dive: Subnetting &amp; IPv6">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Fundamentals deep dive</div>
+    <h2>Subnetting worked step by step, IPv6, ports and cabling</h2>
+    <p>Use the same method for every subnetting question. With practice it takes about 20 seconds: find the <b>interesting octet</b>, work out the <b>block size</b>, then find the multiple of the block size at or below your address.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · The method, worked: 172.16.45.200/20</h3>
+        <ol>
+          <li>/20 = 8 + 8 + <b>4</b> → the third octet is the interesting one; mask 255.255.<b>240</b>.0.</li>
+          <li>Block size = 256 − 240 = <b>16</b>.</li>
+          <li>Multiples of 16 in the third octet: 0, 16, <b>32</b>, 48… and 45 falls in 32–47.</li>
+          <li>Network <b>172.16.32.0</b> · broadcast <b>172.16.47.255</b>.</li>
+          <li>Usable hosts 172.16.32.1 – 172.16.47.254 = 2<sup>12</sup> − 2 = <b>4094</b>.</li>
+        </ol>
+      </div>
+      <div class="cell">
+        <h3>2 · Second example: 10.1.1.100/27</h3>
+        <ol>
+          <li>/27 → fourth octet, mask .224, block <b>32</b>.</li>
+          <li>Subnets .0, .32, .64, <b>.96</b>, .128… and 100 is in .96–.127.</li>
+          <li>Network 10.1.1.96, first host .97, last host .126, broadcast .127, <b>30</b> hosts.</li>
+        </ol>
+        <div class="tbl"><table>
+          <tr><th>Prefix</th><th>Mask</th><th>Block</th><th>Hosts</th></tr>
+          <tr><td>/24</td><td>.0</td><td>256</td><td>254</td></tr>
+          <tr><td>/25</td><td>.128</td><td>128</td><td>126</td></tr>
+          <tr><td>/26</td><td>.192</td><td>64</td><td>62</td></tr>
+          <tr><td>/27</td><td>.224</td><td>32</td><td>30</td></tr>
+          <tr><td>/28</td><td>.240</td><td>16</td><td>14</td></tr>
+          <tr><td>/29</td><td>.248</td><td>8</td><td>6</td></tr>
+          <tr><td>/30</td><td>.252</td><td>4</td><td>2</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>3 · VLSM worked: one /24, four needs</h3>
+        <p>Need: Sales 100 hosts, Eng 50, Ops 20, two WAN links of 2. Allocate <b>biggest first</b> from 192.168.10.0/24:</p>
+        <div class="tbl"><table>
+          <tr><th>Need</th><th>Prefix</th><th>Subnet</th><th>Hosts</th></tr>
+          <tr><td>Sales 100</td><td>/25</td><td>192.168.10.0</td><td>.1–.126</td></tr>
+          <tr><td>Eng 50</td><td>/26</td><td>192.168.10.128</td><td>.129–.190</td></tr>
+          <tr><td>Ops 20</td><td>/27</td><td>192.168.10.192</td><td>.193–.222</td></tr>
+          <tr><td>WAN 1</td><td>/30</td><td>192.168.10.224</td><td>.225–.226</td></tr>
+          <tr><td>WAN 2</td><td>/30</td><td>192.168.10.228</td><td>.229–.230</td></tr>
+        </table></div>
+        <p>Spare: .232/29 and up. Point-to-point links can also use <b>/31</b> (RFC 3021).</p>
+      </div>
+      <div class="cell">
+        <h3>4 · IPv6 in practice</h3>
+        <p><b>EUI-64</b> from MAC <code>00:1A:2B:3C:4D:5E</code>:</p>
+        <ol>
+          <li>Split and insert FFFE: <code>001A:2BFF:FE3C:4D5E</code>.</li>
+          <li>Flip the 7th bit of the first byte: 00 → <b>02</b>.</li>
+          <li>Interface ID <code>021A:2BFF:FE3C:4D5E</code>; with prefix 2001:db8:1:1::/64 → <code>2001:db8:1:1:21a:2bff:fe3c:4d5e</code>.</li>
+        </ol>
+<pre>R1(config-if)# ipv6 address 2001:db8:1:1::/64 eui-64
+R1(config-if)# ipv6 address autoconfig        <span class="c">! SLAAC client</span>
+R1# show ipv6 interface g0/0 | include link-local|global</pre>
+        <p>Neighbour Discovery uses ICMPv6: RS/RA (router discovery, SLAAC), NS/NA (replaces ARP), and DAD (duplicate address detection). Solicited-node multicast is <code>ff02::1:ffXX:XXXX</code>.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Ports you must know</h3>
+        <div class="tbl"><table>
+          <tr><td>20/21 FTP</td><td>TCP</td><td>22 SSH</td><td>TCP</td></tr>
+          <tr><td>23 Telnet</td><td>TCP</td><td>25 SMTP</td><td>TCP</td></tr>
+          <tr><td>53 DNS</td><td>UDP/TCP</td><td>67/68 DHCP</td><td>UDP</td></tr>
+          <tr><td>69 TFTP</td><td>UDP</td><td>80 HTTP</td><td>TCP</td></tr>
+          <tr><td>110 POP3</td><td>TCP</td><td>123 NTP</td><td>UDP</td></tr>
+          <tr><td>161/162 SNMP</td><td>UDP</td><td>443 HTTPS</td><td>TCP</td></tr>
+          <tr><td>514 Syslog</td><td>UDP</td><td>1812/1813 RADIUS</td><td>UDP</td></tr>
+          <tr><td>49 TACACS+</td><td>TCP</td><td>5246/5247 CAPWAP</td><td>UDP</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>6 · Ethernet, cables and switching</h3>
+        <ul>
+          <li>Frame: preamble + SFD, destination MAC, source MAC, type, data (46–1500 bytes), <b>FCS</b> (errors → CRC counters).</li>
+          <li>Switches learn <b>source</b> MACs, forward known destinations, and <b>flood</b> unknown unicast and broadcasts.</li>
+          <li>Copper: Cat5e 1 Gb/s, Cat6a 10 Gb/s, both 100 m. Fibre: multimode for shorter runs, single-mode for kilometres.</li>
+          <li>Interface counters: runts, giants, CRC, input errors, <b>late collisions</b> (duplex mismatch).</li>
+        </ul>
+<pre>SW1# show interfaces g0/1 | include duplex|CRC|collisions
+SW1# show mac address-table dynamic</pre>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>"How many subnets and hosts" questions: subnets = 2<sup>borrowed bits</sup> (no −2), hosts = 2<sup>host bits</sup> − 2. Borrowing 3 bits from a /24 gives 8 subnets of 30 hosts.</p></div>
+  </div>
+</section>
+
+
+<!-- ACCESS -->
+<section class="spread" id="access" data-name="Switching &amp; Network Access">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two switches joined by an 802.1Q trunk carrying VLANs 10 and 20 with tags; a redundant link blocked by spanning tree; an EtherChannel bundle of two links">
+      <rect x="40" y="60" width="140" height="56" rx="8" class="k fc"/><text x="110" y="93" text-anchor="middle" class="lbl on">SW1 (root)</text>
+      <rect x="300" y="60" width="140" height="56" rx="8" class="k fc"/><text x="370" y="93" text-anchor="middle" class="lbl on">SW2</text>
+      <path d="M180 80 H300" class="k nf flow"/><text x="240" y="72" text-anchor="middle" class="sm">802.1Q trunk: tags 10, 20</text>
+      <path d="M180 100 H300" class="k nf flow"/><text x="240" y="118" text-anchor="middle" class="sm">EtherChannel (LACP)</text>
+      <rect x="170" y="186" width="140" height="56" rx="8" class="k fc"/><text x="240" y="219" text-anchor="middle" class="lbl on">SW3</text>
+      <path d="M110 116 L190 186" class="k nf"/><path d="M370 116 L290 186" class="k nf lr dash"/>
+      <text x="355" y="160" class="sm" style="fill:var(--coral)">blocked by STP</text>
+      <rect x="20" y="270" width="140" height="40" rx="6" class="k fg"/><text x="90" y="295" text-anchor="middle" class="sm on" style="fill:var(--leaf)">access · VLAN 10</text>
+      <rect x="170" y="270" width="140" height="40" rx="6" class="k fm"/><text x="240" y="295" text-anchor="middle" class="sm">voice VLAN 20 + data</text>
+      <rect x="320" y="270" width="140" height="40" rx="6" class="k fv"/><text x="390" y="295" text-anchor="middle" class="sm on" style="fill:var(--leaf)">PortFast + BPDU Guard</text>
+      <path d="M210 242 L90 270 M240 242 V270 M270 242 L390 270" class="k nf"/>
+      <text x="240" y="340" text-anchor="middle" class="sm">root = lowest bridge ID (priority + MAC) · RPVST+ converges in seconds</text>
+    </svg>
+    <div class="caption">PLATE 3 — VLANs split the LAN, trunks carry them, STP breaks loops, EtherChannel bundles links.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Network access / switching</div>
+    <h2>VLANs, trunks, STP, EtherChannel, wireless</h2>
+<pre>SW1(config)# vlan 10
+SW1(config-vlan)# name SALES
+SW1(config)# interface g0/5
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport access vlan 10
+SW1(config-if)# switchport voice vlan 20
+SW1(config-if)# spanning-tree portfast ; spanning-tree bpduguard enable
+SW1(config)# interface g0/1
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20,99
+SW1(config-if)# switchport trunk native vlan 99 ; switchport nonegotiate
+SW1(config)# interface range g0/2-3
+SW1(config-if-range)# channel-group 1 mode active
+SW1(config)# spanning-tree mode rapid-pvst
+SW1(config)# spanning-tree vlan 10 root primary
+SW1# show vlan brief ; show interfaces trunk ; show spanning-tree vlan 10
+SW1# show etherchannel summary ; show cdp neighbors ; show lldp neighbors</pre>
+    <dl class="terms">
+      <dt>port roles</dt><dd>root, designated, alternate/backup; states discarding, learning, forwarding</dd>
+      <dt>LACP</dt><dd>active/passive; PAgP desirable/auto; "on" = no negotiation</dd>
+      <dt>wireless</dt><dd>autonomous vs lightweight APs with a WLC (CAPWAP), cloud-managed; SSIDs map to VLANs</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>EtherChannel member ports must match: speed, duplex, mode (access/trunk), allowed and native VLANs. One mismatch and the bundle stays down (check <code>show etherchannel summary</code> for flags).</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"SW1 is root for VLAN 10 by priority; SW2's redundant uplink is alternate, discarding until the primary fails."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="access-dd" data-name="Deep Dive: Switching">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Network access deep dive</div>
+    <h2>Trunk negotiation, STP elections, EtherChannel and wireless, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · DTP: will these ports form a trunk?</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>auto</th><th>desirable</th><th>trunk</th><th>access</th></tr>
+          <tr><td>auto</td><td>access</td><td>trunk</td><td>trunk</td><td>access</td></tr>
+          <tr><td>desirable</td><td>trunk</td><td>trunk</td><td>trunk</td><td>access</td></tr>
+          <tr><td>trunk</td><td>trunk</td><td>trunk</td><td>trunk</td><td><b>mismatch</b></td></tr>
+        </table></div>
+        <p>Best practice: hard-code <code>switchport mode trunk</code> + <code>switchport nonegotiate</code>, set an unused <b>native VLAN</b> on both ends (CDP warns on a mismatch), and prune the allowed VLAN list.</p>
+<pre>SW1# show interfaces trunk
+SW1# show interfaces g0/1 switchport | include Mode|Native</pre>
+      </div>
+      <div class="cell">
+        <h3>2 · STP election, worked</h3>
+        <ol>
+          <li><b>Root bridge</b>: lowest bridge ID = priority (default 32768 + VLAN ID) then lowest MAC. Priority changes in steps of 4096.</li>
+          <li><b>Root port</b> on each non-root switch: lowest total cost to root; tie → lowest neighbour bridge ID; tie → lowest neighbour port priority/number.</li>
+          <li><b>Designated port</b> on each segment: the side with the lowest cost to root (all root bridge ports are designated).</li>
+          <li>Every other port → <b>alternate</b> (blocking/discarding).</li>
+        </ol>
+        <div class="tbl"><table>
+          <tr><th>Speed</th><th>10 Mb</th><th>100 Mb</th><th>1 Gb</th><th>10 Gb</th></tr>
+          <tr><td>Cost</td><td>100</td><td>19</td><td>4</td><td>2</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>3 · STP versions and protections</h3>
+        <ul>
+          <li>Classic 802.1D: blocking → listening → learning → forwarding; 30–50 s to converge (hello 2, forward delay 15, max age 20).</li>
+          <li><b>RSTP / Rapid PVST+</b>: discarding, learning, forwarding; roles root, designated, alternate, backup; converges in seconds.</li>
+          <li><b>PortFast</b>: edge ports go straight to forwarding. <b>BPDU Guard</b>: err-disable a PortFast port if a BPDU arrives.</li>
+          <li><b>Root Guard</b>: stops a downstream switch becoming root. <b>BPDU Filter</b>: stops sending BPDUs (use with care).</li>
+        </ul>
+<pre>SW1(config)# spanning-tree portfast default
+SW1(config)# spanning-tree portfast bpduguard default
+SW1(config)# errdisable recovery cause bpduguard
+SW1# show spanning-tree vlan 10 | include Root|Desg|Altn</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · EtherChannel modes</h3>
+        <div class="tbl"><table>
+          <tr><th>Protocol</th><th>Forms a channel</th><th>Doesn't</th></tr>
+          <tr><td>LACP (802.3ad)</td><td>active–active, active–passive</td><td>passive–passive</td></tr>
+          <tr><td>PAgP (Cisco)</td><td>desirable–desirable, desirable–auto</td><td>auto–auto</td></tr>
+          <tr><td>Static</td><td>on–on</td><td>on with LACP/PAgP</td></tr>
+        </table></div>
+        <p>Up to 8 active links. Members must match speed, duplex, mode, allowed and native VLANs. In <code>show etherchannel summary</code>: <b>SU</b> = layer 2 bundle in use, <b>P</b> = port bundled, <b>s</b>/<b>I</b> = suspended or standalone.</p>
+<pre>SW1(config)# interface range g0/2-3
+SW1(config-if-range)# channel-group 1 mode active
+SW1(config)# interface port-channel 1
+SW1(config-if)# switchport mode trunk</pre>
+      </div>
+      <div class="cell">
+        <h3>5 · Wireless details</h3>
+        <ul>
+          <li>2.4 GHz non-overlapping channels: <b>1, 6, 11</b>. 5 GHz: many channels, less interference. 6 GHz: Wi-Fi 6E/7.</li>
+          <li>Standards: 802.11n (Wi-Fi 4), ac (5), ax (6/6E), be (7).</li>
+          <li>Lightweight AP ↔ WLC over <b>CAPWAP</b>: UDP 5246 control (DTLS encrypted), 5247 data.</li>
+          <li>AP modes: local, FlexConnect (switches traffic locally if the WLC link fails), monitor, sniffer, rogue detector, bridge/mesh.</li>
+          <li>WLC ports: service port (out-of-band management), distribution system ports (bundled with <b>LAG</b>), redundancy port. AP switch ports are access ports; FlexConnect APs use trunks.</li>
+          <li>Topologies: BSS, ESS (roaming), IBSS (ad hoc), mesh.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Troubleshooting checklist</h3>
+        <ol>
+          <li>Host can't reach its gateway → is the access port in the right VLAN? (<code>show vlan brief</code>)</li>
+          <li>Does the VLAN exist on every switch and is it allowed on every trunk? (<code>show interfaces trunk</code>)</li>
+          <li>Native VLAN mismatch or a port err-disabled? (<code>show interfaces status err-disabled</code>)</li>
+          <li>Is STP blocking the path you expect? (<code>show spanning-tree</code>)</li>
+          <li>Inter-VLAN: is the SVI up/up (needs an active port in that VLAN) and is <code>ip routing</code> on?</li>
+        </ol>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>An SVI shows <b>down/down</b> until at least one port in that VLAN (access or trunk allowing it) is up and forwarding. Creating <code>interface vlan 20</code> alone isn't enough.</p></div>
+  </div>
+</section>
+
+
+<!-- ROUTING -->
+<section class="spread" id="routing" data-name="IP Routing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A routing table decision: for destination 10.1.1.5 the router compares 10.0.0.0/8, 10.1.0.0/16 and 10.1.1.0/24 and picks the longest prefix; administrative distance breaks ties between sources; three routers in OSPF area 0">
+      <text x="240" y="26" text-anchor="middle" class="lbl">Packet to 10.1.1.5: which route wins?</text>
+      <rect x="30" y="40" width="420" height="34" rx="4" class="k s1"/><text x="46" y="62" class="sm">S  10.0.0.0/8 [1/0] via 192.0.2.1</text><text x="434" y="62" text-anchor="end" class="sm">/8 match</text>
+      <rect x="30" y="80" width="420" height="34" rx="4" class="k s1"/><text x="46" y="102" class="sm">O  10.1.0.0/16 [110/20] via 10.0.12.2</text><text x="434" y="102" text-anchor="end" class="sm">/16 match</text>
+      <rect x="30" y="120" width="420" height="34" rx="4" class="k fg"/><text x="46" y="142" class="sm on" style="fill:var(--leaf)">O  10.1.1.0/24 [110/30] via 10.0.13.3</text><text x="434" y="142" text-anchor="end" class="lbl on">WINNER /24</text>
+      <text x="240" y="176" text-anchor="middle" class="sm">1 longest prefix → 2 lowest AD → 3 lowest metric</text>
+      <rect x="20" y="194" width="170" height="160" rx="8" class="k fpa"/>
+      <text x="36" y="216" class="lbl">Admin distance</text>
+      <text x="36" y="240" class="sm">connected   0</text><text x="36" y="258" class="sm">static      1</text><text x="36" y="276" class="sm">eBGP       20</text><text x="36" y="294" class="sm">EIGRP      90</text><text x="36" y="312" class="sm">OSPF      110</text><text x="36" y="330" class="sm">RIP       120</text>
+      <circle cx="270" cy="230" r="28" class="k fc"/><text x="270" y="235" text-anchor="middle" class="lbl on">R1</text>
+      <circle cx="420" cy="230" r="28" class="k fc"/><text x="420" y="235" text-anchor="middle" class="lbl on">R2</text>
+      <circle cx="345" cy="320" r="28" class="k fc"/><text x="345" y="325" text-anchor="middle" class="lbl on">R3</text>
+      <path d="M298 230 H392 M285 254 L330 296 M405 254 L360 296" class="k nf flow"/>
+      <text x="345" y="200" text-anchor="middle" class="sm">OSPF area 0 · cost = ref BW / BW</text>
+    </svg>
+    <div class="caption">PLATE 4 — Longest prefix first, then administrative distance, then metric.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · IP connectivity / routing</div>
+    <h2>Routing tables, static routes, OSPF and FHRP</h2>
+<pre>R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1          <span class="c">! default</span>
+R1(config)# ip route 10.9.0.0 255.255.0.0 192.0.2.2 200   <span class="c">! floating</span>
+R1(config)# ipv6 route ::/0 2001:db8:0:1::1
+R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)# passive-interface g0/2
+R1(config-router)# default-information originate
+R1(config)# interface g0/0
+R1(config-if)# ip ospf priority 255   <span class="c">! become DR</span>
+R1(config)# interface g0/1
+R1(config-if)# standby 1 ip 192.168.10.254 ; standby 1 priority 110 ; standby 1 preempt
+R1# show ip route ; show ip ospf neighbor ; show ip ospf interface brief ; show standby</pre>
+    <dl class="terms">
+      <dt>neighbours</dt><dd>must match area, subnet, hello/dead timers, authentication and MTU</dd>
+      <dt>DR/BDR</dt><dd>elected on multi-access segments: highest priority, then highest router ID</dd>
+      <dt>router ID</dt><dd>manual → highest loopback → highest active interface IP</dd>
+      <dt>FHRP</dt><dd>HSRP, VRRP and GLBP give hosts a virtual default gateway</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>A floating static route has a <b>higher</b> AD than the dynamic route it backs up (e.g. 200 &gt; OSPF's 110), so it only appears in the table when the OSPF route disappears.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"The /24 from OSPF beats the static /8 because longest prefix wins before AD is even considered."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="routing-dd" data-name="Deep Dive: Routing &amp; OSPF">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · IP connectivity deep dive</div>
+    <h2>Reading routing tables, static routes, OSPF internals and FHRP</h2>
+    <div class="deep">
+      <div class="cell full">
+        <h3>1 · Reading <code>show ip route</code></h3>
+<pre>Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+S*    0.0.0.0/0 [1/0] via 203.0.113.1
+      10.0.0.0/8 is variably subnetted, 4 subnets, 3 masks
+C        10.0.12.0/30 is directly connected, GigabitEthernet0/0
+L        10.0.12.1/32 is directly connected, GigabitEthernet0/0
+O        10.1.0.0/16 [110/2] via 10.0.12.2, 00:14:03, GigabitEthernet0/0
+O        10.1.1.0/24 [110/3] via 10.0.12.2, 00:14:03, GigabitEthernet0/0</pre>
+        <p><b>Codes</b>: C connected, L local (/32 of the router's own IP), S static, O OSPF (O IA = inter-area), D EIGRP, R RIP, B BGP, * candidate default. <b>[110/3]</b> = [administrative distance / metric]. The age shows how long the route has been known.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · Static route flavours</h3>
+<pre><span class="c">! next hop (recursive lookup)</span>
+R1(config)# ip route 10.5.0.0 255.255.0.0 10.0.12.2
+<span class="c">! exit interface (only on point-to-point links)</span>
+R1(config)# ip route 10.5.0.0 255.255.0.0 s0/0/0
+<span class="c">! fully specified (best on Ethernet)</span>
+R1(config)# ip route 10.5.0.0 255.255.0.0 g0/0 10.0.12.2
+<span class="c">! host route and floating backup</span>
+R1(config)# ip route 10.5.5.5 255.255.255.255 10.0.12.2
+R1(config)# ip route 0.0.0.0 0.0.0.0 198.51.100.1 210
+<span class="c">! IPv6 equivalents</span>
+R1(config)# ipv6 route 2001:db8:5::/48 2001:db8:12::2
+R1(config)# ipv6 route ::/0 g0/1 fe80::1     <span class="c">! link-local next hop needs the interface</span></pre>
+      </div>
+      <div class="cell">
+        <h3>3 · OSPF neighbour states</h3>
+        <ol>
+          <li><b>Down</b> → <b>Init</b> (hello received) → <b>2-Way</b> (saw itself in the neighbour's hello)</li>
+          <li>DR/BDR elected on broadcast segments. DROTHERs stay in <b>2-WAY</b> with each other; that's normal.</li>
+          <li><b>ExStart</b> → <b>Exchange</b> (DBDs) → <b>Loading</b> (LSRs/LSUs) → <b>Full</b>.</li>
+        </ol>
+        <p>Stuck in ExStart or Exchange usually means an <b>MTU mismatch</b>. No neighbour at all means a mismatched area, subnet, hello/dead timers, authentication, a passive interface, or duplicate router IDs.</p>
+<pre>R1# show ip ospf neighbor
+R1# show ip ospf interface g0/0
+R1# show ip protocols</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · OSPF cost and network types</h3>
+        <ul>
+          <li>Cost = <b>reference bandwidth ÷ interface bandwidth</b>; the default reference is 100 Mb/s, so 100M, 1G and 10G all cost <b>1</b>.</li>
+          <li>Fix it on <b>every</b> router: <code>auto-cost reference-bandwidth 100000</code>, or set <code>ip ospf cost</code> per interface.</li>
+          <li><b>Broadcast</b> network type (Ethernet): DR/BDR, hellos 10 s, dead 40 s.</li>
+          <li><b>Point-to-point</b>: no DR election, faster adjacency. Use <code>ip ospf network point-to-point</code> on router-to-router Ethernet links.</li>
+          <li>DR election: highest priority (0 = never), then highest router ID. It's <b>not preemptive</b>; clear the process to re-elect.</li>
+          <li>Multicast: 224.0.0.5 all OSPF routers, 224.0.0.6 DR/BDR.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>5 · Interface-mode OSPF config</h3>
+<pre>R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# auto-cost reference-bandwidth 100000
+R1(config-router)# passive-interface default
+R1(config-router)# no passive-interface g0/0
+R1(config)# interface g0/0
+R1(config-if)# ip ospf 1 area 0
+R1(config-if)# ip ospf network point-to-point
+R1(config)# interface g0/1
+R1(config-if)# ip ospf 1 area 0       <span class="c">! LAN advertised, but passive</span>
+R1# clear ip ospf process            <span class="c">! needed after a router-id change</span></pre>
+      </div>
+      <div class="cell">
+        <h3>6 · First-hop redundancy compared</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>HSRP</th><th>VRRP</th><th>GLBP</th></tr>
+          <tr><td>Standard</td><td>Cisco</td><td>open (RFC)</td><td>Cisco</td></tr>
+          <tr><td>Roles</td><td>active / standby</td><td>master / backup</td><td>AVG / AVFs</td></tr>
+          <tr><td>Load balancing</td><td>per group</td><td>per group</td><td>built in</td></tr>
+          <tr><td>Preempt default</td><td>off</td><td>on</td><td>off</td></tr>
+        </table></div>
+        <p>HSRP default priority 100; higher wins. HSRPv1 virtual MAC <code>0000.0c07.acXX</code> (XX = group). Hosts use the virtual IP as their default gateway.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>After changing an OSPF router ID, nothing happens until you <code>clear ip ospf process</code> or reload. Exam questions show the "old" ID still in use and ask why.</p></div>
+  </div>
+</section>
+
+
+<!-- SERVICES -->
+<section class="spread" id="services" data-name="IP Services">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="PAT translating many private inside addresses to one public address using port numbers; DHCP DORA exchange through a relay; and management services NTP, syslog, SNMP and SSH">
+      <text x="240" y="26" text-anchor="middle" class="lbl">PAT (NAT overload)</text>
+      <rect x="20" y="40" width="150" height="90" rx="8" class="k fpa"/><text x="34" y="62" class="sm">inside local</text><text x="34" y="84" class="sm">192.168.10.5:51000</text><text x="34" y="104" class="sm">192.168.10.6:51000</text>
+      <path d="M170 85 H210" class="k nf flow"/>
+      <rect x="210" y="55" width="60" height="60" rx="30" class="k fr"/><text x="240" y="90" text-anchor="middle" class="lbl on">R1</text>
+      <path d="M270 85 H310" class="k nf flow"/>
+      <rect x="310" y="40" width="150" height="90" rx="8" class="k fpa"/><text x="324" y="62" class="sm">inside global</text><text x="324" y="84" class="sm">203.0.113.2:1024</text><text x="324" y="104" class="sm">203.0.113.2:1025</text>
+      <text x="240" y="170" text-anchor="middle" class="lbl">DHCP across a router</text>
+      <use href="#box" transform="translate(60 230) scale(.7)"/>
+      <path d="M90 222 H190" class="k nf flow"/><text x="140" y="214" text-anchor="middle" class="sm">Discover (bcast)</text>
+      <rect x="190" y="200" width="100" height="44" rx="6" class="k fm"/><text x="240" y="220" text-anchor="middle" class="sm">ip helper-</text><text x="240" y="236" text-anchor="middle" class="sm">address</text>
+      <path d="M290 222 H380" class="k nf flow"/><text x="335" y="214" text-anchor="middle" class="sm">unicast</text>
+      <use href="#srvr" transform="translate(410 222) scale(.7)"/>
+      <text x="240" y="270" text-anchor="middle" class="sm">D-O-R-A: Discover, Offer, Request, Acknowledge</text>
+      <rect x="20" y="290" width="100" height="56" rx="6" class="k fc"/><text x="70" y="323" text-anchor="middle" class="lbl on">NTP</text>
+      <rect x="130" y="290" width="100" height="56" rx="6" class="k fg"/><text x="180" y="323" text-anchor="middle" class="lbl on">Syslog</text>
+      <rect x="240" y="290" width="100" height="56" rx="6" class="k fv"/><text x="290" y="323" text-anchor="middle" class="lbl on">SNMP</text>
+      <rect x="350" y="290" width="110" height="56" rx="6" class="k s1"/><text x="405" y="323" text-anchor="middle" class="lbl">SSH · QoS</text>
+    </svg>
+    <div class="caption">PLATE 5 — Thousands of hosts share one public IP by port number; DHCP crosses routers with a helper.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · IP services</div>
+    <h2>NAT, DHCP, DNS, NTP and management</h2>
+<pre>R1(config)# access-list 1 permit 192.168.0.0 0.0.255.255
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+R1(config)# interface g0/0 ; ip nat inside
+R1(config)# interface g0/1 ; ip nat outside
+R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.10
+R1(config)# ip dhcp pool LAN10
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1 ; dns-server 192.168.1.53
+R1(config)# interface g0/2 ; ip helper-address 10.0.0.5   <span class="c">! relay</span>
+R1(config)# ntp server 10.0.0.1 ; logging host 10.0.0.9 ; logging trap warnings
+R1(config)# ip domain name lab.local ; crypto key generate rsa modulus 2048
+R1(config)# username admin secret Str0ng! ; ip ssh version 2
+R1(config)# line vty 0 4 ; login local ; transport input ssh
+R1# show ip nat translations ; show ip dhcp binding ; show ntp associations</pre>
+    <dl class="terms">
+      <dt>NAT terms</dt><dd>inside local, inside global, outside local, outside global</dd>
+      <dt>syslog levels</dt><dd>0 emergency … 4 warning … 7 debugging ("Every Awesome Cisco Engineer Will Need Ice cream Daily")</dd>
+      <dt>SNMP</dt><dd>v2c communities vs v3 with authentication and encryption; traps vs polling</dd>
+      <dt>QoS</dt><dd>classify, mark (DSCP EF for voice), queue, police vs shape</dd>
+      <dt>file transfer</dt><dd>TFTP (no auth, UDP 69) vs FTP/SCP for IOS images and configs</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>NAT doesn't work without <code>ip nat inside</code> and <code>ip nat outside</code> on the right interfaces, even if the translation rule is perfect. That's the first thing to check in a sim.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"PAT overloads the outside interface; the helper relays DHCP to the central server; NTP keeps the log timestamps honest."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="services-dd" data-name="Deep Dive: IP Services">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · IP services deep dive</div>
+    <h2>Every NAT type, DHCP, SNMP, syslog, NTP and QoS, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Three kinds of NAT</h3>
+<pre><span class="c">! static: one-to-one, for a server reachable from outside</span>
+R1(config)# ip nat inside source static 192.168.1.10 203.0.113.10
+<span class="c">! dynamic: inside hosts share a pool, one-to-one while in use</span>
+R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255
+R1(config)# ip nat pool PUB 203.0.113.20 203.0.113.30 netmask 255.255.255.224
+R1(config)# ip nat inside source list 1 pool PUB
+<span class="c">! PAT: many-to-one with ports (add overload)</span>
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+R1# show ip nat translations ; show ip nat statistics
+R1# clear ip nat translation *</pre>
+        <p>A dynamic pool without <code>overload</code> runs out once every address is in use. New hosts then fail and the "misses" counter rises.</p>
+      </div>
+      <div class="cell">
+        <h3>2 · DHCP end to end</h3>
+        <ul>
+          <li><b>DORA</b>: Discover (broadcast) → Offer → Request (broadcast) → Ack.</li>
+          <li>Router as a client: <code>ip address dhcp</code> on the interface.</li>
+          <li>Relay: <code>ip helper-address</code> on the interface <b>facing the clients</b>. It forwards several UDP broadcasts (DHCP, TFTP, DNS…) as unicast.</li>
+          <li>Leases, exclusions and options (default-router, dns-server, domain-name, option 150 for IP phones).</li>
+        </ul>
+<pre>R1# show ip dhcp binding
+R1# show ip dhcp pool
+R1# show ip dhcp conflict
+PC&gt; ipconfig /release ; ipconfig /renew</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · SNMP v2c vs v3</h3>
+<pre><span class="c">! v2c: community strings sent in clear text</span>
+R1(config)# snmp-server community N0c-R3ad RO
+<span class="c">! v3: authentication + encryption</span>
+R1(config)# snmp-server group OPS v3 priv
+R1(config)# snmp-server user nms OPS v3 auth sha AuthPass1 priv aes 128 PrivPass1
+R1(config)# snmp-server host 10.0.0.9 version 3 priv nms</pre>
+        <p>Messages: <b>Get</b>/GetNext/GetBulk (manager reads), <b>Set</b> (writes), <b>Trap</b> (agent alerts, unacknowledged), <b>Inform</b> (acknowledged). Agent listens on UDP 161; traps go to 162. Data is described in <b>MIBs</b> by OIDs.</p>
+      </div>
+      <div class="cell">
+        <h3>4 · Syslog and NTP</h3>
+<pre>*Nov 17 09:14:03.211: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+                       └facility┘ └severity 3 = error┘└mnemonic┘</pre>
+<pre>R1(config)# service timestamps log datetime msec
+R1(config)# logging buffered 16384 informational
+R1(config)# logging host 10.0.0.9 ; logging trap warnings
+R1# terminal monitor              <span class="c">! see logs over SSH</span>
+R1(config)# ntp server 10.0.0.1 prefer
+R1(config)# clock timezone GMT 0
+R1# show ntp status ; show clock detail</pre>
+        <p>Levels: 0 emergency, 1 alert, 2 critical, 3 error, 4 warning, 5 notification, 6 informational, 7 debugging. A level includes everything more severe (lower number).</p>
+      </div>
+      <div class="cell full">
+        <h3>5 · QoS: classify, mark, queue, police or shape</h3>
+        <div class="tbl"><table>
+          <tr><th>Step</th><th>What</th><th>Examples</th></tr>
+          <tr><td>Classify</td><td>identify traffic</td><td>ACLs, NBAR (application recognition)</td></tr>
+          <tr><td>Mark</td><td>tag it so others trust it</td><td>DSCP <b>EF (46)</b> voice, AF41 video, CS0 best effort; 802.1p CoS in the 802.1Q tag</td></tr>
+          <tr><td>Queue</td><td>decide what goes first</td><td><b>LLQ</b> = strict priority queue for voice + CBWFQ for the rest</td></tr>
+          <tr><td>Police</td><td>drop or re-mark above a rate</td><td>ISP enforcing a contract</td></tr>
+          <tr><td>Shape</td><td><b>buffer</b> (delay) above a rate</td><td>customer matching the ISP's rate</td></tr>
+          <tr><td>Avoid congestion</td><td>drop early, gently</td><td>WRED</td></tr>
+        </table></div>
+        <p>Voice targets: one-way delay under 150 ms, jitter under 30 ms, loss under 1%. Define the <b>trust boundary</b> at the IP phone or access switch.</p>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p><code>ip helper-address</code> goes on the router interface where the <b>clients</b> are (where the broadcast arrives), not on the interface facing the DHCP server.</p></div>
+  </div>
+</section>
+
+
+<!-- SECURITY -->
+<section class="spread" id="security" data-name="Security Fundamentals">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="ACL placement: an extended ACL near the source filtering web traffic, a standard ACL near the destination; switch port protections: port security, DHCP snooping with a trusted uplink, and dynamic ARP inspection">
+      <text x="240" y="26" text-anchor="middle" class="lbl">ACL placement</text>
+      <rect x="20" y="40" width="110" height="44" rx="6" class="k fg"/><text x="75" y="67" text-anchor="middle" class="lbl on">LAN 10</text>
+      <rect x="185" y="40" width="110" height="44" rx="22" class="k fc"/><text x="240" y="67" text-anchor="middle" class="lbl on">R1</text>
+      <rect x="350" y="40" width="110" height="44" rx="6" class="k fv"/><text x="405" y="67" text-anchor="middle" class="lbl on">Servers</text>
+      <path d="M130 62 H185 M295 62 H350" class="k nf flow"/>
+      <text x="158" y="104" text-anchor="middle" class="sm">extended in</text><text x="158" y="120" text-anchor="middle" class="sm">(near source)</text>
+      <text x="322" y="104" text-anchor="middle" class="sm">standard out</text><text x="322" y="120" text-anchor="middle" class="sm">(near destination)</text>
+      <rect x="20" y="140" width="440" height="40" rx="6" class="k fpa"/><text x="36" y="165" class="sm">top-down · first match wins · implicit deny any at the end</text>
+      <rect x="150" y="206" width="180" height="44" rx="6" class="k fc"/><text x="240" y="233" text-anchor="middle" class="lbl on">Access switch</text>
+      <path d="M240 206 V190" class="k nf"/><text x="300" y="198" class="sm">trusted uplink</text>
+      <rect x="20" y="280" width="135" height="70" rx="6" class="k fm"/><text x="87" y="306" text-anchor="middle" class="lbl">Port security</text><text x="87" y="326" text-anchor="middle" class="sm">max MACs · sticky</text>
+      <rect x="172" y="280" width="135" height="70" rx="6" class="k fr"/><text x="240" y="306" text-anchor="middle" class="lbl on">DHCP snooping</text><text x="240" y="326" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stops rogue DHCP</text>
+      <rect x="324" y="280" width="135" height="70" rx="6" class="k fv"/><text x="391" y="306" text-anchor="middle" class="lbl on">DAI</text><text x="391" y="326" text-anchor="middle" class="sm on" style="fill:var(--leaf)">stops ARP spoofing</text>
+      <path d="M200 250 L90 280 M240 250 V280 M280 250 L390 280" class="k nf"/>
+    </svg>
+    <div class="caption">PLATE 6 — Filter at the router, protect at the access port, authenticate everywhere.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Security fundamentals</div>
+    <h2>ACLs, port protection, AAA, wireless, VPN</h2>
+<pre>R1(config)# ip access-list extended WEB-ONLY
+R1(config-ext-nacl)# permit tcp 192.168.10.0 0.0.0.255 host 10.0.0.80 eq 443
+R1(config-ext-nacl)# deny ip 192.168.10.0 0.0.0.255 10.0.0.0 0.0.0.255 log
+R1(config-ext-nacl)# permit ip any any
+R1(config)# interface g0/0 ; ip access-group WEB-ONLY in
+SW1(config-if)# switchport port-security
+SW1(config-if)# switchport port-security maximum 2
+SW1(config-if)# switchport port-security mac-address sticky
+SW1(config-if)# switchport port-security violation restrict
+SW1(config)# ip dhcp snooping ; ip dhcp snooping vlan 10
+SW1(config-if)# ip dhcp snooping trust            <span class="c">! uplink only</span>
+SW1(config)# ip arp inspection vlan 10
+R1(config)# enable secret Cl@ss ; service password-encryption
+R1# show access-lists ; show port-security interface g0/5</pre>
+    <dl class="terms">
+      <dt>violation</dt><dd>shutdown (default, err-disabled), restrict (drop + log), protect (drop silently)</dd>
+      <dt>AAA</dt><dd>authentication, authorisation, accounting; RADIUS (UDP, network access) vs TACACS+ (TCP, device admin)</dd>
+      <dt>wireless</dt><dd>WPA2/WPA3 Personal (PSK/SAE) vs Enterprise (802.1X + RADIUS)</dd>
+      <dt>VPN</dt><dd>site-to-site IPsec vs remote-access (TLS or IPsec)</dd>
+      <dt>concepts</dt><dd>threats, vulnerabilities, exploits; MFA; security programme elements</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>An ACL with only deny statements blocks <b>everything</b> because of the implicit deny at the end. Add a final <code>permit</code> if other traffic should pass.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Port went err-disabled on a violation: fix the cause, then shut / no shut to recover it."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="security-dd" data-name="Deep Dive: Security">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Security fundamentals deep dive</div>
+    <h2>Wildcard maths, editing ACLs, Layer 2 security, AAA and wireless, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Wildcard masks</h3>
+        <ul>
+          <li>Wildcard = <b>255.255.255.255 − subnet mask</b>. /24 → 0.0.0.255; /27 → 0.0.0.31; /30 → 0.0.0.3.</li>
+          <li>0 bit = must match; 1 bit = ignore.</li>
+          <li><code>host 10.1.1.1</code> = 10.1.1.1 0.0.0.0 · <code>any</code> = 0.0.0.0 255.255.255.255.</li>
+          <li>Match 10.1.0.0 – 10.1.7.255: 10.1.0.0 <b>0.0.7.255</b> (a /21).</li>
+        </ul>
+        <div class="tbl"><table>
+          <tr><th>Type</th><th>Numbers</th><th>Matches</th><th>Place</th></tr>
+          <tr><td>Standard</td><td>1–99, 1300–1999</td><td>source only</td><td>near destination</td></tr>
+          <tr><td>Extended</td><td>100–199, 2000–2699</td><td>src, dst, protocol, ports</td><td>near source</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>2 · Writing and editing named ACLs</h3>
+<pre>R1(config)# ip access-list extended BRANCH-IN
+R1(config-ext-nacl)# 10 permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.2 eq 22
+R1(config-ext-nacl)# 20 permit icmp any any echo-reply
+R1(config-ext-nacl)# 30 deny ip any any log
+R1(config-ext-nacl)# 15 permit udp any host 10.2.2.53 eq domain   <span class="c">! insert</span>
+R1(config-ext-nacl)# no 20                                         <span class="c">! delete one line</span>
+R1(config)# interface g0/1 ; ip access-group BRANCH-IN in
+<span class="c">! restrict who can SSH to the router itself</span>
+R1(config)# access-list 5 permit 10.9.9.0 0.0.0.255
+R1(config)# line vty 0 15 ; access-class 5 in
+R1# show access-lists BRANCH-IN       <span class="c">! hit counters per line</span></pre>
+        <p>One ACL per interface, per direction, per protocol (IPv4/IPv6).</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Layer 2 attacks and defences</h3>
+        <div class="tbl"><table>
+          <tr><th>Attack</th><th>Defence</th></tr>
+          <tr><td>MAC flooding (CAM overflow)</td><td>port security (maximum MACs)</td></tr>
+          <tr><td>Rogue DHCP server</td><td>DHCP snooping (untrusted ports drop server messages)</td></tr>
+          <tr><td>DHCP starvation</td><td>snooping rate limit, port security</td></tr>
+          <tr><td>ARP spoofing / poisoning</td><td>Dynamic ARP Inspection (uses the snooping binding table)</td></tr>
+          <tr><td>VLAN hopping (DTP, double tagging)</td><td>disable DTP, unused native VLAN, shut unused ports</td></tr>
+          <tr><td>Rogue switch / root takeover</td><td>BPDU Guard, Root Guard</td></tr>
+        </table></div>
+<pre>SW1(config)# ip dhcp snooping limit rate 15       <span class="c">! on access ports</span>
+SW1# show ip dhcp snooping binding
+SW1# show ip arp inspection statistics
+SW1(config)# errdisable recovery cause psecure-violation</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · AAA with RADIUS and local fallback</h3>
+<pre>R1(config)# aaa new-model
+R1(config)# radius server ISE1
+R1(config-radius-server)# address ipv4 10.0.0.5 auth-port 1812 acct-port 1813
+R1(config-radius-server)# key S3cr3tK3y
+R1(config)# aaa authentication login default group radius local
+R1(config)# username backup privilege 15 secret L0calOnly!</pre>
+        <p><code>local</code> at the end means the local user works if RADIUS is <b>unreachable</b>, not if RADIUS rejects the password. Privilege levels: 1 user EXEC, 15 full.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Wireless security</h3>
+        <ul>
+          <li>WPA2: AES-CCMP; Personal = PSK; Enterprise = 802.1X/EAP with RADIUS.</li>
+          <li><b>WPA3</b>: Personal uses <b>SAE</b> (resists offline dictionary attacks); Enterprise adds a 192-bit mode (GCMP-256); Protected Management Frames are required.</li>
+          <li>802.1X roles: <b>supplicant</b> (client), <b>authenticator</b> (AP/WLC or switch), <b>authentication server</b> (RADIUS).</li>
+          <li>Never use WEP or TKIP.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Security concepts and passwords</h3>
+        <ul>
+          <li>Threat (potential danger), vulnerability (weakness), exploit (the method), mitigation (the control).</li>
+          <li>Programme elements: user awareness, training, physical access control.</li>
+          <li><code>enable secret</code> (hashed) overrides <code>enable password</code>; <code>service password-encryption</code> only applies weak type 7 to plain passwords.</li>
+          <li>Modern hashes: <code>enable algorithm-type scrypt secret …</code> (type 9).</li>
+          <li>Also: MFA, digital certificates, biometrics; VPNs: IPsec site-to-site, remote-access TLS or IPsec.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>A standard ACL applied <b>inbound near the source</b> blocks that source from reaching <b>everywhere</b>, not just the one network you meant. That's why standard ACLs go near the destination.</p></div>
+  </div>
+</section>
+
+
+<!-- AUTOMATION -->
+<section class="spread" id="auto" data-name="Automation &amp; AI Ops">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Traditional networking with control and data planes in every box versus controller-based networking where a controller holds the control plane and talks to apps through northbound REST APIs and to devices through southbound APIs">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Traditional</text>
+      <g>
+        <rect x="30" y="40" width="80" height="60" rx="6" class="k fc"/><text x="70" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">control</text><text x="70" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data</text>
+        <rect x="130" y="40" width="80" height="60" rx="6" class="k fc"/><text x="170" y="64" text-anchor="middle" class="sm on" style="fill:var(--leaf)">control</text><text x="170" y="84" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data</text>
+      </g>
+      <text x="120" y="122" text-anchor="middle" class="sm">each box configured by CLI</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Controller-based</text>
+      <rect x="290" y="38" width="140" height="34" rx="6" class="k fm"/><text x="360" y="60" text-anchor="middle" class="sm">apps · Ansible</text>
+      <path d="M360 72 V92" class="k nf flow"/><text x="368" y="86" class="sm">REST API</text>
+      <rect x="290" y="92" width="140" height="40" rx="6" class="k fv"/><text x="360" y="117" text-anchor="middle" class="lbl on">Controller</text>
+      <path d="M330 132 L310 158 M390 132 L410 158" class="k nf flow"/><text x="360" y="150" text-anchor="middle" class="sm">southbound</text>
+      <rect x="270" y="158" width="70" height="34" rx="6" class="k fg"/><text x="305" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data</text>
+      <rect x="380" y="158" width="70" height="34" rx="6" class="k fg"/><text x="415" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">data</text>
+      <rect x="20" y="214" width="440" height="142" rx="8" class="k fp"/>
+      <text x="36" y="238" class="sm">GET https://controller/api/v1/devices   (200 OK)</text>
+      <text x="36" y="262" class="sm">{</text>
+      <text x="36" y="280" class="sm">  "hostname": "SW1",</text>
+      <text x="36" y="298" class="sm">  "vlans": [10, 20],</text>
+      <text x="36" y="316" class="sm">  "uplink": {"port": "g0/1", "up": true}</text>
+      <text x="36" y="334" class="sm">}    ← JSON: objects {}, arrays [], strings, numbers, booleans</text>
+    </svg>
+    <div class="caption">PLATE 7 — Move the brain to a controller, talk to it with REST and JSON, automate the rest.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Automation, programmability &amp; AI</div>
+    <h2>Controllers, APIs, JSON and AI-assisted operations</h2>
+    <p>You don't need to be a programmer, but you must read JSON, know REST verbs and response codes, and compare automation tools.</p>
+    <div class="tbl"><table>
+      <tr><th>REST</th><th>CRUD</th><th>Code</th><th>Meaning</th></tr>
+      <tr><td>POST</td><td>create</td><td>200/201</td><td>OK / created</td></tr>
+      <tr><td>GET</td><td>read</td><td>401/403</td><td>not authenticated / not allowed</td></tr>
+      <tr><td>PUT/PATCH</td><td>update</td><td>404</td><td>not found</td></tr>
+      <tr><td>DELETE</td><td>delete</td><td>500</td><td>server error</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>planes</dt><dd>data (forward), control (decide: routing, STP), management (SSH, SNMP)</dd>
+      <dt>SDN</dt><dd>Catalyst Center (formerly DNA Center), SD-Access, SD-WAN; underlay vs overlay vs fabric</dd>
+      <dt>Ansible</dt><dd>agentless, push over SSH, YAML playbooks</dd>
+      <dt>Terraform</dt><dd>declarative infrastructure as code with state</dd>
+      <dt>Puppet/Chef</dt><dd>agent-based, pull model</dd>
+      <dt>AI ops</dt><dd>generative AI to explain configs and logs; predictive AI for anomaly detection and assurance. Always verify AI output before applying it</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>In JSON, keys must be in double quotes, values are separated by commas, and there's no trailing comma. Questions show a snippet and ask which line is invalid.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"The controller's northbound REST API returns JSON; Ansible pushes the change over SSH; Catalyst Center assurance confirms it worked."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="auto-dd" data-name="Deep Dive: Automation">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Automation &amp; AI deep dive</div>
+    <h2>REST, JSON, NETCONF/RESTCONF, configuration tools and SDN, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · REST API calls</h3>
+<pre><span class="p">$</span> curl -s -X GET https://controller.lab/api/v1/network-device \
+    -H "X-Auth-Token: eyJhbGciOi..." -H "Accept: application/json"
+<span class="p">$</span> curl -s -X POST https://controller.lab/api/v1/vlans \
+    -H "Content-Type: application/json" \
+    -d '{"id": 30, "name": "GUEST"}'</pre>
+        <ul>
+          <li>REST traits: client-server, <b>stateless</b>, cacheable, uniform interface, layered system.</li>
+          <li>Authentication: basic, <b>bearer tokens</b>, API keys, OAuth.</li>
+          <li>Status codes: 2xx success, 3xx redirect, 4xx client error (400 bad request, 401, 403, 404), 5xx server error.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · Reading JSON precisely</h3>
+<pre>{
+  "device": {
+    "hostname": "SW1",
+    "uptime_days": 41,
+    "managed": true,
+    "location": null,
+    "interfaces": [
+      { "name": "Gi0/1", "vlan": 10, "up": true },
+      { "name": "Gi0/2", "vlan": 20, "up": false }
+    ]
+  }
+}</pre>
+        <p>Types: string (in quotes), number, boolean (true/false, no quotes), null, <b>object</b> <code>{}</code> of key–value pairs, <b>array</b> <code>[]</code> of values. Here <code>interfaces</code> is an array of two objects; Gi0/2 is down. Keys must be double-quoted; no trailing commas; no comments.</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Model-driven programmability</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>NETCONF</th><th>RESTCONF</th></tr>
+          <tr><td>Transport</td><td>SSH, port 830</td><td>HTTPS</td></tr>
+          <tr><td>Encoding</td><td>XML</td><td>JSON or XML</td></tr>
+          <tr><td>Operations</td><td>get, get-config, edit-config…</td><td>HTTP verbs</td></tr>
+          <tr><td>Data model</td><td colspan="2"><b>YANG</b> describes the structure of config and state</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>4 · Configuration management tools</h3>
+        <div class="tbl"><table>
+          <tr><th>Tool</th><th>Agent?</th><th>Model</th><th>Language</th></tr>
+          <tr><td>Ansible</td><td><b>agentless</b> (SSH)</td><td>push</td><td>YAML playbooks</td></tr>
+          <tr><td>Terraform</td><td>agentless (APIs)</td><td>declarative + state</td><td>HCL</td></tr>
+          <tr><td>Puppet</td><td>agent</td><td>pull</td><td>manifests (DSL)</td></tr>
+          <tr><td>Chef</td><td>agent</td><td>pull</td><td>Ruby recipes / cookbooks</td></tr>
+        </table></div>
+<pre>- name: Add guest VLAN
+  hosts: access_switches
+  gather_facts: false
+  tasks:
+    - name: VLAN 30
+      cisco.ios.ios_vlans:
+        config: [{ vlan_id: 30, name: GUEST }]
+        state: merged</pre>
+      </div>
+      <div class="cell">
+        <h3>5 · Controller-based networking</h3>
+        <ul>
+          <li><b>Catalyst Center</b> (formerly DNA Center): intent-based policy, automation, and <b>assurance</b> (health scores, path trace).</li>
+          <li><b>SD-Access</b>: campus fabric. Underlay = routed network (IS-IS); overlay = VXLAN data plane + LISP control plane; policy by scalable group tags.</li>
+          <li><b>SD-WAN</b>: Manager (management), Controller (control), Validator (orchestration), WAN Edge routers.</li>
+          <li>Northbound APIs (to apps, usually REST) vs southbound (to devices: NETCONF, RESTCONF, SSH, OpenFlow).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · AI in network operations</h3>
+        <ul>
+          <li><b>Predictive AI / machine learning</b>: baselines normal behaviour, flags anomalies, forecasts capacity, suggests root causes (e.g. assurance platforms).</li>
+          <li><b>Generative AI</b>: explains configs and logs in plain language, drafts configs and scripts, answers "why is this link flapping?"</li>
+          <li><b>Agentic AI</b>: tools that take actions themselves, which need guardrails and approval steps.</li>
+          <li>Rules: verify every AI-suggested change, test in a lab, never paste secrets into public tools, and keep change control.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Ansible is <b>agentless</b> and <b>push</b>-based; Puppet and Chef use <b>agents</b> that <b>pull</b>. "Which tool needs no software on the managed device?" → Ansible.</p></div>
+  </div>
+</section>
+
+
+<!-- QUIZ -->
+<section class="spread wide" id="quiz" data-name="Practice Questions">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 8 · Practice exam</div>
+    <h2>Ten exam-style questions</h2>
+    <p>Answer first, then check. Build each scenario in Packet Tracer to make it stick.</p>
+    <ol class="quiz">
+      <li><span class="q">1. Which subnet mask gives at least 50 usable hosts with the least waste?</span><ol><li>/25</li><li>/26</li><li>/27</li><li>/28</li></ol><details><summary>Answer</summary><p><b>B.</b> /26 = 6 host bits = 62 usable. /27 gives only 30.</p></details></li>
+      <li><span class="q">2. A router has 10.0.0.0/8 via static, and 10.1.0.0/16 via OSPF. Where does a packet to 10.1.5.5 go?</span><ol><li>Static route, lower AD</li><li>OSPF route, longest prefix</li><li>Both, load-balanced</li><li>Dropped</li></ol><details><summary>Answer</summary><p><b>B.</b> Longest prefix match is checked before administrative distance.</p></details></li>
+      <li><span class="q">3. Two OSPF routers on the same link won't become neighbours. Which mismatch causes this? (Choose two.)</span><ol><li>Hello/dead timers</li><li>Process ID</li><li>Area ID</li><li>Router ID ending in the same digit</li></ol><details><summary>Answer</summary><p><b>A and C.</b> Process IDs are locally significant and can differ.</p></details></li>
+      <li><span class="q">4. Which command makes a switch the STP root for VLAN 10?</span><ol><li>spanning-tree vlan 10 priority 61440</li><li>spanning-tree vlan 10 root primary</li><li>spanning-tree portfast</li><li>spanning-tree mode mst</li></ol><details><summary>Answer</summary><p><b>B.</b> It sets priority to 24576, or low enough to win. Lower priority wins.</p></details></li>
+      <li><span class="q">5. A port with port security receives a frame from an unknown MAC beyond its maximum. Default result?</span><ol><li>Frame dropped silently</li><li>Frame dropped and logged</li><li>Port err-disabled</li><li>MAC added to the table</li></ol><details><summary>Answer</summary><p><b>C.</b> Default violation mode is shutdown.</p></details></li>
+      <li><span class="q">6. PCs in VLAN 20 get no DHCP addresses. The server is on another subnet. What's missing on the VLAN 20 gateway?</span><ol><li>ip dhcp snooping trust</li><li>ip helper-address &lt;server&gt;</li><li>ip nat inside</li><li>ip default-gateway</li></ol><details><summary>Answer</summary><p><b>B.</b> DHCP Discover is a broadcast; the helper relays it as unicast to the server.</p></details></li>
+      <li><span class="q">7. Which AAA protocol encrypts the whole packet and separates authorisation, making it preferred for device administration?</span><ol><li>RADIUS</li><li>TACACS+</li><li>Kerberos</li><li>LDAP</li></ol><details><summary>Answer</summary><p><b>B.</b> TACACS+ runs over TCP 49 and encrypts the entire payload. RADIUS encrypts only the password.</p></details></li>
+      <li><span class="q">8. Where should an extended ACL usually be placed?</span><ol><li>Close to the destination</li><li>Close to the source</li><li>On the internet edge only</li><li>On every interface</li></ol><details><summary>Answer</summary><p><b>B.</b> It can match precisely, so drop unwanted traffic early. Standard ACLs go near the destination.</p></details></li>
+      <li><span class="q">9. Which tool is agentless and uses YAML playbooks pushed over SSH?</span><ol><li>Puppet</li><li>Chef</li><li>Ansible</li><li>SNMP</li></ol><details><summary>Answer</summary><p><b>C.</b> Ansible. Puppet and Chef use agents and a pull model.</p></details></li>
+      <li><span class="q">10. Which IPv6 address type is automatically configured on every IPv6 interface and isn't routed?</span><ol><li>Global unicast</li><li>Unique local</li><li>Link-local (fe80::/10)</li><li>Anycast</li></ol><details><summary>Answer</summary><p><b>C.</b> Link-local addresses are used for neighbour discovery and as routing next hops.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="quiz2" data-name="Practice Set 2">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Practice exam, set 2</div>
+    <h2>Ten harder questions</h2>
+    <p>Work each one on paper or in Packet Tracer before opening the answer.</p>
+    <ol class="quiz">
+      <li><span class="q">11. What is the broadcast address of 172.16.45.200/20?</span><ol><li>172.16.45.255</li><li>172.16.47.255</li><li>172.16.63.255</li><li>172.16.255.255</li></ol><details><summary>Answer</summary><p><b>B.</b> Block 16 in the third octet: 32–47.</p></details></li>
+      <li><span class="q">12. Both switch ports are set to dynamic auto. What is the result?</span><ol><li>Trunk</li><li>Access</li><li>Err-disabled</li><li>EtherChannel</li></ol><details><summary>Answer</summary><p><b>B.</b> Neither side initiates, so they stay access ports.</p></details></li>
+      <li><span class="q">13. All switches have default priority. Which becomes root?</span><ol><li>Highest MAC</li><li>Lowest MAC</li><li>Most ports</li><li>The core switch</li></ol><details><summary>Answer</summary><p><b>B.</b> Equal priority, so the lowest MAC wins. Set priority deliberately.</p></details></li>
+      <li><span class="q">14. Two OSPF routers are stuck in EXSTART. What's the most likely cause?</span><ol><li>Area mismatch</li><li>MTU mismatch</li><li>Different process IDs</li><li>Passive interface</li></ol><details><summary>Answer</summary><p><b>B.</b> An area mismatch prevents any adjacency; MTU problems stall the DBD exchange.</p></details></li>
+      <li><span class="q">15. Links of 1 Gb/s and 10 Gb/s show the same OSPF cost. What fixes this?</span><ol><li>ip ospf priority</li><li>auto-cost reference-bandwidth on all routers</li><li>bandwidth 100</li><li>Increase hello timers</li></ol><details><summary>Answer</summary><p><b>B.</b> The default reference of 100 Mb/s makes both cost 1.</p></details></li>
+      <li><span class="q">16. Which NAT type lets an outside user always reach an internal web server at a fixed public IP?</span><ol><li>PAT</li><li>Dynamic pool</li><li>Static NAT</li><li>NAT64</li></ol><details><summary>Answer</summary><p><b>C.</b> Static one-to-one mapping.</p></details></li>
+      <li><span class="q">17. Which wildcard matches 192.168.16.0 – 192.168.31.255?</span><ol><li>0.0.15.255</li><li>0.0.31.255</li><li>0.0.16.255</li><li>255.255.240.0</li></ol><details><summary>Answer</summary><p><b>A.</b> That's a /20 (block 16): wildcard 0.0.15.255.</p></details></li>
+      <li><span class="q">18. Which feature stops ARP spoofing on a switch?</span><ol><li>Port security</li><li>DHCP snooping only</li><li>Dynamic ARP Inspection</li><li>BPDU Guard</li></ol><details><summary>Answer</summary><p><b>C.</b> DAI checks ARP against the DHCP snooping binding table.</p></details></li>
+      <li><span class="q">19. Which QoS action buffers excess traffic instead of dropping it?</span><ol><li>Policing</li><li>Shaping</li><li>Marking</li><li>Classification</li></ol><details><summary>Answer</summary><p><b>B.</b> Shaping delays; policing drops or re-marks.</p></details></li>
+      <li><span class="q">20. NETCONF uses which transport and encoding?</span><ol><li>HTTPS + JSON</li><li>SSH (830) + XML</li><li>UDP 161 + MIB</li><li>Telnet + YANG</li></ol><details><summary>Answer</summary><p><b>B.</b> RESTCONF is the HTTPS one.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="cheat" data-name="Cheat Sheet">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · One-page review</div>
+    <h2>CCNA cheat sheet</h2>
+    <p>The facts most often tested. Read it the night before, and once more in the car park.</p>
+    <div class="deep">
+      <div class="cell"><h3>Addressing</h3><ul><li>Block = 256 − mask octet</li><li>Hosts 2<sup>h</sup> − 2 · subnets 2<sup>s</sup></li><li>Wildcard = 255.255.255.255 − mask</li><li>EUI-64: insert FFFE, flip 7th bit</li><li>fe80::/10 link-local · ff00::/8 multicast</li></ul></div>
+      <div class="cell"><h3>Switching</h3><ul><li>auto + auto = access</li><li>Root = lowest priority, then MAC</li><li>Cost 100M 19 · 1G 4 · 10G 2</li><li>LACP passive + passive = no channel</li><li>SVI up needs an active VLAN port</li></ul></div>
+      <div class="cell"><h3>Routing</h3><ul><li>Longest prefix → AD → metric</li><li>AD: 0 conn · 1 static · 90 EIGRP · 110 OSPF · 120 RIP</li><li>EXSTART stuck = MTU</li><li>OSPF ref BW default 100 Mb/s</li><li>DR not preemptive; priority 0 never DR</li></ul></div>
+      <div class="cell"><h3>Services</h3><ul><li>NAT inside/outside on interfaces</li><li>helper-address on the client side</li><li>Syslog 0–7, lower = worse</li><li>SNMP 161 / traps 162 · v3 = auth + priv</li><li>EF 46 = voice · shaping buffers</li></ul></div>
+      <div class="cell"><h3>Security</h3><ul><li>Implicit deny at the end</li><li>Extended near source, standard near dest</li><li>Port security default: max 1, shutdown</li><li>DAI needs DHCP snooping</li><li>RADIUS UDP · TACACS+ TCP 49</li></ul></div>
+      <div class="cell"><h3>Automation</h3><ul><li>Ansible agentless push · Puppet/Chef agent pull</li><li>NETCONF SSH 830 XML · RESTCONF HTTPS</li><li>YANG = data model</li><li>JSON: double quotes, no trailing comma</li><li>Northbound REST · southbound to devices</li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLAN -->
+<section class="spread" id="plan" data-name="Study Plan &amp; Exam Day">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A twelve-week CCNA plan: subnetting daily, then switching, routing, services, security, automation and full mocks; tools Packet Tracer, flashcards and labs">
+      <text x="240" y="28" text-anchor="middle" class="lbl">A 12-week plan (≈10 hrs/week)</text>
+      <rect x="20" y="44" width="440" height="28" rx="4" class="k fm"/><text x="36" y="63" class="sm">every day: 10 subnetting questions + flashcards (Anki)</text>
+      <g>
+        <rect x="20" y="86" width="140" height="56" rx="6" class="k fc"/><text x="90" y="110" text-anchor="middle" class="lbl on">Wk 1–3</text><text x="90" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">fundamentals</text>
+        <rect x="170" y="86" width="140" height="56" rx="6" class="k fg"/><text x="240" y="110" text-anchor="middle" class="lbl on">Wk 4–5</text><text x="240" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">switching</text>
+        <rect x="320" y="86" width="140" height="56" rx="6" class="k fv"/><text x="390" y="110" text-anchor="middle" class="lbl on">Wk 6–7</text><text x="390" y="128" text-anchor="middle" class="sm on" style="fill:var(--leaf)">routing</text>
+        <rect x="20" y="152" width="140" height="56" rx="6" class="k s1"/><text x="90" y="176" text-anchor="middle" class="lbl">Wk 8</text><text x="90" y="194" text-anchor="middle" class="sm">services</text>
+        <rect x="170" y="152" width="140" height="56" rx="6" class="k fr"/><text x="240" y="176" text-anchor="middle" class="lbl on">Wk 9</text><text x="240" y="194" text-anchor="middle" class="sm on" style="fill:var(--leaf)">security</text>
+        <rect x="320" y="152" width="140" height="56" rx="6" class="k s2"/><text x="390" y="176" text-anchor="middle" class="lbl">Wk 10</text><text x="390" y="194" text-anchor="middle" class="sm">automation + AI</text>
+      </g>
+      <rect x="20" y="218" width="440" height="40" rx="6" class="k fi"/><text x="240" y="243" text-anchor="middle" class="lbl on">Wk 11–12 · full timed mocks + weak areas</text>
+      <rect x="20" y="276" width="440" height="80" rx="8" class="k fpa"/>
+      <text x="36" y="300" class="lbl">Lab tools</text>
+      <text x="36" y="322" class="sm">Cisco Packet Tracer (free) · Cisco Modeling Labs · GNS3</text>
+      <text x="36" y="342" class="sm">rebuild The Networking book's capstone network from scratch</text>
+    </svg>
+    <div class="caption">PLATE 8 — Subnet every day; lab every topic; finish with timed mocks.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Plan &amp; exam day</div>
+    <h2>Study smart, then pass calmly</h2>
+    <ol>
+      <li><b>Pick your version.</b> Sitting before 2 Feb 2027? Use v1.1 material. Later? Use v2.0 material. The core skills are the same.</li>
+      <li><b>Lab every command</b> in Packet Tracer. Type it, verify it with a show command, break it, fix it.</li>
+      <li><b>Use quality sources:</b> Cisco's official cert guide or Netacad, plus a reputable video course and a practice exam engine.</li>
+    </ol>
+    <h3>Exam-day technique</h3>
+    <ul>
+      <li>No going back: answer, flag nothing, move on. Keep a steady pace (about 1 minute per question).</li>
+      <li>Simulations: read all requirements, configure, then <b>verify</b> with show commands before you click Next.</li>
+      <li>Watch the CLI mode prompt. Many sim mistakes are commands typed in the wrong mode.</li>
+      <li>For "choose two" questions, both picks must be right.</li>
+    </ul>
+    <div class="mem"><b>Memory hooks</b>Longest prefix → AD → metric · lower STP priority wins · extended near source · implicit deny · helper-address relays DHCP · inside/outside or NAT fails · RADIUS UDP / TACACS+ TCP 49.</div>
+    <div class="say"><b>After you pass</b><p>CCNA is valid for 3 years. Next: CCNP Enterprise (ENCOR + a concentration), CyberOps, or DevNet/Automation.</p></div>
+  </div>
+</section>

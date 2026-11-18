@@ -1,0 +1,126 @@
+title: Master embedded systems and electronics: from Ohm's law to connected devices
+intro: Twelve parts that take you from basic electricity to designing, programming and debugging microcontroller projects that sense, act, save power and talk to the internet. Every part ends with something you build on the bench.
+
+## Foundations | Electricity basics | elec
+why: Every circuit obeys a few simple rules. Learn them and electronics stops being scary.
+- Voltage, current, resistance :: pressure, flow and restriction
+- Ohm's law :: V = I × R, and power P = V × I
+- Series and parallel :: how resistances and voltages combine
+- AC vs DC :: and why electronics run on DC
+- Ground :: the shared reference point
+- Safety :: mains voltage, batteries, and short circuits
+check: Calculate the resistor needed for an LED on a 5 V supply.
+lab: Build an LED circuit on a breadboard and measure its current with a multimeter.
+
+## Foundations | Tools of the bench
+why: Good tools make faults visible.
+- Breadboards and jumpers :: prototyping without soldering
+- Multimeter :: voltage, current, resistance, continuity
+- Soldering :: technique, flux, safe fumes
+- Reading schematics :: symbols and nets
+- Oscilloscope and logic analyser :: seeing signals over time
+check: Read a simple schematic and build it correctly first time.
+lab: Solder a small kit and test it.
+
+## Foundations | Components | parts
+why: Each component shapes current in a different way.
+- Resistors :: colour codes, voltage dividers
+- Capacitors :: storing charge, decoupling, filtering
+- Diodes and LEDs :: one-way flow, flyback protection
+- Transistors and MOSFETs :: switches and amplifiers
+- Inductors, relays and crystals :: and where they're used
+- Datasheets :: absolute maximum ratings and key tables
+check: Design a MOSFET circuit to switch a 12 V motor from a 3.3 V pin.
+lab: Build a voltage divider and verify the output matches your calculation.
+
+## Core | Microcontrollers | mcu
+why: Microcontrollers are tiny computers that run one program forever.
+- MCU vs microprocessor :: Arduino/ESP32 vs Raspberry Pi
+- Inside an MCU :: CPU, flash, RAM, peripherals
+- Families :: AVR, ARM Cortex-M (STM32, RP2040), ESP32 (Xtensa/RISC-V)
+- Toolchains :: Arduino IDE, PlatformIO, ESP-IDF, MicroPython
+- The super loop :: setup() and loop()
+check: Compare an Arduino Uno, an ESP32 and a Raspberry Pi Pico for a battery sensor project.
+lab: Flash Blink in C++ and in MicroPython on the same board.
+
+## Core | GPIO, ADC and PWM | gpio
+why: Pins are how a microcontroller touches the physical world.
+- Digital input and output :: HIGH/LOW, pull-up and pull-down resistors
+- Debouncing buttons :: hardware and software
+- Analog input :: ADC resolution and reference voltage
+- PWM :: dimming LEDs, controlling motor speed, servos
+- Logic levels :: 3.3 V vs 5 V and level shifting
+check: Read a potentiometer and set an LED's brightness proportionally.
+lab: Build a debounced button that toggles a PWM-dimmed LED.
+
+## Core | Sensors and communication buses | buses
+why: Sensors and modules connect over a few standard buses.
+- UART :: serial, baud rates, TX/RX crossing
+- I²C :: two wires, addresses, pull-ups
+- SPI :: fast, chip select lines
+- One-wire and others :: DS18B20, CAN bus in cars
+- Common sensors :: temperature, humidity, IMU, distance
+check: Explain when you'd choose I²C over SPI.
+lab: Read a BME280 over I²C and print readings over UART.
+
+## Core | Timing and interrupts | irq
+why: Real-time behaviour needs precise timing without blocking.
+- Polling vs interrupts :: waiting vs being told
+- Interrupt service routines :: short, no delays, volatile variables
+- Hardware timers :: periodic tasks
+- Non-blocking code :: millis() instead of delay()
+- Watchdog timers :: recovering from hangs
+check: Convert a blocking program with delay() into non-blocking code.
+lab: Count pulses from a rotary encoder with interrupts.
+
+## Advanced | Power and sleep | power
+why: Battery devices live or die on power design.
+- Power budgets :: average current and battery life calculations
+- Regulators :: linear vs switching (buck/boost), dropout
+- Sleep modes :: light and deep sleep, wake sources
+- Batteries :: Li-ion charging, protection, capacity
+- Measuring current :: in microamps
+check: Calculate how long a sensor waking every 10 minutes lasts on a 2000 mAh battery.
+lab: Put an ESP32 into deep sleep and measure the current with a meter.
+
+## Advanced | RTOS and firmware structure
+why: Larger firmware needs structure: tasks, queues and drivers.
+- Bare metal vs RTOS :: when to use FreeRTOS or Zephyr
+- Tasks, priorities and scheduling :: preemption
+- Queues, semaphores and mutexes :: safe sharing
+- Drivers and HALs :: layering firmware
+- Memory constraints :: stack sizes, static allocation
+check: Explain priority inversion and how a mutex with priority inheritance helps.
+lab: Split a project into FreeRTOS tasks for sensing, display and networking.
+
+## Advanced | IoT and Raspberry Pi | iot
+why: Connected devices send data to the cloud and get commands back.
+- Wi-Fi, BLE, LoRa, Zigbee/Thread :: choosing by range and power
+- Protocols :: MQTT, HTTP, CoAP
+- Brokers and platforms :: Mosquitto, Home Assistant, AWS IoT
+- Raspberry Pi as a gateway :: Linux, Python, GPIO
+- Security :: unique credentials, TLS, secure boot, OTA updates
+check: Design the data flow from a garden sensor to a phone dashboard.
+lab: Publish sensor data over MQTT and display it in Home Assistant or Grafana.
+
+## Mastery | Build and debug real projects | project
+why: Masters find faults quickly and turn prototypes into reliable products.
+- Debugging method :: power, ground, signals, then software
+- Debug tools :: SWD/JTAG debuggers, breakpoints, logic analysers
+- Common faults :: floating inputs, missing pull-ups, brownouts, noise
+- Testing firmware :: unit tests on host, hardware-in-the-loop
+check: Diagnose a board that resets randomly, in a logical order.
+lab: Use a hardware debugger to step through firmware and inspect registers.
+
+## Mastery | From prototype to product
+why: Products need PCBs, enclosures, certification and updates.
+- PCB design :: KiCad schematics, layout, design rules
+- Manufacturing :: ordering PCBs, assembly services
+- Enclosures :: 3D printing, thermal and mechanical needs
+- Compliance :: FCC/CE basics, EMC
+- Field updates :: secure OTA and rollback
+check: List everything needed to take a breadboard prototype to 100 units.
+lab: Design and order a simple PCB for one of your projects.
+
+capstone: Build a battery-powered IoT sensor node from scratch: a KiCad PCB, sensors on I²C, interrupt-driven firmware with deep sleep, a calculated battery life, MQTT over TLS to a dashboard, secure OTA updates, and a debugging log of every fault you fixed.
+next: The Computer Hardware Picture Book; The Operating Systems Picture Book; The Python Picture Book; The Networking Picture Book

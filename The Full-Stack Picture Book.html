@@ -124,6 +124,271 @@ svg .w{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master full-stack development: how every layer fits together</h2>
+<p class="lede">Eleven parts that walk the whole stack, from browser to database to server and back, then show how to build, secure and ship one complete product. Use the other books in the library for depth; use this map to see how the pieces connect.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 46 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>The map of the stack</h3>
+<p class="why">Full-stack means understanding the whole path, even if you specialise later.</p>
+<div class="inbook">In this book <a href="#map" data-goto="map">Ch 1 &middot; The Map</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Layers</b> &mdash; client (browser/app), API server, database, infrastructure</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>How they talk</b> &mdash; HTTP, JSON, WebSockets</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Where code runs</b> &mdash; in the browser, on the server, at the edge</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Common stacks</b> &mdash; MERN, Next.js + Postgres, Django, Rails, Laravel</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Tooling everyone uses</b> &mdash; Git, terminal, editor, package managers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Draw the full path of a "like" button click from the browser to the database and back.</p>
+<p class="lab"><b>Hands-on</b>Set up Git, Node or Python, a code editor and Docker on your machine.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Frontend essentials</h3>
+<p class="why">The frontend is what users see. You need solid HTML, CSS and JS before a framework.</p>
+<div class="inbook">In this book <a href="#frontend" data-goto="frontend">Ch 2 &middot; Frontend</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>HTML, CSS and JS</b> &mdash; semantics, layout and the DOM</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>A framework</b> &mdash; React, Vue or Svelte components and state</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Fetching data</b> &mdash; loading and error states</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Accessibility and responsiveness</b> &mdash; from the start</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a responsive page that loads and displays data from a public API.</p>
+<p class="lab"><b>Hands-on</b>Complete the core parts of The Web Picture Book's mastery map.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Backend essentials</h3>
+<p class="why">The backend owns business rules and data. It must be correct and secure.</p>
+<div class="inbook">In this book <a href="#backend" data-goto="backend">Ch 3 &middot; Backend</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>HTTP APIs</b> &mdash; REST routes, status codes, validation</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Server frameworks</b> &mdash; Express/Fastify, FastAPI/Django</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Business logic</b> &mdash; services separated from routes</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Error handling and logging</b> &mdash; consistent and structured</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a CRUD API with validation and consistent errors.</p>
+<p class="lab"><b>Hands-on</b>Write an OpenAPI spec and test the API with an HTTP client.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Databases</h3>
+<p class="why">Data outlives code. Model it carefully.</p>
+<div class="inbook">In this book <a href="#database" data-goto="database">Ch 4 &middot; Database</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Relational modelling</b> &mdash; tables, keys, relations, constraints</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>SQL</b> &mdash; select, joins, aggregates</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>ORMs and migrations</b> &mdash; schema changes in code</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>When NoSQL fits</b> &mdash; documents, key-value and caches</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design the schema for a marketplace and write the five most important queries.</p>
+<p class="lab"><b>Hands-on</b>Add Postgres with migrations to your API.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Security across the stack</h3>
+<p class="why">Every layer has its own attacks. Full-stack devs must defend all of them.</p>
+<div class="inbook">In this book <a href="#security" data-goto="security">Ch 5 &middot; Security</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Authentication</b> &mdash; sessions, JWTs, OAuth</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Authorisation</b> &mdash; checking ownership on every request</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Web attacks</b> &mdash; XSS, CSRF, SQL injection</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>HTTPS, CORS and secrets</b> &mdash; configured deliberately</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how XSS, CSRF and SQL injection work and the defence for each.</p>
+<p class="lab"><b>Hands-on</b>Add login, protected routes and CSRF protection to your app.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Frameworks and meta-frameworks</h3>
+<p class="why">Frameworks save time if you understand what they do for you.</p>
+<div class="inbook">In this book <a href="#frameworks" data-goto="frameworks">Ch 6 &middot; Frameworks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Full-stack frameworks</b> &mdash; Next.js, Remix, Nuxt, SvelteKit, Django, Rails, Laravel</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Rendering modes</b> &mdash; SSR, SSG, CSR, server components</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Type safety end to end</b> &mdash; TypeScript, tRPC, generated clients</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Choosing</b> &mdash; team skills, hosting and ecosystem</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Justify a framework choice for a content site, a dashboard and a real-time chat app.</p>
+<p class="lab"><b>Hands-on</b>Rebuild a small feature in a meta-framework and compare it to the separate frontend + API version.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Servers and deployment</h3>
+<p class="why">Code only matters once users can reach it.</p>
+<div class="inbook">In this book <a href="#servers" data-goto="servers">Ch 7 &middot; Servers &amp; Deploy</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Hosting options</b> &mdash; PaaS (Render, Railway, Fly), Vercel/Netlify, VMs, containers</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Domains, DNS and HTTPS</b> &mdash; pointing a domain at your app</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Environments</b> &mdash; dev, staging, production; env vars</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Containers</b> &mdash; Docker and Compose</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>CI/CD</b> &mdash; tests and deploys on every merge</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Deploy an app with a database, a custom domain, HTTPS and automatic deploys from main.</p>
+<p class="lab"><b>Hands-on</b>Containerise your stack with Docker Compose.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>All together: a real feature end to end</h3>
+<p class="why">Building one feature through every layer teaches more than ten tutorials.</p>
+<div class="inbook">In this book <a href="#together" data-goto="together">Ch 8 &middot; All Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Requirements to schema</b> &mdash; start from the user story</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>API contract first</b> &mdash; agree on request and response shapes</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>UI states</b> &mdash; loading, empty, error, success</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Testing each layer</b> &mdash; unit, integration, end to end</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Ship a feature (for example comments) with a migration, API, UI and tests in one PR.</p>
+<p class="lab"><b>Hands-on</b>Write a short design doc before building, then compare it with what you built.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Real-time, files and background jobs</h3>
+<p class="why">Modern apps need live updates, uploads and work outside the request.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>WebSockets and server-sent events</b> &mdash; live updates</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>File uploads</b> &mdash; direct-to-S3 with pre-signed URLs</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Background jobs</b> &mdash; queues for emails and reports</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Caching</b> &mdash; Redis and HTTP caching</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why uploads should go straight to object storage instead of through your server.</p>
+<p class="lab"><b>Hands-on</b>Add real-time notifications and image uploads to your app.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Operating and scaling your product</h3>
+<p class="why">Masters keep products fast, reliable and affordable as usage grows.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Observability</b> &mdash; logs, metrics, traces, error tracking</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Performance</b> &mdash; frontend vitals and backend latency</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Scaling</b> &mdash; stateless servers, read replicas, CDNs</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Cost awareness</b> &mdash; what each service costs at scale</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given a traffic spike, list what breaks first in your app and how you'd fix it.</p>
+<p class="lab"><b>Hands-on</b>Add monitoring dashboards and an alert for your error rate.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Your build order and career path</h3>
+<p class="why">A clear learning order avoids tutorial hell.</p>
+<div class="inbook">In this book <a href="#roadmap" data-goto="roadmap">Ch 9 &middot; Your Build Order</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Learning order</b> &mdash; web basics → one backend → SQL → auth → deploy → testing → scale</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Build projects, not tutorials</b> &mdash; increasing scope</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Portfolio</b> &mdash; three complete, deployed projects with READMEs</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Specialising</b> &mdash; frontend, backend, DevOps, mobile or data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write your personal 6-month plan with one deployed project per stage.</p>
+<p class="lab"><b>Hands-on</b>Publish a portfolio page linking your three projects.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and launch a complete product (for example a booking or community app): responsive accessible frontend, typed API, Postgres with migrations, auth with ownership checks, file uploads, real-time updates, background jobs, tests in CI, a custom domain with HTTPS and monitoring.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Web%20Picture%20Book.html">The Web Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20Databases%20Picture%20Book.html">The Databases Picture Book</a></li><li><a href="The%20App-Building%20Picture%20Book.html">The App-Building Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 BIG PICTURE -->
 <section class="spread" id="map" data-name="The Map">
   <div class="plate">
@@ -636,4 +901,53 @@ CMD ["node", "server.js"]</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

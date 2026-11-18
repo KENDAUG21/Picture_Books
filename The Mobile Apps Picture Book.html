@@ -127,6 +127,279 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master mobile app development: from first screen to the app stores</h2>
+<p class="lede">Eleven parts that cover what makes mobile different, how to build smooth UIs with navigation and state, how to work offline and use device features, and how to test, ship and maintain apps on iOS and Android.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 7&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 54 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>How mobile is different</h3>
+<p class="why">Phones have small screens, flaky networks, limited battery and strict OS rules. Every design decision follows from that.</p>
+<div class="inbook">In this book <a href="#model" data-goto="model">Ch 1 &middot; How Mobile Differs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Constraints</b> &mdash; screen size, touch input, battery, memory, intermittent network</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>App lifecycle</b> &mdash; foreground, background, suspended, killed</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Approaches</b> &mdash; native (Swift/Kotlin), cross-platform (React Native, Flutter), and web/PWA</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Platform guidelines</b> &mdash; Apple Human Interface Guidelines and Material Design</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Permissions model</b> &mdash; asking at the right moment</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when you'd choose native, React Native/Flutter, or a PWA for a new app.</p>
+<p class="lab"><b>Hands-on</b>Install Expo (or Flutter) and run a hello-world app on your own phone.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>UI and layout</h3>
+<p class="why">Mobile UI must be clear, thumb-friendly and adapt to many screen sizes.</p>
+<div class="inbook">In this book <a href="#ui" data-goto="ui">Ch 2 &middot; UI &amp; Layout</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Core components</b> &mdash; View, Text, Image, ScrollView, Pressable (or Flutter widgets)</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Flexbox layout on mobile</b> &mdash; column by default</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Lists</b> &mdash; FlatList/RecyclerView for long, fast lists</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Safe areas and notches</b> &mdash; SafeAreaView, insets</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Touch targets and gestures</b> &mdash; 44–48pt minimum, swipe and long-press</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Dark mode and dynamic type</b> &mdash; respecting user settings</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a screen that looks right on a small phone, a large phone and a tablet.</p>
+<p class="lab"><b>Hands-on</b>Build a contacts list with 1,000 items that scrolls smoothly.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Navigation</h3>
+<p class="why">Navigation is the skeleton of an app; users notice when it feels wrong.</p>
+<div class="inbook">In this book <a href="#nav" data-goto="nav">Ch 3 &middot; Navigation</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Stack navigation</b> &mdash; push and pop screens</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Tabs and drawers</b> &mdash; top-level sections</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Passing params</b> &mdash; and typing them</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Deep links and universal links</b> &mdash; opening a specific screen from a URL</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Auth flows</b> &mdash; switching between logged-in and logged-out stacks</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build tabs, each with its own stack, and a deep link that opens a detail screen.</p>
+<p class="lab"><b>Hands-on</b>Implement a login flow that remembers the user across restarts.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>State and data</h3>
+<p class="why">Mobile apps juggle UI state, server data and persisted data.</p>
+<div class="inbook">In this book <a href="#data" data-goto="data">Ch 4 &middot; State &amp; Data</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Local state and hooks</b> &mdash; or Flutter's setState and providers</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Global state</b> &mdash; Zustand, Redux, Riverpod, Bloc</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Fetching data</b> &mdash; TanStack Query or equivalent for caching and retries</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Forms on mobile</b> &mdash; keyboards, input types, validation</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Secure storage</b> &mdash; Keychain and Keystore for tokens</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain where you'd keep an auth token, a theme preference and a list of posts.</p>
+<p class="lab"><b>Hands-on</b>Build a news reader with pull-to-refresh and cached data.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Offline-first</h3>
+<p class="why">Networks drop in lifts and on trains. Great apps keep working.</p>
+<div class="inbook">In this book <a href="#offline" data-goto="offline">Ch 5 &middot; Offline-First</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Local databases</b> &mdash; SQLite, WatermelonDB, Realm, Drift</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Caching strategies</b> &mdash; cache-first, network-first, stale-while-revalidate</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Sync</b> &mdash; queues of pending changes, conflict resolution</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Network awareness</b> &mdash; detecting connectivity changes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show your app adding items in airplane mode and syncing them when back online.</p>
+<p class="lab"><b>Hands-on</b>Build a notes app that works fully offline and syncs to a backend.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Device features</h3>
+<p class="why">Using the camera, location and notifications is what makes mobile apps powerful.</p>
+<div class="inbook">In this book <a href="#native" data-goto="native">Ch 6 &middot; Device Features</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Camera and photos</b> &mdash; capture, pick and upload images</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Location and maps</b> &mdash; foreground vs background location</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Push notifications</b> &mdash; APNs, FCM, permission prompts, notification channels</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Sensors and biometrics</b> &mdash; accelerometer, Face ID/fingerprint</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Native modules</b> &mdash; when you need to write Swift or Kotlin</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the full path of a push notification from your server to the lock screen.</p>
+<p class="lab"><b>Hands-on</b>Build a photo diary that tags entries with location and reminds you daily.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Performance</h3>
+<p class="why">Janky scrolling and slow starts get apps uninstalled.</p>
+<div class="inbook">In this book <a href="#perf" data-goto="perf">Ch 7 &middot; Performance</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>60/120 fps</b> &mdash; what blocks the UI thread</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Rendering cost</b> &mdash; memoisation, avoiding unnecessary re-renders</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Lists and images</b> &mdash; virtualisation, caching, correct image sizes</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Startup time</b> &mdash; lazy loading and reducing bundle size</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Profiling</b> &mdash; Flipper/React DevTools, Xcode Instruments, Android Studio Profiler</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find and fix a re-render or memory issue using a profiler.</p>
+<p class="lab"><b>Hands-on</b>Cut your app's cold start time and measure before and after.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Testing and quality</h3>
+<p class="why">You can't hot-fix an app instantly once it's in users' hands; quality has to be built in.</p>
+<div class="inbook">In this book <a href="#test" data-goto="test">Ch 8 &middot; Testing &amp; Quality</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Unit and component tests</b> &mdash; Jest and Testing Library</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>End-to-end tests</b> &mdash; Detox or Maestro</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Accessibility</b> &mdash; screen readers (VoiceOver, TalkBack), labels, contrast</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Crash reporting</b> &mdash; Sentry, Crashlytics</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Device coverage</b> &mdash; emulators, real devices and device farms</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write an E2E test for sign-up and verify the screen works with VoiceOver or TalkBack.</p>
+<p class="lab"><b>Hands-on</b>Add crash reporting and trigger a test crash to confirm it arrives.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Build and publish</h3>
+<p class="why">Getting through app review and shipping updates is its own skill.</p>
+<div class="inbook">In this book <a href="#ship" data-goto="ship">Ch 9 &middot; Build &amp; Publish</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Signing</b> &mdash; certificates, provisioning profiles, keystores</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Build services</b> &mdash; EAS Build, Fastlane, Codemagic</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Store listings</b> &mdash; screenshots, descriptions, privacy labels</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Review guidelines</b> &mdash; common rejection reasons</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Beta testing</b> &mdash; TestFlight and Play internal testing</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Over-the-air updates</b> &mdash; what you can and can't change without review</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List every step from code merge to an app update reaching users on both stores.</p>
+<p class="lab"><b>Hands-on</b>Ship a build to TestFlight or Play internal testing.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Security and privacy</h3>
+<p class="why">Phones hold personal data; mistakes become headlines.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>OWASP Mobile Top 10</b> &mdash; insecure storage, weak auth, insecure communication</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Secure networking</b> &mdash; HTTPS only, certificate pinning trade-offs</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Data minimisation</b> &mdash; collect less, and handle tracking consent (ATT)</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Reverse engineering risks</b> &mdash; never ship secrets in the app</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Review your app against the OWASP Mobile Top 10.</p>
+<p class="lab"><b>Hands-on</b>Inspect your app's network traffic with a proxy to confirm nothing sensitive leaks.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Growth and maintenance</h3>
+<p class="why">Masters keep apps healthy over years and OS versions.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Analytics</b> &mdash; events that answer product questions, respecting privacy</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Feature flags and staged rollouts</b> &mdash; release to 1%, then everyone</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>OS upgrades</b> &mdash; yearly iOS and Android changes, deprecations</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Native development depth</b> &mdash; SwiftUI and Jetpack Compose</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Plan a staged rollout with a kill switch for a risky feature.</p>
+<p class="lab"><b>Hands-on</b>Add a feature flag and roll a feature out to a subset of test users.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and publish a real app to TestFlight or Play testing: offline-first data with sync, push notifications, a device feature, navigation with deep links, secure token storage, E2E tests, crash reporting and a staged rollout plan.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="How%20to%20Build%20a%20Frontend%20Picture%20Book.html">How to Build a Frontend Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20App-Building%20Picture%20Book.html">The App-Building Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 HOW PHONES RUN APPS -->
 <section class="spread" id="model" data-name="How Mobile Differs">
   <div class="plate">
@@ -637,4 +910,53 @@ appId: com.acme.app
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

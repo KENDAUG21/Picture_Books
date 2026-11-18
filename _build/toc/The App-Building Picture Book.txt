@@ -1,0 +1,106 @@
+title: Master building apps: from an idea to a product in production
+intro: Eleven parts that follow the real lifecycle of an app: plan, design, build, secure, test, ship and run. It's the project-manager-plus-engineer view, so you know what to do next at every stage.
+
+## Foundations | Plan the product | plan
+why: Most failed apps fail because they build the wrong thing, not because of bad code.
+- Problem and users :: who has the problem, and how they solve it today
+- User stories and acceptance criteria :: "As a… I want… so that…"
+- MVP scoping :: the smallest thing that tests the idea
+- Wireframes and prototypes :: Figma, paper, clickable mockups
+- Estimating and prioritising :: MoSCoW, t-shirt sizes
+check: Write a one-page spec with users, stories, MVP scope and success metrics.
+lab: Interview three potential users and adjust your MVP scope from what they say.
+
+## Foundations | Choose an architecture | arch
+why: Early technical choices are expensive to change. Make them deliberately.
+- Client types :: web, mobile, desktop, or several
+- Monolith first :: and when to split
+- Hosting models :: PaaS, serverless, containers
+- Picking a stack :: team skills, ecosystem, hiring
+- Architecture decision records :: writing down why
+check: Write two ADRs: your stack choice and your hosting choice.
+lab: Draw a C4 context and container diagram for your app.
+
+## Core | Design the data | data
+why: Your data model shapes every feature.
+- Entities and relationships :: ER diagrams
+- Relational schema :: keys, constraints, indexes
+- Migrations :: evolving the schema safely
+- Seed data :: realistic test data
+check: Design a schema that supports your MVP stories without nulls everywhere.
+lab: Create the schema with migrations and seed it.
+
+## Core | Build the API | api
+why: The API is the contract between your frontend and your data.
+- REST design :: resources, methods, status codes
+- Validation and errors :: consistent responses
+- Pagination and filtering :: for lists that grow
+- Documentation :: OpenAPI
+check: Implement every endpoint the MVP needs with validation and docs.
+lab: Generate a typed client from your OpenAPI spec.
+
+## Core | Build the frontend | ui
+why: The UI is the product for your users.
+- Components and state :: a framework such as React
+- Routing and forms :: pages and inputs
+- Design systems :: consistent spacing, colours and components
+- Accessibility and responsiveness :: from day one
+check: Build every MVP screen with loading, empty and error states.
+lab: Run an accessibility audit and fix every issue.
+
+## Core | Auth and security | auth
+why: Security is a feature users assume you have.
+- Authentication :: email + password, OAuth, passkeys, or a provider (Auth0, Clerk, Supabase)
+- Authorisation :: roles and ownership checks
+- OWASP Top 10 :: the most common web risks
+- Secrets and privacy :: env vars, GDPR basics, data minimisation
+check: Show that a user can't access another user's data by editing requests.
+lab: Run a ZAP scan and fix the high findings.
+
+## Core | Testing | test
+why: Tests let you ship quickly without breaking things.
+- The test pyramid :: unit, integration, end-to-end
+- What to test :: business rules and critical flows
+- Test data and mocks :: realistic, isolated
+- Manual QA :: exploratory testing checklists
+check: Write tests for your three most critical user flows.
+lab: Add Playwright E2E tests for sign-up and the main action.
+
+## Core | Git and CI/CD | cicd
+why: Automated pipelines make shipping routine instead of risky.
+- Branching and PRs :: small changes, reviewed
+- CI :: lint, type-check, test on every PR
+- CD :: deploy automatically on merge
+- Environments :: preview, staging, production
+check: Prove that a failing test blocks a merge.
+lab: Set up a pipeline that deploys a preview for every PR.
+
+## Advanced | Deploy and observe | deploy
+why: Production is where you learn what really happens.
+- Deployment :: containers or PaaS, zero-downtime releases
+- Domains and HTTPS :: DNS records and certificates
+- Monitoring :: logs, metrics, uptime checks, error tracking
+- Backups :: tested restores
+check: Restore your production database from a backup into staging.
+lab: Add uptime monitoring and an error alert to your phone.
+
+## Advanced | Launch and iterate
+why: Launch is the start, not the end.
+- Analytics :: measure the success metrics from your spec
+- Feedback loops :: support channels, user interviews
+- Feature flags :: release gradually
+- Performance and cost reviews :: monthly
+check: Define the three numbers you'll review weekly and where each comes from.
+lab: Ship one improvement based on real user feedback.
+
+## Mastery | Scale the product and the team
+why: Growing apps need growing processes.
+- Scaling technically :: caching, queues, read replicas
+- Reliability :: SLOs, on-call, incident reviews
+- Team process :: planning cadence, code review norms, documentation
+- Technical debt :: tracking and paying it down deliberately
+check: Write an SLO for your main user flow and an incident review template.
+lab: Run a game-day: break something in staging and practise the response.
+
+capstone: Take one idea from spec to launch: a one-page spec, ADRs, schema with migrations, documented API, accessible UI, auth, tests, a CI/CD pipeline with previews, monitored production deployment, tested backups, and a post-launch review of your success metrics.
+next: The Full-Stack Picture Book; The Software Architecture Picture Book; The DevOps and CI-CD Picture Book; The Mobile Apps Picture Book

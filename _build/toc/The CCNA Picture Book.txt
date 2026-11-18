@@ -1,0 +1,153 @@
+title: Master the CCNA (200-301): every exam topic as a checklist
+intro: Fourteen parts: a lab setup stage, every exam topic grouped the way networks are built, and a final exam-readiness stage. Lab every topic in Packet Tracer. Tick it only when you can configure it from a blank device and prove it works with show commands.
+how: v1.1 weights (until 2 Feb 2027): Fundamentals 20% · Access 20% · IP connectivity 25% · IP services 10% · Security 15% · Automation 10%. v2.0 (from 3 Feb 2027): Infrastructure 25% · Switching 25% · Routing 20% · Services & security 20% · AI & operations 10%.
+
+## Foundations | Lab setup and IOS basics | exam | Setup
+why: Every CCNA skill is learned at the command line, so set up the lab first.
+- Packet Tracer :: free from Cisco Networking Academy; build, save and share topologies
+- IOS modes :: user EXEC `>`, privileged `#`, global config, interface and line config
+- CLI speed :: `?` help, Tab completion, abbreviations, `do` in config mode, `show run | section`
+- Saving work :: `copy running-config startup-config`, `write memory`, `erase startup-config`
+- Basic device setup :: hostname, banner, `enable secret`, console and VTY passwords
+check: From a blank router, set hostname, secrets and a banner, save, reload, and confirm the config survived.
+lab: Build a 2-router, 2-switch, 4-PC topology in Packet Tracer and save it as your base lab.
+
+## Foundations | Models, devices and cabling | fund,fund-dd | Fundamentals
+why: You must know what each device and layer does before configuring anything.
+- OSI and TCP/IP models :: the seven layers, encapsulation, PDUs (frame, packet, segment)
+- Device roles :: routers, L2 and L3 switches, firewalls, IPS, access points, controllers, endpoints, servers, PoE
+- Architectures :: two-tier, three-tier, spine-leaf, WAN, SOHO, on-premises vs cloud
+- Cabling :: copper vs fibre, single-mode vs multimode, straight-through vs crossover, auto-MDIX
+- Interface problems :: duplex and speed mismatches, collisions, CRC errors, `show interfaces`
+- TCP vs UDP :: handshake, windowing, ports; which apps use which
+check: Diagnose a duplex mismatch from `show interfaces` counters and fix it.
+lab: Break a link with the wrong cable in Packet Tracer and explain what the port LEDs and counters show.
+
+## Core | IPv4 addressing and subnetting | fund,fund-dd | Fundamentals
+why: Subnetting is in every domain. If it's slow, the whole exam is slow.
+- Binary and masks :: converting, prefix length, dotted-decimal masks
+- Block size method :: `256 − mask octet` gives subnet boundaries instantly
+- Hosts and subnets :: `2^h − 2` hosts, `2^s` subnets, network and broadcast addresses
+- VLSM :: allocate the biggest requirement first, no overlaps
+- Private and special ranges :: RFC 1918, loopback, APIPA
+- Verifying host settings :: `ipconfig`, `ifconfig`, `ip addr` on Windows, macOS and Linux
+check: Answer 10 random subnetting questions in under 5 minutes with no errors.
+lab: Design a VLSM plan for four LANs and two point-to-point links from one /24 and configure it.
+
+## Core | IPv6 | fund,fund-dd | Fundamentals
+why: IPv6 shows up in addressing, routing and static route questions.
+- Address format :: 128 bits, hex groups, abbreviation rules
+- Address types :: global unicast, unique local, link-local, multicast, anycast
+- Interface addressing :: manual, EUI-64, SLAAC, DHCPv6
+- Neighbour Discovery :: RS, RA, NS, NA replacing ARP
+- Enabling routing :: `ipv6 unicast-routing`
+check: Expand and compress five IPv6 addresses, and work out an EUI-64 address from a MAC.
+lab: Dual-stack your base lab and ping across it on IPv6.
+
+## Core | VLANs and trunking | access,access-dd | Network access
+why: VLANs are how every enterprise LAN is segmented.
+- VLANs :: creating, naming, assigning access ports, `show vlan brief`
+- Voice VLANs :: data and voice on one port
+- 802.1Q trunks :: tagging, native VLAN, allowed VLANs, DTP and `nonegotiate`
+- Inter-VLAN routing :: router-on-a-stick subinterfaces vs SVIs on a layer 3 switch
+- Discovery protocols :: CDP and LLDP
+check: Fix a trunk that isn't passing VLAN 20 using only show commands to find the cause.
+lab: Configure three VLANs across two switches with router-on-a-stick, then migrate to SVIs.
+
+## Core | Spanning tree and EtherChannel | access,access-dd | Network access
+why: Redundant switch links loop without STP; EtherChannel uses them all safely.
+- Why STP :: broadcast storms, MAC table instability
+- Root election :: bridge ID, priority, `root primary`
+- Port roles and states :: root, designated, alternate; RPVST+ vs classic STP timers
+- Edge protection :: PortFast, BPDU Guard
+- EtherChannel :: LACP and PAgP modes, matching member settings, L2 vs L3 channels
+check: Predict the root bridge and every port role in a 3-switch triangle, then verify in the lab.
+lab: Bundle two links with LACP, break one, and confirm traffic keeps flowing.
+
+## Core | Wireless | access,access-dd | Network access
+why: Wireless is part of every network-access question set.
+- RF basics :: 2.4, 5 and 6 GHz bands; non-overlapping channels; SSIDs
+- AP modes :: autonomous, lightweight with a WLC, cloud-managed; local, FlexConnect and others
+- WLC connections :: CAPWAP, management access (Telnet, SSH, HTTP/S, RADIUS, TACACS+)
+- WLAN setup :: creating a WLAN on a WLC GUI with WPA2/WPA3 PSK
+- LAG and port types :: physical connections between APs, switches and WLCs
+check: Describe how a lightweight AP joins a WLC and carries client traffic.
+lab: Configure a WLAN with WPA3 Personal on a WLC in Packet Tracer and join a laptop.
+
+## Core | Routing table and static routes | routing,routing-dd | IP connectivity
+why: Reading routing tables is the most important IP connectivity skill.
+- Routing table :: codes, prefix, AD, metric, next hop, gateway of last resort
+- Forwarding decision :: longest prefix match, then AD, then metric
+- Static routes :: network, host, default and floating; IPv4 and IPv6
+- Next hop vs exit interface :: when to use each
+- Troubleshooting :: `show ip route`, `traceroute`, recursive lookups
+check: Given a routing table, say exactly which route each of five destinations uses and why.
+lab: Configure a default route with a floating backup and test failover by shutting a link.
+
+## Core | OSPF and first-hop redundancy | routing,routing-dd | IP connectivity
+why: Single-area OSPFv2 is the dynamic routing protocol you must configure.
+- OSPF basics :: link-state, hellos, LSAs, area 0, cost
+- Configuring :: `network` statements with wildcards or `ip ospf area` on interfaces
+- Neighbours :: requirements, states, `show ip ospf neighbor`
+- DR and BDR :: election on broadcast networks, priority, point-to-point networks
+- Router ID and passive interfaces :: and advertising a default route
+- FHRP :: HSRP, VRRP and GLBP purpose; HSRP configuration and preemption
+check: Fix three OSPF neighbour problems (mismatched area, timers and subnet) in under 10 minutes.
+lab: Run OSPF across three routers, make R1 the DR, and add HSRP for the LAN gateway.
+
+## Core | NAT, DHCP and DNS | services,services-dd | IP services
+why: Every network needs addresses, names and a way to the internet.
+- NAT :: static, dynamic and PAT (overload); inside/outside interfaces; translation table
+- DHCP server :: pools, exclusions, options; client on an interface
+- DHCP relay :: `ip helper-address`
+- DNS :: record types, client resolution, `ip name-server`
+check: Explain why NAT fails when the inside and outside interfaces are swapped.
+lab: Give two VLANs DHCP from one central server via relay, and PAT both to the internet.
+
+## Core | Network management services | services,services-dd | IP services
+why: Management services keep networks observable and maintainable.
+- NTP :: client and server mode, stratum
+- Syslog :: severity levels, logging to a server, `logging trap`
+- SNMP :: managers, agents, MIBs; v2c vs v3
+- Remote access :: SSH v2 setup, VTY lines, disabling Telnet
+- File transfer :: TFTP and FTP for IOS images and configs
+- QoS :: classification, marking, queuing, policing and shaping concepts
+check: Configure SSH-only access, NTP and syslog, then confirm with show commands.
+lab: Back up a running config to a TFTP server and restore it to a wiped router.
+
+## Core | Security fundamentals | security,security-dd | Security
+why: Security questions span ACLs, switch hardening, AAA and wireless.
+- Security concepts :: threats, vulnerabilities, exploits, mitigations; security programmes
+- Device access :: local passwords, `enable secret`, password policies, MFA, certificates
+- ACLs :: standard vs extended, numbered vs named, wildcards, placement, implicit deny
+- Port security :: maximum, sticky MACs, violation modes, recovering err-disabled ports
+- DHCP snooping and DAI :: trusted ports, binding table
+- AAA :: RADIUS vs TACACS+, authentication, authorisation, accounting
+- Wireless security :: WPA2, WPA3, Personal vs Enterprise; VPNs: site-to-site vs remote access
+check: Write an extended ACL that allows HTTPS to one server only, place it correctly, and test it.
+lab: Lock down an access switch with port security, DHCP snooping and DAI, then attack it with a rogue DHCP server.
+
+## Core | Automation, SDN and AI operations | auto,auto-dd | Automation
+why: Modern networks are managed through controllers, APIs and AI-assisted tools.
+- Planes :: data, control and management
+- Controller-based networking :: SDN, Catalyst Center, SD-Access, SD-WAN; underlay, overlay, fabric
+- Traditional vs controller management :: per-device CLI vs central policy
+- REST APIs :: CRUD verbs, response codes, authentication, data encoding
+- JSON :: reading and spotting errors in snippets
+- Config management :: Ansible, Terraform, Puppet and Chef compared
+- AI in operations :: generative vs predictive AI, assurance, verifying AI suggestions (v2.0)
+check: Read a JSON API response and answer three questions about the device it describes.
+lab: Call a public sandbox REST API (e.g. Cisco DevNet) with curl or Postman and parse the JSON.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Pace and simulation skill turn knowledge into a pass.
+- Question types :: multiple choice, drag-and-drop, simulations and simlets
+- No-review pacing :: about one minute per question, labs budgeted separately
+- Verification habit :: every sim change confirmed with a show command
+- Weak-area loop :: track misses by topic and re-lab them
+- Timed mocks :: full-length practice exams
+check: Score 85% or more on two different full-length practice exams.
+lab: Rebuild your full capstone network from a blank Packet Tracer file in under 90 minutes.
+
+capstone: Build a branch network from scratch: a VLSM plan, three VLANs with voice, trunks and an LACP EtherChannel, RPVST+ with a chosen root, SVIs and OSPF to a second router with HSRP, DHCP relay, PAT to the internet, NTP, syslog and SSH-only access, ACLs, port security, DHCP snooping and DAI, a WPA3 WLAN, and dual-stack IPv6. Then document it and pull its state from a REST API.
+next: The Networking Picture Book; The Security+ Picture Book; The Cybersecurity Picture Book; The Cloud Computing Picture Book

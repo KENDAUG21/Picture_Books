@@ -1,0 +1,113 @@
+title: Master data engineering: reliable pipelines from source to insight
+intro: Eleven parts that teach how data moves from apps and APIs into warehouses and lakes, gets modelled and transformed, runs on schedules or streams, and stays trustworthy. You'll finish able to design and run a modern data platform.
+
+## Foundations | What data engineers do | basics
+why: Data engineers build the roads that analysts, scientists and AI systems drive on.
+- The data lifecycle :: generate, ingest, store, transform, serve
+- ETL vs ELT :: transform before loading or after
+- Batch vs streaming :: scheduled loads vs continuous events
+- Roles :: data engineer, analytics engineer, data scientist, ML engineer
+- Core skills :: SQL, Python, cloud, orchestration
+check: Explain why modern stacks prefer ELT and what made it possible.
+lab: Write a Python script that pulls data from a public API and saves it as CSV and Parquet.
+
+## Foundations | SQL and Python for data
+why: These two languages do almost all data engineering work.
+- Advanced SQL :: joins, CTEs, window functions, aggregations
+- Python for data :: pandas, Polars, requests
+- File formats :: CSV, JSON, Parquet, Avro, and why columnar formats are faster
+- Working with dates and time zones :: the most common data bug
+check: Rewrite a pandas transformation as SQL and compare the results.
+lab: Convert a large CSV to Parquet and compare file size and query speed with DuckDB.
+
+## Core | Ingestion | ingest
+why: Getting data in reliably is harder than it looks.
+- Sources :: databases, APIs, files, event streams, SaaS tools
+- Full vs incremental loads :: watermarks and cursors
+- Change data capture :: reading database logs (Debezium)
+- Managed connectors :: Fivetran, Airbyte, dlt
+- Idempotent loads :: rerunning without duplicates
+check: Explain how to incrementally load an API that has no "updated_at" field.
+lab: Build an incremental, idempotent ingestion job for an API.
+
+## Core | Storage: lakes, warehouses and lakehouses | storage
+why: Where data lives decides cost, speed and flexibility.
+- Data warehouses :: Snowflake, BigQuery, Redshift
+- Data lakes :: object storage (S3, GCS, ADLS) with open files
+- Lakehouse table formats :: Apache Iceberg, Delta Lake, Hudi
+- Partitioning and clustering :: pruning data you don't need to scan
+- Cost models :: storage vs compute, pay-per-query
+check: Choose between a warehouse and a lakehouse for a startup and a large enterprise.
+lab: Load data into DuckDB or BigQuery's free tier and partition a large table.
+
+## Core | Data modelling | model
+why: A good model makes data easy to understand and fast to query.
+- Dimensional modelling :: facts and dimensions, star schemas
+- Slowly changing dimensions :: type 1 vs type 2
+- Grain :: what one row represents
+- Layers :: raw/bronze → cleaned/silver → marts/gold
+- Data vault and one big table :: alternatives
+check: Design a star schema for e-commerce orders and declare the grain of each fact table.
+lab: Model a sales dataset into facts and dimensions.
+
+## Core | Transformation with dbt | dbt
+why: dbt brings software engineering practices to SQL transformations.
+- Models and ref() :: building a dependency graph of SQL
+- Materialisations :: view, table, incremental, ephemeral
+- Tests :: unique, not_null, relationships, accepted_values
+- Documentation and lineage :: auto-generated docs
+- Macros and packages :: reusable SQL with Jinja
+check: Build a dbt project with staging, intermediate and mart models and tests on each.
+lab: Make one model incremental and prove it only processes new rows.
+
+## Core | Orchestration | airflow
+why: Pipelines need scheduling, dependencies, retries and visibility.
+- DAGs :: tasks and dependencies
+- Orchestrators :: Airflow, Dagster, Prefect
+- Scheduling and backfills :: rerunning history safely
+- Retries, SLAs and alerting :: handling failure
+- Sensors and data-aware scheduling :: run when data arrives
+check: Explain how to backfill one year of data without overloading the source.
+lab: Orchestrate ingestion → dbt → tests in Airflow or Dagster.
+
+## Advanced | Streaming | stream
+why: Some decisions can't wait for tomorrow's batch.
+- Event streaming :: Kafka topics, partitions, consumer groups
+- Delivery guarantees :: at-most-once, at-least-once, exactly-once
+- Stream processing :: Flink, Spark Structured Streaming, ksqlDB
+- Windows :: tumbling, sliding, session; event time vs processing time
+- Late data and watermarks :: handling out-of-order events
+check: Explain how exactly-once processing works and what it costs.
+lab: Stream events through Kafka and compute a 5-minute rolling count.
+
+## Advanced | Data quality and governance | quality
+why: Bad data quietly destroys trust in every dashboard and model.
+- Quality dimensions :: completeness, accuracy, freshness, uniqueness, validity
+- Testing data :: dbt tests, Great Expectations, Soda
+- Data contracts :: agreements with producers
+- Observability :: freshness and volume monitoring, anomaly alerts
+- Governance :: catalogues, lineage, access control, PII handling
+check: Design checks that would catch a source system silently sending duplicate rows.
+lab: Add freshness, volume and schema checks to your pipeline with alerts.
+
+## Mastery | Big data processing
+why: When data outgrows one machine, distributed processing is required.
+- Apache Spark :: DataFrames, lazy evaluation, partitions, shuffles
+- Performance :: skew, broadcast joins, caching
+- Engines :: Spark, Trino/Presto, DuckDB for single-node speed
+- Cloud platforms :: Databricks, EMR, Dataproc
+check: Explain a shuffle and how to reduce one in a slow Spark job.
+lab: Process a multi-gigabyte dataset in Spark and tune its partitions.
+
+## Mastery | The modern data stack and platform | stack
+why: Masters design whole platforms that are reliable, affordable and easy to use.
+- Reference architecture :: sources → ingestion → lakehouse → dbt → BI and ML
+- Serving data :: BI tools, semantic layers, reverse ETL, feature stores
+- Infrastructure as code and CI for data :: Terraform, dbt CI, environments
+- Cost optimisation :: right-sizing warehouses, query tuning
+- Data for AI :: embeddings, vector stores and training datasets
+check: Draw a full platform for a mid-size company and justify every tool.
+lab: Add CI that runs dbt tests on every pull request.
+
+capstone: Build an end-to-end platform: incremental ingestion from an API and a database (CDC), a lakehouse or warehouse, dbt models with tests and docs, orchestration with backfills and alerts, a streaming feed for one real-time metric, data-quality monitoring, and a dashboard on top.
+next: The Databases Picture Book; The Python Picture Book; The Cloud Computing Picture Book; How to Build an AI Picture Book

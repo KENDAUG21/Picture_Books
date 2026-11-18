@@ -1,0 +1,143 @@
+title: Master cybersecurity: think like a defender, understand the attacker
+intro: Fourteen parts from core principles to running detection and incident response, managing risk and choosing a career path. This map lines up with Security+, CySA+ and CISSP, which each have their own book in this library.
+
+## Foundations | Core principles | cia
+why: Every control exists to protect confidentiality, integrity or availability.
+- The CIA triad :: confidentiality, integrity, availability
+- Beyond CIA :: authenticity, non-repudiation, privacy (and the DAD triad attackers aim for)
+- Defence in depth :: layered controls
+- Least privilege and zero trust :: never trust, always verify
+- Control types :: preventive, detective, corrective, deterrent; technical, administrative, physical
+check: For five controls, say which part of CIA they protect and what type of control they are.
+lab: Audit your own accounts: enable MFA everywhere and use a password manager.
+
+## Foundations | Threats, actors and attacks | cia
+why: You defend better when you know who attacks, why, and how.
+- Threat actors :: nation states, organised crime, hacktivists, insiders, script kiddies
+- Malware :: viruses, worms, trojans, ransomware, rootkits, spyware
+- Social engineering :: phishing, vishing, pretexting, business email compromise
+- Network attacks :: DoS/DDoS, MITM, spoofing
+- Frameworks :: Cyber Kill Chain and MITRE ATT&CK
+check: Map a real ransomware incident to the stages of MITRE ATT&CK.
+lab: Analyse three real phishing emails and list every red flag.
+
+## Foundations | Networking for security | netdef
+why: Most attacks travel over networks. You need to see and understand traffic.
+- TCP/IP and ports :: what normal looks like
+- Key protocols :: DNS, HTTP(S), SSH, SMB, RDP and their risks
+- Packet analysis :: Wireshark basics
+- Network devices :: firewalls, proxies, IDS/IPS, VPNs
+check: Spot unusual traffic in a packet capture (for example DNS tunnelling or port scanning).
+lab: Capture your own traffic in Wireshark and identify every protocol.
+
+## Core | Cryptography in practice | crypto
+why: Crypto protects data in transit and at rest. Misusing it is a classic failure.
+- Symmetric vs asymmetric :: AES vs RSA/ECC
+- Hashing :: SHA-256, integrity checks, salted password hashing
+- Digital signatures and certificates :: PKI and certificate authorities
+- TLS :: how HTTPS works
+- Key management :: generation, storage, rotation
+check: Explain how TLS uses both symmetric and asymmetric crypto.
+lab: Generate keys, sign a file and verify the signature with OpenSSL or GPG.
+
+## Core | Identity and access management | iam
+why: Stolen credentials are the most common way in.
+- Authentication factors :: something you know, have, are
+- MFA and passkeys :: phishing-resistant options
+- SSO and federation :: SAML, OAuth, OIDC
+- Authorisation models :: RBAC, ABAC, DAC, MAC
+- Privileged access management :: just-in-time admin, vaulting
+- Account lifecycle :: joiners, movers, leavers
+check: Design access for a new employee from day one to their last day.
+lab: Set up SSO with MFA for a free identity provider (Entra ID or Okta developer).
+
+## Core | Network defence | netdef
+why: Segmentation and filtering limit how far an attacker can move.
+- Firewalls :: stateful, next-gen, rules and default deny
+- Segmentation :: VLANs, DMZs, micro-segmentation
+- IDS/IPS :: signature vs anomaly detection
+- Secure remote access :: VPN, ZTNA
+- Wireless security :: WPA3, 802.1X
+- Email security :: SPF, DKIM, DMARC
+check: Design a segmented network for a small office with a public web server.
+lab: Set up a pfSense or OPNsense firewall in a VM lab with a DMZ.
+
+## Core | Hardening systems | hard
+why: Default configurations are rarely secure.
+- Baselines :: CIS Benchmarks, STIGs
+- Patching :: vulnerability windows and patch management
+- Endpoint protection :: EDR, application allow-listing
+- Hardening Windows and Linux :: services, accounts, logging
+- Cloud hardening :: misconfigurations are the top cloud risk
+check: Harden a fresh VM against a CIS benchmark and measure the improvement.
+lab: Scan a VM with a benchmark tool (CIS-CAT Lite or Lynis), fix findings, rescan.
+
+## Core | Application security | appsec
+why: Applications are exposed to the internet and full of valuable data.
+- OWASP Top 10 :: broken access control, injection, misconfiguration and more
+- Secure development lifecycle :: threat modelling, code review, testing
+- Testing tools :: SAST, DAST, SCA
+- API security :: authentication, rate limiting, object-level authorisation
+check: Explain three OWASP Top 10 risks with an example and the fix for each.
+lab: Work through the first ten challenges of OWASP Juice Shop.
+
+## Advanced | Vulnerability management
+why: Finding and fixing weaknesses before attackers do is continuous work.
+- Scanning :: Nessus, OpenVAS, Qualys
+- Scoring :: CVSS, EPSS and CISA's KEV catalogue
+- Prioritisation :: risk-based, not just by score
+- Remediation and exceptions :: tracking and verifying fixes
+- Penetration testing :: scope, rules of engagement, reporting
+check: Prioritise a list of 20 vulnerabilities using CVSS, exploitability and asset value.
+lab: Scan your home lab with OpenVAS and write a remediation plan.
+
+## Advanced | Detection and monitoring | detect
+why: Prevention eventually fails. Detection decides how long attackers stay.
+- Logging :: what to log and centralising it
+- SIEM :: correlation rules, dashboards (Splunk, Sentinel, Elastic, Wazuh)
+- Threat intelligence :: IOCs, TTPs, feeds
+- Detection engineering :: writing rules mapped to ATT&CK (Sigma)
+- Threat hunting :: hypothesis-driven searches
+check: Write a detection rule for brute-force logins followed by a success.
+lab: Build a Wazuh or Elastic SIEM lab and detect a simulated attack.
+
+## Advanced | Incident response | ir
+why: How you respond decides how much an incident costs.
+- IR lifecycle :: preparation, detection and analysis, containment, eradication, recovery, lessons learned (NIST SP 800-61)
+- Playbooks :: ransomware, phishing, account compromise
+- Digital forensics basics :: order of volatility, chain of custody, imaging
+- Communication :: legal, management, customers, regulators
+check: Walk through your response to a ransomware alert at 2 a.m., step by step.
+lab: Run a tabletop exercise using a public scenario.
+
+## Mastery | Risk, governance and compliance | risk
+why: Security exists to reduce business risk. Masters speak the language of risk.
+- Risk management :: identify, assess, treat (mitigate, transfer, avoid, accept)
+- Frameworks :: NIST CSF 2.0, ISO 27001, CIS Controls
+- Regulations :: GDPR, HIPAA, PCI DSS, SOX
+- Policies and awareness :: security culture and training
+- Business continuity and DR :: BIA, RPO, RTO
+check: Do a simple risk assessment for a small business and recommend three priorities.
+lab: Map an organisation's controls to the NIST CSF functions.
+
+## Mastery | Cloud and modern security
+why: Security has moved to the cloud, to identities and to the software supply chain.
+- Cloud shared responsibility :: what you secure
+- CSPM and CNAPP :: finding cloud misconfigurations
+- Container and Kubernetes security :: images, RBAC, policies
+- Supply chain security :: SBOMs, signed artefacts
+- AI security :: prompt injection, data leakage, model abuse
+check: Explain the top three cloud misconfigurations and how to detect each.
+lab: Run a cloud security scanner (Prowler or ScoutSuite) on a free-tier account.
+
+## Mastery | Career path and certifications
+why: A clear path turns knowledge into a job.
+- Roles :: SOC analyst, security engineer, pentester, GRC analyst, cloud security
+- Certification ladder :: Security+ → CySA+ or PenTest+ → CISSP
+- Building experience :: home labs, CTFs, write-ups, open-source
+- Communication :: writing reports executives understand
+check: Write a 12-month plan: one certification, one lab project and one public write-up.
+lab: Complete a beginner path on TryHackMe or Hack The Box Academy.
+
+capstone: Build a home security lab with a firewall, segmented networks, a Windows and a Linux endpoint with EDR or Sysmon, and a SIEM. Run a simulated attack (Atomic Red Team), detect it, respond with a playbook, and write an incident report and a risk-based improvement plan.
+next: The Security+ Picture Book; The CySA+ Picture Book; The CISSP Picture Book; Auth Systems and Security Picture Book

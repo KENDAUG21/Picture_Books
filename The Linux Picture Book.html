@@ -125,6 +125,380 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master Linux: from first command to running servers</h2>
+<p class="lede">Fifteen parts that take you from "what is a terminal?" to confidently running, securing and fixing Linux servers. Parts 1–4 make you comfortable; 5–8 make you useful at work; 9–12 make you dependable; 13–15 make you the person people call when it breaks.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;4</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 5&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;12</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 13&ndash;15</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 111 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/7</span></div>
+<h3>What Linux is and how it is put together</h3>
+<p class="why">Every later skill makes sense once you can picture the layers: hardware, kernel, shell, programs, and you.</p>
+<div class="inbook">In this book <a href="#fs" data-goto="fs">Ch 1 &middot; Filesystem</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Kernel vs distribution</b> &mdash; the kernel is the core that talks to hardware; a distro (Ubuntu, Fedora, RHEL, Debian, Arch) wraps it with tools, a package manager and defaults</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Shell vs terminal</b> &mdash; the terminal is the window; the shell (<code>bash</code>, <code>zsh</code>) is the program inside it that reads your commands</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>The single directory tree</b> &mdash; everything hangs off <code>/</code>; disks are mounted into folders, there is no C: drive</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>The FHS map</b> &mdash; <code>/etc</code> config, <code>/home</code> users, <code>/var</code> changing data and logs, <code>/usr</code> programs, <code>/tmp</code> scratch, <code>/dev</code> devices, <code>/proc</code> and <code>/sys</code> live kernel info</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Absolute vs relative paths</b> &mdash; <code>/var/log</code> always means the same place; <code>../log</code> depends on where you are (<code>pwd</code>)</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>"Everything is a file"</b> &mdash; devices, pipes and even process info are read and written like files</span></label></li>
+<li><label><input type="checkbox" data-k="1.7"><span><b>Getting help</b> &mdash; <code>man</code>, <code>--help</code>, <code>tldr</code>, <code>apropos</code> and the Arch Wiki</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Draw the layer diagram from memory and explain what /etc, /var/log and /proc hold.</p>
+<p class="lab"><b>Hands-on</b>Install a distro in a VM (VirtualBox, UTM or WSL2) and take a snapshot so you can break things safely.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/8</span></div>
+<h3>Moving around and handling files</h3>
+<p class="why">Navigation and file handling are 80% of everyday terminal work.</p>
+<div class="inbook">In this book <a href="#fs" data-goto="fs">Ch 1 &middot; Filesystem</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Navigate</b> &mdash; <code>pwd</code>, <code>cd</code>, <code>cd -</code>, <code>cd ~</code>, <code>ls -lah</code>, tab completion</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Create and copy</b> &mdash; <code>mkdir -p</code>, <code>touch</code>, <code>cp -r</code>, <code>mv</code>, <code>rm -r</code> (and why <code>rm -rf /</code> jokes exist)</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Wildcards (globbing)</b> &mdash; <code>*</code>, <code>?</code>, <code>[abc]</code> and brace expansion <code>{a,b}</code> are expanded by the shell before the program runs</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Viewing files</b> &mdash; <code>cat</code>, <code>less</code>, <code>head</code>, <code>tail -f</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Finding things</b> &mdash; <code>find</code> by name, size, age and type; <code>locate</code>; <code>which</code> and <code>type</code> for commands</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Links</b> &mdash; hard links share an inode; symbolic links point to a path (<code>ln -s</code>)</span></label></li>
+<li><label><input type="checkbox" data-k="2.7"><span><b>Archives and compression</b> &mdash; <code>tar -czf</code>, <code>tar -xzf</code>, <code>gzip</code>, <code>zip</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.8"><span><b>Disk space</b> &mdash; <code>df -h</code> for filesystems, <code>du -sh</code> for folders</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Without a GUI, find every .conf file over 10 KB changed in the last week and copy them to a backup folder.</p>
+<p class="lab"><b>Hands-on</b>Build a project folder tree in one <code>mkdir -p</code> command with brace expansion, then archive it.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/8</span></div>
+<h3>The shell, text and pipes</h3>
+<p class="why">Linux power comes from snapping small tools together. This is the skill that separates users from admins.</p>
+<div class="inbook">In this book <a href="#shell" data-goto="shell">Ch 2 &middot; Shell &amp; Pipes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Standard streams</b> &mdash; stdin (0), stdout (1), stderr (2)</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Redirection</b> &mdash; <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>, <code>2&gt;&amp;1</code>, <code>&lt;</code>, <code>/dev/null</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Pipes</b> &mdash; send one program's output into the next with <code>|</code>; <code>tee</code> to save and pass along</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>grep</b> &mdash; search text with <code>-i -r -n -v -E</code> and simple regular expressions</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>cut, sort, uniq, wc</b> &mdash; slice columns, sort, count duplicates, count lines</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>sed and awk basics</b> &mdash; find-and-replace with <code>sed 's/a/b/g'</code>; print columns with <code>awk '{print $1}'</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.7"><span><b>History and shortcuts</b> &mdash; Ctrl+R search, <code>!!</code>, Ctrl+A/E, Ctrl+C, Ctrl+Z</span></label></li>
+<li><label><input type="checkbox" data-k="3.8"><span><b>Environment variables</b> &mdash; <code>echo $PATH</code>, <code>export</code>, <code>.bashrc</code> and <code>.profile</code>, aliases</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>From an access log, print the top 10 IP addresses by request count in one pipeline.</p>
+<p class="lab"><b>Hands-on</b>Customise your prompt and aliases in ~/.bashrc and reload it with <code>source</code>.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Editing files in the terminal</h3>
+<p class="why">Servers rarely have a GUI. You must be able to edit config over SSH.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>nano</b> &mdash; the friendly editor; Ctrl+O save, Ctrl+X exit</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>vim survival</b> &mdash; <code>i</code> insert, Esc, <code>:w</code>, <code>:q</code>, <code>:wq</code>, <code>:q!</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>vim moving and editing</b> &mdash; <code>hjkl</code>, <code>w</code>/<code>b</code>, <code>dd</code>, <code>yy</code>, <code>p</code>, <code>u</code>, <code>/search</code>, <code>:%s/old/new/g</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Safe editing habits</b> &mdash; back up first (<code>cp file file.bak</code>), then <code>diff</code> before and after</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Line endings and encodings</b> &mdash; why Windows CRLF files break scripts; <code>dos2unix</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Open a file in vim, change three lines, search-and-replace a word and save, all without the mouse.</p>
+<p class="lab"><b>Hands-on</b>Complete <code>vimtutor</code> once end to end.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/8</span></div>
+<h3>Permissions and ownership</h3>
+<p class="why">Most "it doesn't work" problems on Linux are permission problems.</p>
+<div class="inbook">In this book <a href="#perms" data-goto="perms">Ch 3 &middot; Permissions</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Owner, group, others</b> &mdash; read <code>-rwxr-x---</code> from <code>ls -l</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Numeric and symbolic modes</b> &mdash; <code>chmod 640</code>, <code>chmod u+x,g-w</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>What x means on a directory</b> &mdash; permission to enter and look up names</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>chown and chgrp</b> &mdash; change owner and group, <code>-R</code> for trees</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>umask</b> &mdash; the default mask applied to new files</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Special bits</b> &mdash; setuid, setgid on directories (shared folders), sticky bit on <code>/tmp</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.7"><span><b>ACLs</b> &mdash; <code>getfacl</code> and <code>setfacl</code> for per-user exceptions</span></label></li>
+<li><label><input type="checkbox" data-k="5.8"><span><b>Security labels</b> &mdash; SELinux and AppArmor add a second "may this happen?" check on top of permissions</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Set up a shared folder where everyone in group devs can create files, the group is inherited, and no one can delete others' files.</p>
+<p class="lab"><b>Hands-on</b>Recreate the shared-folder setup on your VM and prove it works with two test users.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Users, groups and sudo</h3>
+<p class="why">Least privilege starts with separate accounts and careful use of root.</p>
+<div class="inbook">In this book <a href="#users" data-goto="users">Ch 6 &middot; Users &amp; sudo</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Account files</b> &mdash; <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Create and change users</b> &mdash; <code>useradd</code>/<code>adduser</code>, <code>usermod -aG</code>, <code>passwd</code>, <code>userdel -r</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Groups</b> &mdash; primary vs supplementary groups; <code>id</code>, <code>groups</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>sudo and sudoers</b> &mdash; <code>visudo</code>, rules in <code>/etc/sudoers.d/</code>, logging</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>su vs sudo</b> &mdash; switching user vs borrowing root for one command</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Password policy</b> &mdash; <code>chage</code> ageing, locking accounts</span></label></li>
+<li><label><input type="checkbox" data-k="6.7"><span><b>Service accounts</b> &mdash; no login shell (<code>/usr/sbin/nologin</code>), own only their data</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Give a user permission to restart nginx with sudo, and nothing else.</p>
+<p class="lab"><b>Hands-on</b>Write a sudoers drop-in file and verify it with <code>sudo -l -U username</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Processes, jobs and resources</h3>
+<p class="why">You need to see what the machine is doing and stop what misbehaves.</p>
+<div class="inbook">In this book <a href="#proc" data-goto="proc">Ch 4 &middot; Processes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Processes and PIDs</b> &mdash; parents, children and <code>systemd</code> as PID 1</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Inspecting</b> &mdash; <code>ps aux</code>, <code>ps -ef --forest</code>, <code>top</code>, <code>htop</code>, <code>pgrep</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Signals</b> &mdash; SIGTERM vs SIGKILL vs SIGHUP; <code>kill</code>, <code>pkill</code>, <code>killall</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Jobs</b> &mdash; <code>&amp;</code>, Ctrl+Z, <code>bg</code>, <code>fg</code>, <code>jobs</code>, <code>nohup</code>, and <code>tmux</code> for sessions that survive disconnects</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Priority</b> &mdash; <code>nice</code> and <code>renice</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Memory and load</b> &mdash; <code>free -h</code>, <code>uptime</code>, load average vs CPU count</span></label></li>
+<li><label><input type="checkbox" data-k="7.7"><span><b>Open files and ports</b> &mdash; <code>lsof</code>, <code>ss -tulpn</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find what is using port 8080 and the most CPU, then stop it politely and, if needed, forcefully.</p>
+<p class="lab"><b>Hands-on</b>Run a long task inside tmux, detach, log out, log back in and reattach.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/8</span></div>
+<h3>Installing and updating software</h3>
+<p class="why">Every server needs software installed, patched and kept consistent.</p>
+<div class="inbook">In this book <a href="#pkg" data-goto="pkg">Ch 5 &middot; Packages</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Packages and repositories</b> &mdash; signed archives of software from trusted mirrors</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>apt (Debian/Ubuntu)</b> &mdash; <code>update</code>, <code>upgrade</code>, <code>install</code>, <code>remove</code>, <code>search</code>, <code>show</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>dnf (Fedora/RHEL)</b> &mdash; the same jobs, plus <code>dnf history</code> and module streams</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Low-level tools</b> &mdash; <code>dpkg -l</code>, <code>dpkg -L</code>, <code>rpm -qa</code>, <code>rpm -qf</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Adding repositories</b> &mdash; GPG keys, <code>/etc/apt/sources.list.d/</code>, <code>/etc/yum.repos.d/</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>Universal formats</b> &mdash; Snap, Flatpak, AppImage, and when to use them</span></label></li>
+<li><label><input type="checkbox" data-k="8.7"><span><b>Building from source</b> &mdash; <code>./configure &amp;&amp; make &amp;&amp; sudo make install</code>, and why packages are usually better</span></label></li>
+<li><label><input type="checkbox" data-k="8.8"><span><b>Patching strategy</b> &mdash; unattended security updates and planned reboots</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find which package installed <code>/usr/bin/curl</code>, which version is installed, and what would change on upgrade.</p>
+<p class="lab"><b>Hands-on</b>Add a third-party repository (Docker or NodeSource) by hand, with its signing key.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/9</span></div>
+<h3>Networking and remote access</h3>
+<p class="why">Servers are useful because they are on a network. You must reach them, and diagnose them when you can't.</p>
+<div class="inbook">In this book <a href="#net" data-goto="net">Ch 7 &middot; Network &amp; SSH</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Addresses and routes</b> &mdash; <code>ip addr</code>, <code>ip route</code>, default gateway</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Name resolution</b> &mdash; <code>/etc/hosts</code>, <code>/etc/resolv.conf</code>, <code>dig</code>, <code>resolvectl</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Connectivity tests</b> &mdash; <code>ping</code>, <code>traceroute</code>/<code>mtr</code>, <code>curl -v</code>, <code>nc -zv host port</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Listening services</b> &mdash; <code>ss -tulpn</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Persistent config</b> &mdash; NetworkManager (<code>nmcli</code>) and netplan</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>SSH</b> &mdash; key pairs, <code>ssh-copy-id</code>, <code>~/.ssh/config</code>, jump hosts</span></label></li>
+<li><label><input type="checkbox" data-k="9.7"><span><b>Moving files</b> &mdash; <code>scp</code>, <code>rsync -avz</code>, <code>sftp</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.8"><span><b>Tunnels</b> &mdash; local (<code>-L</code>) and remote (<code>-R</code>) port forwarding</span></label></li>
+<li><label><input type="checkbox" data-k="9.9"><span><b>Firewalls</b> &mdash; <code>ufw</code>, <code>firewalld</code>, and nftables underneath</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain step by step why <code>ping</code> succeeds but <code>curl</code> fails, and find the cause.</p>
+<p class="lab"><b>Hands-on</b>Set up key-only SSH to a second VM, disable password login, and connect through a jump host.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/8</span></div>
+<h3>Services, boot and logs</h3>
+<p class="why">Production software runs as services. Knowing systemd is knowing modern Linux operations.</p>
+<div class="inbook">In this book <a href="#systemd" data-goto="systemd">Ch 8 &middot; Services &amp; Logs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>systemctl</b> &mdash; <code>status</code>, <code>start</code>, <code>stop</code>, <code>restart</code>, <code>reload</code>, <code>enable --now</code>, <code>--failed</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Unit files</b> &mdash; <code>[Unit]</code>, <code>[Service]</code>, <code>[Install]</code>, <code>Restart=</code>, <code>User=</code>, overrides with <code>systemctl edit</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Targets</b> &mdash; <code>multi-user.target</code>, <code>graphical.target</code>, rescue and emergency mode</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>journald</b> &mdash; <code>journalctl -u</code>, <code>-f</code>, <code>-p err</code>, <code>-b</code>, <code>--since</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Classic logs</b> &mdash; <code>/var/log</code>, rsyslog, <code>logrotate</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.6"><span><b>Timers</b> &mdash; systemd timers as a modern alternative to cron</span></label></li>
+<li><label><input type="checkbox" data-k="10.7"><span><b>The boot process</b> &mdash; firmware → bootloader (GRUB) → kernel → initramfs → systemd</span></label></li>
+<li><label><input type="checkbox" data-k="10.8"><span><b>Recovering a broken boot</b> &mdash; edit kernel parameters at GRUB, rescue target, reset a lost root password</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Turn a script into a service that starts at boot, restarts on failure, and logs to the journal.</p>
+<p class="lab"><b>Hands-on</b>Deliberately break a unit file, then diagnose it using only <code>systemctl status</code> and <code>journalctl</code>.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/8</span></div>
+<h3>Storage and filesystems</h3>
+<p class="why">Disks fill up, fail and need growing. Storage mistakes cause the worst outages.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Block devices</b> &mdash; <code>lsblk</code>, <code>blkid</code>, <code>/dev/sda</code> vs <code>/dev/nvme0n1</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Partitioning</b> &mdash; MBR vs GPT, <code>fdisk</code>, <code>parted</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Filesystems</b> &mdash; ext4, XFS, Btrfs; <code>mkfs</code>, <code>fsck</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Mounting</b> &mdash; <code>mount</code>, <code>umount</code>, <code>/etc/fstab</code> with UUIDs, <code>findmnt</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>LVM</b> &mdash; physical volumes, volume groups, logical volumes, growing online</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Swap</b> &mdash; swap files and partitions, <code>swapon</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.7"><span><b>Network filesystems</b> &mdash; NFS and SMB mounts</span></label></li>
+<li><label><input type="checkbox" data-k="11.8"><span><b>Inodes and "disk full"</b> &mdash; why <code>df -i</code> matters</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Add a new disk, put it under LVM, mount it persistently, then extend it with no downtime.</p>
+<p class="lab"><b>Hands-on</b>Fill a filesystem on purpose, find what filled it, and recover space safely.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Advanced</span><span class="cnt">0/8</span></div>
+<h3>Shell scripting and automation</h3>
+<p class="why">Anything done twice should become a script. Anything done daily should be scheduled.</p>
+<div class="inbook">In this book <a href="#script" data-goto="script">Ch 9 &middot; Scripts &amp; cron</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Script basics</b> &mdash; shebang, <code>chmod +x</code>, <code>set -euo pipefail</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Variables and quoting</b> &mdash; <code>"$var"</code>, <code>$(command)</code>, <code>${var:-default}</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Tests and branching</b> &mdash; <code>[[ ]]</code>, <code>if</code>, <code>case</code>, exit codes and <code>$?</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Loops</b> &mdash; <code>for</code>, <code>while read line</code>, looping over files safely</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Functions and arguments</b> &mdash; <code>$1</code>, <code>$@</code>, <code>getopts</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.6"><span><b>Scheduling</b> &mdash; crontab syntax, <code>/etc/cron.d</code>, systemd timers</span></label></li>
+<li><label><input type="checkbox" data-k="12.7"><span><b>Robustness</b> &mdash; logging, <code>trap</code> for cleanup, idempotent scripts</span></label></li>
+<li><label><input type="checkbox" data-k="12.8"><span><b>Linting</b> &mdash; <code>shellcheck</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a backup script that takes arguments, logs, cleans up on failure and passes shellcheck.</p>
+<p class="lab"><b>Hands-on</b>Schedule the backup script nightly and confirm it ran from the logs the next day.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/7</span></div>
+<h3>Security hardening</h3>
+<p class="why">An exposed Linux box is scanned within minutes. Hardening is part of the job, not an extra.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>SSH hardening</b> &mdash; keys only, no root login, <code>AllowUsers</code>, fail2ban</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Minimise attack surface</b> &mdash; remove unused packages and services, close ports</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Patching discipline</b> &mdash; automatic security updates, kernel live patching</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>SELinux / AppArmor</b> &mdash; modes, contexts and profiles, and reading denials</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Auditing</b> &mdash; <code>auditd</code>, <code>last</code>, <code>lastb</code>, <code>/var/log/auth.log</code> or <code>secure</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.6"><span><b>File integrity</b> &mdash; AIDE, and checking package files with <code>rpm -V</code> or <code>debsums</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.7"><span><b>Benchmarks</b> &mdash; CIS benchmarks and the <code>lynis</code> audit tool</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Run lynis on a fresh VM, then raise its hardening score by fixing the top findings.</p>
+<p class="lab"><b>Hands-on</b>Expose a hardened VM's SSH to your LAN and confirm fail2ban bans repeated failed logins.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Mastery</span><span class="cnt">0/7</span></div>
+<h3>Performance and troubleshooting</h3>
+<p class="why">Mastery is calm, methodical diagnosis when production is slow or down.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>A method</b> &mdash; the USE method (utilisation, saturation, errors) for every resource</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>CPU</b> &mdash; <code>top</code>, <code>mpstat</code>, <code>pidstat</code>, load vs utilisation</span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>Memory</b> &mdash; <code>free</code>, <code>vmstat</code>, the OOM killer in <code>dmesg</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>Disk I/O</b> &mdash; <code>iostat -x</code>, <code>iotop</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.5"><span><b>Network</b> &mdash; <code>ss -s</code>, <code>iftop</code>, <code>tcpdump</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.6"><span><b>Tracing</b> &mdash; <code>strace</code> for system calls, <code>lsof</code> for file handles, <code>perf</code> for profiling</span></label></li>
+<li><label><input type="checkbox" data-k="14.7"><span><b>Kernel tuning</b> &mdash; <code>sysctl</code>, <code>/proc/sys</code>, ulimits</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given a slow server, identify within five minutes whether CPU, memory, disk or network is the bottleneck.</p>
+<p class="lab"><b>Hands-on</b>Use <code>stress-ng</code> to create each bottleneck in turn, then catch it with the tools above.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-15">
+<div class="top"><span class="pn">Part 15</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Linux in the modern stack</h3>
+<p class="why">Today Linux is the base under containers, cloud and automation. Mastery means seeing how they connect.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="15.1"><span><b>Containers are Linux</b> &mdash; namespaces and cgroups underneath Docker and Kubernetes</span></label></li>
+<li><label><input type="checkbox" data-k="15.2"><span><b>Configuration management</b> &mdash; Ansible playbooks to configure many servers the same way</span></label></li>
+<li><label><input type="checkbox" data-k="15.3"><span><b>Cloud images</b> &mdash; cloud-init and immutable servers</span></label></li>
+<li><label><input type="checkbox" data-k="15.4"><span><b>Virtualisation</b> &mdash; KVM, libvirt, <code>virsh</code></span></label></li>
+<li><label><input type="checkbox" data-k="15.5"><span><b>Monitoring</b> &mdash; node_exporter, Prometheus and Grafana</span></label></li>
+<li><label><input type="checkbox" data-k="15.6"><span><b>Career path</b> &mdash; LPIC-1, Linux Foundation LFCS and RHCSA as proof of skill</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how <code>docker run</code> uses namespaces and cgroups, and automate one hardening task with Ansible.</p>
+<p class="lab"><b>Hands-on</b>Write an Ansible playbook that sets up a user, SSH keys, a firewall and nginx on two VMs.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a small production-style server from a blank VM: users with sudo rules, key-only SSH, a firewall, a web app running as a systemd service, LVM storage for its data, nightly backups via a timer, log rotation, and a one-page runbook that explains how to restore it.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Operating%20Systems%20Picture%20Book.html">The Operating Systems Picture Book</a></li><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li><li><a href="The%20RHCSA%20Picture%20Book.html">The RHCSA Picture Book</a></li><li><a href="The%20Docker%20and%20Kubernetes%20Picture%20Book.html">The Docker and Kubernetes Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 FILESYSTEM -->
 <section class="spread" id="fs" data-name="Filesystem">
   <div class="plate">
@@ -562,4 +936,53 @@ done</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

@@ -1,0 +1,131 @@
+title: Master building with AI: from machine learning basics to reliable LLM apps
+intro: Thirteen parts that go from how machines learn, through data, training and neural networks, to building, evaluating and safely shipping applications on large language models with retrieval and tools. Maths is introduced only when it explains something you'll use.
+
+## Foundations | How machines learn | ml
+why: Every AI system, from spam filters to chatbots, learns patterns from examples.
+- AI vs ML vs deep learning :: nested ideas
+- Learning types :: supervised, unsupervised, self-supervised, reinforcement
+- Models, features and labels :: inputs, outputs and what's learned
+- Training vs inference :: learning once, predicting many times
+- Generalisation :: overfitting and underfitting
+check: Explain overfitting using a student memorising past exam answers.
+lab: Train a scikit-learn classifier on the Iris dataset and measure accuracy.
+
+## Foundations | The maths you actually need
+why: A little maths makes models stop being magic.
+- Vectors and matrices :: data as numbers, dot products, similarity
+- Probability :: distributions, conditional probability, likelihood
+- Statistics :: mean, variance, correlation, sampling
+- Calculus intuition :: gradients as "which way is downhill"
+check: Explain cosine similarity and why it's used to compare embeddings.
+lab: Compute cosine similarity between word vectors with NumPy.
+
+## Core | Data | data
+why: Models are only as good as their data.
+- Collecting and labelling :: sources, annotation, consent and licensing
+- Cleaning :: missing values, duplicates, outliers
+- Feature engineering :: scaling, encoding categories
+- Train/validation/test splits :: and data leakage
+- Bias in data :: whose data is missing
+check: Find a leakage bug in a pipeline where the test score is suspiciously high.
+lab: Clean and explore a messy dataset with pandas and plot its distributions.
+
+## Core | Training and evaluating models | train
+why: Choosing, training and evaluating models correctly is the core ML skill.
+- Classic algorithms :: linear/logistic regression, decision trees, random forests, gradient boosting
+- Loss functions and optimisation :: gradient descent
+- Metrics :: accuracy, precision, recall, F1, ROC-AUC, RMSE
+- Cross-validation and hyperparameter tuning :: honest estimates
+- Baselines :: always beat the simple approach first
+check: Explain when precision matters more than recall, with an example.
+lab: Compare three models on a tabular dataset with cross-validation.
+
+## Core | Neural networks and deep learning | nn
+why: Neural networks power vision, speech and language models.
+- Neurons, layers and activations :: building blocks
+- Backpropagation :: how errors teach every weight
+- Training tricks :: batches, learning rates, regularisation, dropout
+- Architectures :: CNNs for images, RNNs, and transformers
+- Frameworks and hardware :: PyTorch, GPUs
+check: Explain backpropagation in plain words to a non-programmer.
+lab: Train a small image classifier in PyTorch on MNIST or CIFAR-10.
+
+## Core | How LLMs work | llm
+why: Understanding LLM internals explains their strengths, limits and costs.
+- Tokens :: text broken into pieces; why token counts matter for cost and limits
+- Embeddings :: meaning as vectors
+- Transformers and attention :: each token looks at the others
+- Pre-training, fine-tuning and RLHF :: how chat models are made
+- Context windows :: what the model can "see" at once
+- Hallucinations :: why models produce confident wrong answers
+check: Explain why an LLM can write fluent text about a fact it gets wrong.
+lab: Count tokens for different texts and compare their costs with a tokenizer.
+
+## Core | Building with an LLM API | api
+why: Most AI products today are built on hosted models through an API.
+- API basics :: messages, system prompts, parameters, streaming
+- Prompt engineering :: clear instructions, examples, roles, structured output (JSON)
+- Choosing models :: capability vs speed vs cost
+- Handling errors :: rate limits, retries, timeouts
+- Cost and latency control :: caching prompts, smaller models for simple tasks
+check: Turn a vague prompt into a reliable one that returns valid JSON every time.
+lab: Build a CLI chatbot with streaming responses and conversation history.
+
+## Advanced | RAG: answering from your own data | rag
+why: Retrieval lets models answer from your documents instead of their memory.
+- The RAG pipeline :: load → chunk → embed → store → retrieve → generate
+- Chunking strategies :: size, overlap, structure-aware
+- Vector databases :: pgvector, Pinecone, Qdrant, Chroma
+- Hybrid search and re-ranking :: keyword + vector, cross-encoders
+- Citations and grounding :: show where answers came from
+check: Diagnose why a RAG system gives wrong answers: retrieval or generation?
+lab: Build a RAG app over your own notes with citations.
+
+## Advanced | Tools and agents | agents
+why: Tools let models act: search, calculate, call APIs. Agents chain those actions.
+- Tool use / function calling :: describing tools with schemas
+- The agent loop :: think, act, observe, repeat
+- MCP :: a standard way to connect models to tools and data
+- Planning and memory :: multi-step tasks
+- Guardrails :: permissions, confirmations, limits on actions
+check: Explain what can go wrong when an agent can send emails, and the safeguards you'd add.
+lab: Build an agent that answers questions using a web search tool and a calculator.
+
+## Advanced | Evals and safety | eval
+why: You can't improve or trust what you don't measure.
+- Evaluation sets :: realistic, labelled examples
+- Metrics :: exact match, rubric grading, LLM-as-judge (with checks)
+- Regression testing :: running evals on every prompt change
+- Safety risks :: prompt injection, data leakage, harmful outputs
+- Responsible AI :: fairness, transparency, human oversight
+check: Build an eval set of 50 cases and show a prompt change improving the score.
+lab: Red-team your own app with prompt-injection attempts and fix what gets through.
+
+## Mastery | Fine-tuning and customising models
+why: Sometimes prompting and RAG aren't enough.
+- When to fine-tune :: style, format, narrow tasks vs knowledge
+- Techniques :: full fine-tuning, LoRA/QLoRA, distillation
+- Open-weight models :: running models locally (Ollama, llama.cpp, vLLM)
+- Datasets for tuning :: quality over quantity
+check: Decide between prompting, RAG and fine-tuning for three use cases.
+lab: Run an open-weight model locally and compare its answers with a hosted model.
+
+## Mastery | Production AI systems
+why: Shipping AI means reliability, monitoring and cost control.
+- Architecture :: gateways, caching, fallbacks across models
+- Observability :: tracing prompts, latency, cost, user feedback
+- Privacy and compliance :: PII handling, data retention, EU AI Act basics
+- MLOps :: model registries, versioning, monitoring drift
+check: Design monitoring for an AI support bot: what you log and what you alert on.
+lab: Add tracing and a cost dashboard to your RAG app.
+
+## Mastery | Staying current and specialising
+why: AI moves fast. Masters learn from primary sources and specialise.
+- Reading papers :: "Attention Is All You Need" and how to read an ML paper
+- Specialisations :: computer vision, NLP, MLOps, AI engineering, research
+- Communities and courses :: fast.ai, Hugging Face, Andrej Karpathy's videos
+check: Summarise a recent paper and explain what it changes for builders.
+lab: Reproduce a small result from a paper or tutorial.
+
+capstone: Ship an AI assistant for a real document collection: RAG with hybrid search and citations, two tools, structured outputs, an eval suite run in CI, prompt-injection defences, tracing with cost and latency dashboards, and a written model card describing limits and risks.
+next: The Python Picture Book; The Data Engineering Picture Book; How to Build a Backend Picture Book; The Data Structures and Algorithms Picture Book

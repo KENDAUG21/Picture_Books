@@ -1,0 +1,164 @@
+title: Master AWS CloudOps Engineer – Associate (SOA-C03): the complete checklist
+intro: Fourteen parts that cover every task statement in the five SOA-C03 domains, plus the foundations the exam assumes and a final readiness stage. Work through them in order, build each one in a sandbox account, and tick a topic only when you could fix it in production.
+how: Domain weights: Monitoring & performance 22% · Reliability & continuity 22% · Deployment & automation 22% · Security & compliance 16% · Networking & content delivery 18%.
+
+## Foundations | AWS foundations the exam assumes | exam | Prerequisite
+why: Associate questions assume you already know the core services and how AWS is organised.
+- Global infrastructure :: regions, Availability Zones, edge locations, Local Zones
+- Shared responsibility model :: AWS secures the cloud; you secure what's in it
+- Core services :: EC2, EBS, S3, VPC, IAM, RDS, Lambda, CloudWatch at a basic level
+- Interfaces :: console, CLI (`aws configure`, profiles), SDKs, CloudShell
+- Organizations and accounts :: management account, OUs, member accounts
+- Billing safety :: budgets, billing alarms, free tier limits, Cost Explorer
+check: Explain what you manage versus what AWS manages for EC2, RDS and Lambda.
+lab: Create a sandbox account with MFA, an admin role, a $5 budget alert and a CLI profile.
+
+## Core | CloudWatch metrics, logs and dashboards | monitor,monitor-dd | Domain 1
+why: Everything in operations starts with seeing what's happening.
+- Metrics :: namespaces, dimensions, statistics, periods, standard vs detailed monitoring
+- The CloudWatch agent :: memory, disk and custom metrics; procstat; config in Parameter Store
+- CloudWatch Logs :: log groups, streams, retention, subscription filters, export to S3
+- Metric filters :: turning log patterns into metrics
+- Logs Insights :: query syntax for fields, filter, stats and sort
+- Dashboards :: cross-account and cross-region dashboards
+- Other telemetry :: X-Ray traces, Container Insights, Lambda Insights, CloudWatch Synthetics canaries
+check: Build a dashboard showing CPU, memory, disk and a count of ERROR log lines for two instances.
+lab: Install the agent through SSM, publish memory and disk metrics, and query app logs with Logs Insights.
+
+## Core | Alarms, events and automatic remediation | monitor,monitor-dd | Domain 1
+why: SOA-C03 rewards closing the loop: detect a problem and fix it without a human.
+- Alarm anatomy :: threshold, period, evaluation periods, datapoints to alarm, missing data treatment
+- Alarm types :: static, anomaly detection, composite, metric math
+- Alarm actions :: SNS, Auto Scaling, EC2 actions (stop, reboot, recover), Systems Manager OpsItems
+- EventBridge :: event patterns, schedules, targets, cross-account event buses
+- AWS Config :: managed and custom rules, conformance packs, auto-remediation
+- SSM Automation :: runbooks (AWS-RestartEC2Instance etc.), approvals, rate control
+- Health and notifications :: AWS Health Dashboard events, User Notifications
+check: Design an alarm-to-fix flow that restarts a failed web service and notifies the on-call engineer.
+lab: Make an EventBridge rule trigger an SSM Automation runbook when an instance's status check fails.
+
+## Core | Performance and cost optimisation | monitor,monitor-dd | Domain 1
+why: SOA-C03 folds optimisation into monitoring: use the data to right-size and speed up.
+- Compute :: Compute Optimizer, instance families, Graviton, right-sizing, Spot and Savings Plans
+- EBS :: gp3 vs gp2 vs io2 vs st1/sc1, IOPS and throughput, Elastic Volumes
+- S3 performance :: prefixes, multipart upload, Transfer Acceleration, storage classes, Intelligent-Tiering
+- Databases :: RDS Performance Insights, RDS Proxy, read replicas, ElastiCache
+- Networking performance :: placement groups (cluster, spread, partition), enhanced networking (ENA)
+- Cost tools :: Cost Explorer, Budgets, Trusted Advisor checks, cost allocation tags
+check: Given a slow, expensive workload, recommend three changes and the metric that justifies each.
+lab: Change a gp2 volume to gp3 with Elastic Volumes and compare cost and IOPS.
+
+## Core | Scalability and elasticity | reliab,reliab-dd | Domain 2
+why: Workloads must grow and shrink with demand automatically.
+- Auto Scaling groups :: launch templates, min/desired/max, multiple AZs
+- Scaling policies :: target tracking, step, simple, scheduled, predictive
+- Health checks :: EC2 vs ELB health checks, grace period, instance refresh
+- Lifecycle hooks and warm pools :: running scripts during launch and terminate
+- Load balancers :: ALB (layer 7, path/host routing), NLB (layer 4, static IPs), GWLB
+- Target groups :: health checks, deregistration delay, stickiness, cross-zone
+- Caching for scale :: CloudFront, ElastiCache, DynamoDB DAX
+check: Explain which scaling policy you'd use for steady growth, a known 9 a.m. spike, and a queue backlog.
+lab: Build an ALB plus ASG that scales on CPU, then load-test it and watch instances launch.
+
+## Core | High availability and fault tolerance | reliab,reliab-dd | Domain 2
+why: Single points of failure are the most common exam scenario.
+- Multi-AZ design :: spreading every tier across AZs
+- RDS :: Multi-AZ instance vs Multi-AZ cluster, read replicas, failover behaviour
+- Aurora :: replicas, Global Database, Serverless v2
+- DynamoDB :: on-demand vs provisioned, global tables, auto scaling
+- Route 53 :: health checks, failover, latency and weighted routing
+- Decoupling :: SQS, SNS and EventBridge to absorb failures
+check: Remove every single point of failure from a one-instance web app plus database design.
+lab: Force an RDS Multi-AZ failover and measure how long the app is unavailable.
+
+## Core | Backup, restore and disaster recovery | reliab,reliab-dd | Domain 2
+why: When something is deleted or a region fails, backups and DR plans decide how much you lose.
+- AWS Backup :: plans, vaults, Vault Lock, cross-region and cross-account copies
+- Snapshots :: EBS snapshots, Data Lifecycle Manager, fast snapshot restore
+- Database recovery :: automated backups, point-in-time recovery, manual snapshots
+- S3 protection :: versioning, MFA delete, Object Lock, replication (CRR and SRR)
+- DR strategies :: backup and restore, pilot light, warm standby, multi-site active/active
+- RPO and RTO :: choosing a strategy by cost and recovery targets
+check: Choose a DR strategy for RPO 1 hour/RTO 4 hours, and for RPO near-zero/RTO minutes. Explain the cost difference.
+lab: Restore an RDS database to a point in time and an EC2 instance from a backup in another region.
+
+## Core | Infrastructure as code | deploy,deploy-dd | Domain 3
+why: Repeatable, reviewable provisioning is a core CloudOps skill.
+- CloudFormation templates :: parameters, mappings, conditions, resources, outputs, intrinsic functions
+- Stacks :: change sets, rollback, drift detection, termination protection, stack policies
+- Advanced :: nested stacks, StackSets across accounts and regions, exports and imports
+- Helper scripts :: cfn-init, cfn-signal, cfn-hup, CreationPolicy, WaitCondition
+- DeletionPolicy and UpdateReplacePolicy :: Retain and Snapshot
+- AWS CDK :: constructs, `cdk synth`, `cdk diff`, `cdk deploy`
+- Third-party IaC :: recognising Terraform and Git-based workflows
+check: Explain how to fix a stack stuck in UPDATE_ROLLBACK_FAILED and how to protect a database from deletion.
+lab: Deploy a VPC and web tier with CloudFormation, change it via a change set, then detect manual drift.
+
+## Core | Deployment, AMIs and fleet management | deploy,deploy-dd | Domain 3
+why: Operators build images, deploy safely and keep large fleets patched and consistent.
+- Images :: AMIs, EC2 Image Builder pipelines, sharing and copying AMIs across regions
+- Deployment strategies :: in-place, rolling, blue/green, canary; CodeDeploy, Elastic Beanstalk basics
+- Systems Manager :: Run Command, Session Manager, Patch Manager, maintenance windows, State Manager
+- Parameter Store :: standard vs advanced, SecureString, hierarchies
+- Containers and serverless ops :: ECS, EKS and Lambda deployment basics, versions and aliases
+- Troubleshooting deploys :: quotas (Service Quotas), insufficient capacity, IAM errors, subnet IP exhaustion
+check: Plan patching for 500 instances across three environments with no SSH and an approval step.
+lab: Patch a tagged group of instances with Patch Manager in a maintenance window and review compliance.
+
+## Core | Identity and access management | security,security-dd | Domain 4
+why: IAM mistakes are the most common cause of security incidents and exam traps.
+- Policy types :: identity, resource, SCP, permission boundary, session policies
+- Policy evaluation :: explicit deny, then all applicable layers must allow
+- Roles :: instance profiles, cross-account roles, `sts:AssumeRole`, external IDs
+- IAM Identity Center :: SSO with permission sets across accounts
+- Auditing access :: credential reports, access advisor, IAM Access Analyzer
+- MFA and password policies :: protecting human users and the root user
+check: Troubleshoot an "AccessDenied" error through every layer that could block it.
+lab: Set up a cross-account read-only role and use it from the CLI with a profile.
+
+## Core | Data protection, compliance and threat detection | security,security-dd | Domain 4
+why: Encrypt everything, log everything, and detect problems early.
+- KMS :: AWS-managed vs customer-managed keys, key policies, grants, rotation, multi-region keys
+- Encryption at rest :: EBS default encryption, S3 SSE-S3/SSE-KMS/SSE-C, RDS (set at creation)
+- Encryption in transit :: ACM certificates, TLS on ALB and CloudFront, enforcing HTTPS on S3
+- Secrets :: Secrets Manager rotation vs Parameter Store SecureString
+- Logging and evidence :: CloudTrail (management and data events, org trails, log validation), Config history
+- Detection services :: GuardDuty, Security Hub, Inspector, Macie, Detective
+- Edge protection :: WAF rules, Shield Standard and Advanced
+check: Explain how to encrypt an existing unencrypted RDS database and an unencrypted EBS volume.
+lab: Enable an org CloudTrail, GuardDuty and Security Hub, then generate a sample finding.
+
+## Core | VPC networking and connectivity | network,network-dd | Domain 5
+why: Most "it can't connect" problems come down to routes, security groups or NACLs.
+- VPC building blocks :: CIDR planning, subnets, route tables, IGW, NAT gateway (per AZ)
+- Security groups vs NACLs :: stateful vs stateless, ephemeral ports
+- VPC endpoints :: gateway (S3, DynamoDB) vs interface (PrivateLink), endpoint policies
+- Connecting VPCs :: peering (not transitive), Transit Gateway, shared VPCs
+- Hybrid :: Site-to-Site VPN, Client VPN, Direct Connect
+- Troubleshooting :: VPC Flow Logs, Reachability Analyzer, Network Access Analyzer
+check: Diagnose why private instances can't reach the internet, step by step through every layer.
+lab: Build a two-AZ VPC with public and private subnets, NAT and an S3 gateway endpoint; break and fix the NACL.
+
+## Core | DNS, content delivery and edge | network,network-dd | Domain 5
+why: Route 53 and CloudFront decide how users reach your applications.
+- Route 53 records :: A, AAAA, CNAME, alias (zone apex), TTLs
+- Routing policies :: simple, weighted, latency, failover, geolocation, geoproximity, multivalue, IP-based
+- Private hosted zones and Resolver :: inbound and outbound endpoints for hybrid DNS
+- CloudFront :: origins, behaviours, cache policies, TTLs, invalidations, OAC for S3, signed URLs
+- Global Accelerator :: static anycast IPs for TCP/UDP apps
+- Troubleshooting :: DNS resolution, cache hit ratio, origin errors (502/504)
+check: Pick the routing policy for a blue/green 10% test, a global latency-sensitive app and active/passive DR.
+lab: Serve a private S3 site through CloudFront with OAC and a custom domain in Route 53.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Knowing the services isn't enough. You must read scenarios quickly and spot the best AWS-native answer.
+- Keyword decoding :: "least operational overhead", "most cost-effective", "highly available"
+- Elimination :: remove manual, insecure or single-AZ options first
+- Timing :: two minutes per question, flag and return
+- Official practice :: AWS Skill Builder exam prep and the official practice question set
+- Weak-domain review :: re-lab any domain scoring under 75%
+check: Score 80% or more on two full timed practice exams.
+lab: Write a one-page cheat sheet from memory, then compare it with this checklist.
+
+capstone: In one sandbox account, with infrastructure as code only: build a two-AZ web app with an ALB, ASG, RDS Multi-AZ and CloudFront; add CloudWatch dashboards and alarms with automatic SSM remediation; Config rules; an org CloudTrail; KMS encryption everywhere; Session Manager-only access; AWS Backup with cross-region copy; then perform and document a regional failover.
+next: The Cloud Computing Picture Book; The Networking Picture Book; The Linux Picture Book; The DevOps and CI-CD Picture Book

@@ -128,6 +128,294 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master Git and GitHub: from first commit to team workflows</h2>
+<p class="lede">Eleven parts that take you from saving your first snapshot to running clean, safe team workflows and rescuing any repository. You'll understand what Git is doing underneath, so its errors stop being scary.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 7&ndash;9</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 10&ndash;11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 67 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Why version control, and how Git thinks</h3>
+<p class="why">Git makes sense once you see it as a graph of snapshots, not a list of file changes.</p>
+<div class="inbook">In this book <a href="#model" data-goto="model">Ch 1 &middot; The Model</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>What version control solves</b> &mdash; history, undo, collaboration and blame-free experiments</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Snapshots, not diffs</b> &mdash; each commit records the whole project state</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>The three areas</b> &mdash; working tree, staging area (index), repository</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Commits and hashes</b> &mdash; every commit has a unique SHA and points to its parent</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Local vs remote</b> &mdash; Git works offline; GitHub is a place to share</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Installing and configuring</b> &mdash; <code>git config --global user.name</code>, <code>user.email</code>, default branch, editor</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the three areas and what <code>git add</code> and <code>git commit</code> move between them.</p>
+<p class="lab"><b>Hands-on</b>Install Git, set your identity, and make your first repository with <code>git init</code>.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Everyday commands</h3>
+<p class="why">Ninety percent of Git use is a handful of commands done well.</p>
+<div class="inbook">In this book <a href="#daily" data-goto="daily">Ch 2 &middot; Daily Commands</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Status and diff</b> &mdash; <code>git status</code>, <code>git diff</code>, <code>git diff --staged</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Staging</b> &mdash; <code>git add file</code>, <code>git add -p</code> for picking hunks</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Committing</b> &mdash; <code>git commit -m</code>, writing good messages (imperative mood, why not what)</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>History</b> &mdash; <code>git log --oneline --graph --all</code>, <code>git show</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Ignoring files</b> &mdash; <code>.gitignore</code> patterns, global ignores</span></label></li>
+<li><label><input type="checkbox" data-k="2.6"><span><b>Moving and deleting</b> &mdash; <code>git mv</code>, <code>git rm</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Make three commits where each changes one logical thing, with clear messages.</p>
+<p class="lab"><b>Hands-on</b>Write a .gitignore for a Python or Node project and confirm ignored files stay untracked.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Branches and merging</h3>
+<p class="why">Branches let you work on several things at once without stepping on each other.</p>
+<div class="inbook">In this book <a href="#branch" data-goto="branch">Ch 3 &middot; Branches &amp; Merging</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>What a branch is</b> &mdash; a movable label pointing at a commit; HEAD points at your branch</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Creating and switching</b> &mdash; <code>git switch -c feature</code>, <code>git switch main</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Fast-forward vs merge commit</b> &mdash; when Git can just move the label</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Merge conflicts</b> &mdash; reading conflict markers, resolving, and finishing the merge</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Rebase</b> &mdash; replaying commits on a new base for a straight history</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>Merge vs rebase</b> &mdash; when each is appropriate, and the golden rule (don't rebase shared history)</span></label></li>
+<li><label><input type="checkbox" data-k="3.7"><span><b>Tags</b> &mdash; marking releases with <code>git tag -a v1.0</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Create a conflict on purpose between two branches and resolve it cleanly.</p>
+<p class="lab"><b>Hands-on</b>Do the same feature with merge and with rebase, then compare the graphs with <code>git log --graph</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Remotes and GitHub</h3>
+<p class="why">Remotes are how you back up and share work. GitHub adds collaboration around them.</p>
+<div class="inbook">In this book <a href="#remote" data-goto="remote">Ch 4 &middot; Remotes &amp; GitHub</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Remotes</b> &mdash; <code>origin</code>, <code>git remote -v</code>, adding more remotes</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Clone, fetch, pull and push</b> &mdash; what each one transfers</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Tracking branches</b> &mdash; <code>git push -u origin feature</code>, ahead/behind counts</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Authentication</b> &mdash; SSH keys and personal access tokens, Git Credential Manager</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Forks vs clones</b> &mdash; contributing to projects you don't own</span></label></li>
+<li><label><input type="checkbox" data-k="4.6"><span><b>Upstream sync</b> &mdash; keeping a fork up to date</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the difference between <code>git fetch</code> and <code>git pull</code>, and when you'd use each.</p>
+<p class="lab"><b>Hands-on</b>Fork a public repo, clone it, add the original as <code>upstream</code>, and sync your fork.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Pull requests and code review</h3>
+<p class="why">Pull requests are where teams discuss, review and protect their main branch.</p>
+<div class="inbook">In this book <a href="#pr" data-goto="pr">Ch 5 &middot; Pull Requests</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>The PR flow</b> &mdash; branch → commits → push → open PR → review → merge</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Writing a good PR</b> &mdash; small, focused, with a description, screenshots and testing notes</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Reviewing well</b> &mdash; kind, specific, and focused on correctness, clarity and tests</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Merge strategies</b> &mdash; merge commit, squash and merge, rebase and merge</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Draft PRs and linking issues</b> &mdash; <code>Fixes #12</code> closes issues automatically</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Branch protection</b> &mdash; required reviews and checks before merging</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Review someone else's PR with at least one suggestion and one question, then merge it.</p>
+<p class="lab"><b>Hands-on</b>Open a PR on your own repo with a protected main branch that requires a passing check.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Undoing things safely</h3>
+<p class="why">Confidence with Git comes from knowing you can always get back.</p>
+<div class="inbook">In this book <a href="#undo" data-goto="undo">Ch 6 &middot; Undoing Things</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Unstage and discard</b> &mdash; <code>git restore --staged</code>, <code>git restore file</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Amend</b> &mdash; fix the last commit with <code>git commit --amend</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Reset</b> &mdash; <code>--soft</code>, <code>--mixed</code>, <code>--hard</code> and what each throws away</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Revert</b> &mdash; undo a commit on shared history by adding a new commit</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>The reflog</b> &mdash; Git's safety net that remembers where HEAD has been</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Stash</b> &mdash; <code>git stash push -m</code>, <code>git stash list</code>, <code>apply</code> vs <code>pop</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.7"><span><b>Recovering deleted branches</b> &mdash; find the commit in the reflog and recreate the branch</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Delete a branch with unmerged work, then recover it using the reflog.</p>
+<p class="lab"><b>Hands-on</b>Practise each undo command in a throwaway repo until you can predict the result before running it.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Team workflows</h3>
+<p class="why">Teams need agreed rules for branches and releases, or history becomes chaos.</p>
+<div class="inbook">In this book <a href="#flow" data-goto="flow">Ch 7 &middot; Team Workflows</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Trunk-based development</b> &mdash; short-lived branches merged often</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>GitHub Flow</b> &mdash; main is always deployable, every change via PR</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Git Flow</b> &mdash; develop, release and hotfix branches, and when it's overkill</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Conventional commits</b> &mdash; <code>feat:</code>, <code>fix:</code>, <code>chore:</code> and automated changelogs</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Semantic versioning</b> &mdash; MAJOR.MINOR.PATCH</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Monorepos vs polyrepos</b> &mdash; trade-offs, CODEOWNERS</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Recommend a workflow for a 3-person startup and a 200-person company, and explain why they differ.</p>
+<p class="lab"><b>Hands-on</b>Set up conventional commits with a commit-msg hook and generate a changelog.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>GitHub features</h3>
+<p class="why">GitHub is a full platform: planning, automation, security and hosting.</p>
+<div class="inbook">In this book <a href="#ghfeat" data-goto="ghfeat">Ch 8 &middot; GitHub Features</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Issues and Projects</b> &mdash; labels, milestones, kanban boards</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>GitHub Actions</b> &mdash; workflows, jobs, triggers, secrets, matrix builds</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Security features</b> &mdash; Dependabot, secret scanning, code scanning</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Releases and Packages</b> &mdash; release notes and artefacts</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>GitHub Pages</b> &mdash; hosting static sites</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>The gh CLI</b> &mdash; <code>gh pr create</code>, <code>gh pr checkout</code>, <code>gh run watch</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a workflow that runs tests on every PR and blocks merging when they fail.</p>
+<p class="lab"><b>Hands-on</b>Deploy a static site with GitHub Pages from a repo using an Actions workflow.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Advanced history editing</h3>
+<p class="why">Clean history makes reviews and debugging much easier.</p>
+<div class="inbook">In this book <a href="#fix" data-goto="fix">Ch 9 &middot; Fix-It Guide</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Interactive rebase</b> &mdash; squash, reword, reorder and drop commits</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Cherry-pick</b> &mdash; copy one commit onto another branch</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Bisect</b> &mdash; binary search through history to find the commit that broke something</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Blame and log -S</b> &mdash; who changed a line, and when a string appeared</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Worktrees</b> &mdash; several branches checked out at once</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Submodules and subtrees</b> &mdash; including other repos, and their pitfalls</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Use <code>git bisect</code> to find a deliberately introduced bug in 50 commits.</p>
+<p class="lab"><b>Hands-on</b>Squash a messy feature branch into three clean commits before opening a PR.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Git internals</h3>
+<p class="why">Knowing the object model makes every command predictable.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Objects</b> &mdash; blobs, trees, commits and annotated tags</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>The .git directory</b> &mdash; <code>objects</code>, <code>refs</code>, <code>HEAD</code>, <code>index</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Plumbing commands</b> &mdash; <code>git cat-file -p</code>, <code>git hash-object</code>, <code>git rev-parse</code></span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Packfiles and garbage collection</b> &mdash; how Git stays small</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Hooks</b> &mdash; client-side (pre-commit) and server-side</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Walk from HEAD to a file's contents using only <code>git cat-file</code>.</p>
+<p class="lab"><b>Hands-on</b>Create a commit using only plumbing commands.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Fixing anything and keeping it safe</h3>
+<p class="why">Masters stay calm when a repo is in a strange state, and keep secrets out of history.</p>
+<div class="inbook">In this book <a href="#fix" data-goto="fix">Ch 9 &middot; Fix-It Guide</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Detached HEAD</b> &mdash; what it means and how to keep work made there</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Diverged branches</b> &mdash; rebase vs merge to reconcile</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Force pushing safely</b> &mdash; <code>--force-with-lease</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Removing secrets from history</b> &mdash; <code>git filter-repo</code>, then rotate the secret anyway</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Large files</b> &mdash; Git LFS</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Signing commits</b> &mdash; SSH or GPG signatures and "Verified" badges</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what you would do, in order, if someone pushed an API key to a public repo.</p>
+<p class="lab"><b>Hands-on</b>Remove a fake secret from history with git filter-repo and verify it's gone.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Run a small open-source-style project: a protected main branch, issues on a project board, conventional commits, a CI workflow, Dependabot, signed commits, release tags with generated notes, and a CONTRIBUTING guide. Then invite a friend to contribute through a fork and PR.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20DevOps%20and%20CI-CD%20Picture%20Book.html">The DevOps and CI-CD Picture Book</a></li><li><a href="The%20App-Building%20Picture%20Book.html">The App-Building Picture Book</a></li><li><a href="The%20Linux%20Picture%20Book.html">The Linux Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 MENTAL MODEL -->
 <section class="spread" id="model" data-name="The Model">
   <div class="plate">
@@ -545,4 +833,53 @@ jobs:
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

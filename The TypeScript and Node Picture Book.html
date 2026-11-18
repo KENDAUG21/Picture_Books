@@ -129,6 +129,303 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master TypeScript and Node.js: typed code from the editor to the server</h2>
+<p class="lede">Twelve parts that teach TypeScript's type system the way the compiler sees it, then put it to work in Node.js: async I/O, validation at the edges, a typed API, testing and shipping. By the end, type errors stop feeling like obstacles and start working as a safety net.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 68 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>JavaScript you must know first</h3>
+<p class="why">TypeScript is JavaScript plus types. Gaps in JS show up as confusing TS errors.</p>
+<div class="inbook">In this book <a href="#setup" data-goto="setup">Ch 1 &middot; Setup &amp; Basics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Modern syntax</b> &mdash; <code>const</code>/<code>let</code>, arrow functions, destructuring, spread, optional chaining <code>?.</code>, nullish <code>??</code></span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Objects, arrays and classes</b> &mdash; and how <code>this</code> works</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Modules</b> &mdash; ES modules <code>import</code>/<code>export</code> vs CommonJS <code>require</code></span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Promises and async/await</b> &mdash; the basis of all Node I/O</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Equality and truthiness</b> &mdash; <code>===</code>, falsy values</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the difference between <code>a ?? b</code> and <code>a || b</code> with an example where they differ.</p>
+<p class="lab"><b>Hands-on</b>Rewrite an old callback-style script using async/await.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Setting up TypeScript</h3>
+<p class="why">A correct project setup makes the compiler your teammate instead of your enemy.</p>
+<div class="inbook">In this book <a href="#setup" data-goto="setup">Ch 1 &middot; Setup &amp; Basics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>What tsc does</b> &mdash; type-checks, then strips types to emit JavaScript</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>tsconfig.json</b> &mdash; <code>strict</code>, <code>target</code>, <code>module</code>, <code>moduleResolution</code>, <code>outDir</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Running TS</b> &mdash; <code>tsc</code>, <code>tsx</code>, <code>ts-node</code>, and Node's built-in type stripping</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Editor integration</b> &mdash; hover types, go-to-definition, quick fixes</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Basic annotations</b> &mdash; <code>string</code>, <code>number</code>, <code>boolean</code>, arrays, <code>any</code> vs <code>unknown</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why you should start every project with <code>"strict": true</code>.</p>
+<p class="lab"><b>Hands-on</b>Initialise a Node + TS project with npm, tsconfig and a dev script that reloads on save.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/7</span></div>
+<h3>Typing objects and data</h3>
+<p class="why">Most TS code is describing the shape of data.</p>
+<div class="inbook">In this book <a href="#objects" data-goto="objects">Ch 2 &middot; Objects &amp; Types</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Type aliases vs interfaces</b> &mdash; and when the difference matters</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Optional and readonly properties</b> &mdash; <code>?</code> and <code>readonly</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Union and literal types</b> &mdash; <code>"draft" | "published"</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Intersection types</b> &mdash; combining shapes with <code>&amp;</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Index signatures and Record</b> &mdash; <code>Record&lt;string, number&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>Enums vs union literals</b> &mdash; and why many teams prefer unions</span></label></li>
+<li><label><input type="checkbox" data-k="3.7"><span><b>Structural typing</b> &mdash; shapes, not names, decide compatibility</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Model a blog post with author, status and optional tags, and make illegal states unrepresentable.</p>
+<p class="lab"><b>Hands-on</b>Type a real JSON API response (for example GitHub's user endpoint).</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Functions and generics</h3>
+<p class="why">Generics let you write one function that stays fully typed for many types.</p>
+<div class="inbook">In this book <a href="#generics" data-goto="generics">Ch 3 &middot; Functions &amp; Generics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Function types</b> &mdash; parameters, return types, optional and default parameters</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Overloads</b> &mdash; several call signatures for one function</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Generic functions</b> &mdash; <code>function first&lt;T&gt;(xs: T[]): T | undefined</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Constraints</b> &mdash; <code>&lt;T extends { id: string }&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Generic types</b> &mdash; <code>Box&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code>, <code>Promise&lt;T&gt;</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.6"><span><b>Inference</b> &mdash; letting TS figure out types for you</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a typed <code>groupBy&lt;T, K&gt;</code> function and show it inferring types at the call site.</p>
+<p class="lab"><b>Hands-on</b>Build a small typed event emitter with generic event maps.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Narrowing and type safety</h3>
+<p class="why">Narrowing is how TypeScript follows your if-statements to know exactly what a value is.</p>
+<div class="inbook">In this book <a href="#narrow" data-goto="narrow">Ch 4 &middot; Narrowing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>typeof, instanceof and in</b> &mdash; built-in narrowing checks</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Discriminated unions</b> &mdash; a <code>kind</code> field that tells TS which variant you have</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Exhaustiveness checking</b> &mdash; the <code>never</code> trick in a switch default</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Type guards</b> &mdash; functions returning <code>x is Cat</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Assertion functions</b> &mdash; <code>asserts x is string</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>unknown over any</b> &mdash; forcing yourself to check before use</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Model API results as <code>{ok: true, data} | {ok: false, error}</code> and handle both with exhaustive checks.</p>
+<p class="lab"><b>Hands-on</b>Replace every <code>any</code> in a small codebase with real types or <code>unknown</code>.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Modules, classes and project structure</h3>
+<p class="why">Larger codebases need clear boundaries and predictable imports.</p>
+<div class="inbook">In this book <a href="#modules" data-goto="modules">Ch 5 &middot; Modules &amp; Classes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>ES modules in Node</b> &mdash; <code>"type": "module"</code>, file extensions in imports</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Classes in TS</b> &mdash; access modifiers, parameter properties, abstract classes</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Implementing interfaces</b> &mdash; <code>class Repo implements Store</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Path aliases and barrels</b> &mdash; tidy imports and their trade-offs</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Declaration files</b> &mdash; <code>.d.ts</code>, <code>@types/*</code> packages</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how TS finds the types for a library that is written in plain JavaScript.</p>
+<p class="lab"><b>Hands-on</b>Split a project into <code>domain</code>, <code>services</code> and <code>http</code> folders with clean imports.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Async programming in Node</h3>
+<p class="why">Node's speed comes from non-blocking I/O. Writing async code well is the core Node skill.</p>
+<div class="inbook">In this book <a href="#async" data-goto="async">Ch 6 &middot; Async &amp; Node</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>The event loop</b> &mdash; phases, microtasks vs macrotasks</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Promise patterns</b> &mdash; <code>Promise.all</code>, <code>allSettled</code>, <code>race</code>, <code>any</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Error handling</b> &mdash; try/catch with await, unhandled rejections</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Built-in modules</b> &mdash; <code>fs/promises</code>, <code>path</code>, <code>http</code>, <code>crypto</code>, <code>child_process</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Streams</b> &mdash; reading big files without loading them into memory</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>Timers and cancellation</b> &mdash; <code>AbortController</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Fetch ten URLs in parallel with a concurrency limit of three and a timeout on each.</p>
+<p class="lab"><b>Hands-on</b>Stream a large CSV file, transform each row and write the output to a new file.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Validation at the edge</h3>
+<p class="why">Types vanish at runtime. Anything from outside (HTTP, files, env vars) must be checked.</p>
+<div class="inbook">In this book <a href="#zod" data-goto="zod">Ch 7 &middot; Validation at the Edge</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Why runtime validation</b> &mdash; TypeScript can't check data that arrives after compiling</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Zod schemas</b> &mdash; <code>z.object</code>, <code>z.string().email()</code>, <code>z.infer</code> to get types from schemas</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Parsing env vars</b> &mdash; fail fast at startup on bad config</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Errors users can understand</b> &mdash; formatting validation errors</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Alternatives</b> &mdash; Valibot, TypeBox, ArkType</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Validate a request body and env vars with one source of truth for both types and checks.</p>
+<p class="lab"><b>Hands-on</b>Add Zod validation to every input of a small API.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Building a typed API</h3>
+<p class="why">Putting it all together: a real HTTP service with typed routes, data access and errors.</p>
+<div class="inbook">In this book <a href="#api" data-goto="api">Ch 8 &middot; Typed API</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Frameworks</b> &mdash; Express, Fastify and Hono compared</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Routing and middleware</b> &mdash; request → middleware → handler → response</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Typed handlers</b> &mdash; typing params, query and body</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Database access</b> &mdash; Prisma or Drizzle for type-safe queries</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Error handling</b> &mdash; central error middleware and HTTP status codes</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>End-to-end types</b> &mdash; tRPC or OpenAPI-generated clients</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a CRUD API where changing a database column causes compile errors everywhere it's misused.</p>
+<p class="lab"><b>Hands-on</b>Build a notes API with Fastify, Zod and Drizzle on SQLite.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Testing and tooling</h3>
+<p class="why">Professional TS projects are linted, formatted and tested automatically.</p>
+<div class="inbook">In this book <a href="#tooling" data-goto="tooling">Ch 9 &middot; Tooling &amp; Next Steps</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Testing</b> &mdash; Vitest or Node's built-in test runner, mocking, test doubles</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Testing APIs</b> &mdash; supertest or <code>fetch</code> against a test server</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Linting</b> &mdash; ESLint with typescript-eslint</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Formatting</b> &mdash; Prettier or Biome</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Package scripts</b> &mdash; <code>npm run build</code>, <code>test</code>, <code>lint</code>, and <code>npx</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Reach 80% coverage on the notes API including error paths.</p>
+<p class="lab"><b>Hands-on</b>Run lint, type-check and tests in GitHub Actions on every push.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Advanced types</h3>
+<p class="why">Library authors and senior engineers use the type system as a design tool.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Utility types</b> &mdash; <code>Partial</code>, <code>Pick</code>, <code>Omit</code>, <code>ReturnType</code>, <code>Awaited</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>keyof and indexed access</b> &mdash; <code>T[K]</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Mapped types</b> &mdash; transform every property of a type</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Conditional types and infer</b> &mdash; types that branch</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Template literal types</b> &mdash; typed string patterns like `<code> </code>on${string}<code> </code>`</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Variance and soundness holes</b> &mdash; where TS deliberately allows unsafe code</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a <code>DeepReadonly&lt;T&gt;</code> type and a typed <code>get(obj, "a.b.c")</code> path function.</p>
+<p class="lab"><b>Hands-on</b>Solve ten easy and five medium challenges from type-challenges.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Running Node in production</h3>
+<p class="why">Shipping is part of mastery: performance, security and operations.</p>
+<div class="inbook">In this book <a href="#tooling" data-goto="tooling">Ch 9 &middot; Tooling &amp; Next Steps</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Building and bundling</b> &mdash; tsc, tsup, esbuild</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Containers</b> &mdash; a small multi-stage Docker image for Node</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Config and secrets</b> &mdash; env vars, never in the repo</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Observability</b> &mdash; structured logging (pino), health checks, OpenTelemetry</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Performance</b> &mdash; profiling with <code>--inspect</code> and clinic.js, worker threads for CPU work</span></label></li>
+<li><label><input type="checkbox" data-k="12.6"><span><b>Security</b> &mdash; <code>npm audit</code>, lockfiles, supply-chain risks</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how you'd find a memory leak in a production Node service.</p>
+<p class="lab"><b>Hands-on</b>Containerise the notes API and run it with health checks and structured logs.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and deploy a typed full API: Zod-validated inputs and env, a type-safe ORM, central error handling, tests in CI, OpenAPI docs, Docker image, structured logs and a typed client used by a small frontend.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="How%20to%20Build%20a%20Frontend%20Picture%20Book.html">How to Build a Frontend Picture Book</a></li><li><a href="The%20Full-Stack%20Picture%20Book.html">The Full-Stack Picture Book</a></li><li><a href="The%20Docker%20and%20Kubernetes%20Picture%20Book.html">The Docker and Kubernetes Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 SETUP & BASICS -->
 <section class="spread" id="setup" data-name="Setup &amp; Basics">
   <div class="plate">
@@ -671,4 +968,53 @@ export default tseslint.config(...tseslint.configs.recommendedTypeChecked, {
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

@@ -1,0 +1,126 @@
+title: Master system design: build systems that scale, stay up and make sense
+intro: Twelve parts that give you a repeatable method, the building blocks (load balancers, caches, databases, queues), the distributed-systems theory behind them, and practice on classic case studies. Useful for real architecture work and system design interviews.
+
+## Foundations | The method | frame
+why: A clear method turns a vague prompt into a solid design.
+- Clarify requirements :: functional vs non-functional, scope, users
+- Estimate scale :: back-of-the-envelope maths for traffic, storage and bandwidth
+- High-level design :: boxes and arrows first
+- Deep dives :: the hardest components in detail
+- Trade-offs and bottlenecks :: say them out loud
+check: Estimate the daily storage and peak requests per second for a photo-sharing app with 10 million users.
+lab: Memorise the latency numbers every programmer should know.
+
+## Foundations | Fundamentals of scale
+why: Every technique is a response to one of a few basic limits.
+- Vertical vs horizontal scaling :: bigger machines vs more machines
+- Latency vs throughput :: and percentiles (p50, p95, p99)
+- Stateless services :: the key to horizontal scaling
+- Availability maths :: nines, and serial vs parallel components
+- Networking basics :: DNS, TCP, HTTP/2 and HTTP/3
+check: Calculate the availability of a system with three components in series at 99.9% each.
+lab: Load test a stateless service on one instance, then two, and compare throughput.
+
+## Core | Load balancing | lb
+why: Load balancers spread traffic and hide failures.
+- Layer 4 vs layer 7 :: TCP vs HTTP-aware balancing
+- Algorithms :: round robin, least connections, consistent hashing
+- Health checks :: removing bad instances
+- Sticky sessions :: and why to avoid them
+- Global load balancing :: DNS-based and anycast
+check: Explain consistent hashing and why it matters when servers join or leave.
+lab: Put nginx or HAProxy in front of three instances and kill one.
+
+## Core | Caching | cache
+why: Caching is the cheapest way to make reads fast, and the easiest way to show stale data.
+- Where to cache :: browser, CDN, reverse proxy, application, database
+- Patterns :: cache-aside, read-through, write-through, write-behind
+- Eviction :: LRU, LFU, TTL
+- Invalidation :: the hard problem
+- Thundering herd :: request coalescing and jittered TTLs
+check: Design caching for a product page that changes price a few times a day.
+lab: Add Redis cache-aside to an API and measure the hit rate.
+
+## Core | Databases and scaling data | dbscale
+why: Data is usually the hardest part to scale.
+- SQL vs NoSQL :: choosing by access pattern and consistency needs
+- Replication :: leader-follower, multi-leader, leaderless
+- Partitioning/sharding :: by range, hash or directory; hot partitions
+- Indexes and denormalisation :: speeding reads
+- Consistency models :: strong, eventual, read-your-writes
+- CAP and PACELC :: what you give up
+check: Choose a shard key for a chat app and explain the hot-spot risks.
+lab: Simulate replication lag and show a read-your-writes bug.
+
+## Core | Queues, streams and async processing | queue
+why: Queues smooth spikes and decouple services.
+- Message queues vs event streams :: SQS/RabbitMQ vs Kafka
+- Delivery semantics :: at-least-once and idempotency
+- Back-pressure and dead-letter queues :: handling overload and poison messages
+- Fan-out :: pub/sub
+- Workflows :: sagas, orchestration vs choreography
+check: Design an order pipeline that never charges a customer twice.
+lab: Build a producer and an idempotent consumer with retries and a DLQ.
+
+## Core | APIs and rate limiting | apis
+why: APIs are the front door; limits keep it from being kicked in.
+- API styles :: REST, GraphQL, gRPC, WebSockets
+- Pagination and versioning :: for large and evolving APIs
+- Rate limiting :: token bucket, leaky bucket, sliding window
+- API gateways :: auth, routing and limits in one place
+- Idempotency keys :: safe retries for payments
+check: Design a distributed rate limiter for 1 million users.
+lab: Implement a token-bucket limiter with Redis.
+
+## Advanced | Reliability | rel
+why: At scale, something is always failing. Design so users don't notice.
+- Redundancy :: no single points of failure
+- Timeouts, retries and backoff with jitter :: and retry storms
+- Circuit breakers and bulkheads :: containing failure
+- Graceful degradation :: serving less instead of nothing
+- Disaster recovery :: RPO, RTO, multi-region
+check: List the failure modes of your design and the mitigation for each.
+lab: Inject latency into a dependency and show a circuit breaker protecting the caller.
+
+## Advanced | Observability | obs
+why: Large systems can only be operated with good telemetry.
+- Metrics, logs, traces :: what each answers
+- SLOs and error budgets :: reliability targets
+- Distributed tracing :: following one request across services
+- Capacity planning :: forecasting from metrics
+check: Define SLIs and SLOs for a URL shortener.
+lab: Add OpenTelemetry tracing across two services and find the slow span.
+
+## Advanced | Distributed systems theory
+why: The theory explains why distributed systems are hard and which guarantees are possible.
+- Time and ordering :: clock skew, logical clocks, vector clocks
+- Consensus :: Raft and Paxos, leader election
+- Quorums :: R + W > N
+- Distributed transactions :: two-phase commit and why it's avoided
+- Unique IDs :: Snowflake IDs, UUIDv7
+check: Explain how Raft elects a leader and handles a network partition.
+lab: Run a three-node etcd cluster and kill the leader.
+
+## Mastery | Classic case studies | case
+why: Practising known designs builds intuition for new ones.
+- URL shortener :: ID generation, redirects, analytics
+- News feed :: fan-out on write vs read
+- Chat system :: WebSockets, presence, message ordering
+- Video streaming :: upload pipeline, transcoding, CDN
+- Ride sharing :: geospatial indexing, matching
+- Search autocomplete :: tries and top-k
+check: Present a design for each case study in 35 minutes, including estimates and trade-offs.
+lab: Do three mock system design interviews with a partner.
+
+## Mastery | Designing in the real world
+why: Real systems are shaped by teams, budgets and time, not only by scale.
+- Cost-aware design :: the cheapest design that meets requirements
+- Build vs buy :: managed services vs self-hosted
+- Evolution :: start simple and design for change
+- Security and privacy by design :: threat modelling, encryption, data residency
+- Reading list :: "Designing Data-Intensive Applications", engineering blogs
+check: Take an over-engineered design and simplify it to fit a 3-person team's budget.
+lab: Write a design doc for a real system and get it reviewed.
+
+capstone: Write and present a full design doc for a large system (for example a ticketing platform for stadium concerts): requirements, estimates, high-level diagram, data model and sharding, caching, queues, rate limiting, failure modes, SLOs, cost estimate, and a phased plan from MVP to global scale.
+next: The Software Architecture Picture Book; The Databases Picture Book; The DevOps and CI-CD Picture Book; The Data Structures and Algorithms Picture Book

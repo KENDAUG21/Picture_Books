@@ -1,0 +1,166 @@
+title: Master AZ-104 Azure Administrator: the complete checklist
+intro: Fifteen parts covering every skill in the AZ-104 outline, grouped the way you'd learn them on the job. Lab each part in a real subscription, in the portal first and then with the CLI or Bicep. Tick a topic only when you can do it without a tutorial.
+how: Domain weights: Identities & governance 20–25% · Storage 15–20% · Compute 20–25% · Virtual networking 15–20% · Monitor & maintain 10–15%.
+
+## Foundations | Azure fundamentals the exam assumes | exam | Prerequisite
+why: AZ-104 assumes AZ-900-level knowledge of how Azure is organised.
+- Hierarchy :: tenant, management groups, subscriptions, resource groups, resources
+- Regions and zones :: region pairs, availability zones, sovereign clouds
+- Azure Resource Manager :: the control plane every tool talks to
+- Tools :: portal, Cloud Shell, Azure CLI, Azure PowerShell, Bicep
+- Pricing basics :: pay-as-you-go, reservations, pricing calculator, free account limits
+check: Explain where RBAC, Policy and locks can be applied in the hierarchy and how they inherit.
+lab: Create a subscription budget alert and a resource group with tags using the CLI in Cloud Shell.
+
+## Core | Users and groups in Microsoft Entra ID | identity,identity-dd | Domain 1
+why: Identity is the front door to everything you administer.
+- Users :: create, bulk create (CSV), update properties, delete and restore
+- Groups :: security vs Microsoft 365, assigned vs dynamic membership
+- External identities :: B2B guest invitations and settings
+- Licences :: assign to users and groups, usage location
+- Self-service password reset :: methods, registration, scoping to groups
+- Administrative units :: delegating admin over part of the directory
+- Devices :: joined vs registered (awareness level)
+check: Explain when you'd use a dynamic group and what licence it needs.
+lab: Bulk-create five users, add them to a dynamic group by department, and assign a licence to the group.
+
+## Core | Access with Azure RBAC | identity,identity-dd | Domain 1
+why: Granting the right access at the right scope is daily work and a big chunk of the exam.
+- Built-in roles :: Owner, Contributor, Reader, User Access Administrator, service-specific roles
+- Scopes and inheritance :: management group, subscription, resource group, resource
+- Assignments :: users, groups, service principals, managed identities
+- Custom roles :: actions, notActions, dataActions, assignable scopes
+- Interpreting access :: "Check access", effective permissions, deny assignments
+- Entra roles vs Azure roles :: directory administration vs resource access
+check: Give a team the ability to start and stop VMs in one resource group but not delete them.
+lab: Create a custom role from JSON and assign it to a group at resource-group scope.
+
+## Core | Governance, policy and cost | identity,identity-dd | Domain 1
+why: Governance keeps a growing environment consistent, compliant and affordable.
+- Azure Policy :: definitions, initiatives, assignments, effects (deny, audit, modify, append, deployIfNotExists), remediation tasks
+- Resource locks :: CanNotDelete vs ReadOnly and their side effects
+- Tags :: applying, inheriting via Policy, using for cost reports
+- Resource groups and moves :: moving resources across groups and subscriptions
+- Management groups :: organising subscriptions
+- Cost management :: cost analysis, budgets, alerts, Azure Advisor recommendations
+check: Make every resource inherit the "env" tag from its resource group, and block public IPs in production.
+lab: Assign a built-in policy initiative, run a compliance scan, and remediate non-compliant resources.
+
+## Core | Storage accounts and security | storage,storage-dd | Domain 2
+why: Storage is in almost every Azure solution; securing it is critical.
+- Account types and performance :: Standard GPv2, Premium block blob, file and page blob
+- Redundancy :: LRS, ZRS, GRS, RA-GRS, GZRS, RA-GZRS and changing between them
+- Access keys :: rotation, key vault integration, disabling shared key access
+- SAS :: account, service and user delegation; stored access policies
+- Entra ID authorisation :: Storage Blob Data roles
+- Network access :: firewalls, virtual network rules, service endpoints, private endpoints
+- Encryption :: Microsoft-managed vs customer-managed keys
+check: Lock a storage account down so only one VNet can reach it, using Entra ID auth with no keys.
+lab: Create a GZRS account, disable public blob access, and access it with a user-delegation SAS.
+
+## Core | Blobs, files and data movement | storage,storage-dd | Domain 2
+why: You must store, protect and move data efficiently.
+- Blob containers :: access levels, access tiers (hot, cool, cold, archive), rehydration
+- Lifecycle management :: rules to tier and delete by age
+- Data protection :: soft delete, versioning, snapshots, point-in-time restore, immutability
+- Object replication :: copying blobs between accounts
+- Azure Files :: SMB and NFS shares, snapshots, quotas, identity-based access
+- Tools :: AzCopy, Storage Explorer, Import/Export, Data Box (awareness)
+check: Design a lifecycle policy: cool after 30 days, archive after 180, delete after 7 years.
+lab: Upload a folder with AzCopy, enable versioning and soft delete, then recover a deleted blob.
+
+## Core | ARM templates and Bicep | compute,compute-dd | Domain 3
+why: Repeatable deployments are expected of every administrator.
+- ARM template structure :: parameters, variables, resources, outputs
+- Bicep :: syntax, modules, parameters files, decompiling ARM to Bicep
+- Deploying :: resource group, subscription and management group scopes
+- Exporting :: exporting templates from existing resources and deployments
+- Modifying templates :: changing SKUs, adding resources, redeploying idempotently
+check: Explain what happens when you redeploy a template in incremental vs complete mode.
+lab: Export a resource group's template, convert it to Bicep, change a SKU, and redeploy.
+
+## Core | Virtual machines | compute,compute-dd | Domain 3
+why: VMs are still the most common workload you'll manage.
+- Creating VMs :: images, sizes, authentication, boot diagnostics
+- Disks :: OS, data and temporary; Standard HDD/SSD, Premium SSD (v2), Ultra; resizing and snapshots
+- Encryption :: server-side encryption, encryption at host, Azure Disk Encryption
+- Availability :: availability sets (fault/update domains) vs availability zones
+- Scale sets :: orchestration modes, autoscale rules, upgrades
+- Management :: resize, redeploy, move between groups/subscriptions, run command, extensions
+check: Choose between an availability set, zones and a scale set for three different workloads.
+lab: Deploy a zonal scale set with an autoscale rule, then add an encrypted data disk to a VM.
+
+## Core | App Service and containers | compute,compute-dd | Domain 3
+why: Many workloads are better on PaaS than on VMs you must patch.
+- App Service plans :: tiers, scaling up vs out, autoscale
+- Web apps :: deployment, configuration settings, custom domains, TLS certificates
+- Deployment slots :: staging, swap, slot settings
+- Backup and networking :: app backups, VNet integration, private endpoints
+- Azure Container Registry :: pushing images, SKUs, access
+- Azure Container Instances and Container Apps :: when to use each, scaling and revisions
+check: Explain which settings stick to a slot during a swap and why that matters.
+lab: Deploy a container image from ACR to Container Apps and a web app with a staging slot.
+
+## Core | Virtual networks and connectivity | network,network-dd | Domain 4
+why: Networking connects and isolates everything else.
+- VNets and subnets :: address planning, delegated subnets
+- Public IP addresses :: Basic vs Standard SKU, static vs dynamic
+- Peering :: regional and global, gateway transit, non-transitive behaviour
+- User-defined routes :: route tables, next hop types, forced tunnelling
+- Azure DNS :: public zones, private zones, VNet links
+- Troubleshooting :: Network Watcher next hop, effective routes
+check: Design a hub-and-spoke network with shared Bastion and a firewall, and the routes it needs.
+lab: Peer two VNets, add a UDR that sends internet traffic to an appliance IP, and verify with next hop.
+
+## Core | Secure access to virtual networks | network,network-dd | Domain 4
+why: Filtering and private access stop most network attacks.
+- Network security groups :: rules, priorities, default rules, subnet vs NIC association
+- Effective security rules :: evaluating NIC plus subnet NSGs
+- Application security groups :: rules by workload role
+- Azure Bastion :: secure RDP/SSH without public IPs
+- Service endpoints vs private endpoints :: and private DNS integration
+check: Trace why traffic is blocked when both a subnet NSG and a NIC NSG exist.
+lab: Use ASGs to allow web-to-db on 1433 only, then reach a VM through Bastion with no public IP.
+
+## Core | Load balancing | network,network-dd | Domain 4
+why: Spreading traffic across instances keeps apps available.
+- Azure Load Balancer :: public vs internal, Standard SKU, backend pools, health probes, rules, outbound rules
+- Application Gateway :: layer 7 routing, TLS termination, WAF (awareness)
+- Choosing :: Load Balancer, Application Gateway, Front Door, Traffic Manager
+- Troubleshooting :: probe failures, NSGs blocking probes, backend health
+check: Pick the right load balancing service for an internal SQL cluster, a public web app and a global site.
+lab: Put two VMs behind a Standard public load balancer and fail one to watch the probe remove it.
+
+## Core | Monitoring with Azure Monitor | monitor,monitor-dd | Domain 5
+why: You can't maintain what you can't see.
+- Metrics and logs :: platform metrics, Log Analytics workspaces, diagnostic settings
+- KQL basics :: where, summarize, project, render, ago()
+- Alerts :: metric, log search and activity log alerts; action groups; alert processing rules
+- Insights :: VM insights, Container insights, Application Insights, Network insights
+- Network Watcher :: IP flow verify, connection troubleshoot, Connection Monitor, flow logs
+check: Write a KQL query that lists VMs with no heartbeat in 10 minutes and turn it into an alert.
+lab: Send VM logs to a workspace, build a workbook, and create an alert that emails an action group.
+
+## Core | Backup and disaster recovery | monitor,monitor-dd | Domain 5
+why: Backups and recovery plans are what save the day when something goes wrong.
+- Vaults :: Recovery Services vault vs Backup vault, storage redundancy, soft delete
+- Backup policies :: schedules, retention, instant restore
+- Restoring :: full VM, disks, files; cross-region restore
+- Azure Site Recovery :: replicating VMs to another region, recovery plans
+- Failover :: test failover, planned and unplanned failover, failback
+- Backup reports and alerts :: monitoring job health
+check: Explain the difference between Azure Backup and Site Recovery and when you need both.
+lab: Back up a VM, restore a single file, then run an ASR test failover to another region.
+
+## Mastery | Exam readiness | quiz,quiz2,cheat | Final stage
+why: Turning knowledge into points needs practice with Microsoft's question styles.
+- Question formats :: multiple choice, drag-and-drop, yes/no series, case studies
+- Practice assessment :: the free one on Microsoft Learn
+- Keyword decoding :: least privilege, minimise effort, cost-effective
+- Learn docs in the exam :: fast navigation, use sparingly
+- Weak-domain review :: re-lab anything under 75% in practice
+check: Score 80% or more on the official practice assessment twice in a row.
+lab: Redo the GitHub AZ-104 labs from memory, using the CLI only.
+
+capstone: Build a governed hub-and-spoke environment with Bicep: management groups with policies and budgets, group-based RBAC, a hub with Bastion and a firewall route, a spoke with a zonal VM scale set behind a load balancer, a private-endpoint storage account, a web app with slots, Monitor alerts with KQL, VM backups and an ASR test failover.
+next: The Cloud Computing Picture Book; The Networking Picture Book; The AWS CloudOps (SysOps) Picture Book; The DevOps and CI-CD Picture Book

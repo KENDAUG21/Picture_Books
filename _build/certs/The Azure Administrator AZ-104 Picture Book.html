@@ -1,0 +1,865 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The Azure hierarchy: tenant with Entra ID, management groups, subscriptions, resource groups and resources, with the five exam domains attached">
+      <rect x="140" y="16" width="200" height="40" rx="6" class="k fv"/><text x="240" y="41" text-anchor="middle" class="lbl on">Entra ID tenant</text>
+      <path d="M240 56 V72" class="k nf"/>
+      <rect x="150" y="72" width="180" height="36" rx="6" class="k fc"/><text x="240" y="95" text-anchor="middle" class="lbl on">Management group</text>
+      <path d="M240 108 V122 M140 122 H340 M140 122 V136 M340 122 V136" class="k nf"/>
+      <rect x="70" y="136" width="140" height="36" rx="6" class="k fg"/><text x="140" y="159" text-anchor="middle" class="lbl on">Subscription: prod</text>
+      <rect x="270" y="136" width="140" height="36" rx="6" class="k fg"/><text x="340" y="159" text-anchor="middle" class="lbl on">Subscription: dev</text>
+      <path d="M140 172 V186" class="k nf"/>
+      <rect x="40" y="186" width="200" height="96" rx="8" class="k fm"/><text x="140" y="206" text-anchor="middle" class="lbl">Resource group: rg-web</text>
+      <rect x="54" y="216" width="52" height="52" rx="4" class="k fp"/><text x="80" y="246" text-anchor="middle" class="sm">VM</text>
+      <rect x="114" y="216" width="52" height="52" rx="4" class="k fp"/><text x="140" y="246" text-anchor="middle" class="sm">VNet</text>
+      <rect x="174" y="216" width="52" height="52" rx="4" class="k fp"/><text x="200" y="246" text-anchor="middle" class="sm">Storage</text>
+      <rect x="270" y="190" width="190" height="150" rx="8" class="k fpa"/>
+      <text x="284" y="214" class="lbl">AZ-104 domains</text>
+      <text x="284" y="240" class="sm">Identity &amp; governance 20–25%</text>
+      <text x="284" y="262" class="sm">Storage 15–20%</text>
+      <text x="284" y="284" class="sm">Compute 20–25%</text>
+      <text x="284" y="306" class="sm">Virtual networking 15–20%</text>
+      <text x="284" y="328" class="sm">Monitor &amp; maintain 10–15%</text>
+      <text x="140" y="310" text-anchor="middle" class="sm">RBAC, Policy and locks</text>
+      <text x="140" y="328" text-anchor="middle" class="sm">inherit downwards ↓</text>
+    </svg>
+    <div class="caption">PLATE 0 — Everything in Azure lives somewhere in this tree, and permissions flow down it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Certification picture book · Microsoft Azure</div>
+    <h1>Azure Administrator (AZ-104)</h1>
+    <p class="lede">AZ-104 earns <b>Microsoft Certified: Azure Administrator Associate</b>. It proves you can run an Azure environment day to day: manage identities and access, storage, VMs and apps, networks, monitoring and backup.</p>
+    <p>Each spread covers one domain with the Azure CLI you'd type and the exam traps to avoid. Use the Contents page as your study checklist and tick topics as you lab them.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Assign roles to groups at the right scope, enforce standards with Policy, lock what mustn't be deleted, and back up everything with a vault."</p></div>
+    <p class="note">Exam facts checked November 2026. Microsoft updates the skills outline often, so always check the AZ-104 study guide on Microsoft Learn before booking.</p>
+  </div>
+</section>
+
+<!-- EXAM -->
+<section class="spread" id="exam" data-name="The Exam">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Exam question formats: multiple choice, drag-and-drop ordering, case studies, yes-no series, and an Azure portal to practise in">
+      <text x="240" y="32" text-anchor="middle" class="lbl">What the questions look like</text>
+      <rect x="30" y="50" width="200" height="80" rx="8" class="k fc"/><text x="130" y="82" text-anchor="middle" class="lbl on">Multiple choice</text><text x="130" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">one or several answers</text>
+      <rect x="250" y="50" width="200" height="80" rx="8" class="k fg"/><text x="350" y="82" text-anchor="middle" class="lbl on">Drag &amp; drop</text><text x="350" y="104" text-anchor="middle" class="sm on" style="fill:var(--leaf)">put steps in order</text>
+      <rect x="30" y="146" width="200" height="80" rx="8" class="k fm"/><text x="130" y="178" text-anchor="middle" class="lbl">Case study</text><text x="130" y="200" text-anchor="middle" class="sm">a company, many questions</text>
+      <rect x="250" y="146" width="200" height="80" rx="8" class="k fr"/><text x="350" y="178" text-anchor="middle" class="lbl on">Yes / No series</text><text x="350" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">can't go back to these</text>
+      <rect x="30" y="250" width="420" height="104" rx="8" class="k fpa"/>
+      <text x="48" y="276" class="lbl">Open-book help</text>
+      <text x="48" y="300" class="sm">Microsoft Learn docs can be opened during the exam</text>
+      <text x="48" y="320" class="sm">(slow, so use it only to confirm a detail)</text>
+      <text x="48" y="340" class="sm">Practice assessment on Learn is free; use it</text>
+    </svg>
+    <div class="caption">PLATE 1 — Know the formats so none of them surprise you on the day.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The exam</div>
+    <h2>Format, scoring and weights</h2>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>AZ-104</th></tr>
+      <tr><td>Questions</td><td>about 40–60, may include a case study</td></tr>
+      <tr><td>Time</td><td>100 minutes of exam time</td></tr>
+      <tr><td>Pass mark</td><td>700 on a 1–1000 scale</td></tr>
+      <tr><td>Renewal</td><td>every year, with a free online assessment on Learn</td></tr>
+      <tr><td>Docs access</td><td>Microsoft Learn available inside the exam</td></tr>
+    </table></div>
+    <div class="dom">
+      <div><span>Manage Azure identities &amp; governance<i style="width:90%"></i></span><span class="w">20–25</span></div>
+      <div><span>Implement &amp; manage storage<i style="width:70%;background:var(--mint)"></i></span><span class="w">15–20</span></div>
+      <div><span>Deploy &amp; manage Azure compute resources<i style="width:90%;background:var(--marigold)"></i></span><span class="w">20–25</span></div>
+      <div><span>Implement &amp; manage virtual networking<i style="width:70%;background:var(--plum)"></i></span><span class="w">15–20</span></div>
+      <div><span>Monitor &amp; maintain Azure resources<i style="width:50%;background:var(--coral)"></i></span><span class="w">10–15</span></div>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Questions in a yes/no series ("Does this solution meet the goal?") lock once you answer. Read every option slowly, because several look nearly identical.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"I'd do it in the portal for one, Azure CLI or PowerShell for many, and Bicep for anything we need to repeat."</p></div>
+  </div>
+</section>
+
+<!-- IDENTITY -->
+<section class="spread" id="identity" data-name="Identity &amp; Governance">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A role assignment combines who (a security principal), what (a role definition) and where (a scope); policies and locks apply at the same scopes">
+      <text x="240" y="30" text-anchor="middle" class="lbl">A role assignment = who + what + where</text>
+      <circle cx="90" cy="100" r="46" class="k fv"/><text x="90" y="96" text-anchor="middle" class="lbl on">WHO</text><text x="90" y="114" text-anchor="middle" class="sm on" style="fill:var(--leaf)">user · group · SP · MI</text>
+      <circle cx="240" cy="100" r="46" class="k fc"/><text x="240" y="96" text-anchor="middle" class="lbl on">WHAT</text><text x="240" y="114" text-anchor="middle" class="sm on" style="fill:var(--leaf)">role definition</text>
+      <circle cx="390" cy="100" r="46" class="k fg"/><text x="390" y="96" text-anchor="middle" class="lbl on">WHERE</text><text x="390" y="114" text-anchor="middle" class="sm on" style="fill:var(--leaf)">scope</text>
+      <text x="165" y="104" text-anchor="middle" class="lbl">+</text><text x="315" y="104" text-anchor="middle" class="lbl">+</text>
+      <rect x="40" y="170" width="190" height="170" rx="8" class="k fpa"/>
+      <text x="54" y="194" class="lbl">Built-in roles</text>
+      <text x="54" y="218" class="sm">Owner: all + grant access</text>
+      <text x="54" y="238" class="sm">Contributor: all, no grants</text>
+      <text x="54" y="258" class="sm">Reader: view only</text>
+      <text x="54" y="278" class="sm">User Access Admin: grants</text>
+      <text x="54" y="302" class="sm">+ service roles, e.g.</text>
+      <text x="54" y="320" class="sm">VM Contributor, Storage</text>
+      <text x="54" y="336" class="sm">Blob Data Reader</text>
+      <rect x="250" y="170" width="190" height="78" rx="8" class="k fm"/><text x="345" y="196" text-anchor="middle" class="lbl">Azure Policy</text><text x="345" y="216" text-anchor="middle" class="sm">deny · audit · modify</text><text x="345" y="234" text-anchor="middle" class="sm">deployIfNotExists</text>
+      <rect x="250" y="262" width="190" height="78" rx="8" class="k fr"/><text x="345" y="288" text-anchor="middle" class="lbl on">Locks</text><text x="345" y="308" text-anchor="middle" class="sm on" style="fill:var(--leaf)">CanNotDelete</text><text x="345" y="326" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ReadOnly</text>
+    </svg>
+    <div class="caption">PLATE 2 — RBAC decides who can act. Policy decides what's allowed to exist. Locks stop accidents.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Domain 1 · 20–25%</div>
+    <h2>Identities, access and governance</h2>
+    <p><b>Microsoft Entra ID</b> holds users, groups and app identities. <b>Azure RBAC</b> grants access to resources. <b>Entra roles</b> (like User Administrator) manage the directory itself. Don't mix the two up.</p>
+<pre><span class="p">$</span> az ad group create --display-name ops --mail-nickname ops
+<span class="p">$</span> az role assignment create --assignee-object-id &lt;groupId&gt; \
+    --role "Virtual Machine Contributor" --resource-group rg-web
+<span class="p">$</span> az policy assignment create --name require-env-tag \
+    --policy &lt;definitionId&gt; --scope /subscriptions/&lt;subId&gt;
+<span class="p">$</span> az lock create --name no-delete --lock-type CanNotDelete -g rg-web
+<span class="p">$</span> az tag update --resource-id &lt;id&gt; --operation merge --tags env=prod</pre>
+    <dl class="terms">
+      <dt>dynamic groups</dt><dd>membership by rule (e.g. department = Sales); needs Entra ID P1</dd>
+      <dt>guest users</dt><dd>B2B collaboration with external accounts</dd>
+      <dt>SSPR</dt><dd>self-service password reset; choose methods and scope</dd>
+      <dt>licences</dt><dd>assign to groups; users need a usage location</dd>
+      <dt>tags</dt><dd>not inherited by default; use Policy to inherit or require them</dd>
+      <dt>cost</dt><dd>budgets with alerts, Cost analysis, Azure Advisor</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>A ReadOnly lock on a storage account also blocks listing its keys, so apps using keys can break. Locks apply to everyone, Owners included, until the lock is removed.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Assign roles to groups, never to individuals, at the narrowest scope. Policy handles the guardrails."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="identity-dd" data-name="Deep Dive: Identity &amp; Governance">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Domain 1 deep dive</div>
+    <h2>Entra ID, RBAC, Policy, locks and cost, in detail</h2>
+    <p>Identity and governance is up to a quarter of the exam. Most questions turn on one distinction: <b>Entra roles</b> manage the directory (users, groups, licences), while <b>Azure RBAC roles</b> manage resources (VMs, storage, networks). <b>Policy</b> controls what resources may look like, and <b>locks</b> stop deletion or change.</p>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Users and groups</h3>
+        <ul>
+          <li>Member vs guest (B2B) users. Bulk create, invite or delete with a CSV in the portal.</li>
+          <li>Deleted users can be <b>restored for 30 days</b>.</li>
+          <li><b>Security</b> groups grant access; <b>Microsoft 365</b> groups add a mailbox, Teams and SharePoint.</li>
+          <li>Membership: <b>assigned</b>, <b>dynamic user</b> or <b>dynamic device</b>. Dynamic groups need <b>Entra ID P1</b>. A group can't be both.</li>
+          <li><b>Group-based licensing</b> (P1) assigns licences automatically. Users need a <b>usage location</b> before a licence can be assigned.</li>
+        </ul>
+<pre>(user.department -eq "Sales") -and (user.country -eq "UK")</pre>
+      </div>
+      <div class="cell">
+        <h3>2 · SSPR and administrative units</h3>
+        <ul>
+          <li>SSPR scope: None, Selected (one group) or All.</li>
+          <li>Choose 1 or 2 methods (app, SMS, email, phone, security questions). Admins always need two strong methods.</li>
+          <li><b>Password writeback</b> to on-premises AD needs Entra Connect (or Cloud Sync) and P1.</li>
+          <li><b>Administrative units</b> limit an admin role to a subset of users and devices (e.g. a helpdesk for one country).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>3 · Azure RBAC</h3>
+        <div class="tbl"><table>
+          <tr><th>Role</th><th>Can manage resources</th><th>Can grant access</th></tr>
+          <tr><td>Owner</td><td>yes</td><td>yes</td></tr>
+          <tr><td>Contributor</td><td>yes</td><td><b>no</b></td></tr>
+          <tr><td>Reader</td><td>view only</td><td>no</td></tr>
+          <tr><td>User Access Administrator</td><td>no</td><td>yes</td></tr>
+          <tr><td>RBAC Administrator</td><td>no</td><td>yes, can be limited by conditions</td></tr>
+        </table></div>
+        <ul>
+          <li>Scopes: management group → subscription → resource group → resource. Assignments <b>inherit downward</b>.</li>
+          <li>Permissions are additive. Only <b>deny assignments</b> (created by managed apps or deployment stacks) block access; you can't create them directly.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Custom roles</h3>
+<pre>{
+  "Name": "VM Operator",
+  "Actions": [
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/start/action",
+    "Microsoft.Compute/virtualMachines/restart/action",
+    "Microsoft.Compute/virtualMachines/deallocate/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "AssignableScopes": ["/subscriptions/&lt;id&gt;/resourceGroups/rg-app"]
+}</pre>
+<pre><span class="p">$</span> az role definition create --role-definition vm-operator.json</pre>
+        <p><code>NotActions</code> subtracts from <code>Actions</code>; it is <b>not</b> a deny. <code>DataActions</code> cover data (e.g. reading blobs).</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Azure Policy effects</h3>
+        <div class="tbl"><table>
+          <tr><td><b>Deny</b></td><td>block non-compliant create/update</td></tr>
+          <tr><td><b>Audit</b> / AuditIfNotExists</td><td>flag only</td></tr>
+          <tr><td><b>Append</b></td><td>add fields (e.g. IP rules)</td></tr>
+          <tr><td><b>Modify</b></td><td>add/replace tags or properties</td></tr>
+          <tr><td><b>DeployIfNotExists</b></td><td>deploy a missing companion resource (e.g. diagnostics, agent)</td></tr>
+          <tr><td>DenyAction</td><td>block an action such as delete</td></tr>
+          <tr><td>Disabled</td><td>switch the policy off</td></tr>
+        </table></div>
+        <p>Modify and DINE fix <b>new</b> resources automatically. <b>Existing</b> resources need a <b>remediation task</b>, which uses the assignment's managed identity. Group policies into <b>initiatives</b>; use exclusions and exemptions for exceptions.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Locks, tags and moves</h3>
+        <ul>
+          <li><b>CanNotDelete</b>: read and modify, no delete. <b>ReadOnly</b>: no changes at all, and it blocks some reads that use POST (e.g. listing storage keys).</li>
+          <li>Locks inherit downward and override RBAC. Even an Owner must remove the lock first.</li>
+          <li>Tags <b>don't inherit</b> by default. Use the built-in Modify policy "Inherit a tag from the resource group".</li>
+          <li>Moving resources: source and target groups are locked during the move, resource IDs change, and not every type can move. Validate first.</li>
+          <li><b>Budgets</b> alert at thresholds (they don't stop resources); trigger action groups for automation.</li>
+        </ul>
+<pre><span class="p">$</span> az lock create -n no-delete -g rg-prod --lock-type CanNotDelete</pre>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> the ops team must start, restart and stop VMs in <code>rg-app</code> but must not create, delete or resize them, or give anyone else access.</p>
+      <p><b>Answer:</b> no built-in role fits (Virtual Machine Contributor can delete). Create the custom "VM Operator" role above, scoped to <code>rg-app</code>, and assign it to the ops <b>group</b>, not to individual users.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>A Global Administrator in Entra ID has <b>no</b> access to Azure resources by default. They can elevate themselves to User Access Administrator at root scope, but that's a deliberate, audited step.</p></div>
+  </div>
+</section>
+
+
+<!-- STORAGE -->
+<section class="spread" id="storage" data-name="Storage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Storage redundancy options from LRS in one datacentre, ZRS across zones, GRS to a paired region and GZRS combining both; and blob access tiers from hot to archive">
+      <text x="240" y="28" text-anchor="middle" class="lbl">Redundancy: how many copies, where</text>
+      <rect x="20" y="42" width="210" height="120" rx="8" class="k fpa"/><text x="125" y="60" text-anchor="middle" class="sm">primary region</text>
+      <rect x="250" y="42" width="210" height="120" rx="8" class="k fpa dash"/><text x="355" y="60" text-anchor="middle" class="sm">paired region</text>
+      <rect x="34" y="70" width="56" height="34" rx="4" class="k fc"/><text x="62" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zone 1</text>
+      <rect x="97" y="70" width="56" height="34" rx="4" class="k fc"/><text x="125" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zone 2</text>
+      <rect x="160" y="70" width="56" height="34" rx="4" class="k fc"/><text x="188" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">zone 3</text>
+      <rect x="300" y="70" width="110" height="34" rx="4" class="k fg"/><text x="355" y="92" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3 copies (LRS)</text>
+      <path d="M216 87 H300" class="k nf flow"/><text x="233" y="80" text-anchor="middle" class="sm">async</text>
+      <text x="34" y="128" class="sm">LRS 3 copies, 1 datacentre</text><text x="34" y="146" class="sm">ZRS 3 copies across zones</text>
+      <text x="264" y="128" class="sm">GRS = LRS + paired copy</text><text x="264" y="146" class="sm">GZRS = ZRS + paired copy</text>
+      <text x="240" y="196" text-anchor="middle" class="lbl">Blob access tiers</text>
+      <rect x="20" y="212" width="105" height="56" rx="6" class="k fr"/><text x="72" y="238" text-anchor="middle" class="lbl on">Hot</text><text x="72" y="256" text-anchor="middle" class="sm on" style="fill:var(--leaf)">frequent</text>
+      <rect x="132" y="212" width="105" height="56" rx="6" class="k fm"/><text x="184" y="238" text-anchor="middle" class="lbl">Cool</text><text x="184" y="256" text-anchor="middle" class="sm">30+ days</text>
+      <rect x="244" y="212" width="105" height="56" rx="6" class="k s1"/><text x="296" y="238" text-anchor="middle" class="lbl">Cold</text><text x="296" y="256" text-anchor="middle" class="sm">90+ days</text>
+      <rect x="356" y="212" width="105" height="56" rx="6" class="k fi"/><text x="408" y="238" text-anchor="middle" class="lbl on">Archive</text><text x="408" y="256" text-anchor="middle" class="sm on" style="fill:var(--leaf)">180+ d, offline</text>
+      <path d="M30 290 H450" class="k nf flow"/>
+      <text x="240" y="314" text-anchor="middle" class="sm">storage cost falls → · access cost and latency rise →</text>
+      <text x="240" y="340" text-anchor="middle" class="sm">lifecycle rules tier blobs · archive needs rehydration</text>
+    </svg>
+    <div class="caption">PLATE 3 — Pick redundancy for resilience and a tier for cost. Lifecycle rules do the moving.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Domain 2 · 15–20%</div>
+    <h2>Storage accounts, blobs and files</h2>
+    <p>A storage account holds <b>blobs</b>, <b>files</b>, <b>queues</b> and <b>tables</b>. Its redundancy and network rules apply to everything inside it.</p>
+<pre><span class="p">$</span> az storage account create -n stweb01 -g rg-web \
+    --sku Standard_GZRS --kind StorageV2 --min-tls-version TLS1_2
+<span class="p">$</span> az storage container create --account-name stweb01 -n images --auth-mode login
+<span class="p">$</span> az storage blob generate-sas --account-name stweb01 -c images \
+    -n logo.png --permissions r --expiry 2026-12-01T00:00Z --auth-mode login --as-user
+<span class="p">$</span> azcopy copy ./site "https://stweb01.blob.core.windows.net/web?&lt;SAS&gt;" --recursive</pre>
+    <dl class="terms">
+      <dt>SAS types</dt><dd>user delegation (Entra, best), service, account; stored access policy lets you revoke</dd>
+      <dt>keys</dt><dd>two keys so you can rotate without downtime</dd>
+      <dt>data roles</dt><dd>Storage Blob Data Reader/Contributor for Entra-based access</dd>
+      <dt>network</dt><dd>firewall + selected VNets, service endpoints or private endpoints</dd>
+      <dt>protection</dt><dd>soft delete, versioning, point-in-time restore, immutability policies</dd>
+      <dt>Azure Files</dt><dd>SMB/NFS shares, snapshots, identity-based access, Azure File Sync</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Changing redundancy isn't always a simple switch. Moving to or from ZRS may need a conversion or migration. Archive tier isn't available for ZRS/GZRS accounts, and archived blobs can't be read until rehydrated.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"GZRS for the critical data, lifecycle to cool after 30 days, user-delegation SAS for short-term sharing, and public access disabled."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="storage-dd" data-name="Deep Dive: Storage">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Domain 2 deep dive</div>
+    <h2>Storage accounts, access, tiers, protection and tools, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Account types and redundancy</h3>
+        <ul>
+          <li><b>Standard general-purpose v2</b>: blobs, files, queues, tables (the default choice).</li>
+          <li>Premium: <b>block blobs</b> (low latency), <b>file shares</b> (SMB and NFS), <b>page blobs</b>.</li>
+          <li>Names: 3–24 lowercase letters and numbers, globally unique.</li>
+        </ul>
+        <div class="tbl"><table>
+          <tr><th></th><th>Copies</th><th>Survives</th></tr>
+          <tr><td>LRS</td><td>3 in one datacentre</td><td>disk/rack failure</td></tr>
+          <tr><td>ZRS</td><td>3 across zones</td><td>zone failure</td></tr>
+          <tr><td>GRS</td><td>LRS + LRS in paired region</td><td>region failure</td></tr>
+          <tr><td>GZRS</td><td>ZRS + LRS in paired region</td><td>zone and region</td></tr>
+          <tr><td>RA-GRS / RA-GZRS</td><td>as above</td><td>+ <b>read</b> from secondary anytime</td></tr>
+        </table></div>
+      </div>
+      <div class="cell">
+        <h3>2 · Authorising access</h3>
+        <div class="tbl"><table>
+          <tr><th>Method</th><th>Notes</th></tr>
+          <tr><td>Access keys</td><td>full control; two keys so you can rotate; can disable shared key</td></tr>
+          <tr><td>Account SAS</td><td>signed with a key; several services</td></tr>
+          <tr><td>Service SAS</td><td>one service; revoke via a <b>stored access policy</b></td></tr>
+          <tr><td>User delegation SAS</td><td>signed with Entra credentials; <b>most secure SAS</b>, blobs only</td></tr>
+          <tr><td>Entra ID + RBAC</td><td>Storage Blob Data Reader/Contributor/Owner (data roles)</td></tr>
+        </table></div>
+        <p>Owner or Contributor on the account <b>doesn't</b> give data access through Entra ID. You need a data role (or the keys).</p>
+      </div>
+      <div class="cell">
+        <h3>3 · Network access</h3>
+        <ul>
+          <li>Storage firewall: set the default action to <b>Deny</b>, then allow selected VNet subnets, IP ranges and trusted Microsoft services.</li>
+          <li><b>Service endpoint</b> (Microsoft.Storage on the subnet): traffic stays on the backbone, but the account keeps its public endpoint.</li>
+          <li><b>Private endpoint</b>: a private IP in your VNet, plus the <code>privatelink.blob.core.windows.net</code> private DNS zone. Works from peered VNets and on-premises.</li>
+        </ul>
+<pre><span class="p">$</span> az storage account update -n stdata01 -g rg --default-action Deny
+<span class="p">$</span> az storage account network-rule add -n stdata01 -g rg \
+    --vnet-name vnet-hub --subnet snet-app</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · Blob access tiers</h3>
+        <div class="tbl"><table>
+          <tr><th>Tier</th><th>Min. days</th><th>Use</th></tr>
+          <tr><td>Hot</td><td>—</td><td>frequent access</td></tr>
+          <tr><td>Cool</td><td>30</td><td>infrequent, ready instantly</td></tr>
+          <tr><td>Cold</td><td>90</td><td>rare, ready instantly</td></tr>
+          <tr><td>Archive</td><td>180</td><td><b>offline</b>; rehydrate first</td></tr>
+        </table></div>
+        <p>Archive rehydration: standard priority up to 15 hours, high priority usually under 1 hour. Deleting or moving early incurs an early-deletion charge.</p>
+<pre>{ "rules": [{ "name": "age-out", "type": "Lifecycle",
+  "definition": { "filters": { "blobTypes": ["blockBlob"] },
+    "actions": { "baseBlob": {
+      "tierToCool":    { "daysAfterModificationGreaterThan": 30 },
+      "tierToArchive": { "daysAfterModificationGreaterThan": 180 },
+      "delete":        { "daysAfterModificationGreaterThan": 2555 } } } } }] }</pre>
+      </div>
+      <div class="cell">
+        <h3>5 · Data protection</h3>
+        <ul>
+          <li><b>Soft delete</b> for blobs and containers (1–365 days).</li>
+          <li><b>Versioning</b> keeps every previous version automatically.</li>
+          <li><b>Point-in-time restore</b> for block blobs needs versioning, change feed and soft delete.</li>
+          <li><b>Immutable storage</b>: time-based retention or legal hold (WORM).</li>
+          <li><b>Object replication</b> copies blobs asynchronously between accounts; it needs versioning on both and change feed on the source.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Azure Files and data movement</h3>
+        <ul>
+          <li>SMB 3.x over <b>TCP 445</b> (often blocked by ISPs). NFS 4.1 on premium shares only.</li>
+          <li>Identity-based SMB auth: AD DS, Entra Domain Services or Entra Kerberos.</li>
+          <li>Share snapshots and soft delete protect files. <b>Azure File Sync</b> caches shares on Windows servers with cloud tiering.</li>
+          <li><b>AzCopy</b> for scripted copies, <b>Storage Explorer</b> for GUI, <b>Import/Export</b> or <b>Data Box</b> for offline transfer of large datasets.</li>
+        </ul>
+<pre><span class="p">&gt;</span> azcopy login
+<span class="p">&gt;</span> azcopy copy "C:\data" "https://stdata01.blob.core.windows.net/raw" --recursive
+<span class="p">&gt;</span> azcopy sync "C:\data" "https://stdata01.blob.core.windows.net/raw" --delete-destination=true</pre>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> a partner needs read access to one container for 7 days, and you must be able to cancel it early without rotating account keys.</p>
+      <p><b>Answer:</b> issue a <b>user delegation SAS</b> (revoke it by revoking user delegation keys), or a service SAS linked to a <b>stored access policy</b> that you can edit or delete. A plain account SAS can only be revoked by rotating the key that signed it.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>You can't rehydrate or read an archived blob instantly, and lifecycle rules can't move a blob <i>out</i> of Archive. "Must be readable within minutes" rules Archive out; choose Cold or Cool.</p></div>
+  </div>
+</section>
+
+
+<!-- COMPUTE -->
+<section class="spread" id="compute" data-name="Compute">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Availability sets spread VMs across fault and update domains in one datacentre; availability zones spread VMs across separate datacentres; scale sets add and remove identical VMs">
+      <rect x="20" y="20" width="210" height="160" rx="8" class="k fpa"/><text x="125" y="42" text-anchor="middle" class="lbl">Availability set</text>
+      <rect x="36" y="56" width="86" height="104" rx="4" class="k s1"/><text x="79" y="74" text-anchor="middle" class="sm">FD 0 / rack</text>
+      <rect x="130" y="56" width="86" height="104" rx="4" class="k s1"/><text x="173" y="74" text-anchor="middle" class="sm">FD 1 / rack</text>
+      <use href="#srvr" transform="translate(79 118) scale(.6)"/><use href="#srvr" transform="translate(173 118) scale(.6)"/>
+      <text x="125" y="196" text-anchor="middle" class="sm">99.95% SLA · one datacentre</text>
+      <rect x="250" y="20" width="210" height="160" rx="8" class="k fpa"/><text x="355" y="42" text-anchor="middle" class="lbl">Availability zones</text>
+      <rect x="262" y="56" width="58" height="104" rx="4" class="k fc"/><rect x="326" y="56" width="58" height="104" rx="4" class="k fc"/><rect x="390" y="56" width="58" height="104" rx="4" class="k fc"/>
+      <text x="291" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Z1</text><text x="355" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Z2</text><text x="419" y="74" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Z3</text>
+      <use href="#srvr" transform="translate(291 118) scale(.55)"/><use href="#srvr" transform="translate(355 118) scale(.55)"/><use href="#srvr" transform="translate(419 118) scale(.55)"/>
+      <text x="355" y="196" text-anchor="middle" class="sm">99.99% SLA · separate datacentres</text>
+      <rect x="20" y="222" width="440" height="66" rx="8" class="k fg"/><text x="40" y="246" class="lbl on">VM Scale Set</text><text x="40" y="270" class="sm on" style="fill:var(--leaf)">identical VMs · autoscale on CPU or schedule</text>
+      <use href="#srvr" transform="translate(330 255) scale(.5)"/><use href="#srvr" transform="translate(370 255) scale(.5)"/><use href="#srvr" transform="translate(410 255) scale(.5)"/>
+      <rect x="20" y="300" width="140" height="56" rx="8" class="k fm"/><text x="90" y="324" text-anchor="middle" class="lbl">App Service</text><text x="90" y="342" text-anchor="middle" class="sm">plans · slots</text>
+      <rect x="170" y="300" width="140" height="56" rx="8" class="k fv"/><text x="240" y="324" text-anchor="middle" class="lbl on">Containers</text><text x="240" y="342" text-anchor="middle" class="sm on" style="fill:var(--leaf)">ACR · ACI · ACA</text>
+      <rect x="320" y="300" width="140" height="56" rx="8" class="k fr"/><text x="390" y="324" text-anchor="middle" class="lbl on">ARM / Bicep</text><text x="390" y="342" text-anchor="middle" class="sm on" style="fill:var(--leaf)">repeatable</text>
+    </svg>
+    <div class="caption">PLATE 4 — Sets protect against rack failure, zones against datacentre failure, scale sets against load.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Domain 3 · 20–25%</div>
+    <h2>VMs, templates, apps and containers</h2>
+    <p>Know how to deploy with <b>ARM templates and Bicep</b>, how to size and protect VMs, how to scale them, and when App Service or containers are the better answer.</p>
+<pre><span class="p">$</span> az deployment group create -g rg-web --template-file main.bicep \
+    --parameters env=prod
+<span class="p">$</span> az vm create -g rg-web -n web1 --image Ubuntu2204 --size Standard_B2s \
+    --zone 1 --admin-username azureuser --generate-ssh-keys
+<span class="p">$</span> az vm resize -g rg-web -n web1 --size Standard_D4s_v5
+<span class="p">$</span> az vmss create -g rg-web -n web-ss --image Ubuntu2204 --instance-count 2
+<span class="p">$</span> az webapp deployment slot swap -g rg-web -n app1 --slot staging</pre>
+    <dl class="terms">
+      <dt>disks</dt><dd>Standard HDD, Standard SSD, Premium SSD (v2), Ultra; OS, data and temporary disk</dd>
+      <dt>encryption</dt><dd>server-side encryption by default; Azure Disk Encryption or encryption at host</dd>
+      <dt>move</dt><dd>VMs can move between resource groups and subscriptions; regions need Resource Mover or ASR</dd>
+      <dt>slots</dt><dd>deploy to staging, swap to production with no downtime (Standard tier or higher)</dd>
+      <dt>ACI vs ACA</dt><dd>single containers on demand vs apps with scaling and revisions</dd>
+      <dt>export</dt><dd>export a resource group's template, then edit and redeploy</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>You can't add an existing VM to an availability set or zone. You must recreate it from its disks. Resizing to a size not available on the current cluster may need the VM deallocated first.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Zonal scale set behind a Standard load balancer, defined in Bicep, with the web app on slots for zero-downtime releases."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="compute-dd" data-name="Deep Dive: Compute">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Domain 3 deep dive</div>
+    <h2>Templates, VMs, scale sets, App Service and containers, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · ARM templates and Bicep</h3>
+        <ul>
+          <li>ARM JSON sections: <code>$schema</code>, <code>contentVersion</code>, parameters, variables, functions, <b>resources</b>, outputs.</li>
+          <li>Deployment modes: <b>Incremental</b> (default; leaves other resources alone) vs <b>Complete</b> (deletes resources in the group that aren't in the template).</li>
+          <li>Preview with <b>what-if</b> before deploying.</li>
+        </ul>
+<pre>param location string = resourceGroup().location
+param sku string = 'Standard_LRS'
+resource sa 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'st${uniqueString(resourceGroup().id)}'
+  location: location
+  sku: { name: sku }
+  kind: 'StorageV2'
+}
+output id string = sa.id</pre>
+<pre><span class="p">$</span> az deployment group what-if -g rg-app -f main.bicep
+<span class="p">$</span> az deployment group create -g rg-app -f main.bicep -p sku=Standard_ZRS
+<span class="p">$</span> az bicep decompile --file exported.json</pre>
+      </div>
+      <div class="cell">
+        <h3>2 · VM availability options</h3>
+        <div class="tbl"><table>
+          <tr><th>Option</th><th>Protects against</th><th>SLA</th></tr>
+          <tr><td>Single VM, Premium SSD</td><td>—</td><td>99.9%</td></tr>
+          <tr><td>Availability set</td><td>rack and host updates (fault domains up to 3, update domains up to 20, default 5)</td><td>99.95%</td></tr>
+          <tr><td>Availability zones</td><td>datacentre failure</td><td>99.99%</td></tr>
+        </table></div>
+        <ul>
+          <li>A VM joins an availability set <b>only at creation</b>. Changing it means recreating the VM.</li>
+          <li>Sizes: B burstable, D general, E memory, F compute, L storage, N GPU. Resizing restarts the VM, and some sizes need it deallocated.</li>
+          <li><b>Redeploy</b> moves the VM to a new host (fixes host-level problems). The temp disk is lost on redeploy or deallocation.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>3 · Disks and encryption</h3>
+        <ul>
+          <li>Types: Standard HDD → Standard SSD → Premium SSD → Premium SSD v2 → Ultra (IOPS set independently).</li>
+          <li>OS disk, data disks, and the <b>temporary disk</b> (D: on Windows), which is never for data you need to keep.</li>
+          <li>Disks can grow but <b>not shrink</b>. Snapshots are full or incremental.</li>
+          <li><b>SSE</b> encrypts all managed disks at rest (platform keys by default, or customer keys via a <b>disk encryption set</b>).</li>
+          <li><b>Encryption at host</b> also covers temp disks and caches.</li>
+          <li><b>Azure Disk Encryption</b> uses BitLocker/DM-Crypt in the guest, with keys in Key Vault (enabled for disk encryption).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Virtual machine scale sets</h3>
+        <ul>
+          <li>Orchestration: <b>Flexible</b> (recommended, mix VM sizes, spread across zones and fault domains) vs <b>Uniform</b> (identical instances).</li>
+          <li>Autoscale: minimum, maximum and default instance counts; scale-out and scale-in rules (e.g. CPU &gt; 70% for 10 min → +2); cooldown (default 5 min). Always pair a scale-out rule with a scale-in rule.</li>
+          <li>Upgrade policy: Manual, Automatic or Rolling.</li>
+        </ul>
+<pre><span class="p">$</span> az vmss create -g rg -n web --image Ubuntu2204 --instance-count 2 \
+    --zones 1 2 3 --orchestration-mode Flexible
+<span class="p">$</span> az monitor autoscale create -g rg --resource web \
+    --resource-type Microsoft.Compute/virtualMachineScaleSets --min-count 2 --max-count 10 --count 2
+<span class="p">$</span> az monitor autoscale rule create -g rg --autoscale-name web \
+    --condition "Percentage CPU &gt; 70 avg 10m" --scale out 2</pre>
+      </div>
+      <div class="cell">
+        <h3>5 · App Service</h3>
+        <div class="tbl"><table>
+          <tr><th>Tier</th><th>Scale out</th><th>Slots</th></tr>
+          <tr><td>Free / Shared</td><td>no</td><td>no</td></tr>
+          <tr><td>Basic</td><td>manual (few instances)</td><td>no</td></tr>
+          <tr><td>Standard</td><td>autoscale</td><td>5</td></tr>
+          <tr><td>Premium v3</td><td>autoscale</td><td>20</td></tr>
+          <tr><td>Isolated (ASE)</td><td>autoscale, dedicated</td><td>20</td></tr>
+        </table></div>
+        <p><b>Not swapped</b> during a slot swap: settings marked "deployment slot setting", custom domains, TLS certificates and bindings, scale settings, IP restrictions, Always On, managed identity. Everything else (code, unmarked app settings) moves with the swap.</p>
+        <p>Custom domains need a CNAME (or A + TXT <code>asuid</code>) and at least the Basic tier for TLS bindings.</p>
+      </div>
+      <div class="cell">
+        <h3>6 · Containers</h3>
+        <ul>
+          <li><b>ACR</b> SKUs: Basic, Standard, Premium (geo-replication, private endpoints, content trust). Build in the cloud with <code>az acr build</code>.</li>
+          <li><b>ACI</b>: run a container (group) quickly, billed per second; restart policy Always, OnFailure or Never. No autoscale.</li>
+          <li><b>Container Apps</b>: serverless microservices, ingress, revisions with traffic splitting, KEDA scaling including scale to zero.</li>
+          <li>Pull from ACR with a <b>managed identity</b> that has <code>AcrPull</code>, not the admin user.</li>
+        </ul>
+<pre><span class="p">$</span> az acr build -r acrprod01 -t api:1.4 .
+<span class="p">$</span> az containerapp up -n api -g rg --image acrprod01.azurecr.io/api:1.4 \
+    --ingress external --target-port 8080</pre>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> after a slot swap, production starts writing to the staging database.</p>
+      <p><b>Answer:</b> the connection string wasn't marked as a <b>deployment slot setting</b>, so it moved with the code. Mark environment-specific settings as sticky in both slots, then swap again.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>Deploying a template in <b>Complete</b> mode to a shared resource group deletes everything not in the template. If the question mentions preserving existing resources, the answer is Incremental.</p></div>
+  </div>
+</section>
+
+
+<!-- NETWORK -->
+<section class="spread" id="network" data-name="Virtual Networking">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A hub VNet with Bastion and a firewall peered to two spoke VNets; NSGs filter subnets; a private endpoint brings a storage account into the VNet; a load balancer spreads traffic over VMs">
+      <rect x="170" y="20" width="140" height="110" rx="8" class="k fc"/><text x="240" y="44" text-anchor="middle" class="lbl on">Hub VNet</text>
+      <rect x="186" y="56" width="108" height="28" rx="4" class="k fp"/><text x="240" y="75" text-anchor="middle" class="sm">Bastion</text>
+      <rect x="186" y="90" width="108" height="28" rx="4" class="k fp"/><text x="240" y="109" text-anchor="middle" class="sm">Firewall / VPN GW</text>
+      <rect x="20" y="170" width="190" height="180" rx="8" class="k fpa"/><text x="115" y="192" text-anchor="middle" class="lbl">Spoke: web 10.1.0.0/16</text>
+      <rect x="270" y="170" width="190" height="180" rx="8" class="k fpa"/><text x="365" y="192" text-anchor="middle" class="lbl">Spoke: data 10.2.0.0/16</text>
+      <path d="M190 130 L120 170 M290 130 L360 170" class="k nf flow"/><text x="130" y="150" class="sm">peering</text><text x="320" y="150" class="sm">peering</text>
+      <rect x="36" y="204" width="158" height="30" rx="4" class="k fm"/><text x="115" y="224" text-anchor="middle" class="sm">Load balancer · probe :80</text>
+      <use href="#srvr" transform="translate(80 270) scale(.55)"/><use href="#srvr" transform="translate(150 270) scale(.55)"/>
+      <rect x="36" y="306" width="158" height="30" rx="4" class="k fr"/><text x="115" y="326" text-anchor="middle" class="sm on" style="fill:var(--leaf)">NSG on subnet</text>
+      <rect x="286" y="210" width="158" height="44" rx="4" class="k fg"/><text x="365" y="230" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Private endpoint</text><text x="365" y="246" text-anchor="middle" class="sm on" style="fill:var(--leaf)">10.2.1.4 → storage</text>
+      <rect x="286" y="270" width="158" height="30" rx="4" class="k fv"/><text x="365" y="290" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Private DNS zone</text>
+      <text x="365" y="330" text-anchor="middle" class="sm">spokes don't talk directly:</text><text x="365" y="346" text-anchor="middle" class="sm">peering isn't transitive</text>
+    </svg>
+    <div class="caption">PLATE 5 — Hub-and-spoke: shared services in the hub, workloads in peered spokes, PaaS pulled in privately.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Domain 4 · 15–20%</div>
+    <h2>VNets, filtering, private access and load balancing</h2>
+    <p>VNets are isolated until you <b>peer</b> them. <b>NSGs</b> filter traffic by priority (lower number first). <b>UDRs</b> override system routes, for example to send traffic through a firewall.</p>
+<pre><span class="p">$</span> az network vnet peering create -g rg-net -n hub-to-web \
+    --vnet-name hub --remote-vnet web --allow-vnet-access
+<span class="p">$</span> az network nsg rule create -g rg-net --nsg-name web-nsg -n allow-https \
+    --priority 100 --protocol Tcp --destination-port-ranges 443 --access Allow
+<span class="p">$</span> az network route-table route create -g rg-net --route-table-name rt \
+    -n to-fw --address-prefix 0.0.0.0/0 --next-hop-type VirtualAppliance \
+    --next-hop-ip-address 10.0.1.4
+<span class="p">$</span> az network watcher test-ip-flow --vm web1 --direction Inbound \
+    --protocol TCP --local 10.1.0.4:443 --remote 203.0.113.9:50000</pre>
+    <dl class="terms">
+      <dt>ASG</dt><dd>application security groups: write NSG rules by role ("web", "db") instead of IPs</dd>
+      <dt>endpoints</dt><dd>service endpoint = VNet identity to a public service; private endpoint = private IP in your VNet</dd>
+      <dt>Bastion</dt><dd>RDP/SSH in the browser with no public IPs on VMs</dd>
+      <dt>DNS</dt><dd>Azure DNS public zones; private DNS zones linked to VNets</dd>
+      <dt>LB vs AppGW</dt><dd>Load Balancer = layer 4 TCP/UDP; Application Gateway = layer 7 HTTP with WAF</dd>
+      <dt>public IPs</dt><dd>Standard SKU is zone-redundant and closed by default (needs an NSG)</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>Peering isn't transitive: spoke A can't reach spoke B through the hub without a firewall or NVA plus UDRs, or a direct peering. Address spaces of peered VNets must not overlap.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"IP flow verify says the NSG denies it at priority 200. Next hop shows the UDR sending it to the firewall."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="network-dd" data-name="Deep Dive: Virtual Networking">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Domain 4 deep dive</div>
+    <h2>VNets, routing, NSGs, private access, DNS and load balancing, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · VNets, subnets and peering</h3>
+        <ul>
+          <li>Azure reserves <b>5 IPs per subnet</b> (network, gateway, 2× DNS, broadcast).</li>
+          <li>Special subnets: <code>GatewaySubnet</code>, <code>AzureBastionSubnet</code> (/26 or larger), <code>AzureFirewallSubnet</code> (/26).</li>
+          <li>Peering is <b>non-transitive</b> and the address spaces can't overlap. It works across regions (global) and subscriptions.</li>
+          <li><b>Gateway transit</b>: the hub allows gateway transit and the spoke sets "use remote gateways", so spokes reach on-premises through the hub's VPN gateway.</li>
+          <li>Public IPs: <b>Standard</b> SKU is static, zone-redundant and closed until an NSG allows traffic. Basic has been retired.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · Routing</h3>
+        <ul>
+          <li>System routes handle in-VNet, peered and internet traffic automatically.</li>
+          <li><b>User-defined routes</b> (route tables on subnets) override them. Next-hop types: Virtual appliance (an IP), Virtual network gateway, Virtual network, Internet, None (drop).</li>
+          <li>Longest prefix wins; then UDR &gt; BGP &gt; system route.</li>
+          <li><b>Forced tunnelling</b>: <code>0.0.0.0/0 → firewall or VPN</code> so all internet traffic is inspected.</li>
+          <li>The appliance's NIC needs <b>IP forwarding</b> enabled.</li>
+        </ul>
+<pre><span class="p">$</span> az network route-table route create -g rg --route-table-name rt-spoke \
+    -n to-fw --address-prefix 0.0.0.0/0 \
+    --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.1.4</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · Network security groups</h3>
+        <ul>
+          <li>Priority 100–4096, <b>lowest number first</b>, first match wins.</li>
+          <li>Default inbound rules: 65000 allow VNet, 65001 allow Azure Load Balancer, 65500 <b>deny all</b>. Outbound: allow VNet, allow Internet, deny all.</li>
+          <li>Inbound traffic is checked by the <b>subnet NSG first, then the NIC NSG</b>. Outbound is the reverse. Both must allow it.</li>
+          <li>Use <b>service tags</b> (Internet, VirtualNetwork, Storage, AzureLoadBalancer) and <b>application security groups</b> instead of IPs.</li>
+        </ul>
+<pre><span class="p">$</span> az network nsg rule create -g rg --nsg-name nsg-db -n web-to-sql \
+    --priority 200 --source-asgs asg-web --destination-asgs asg-db \
+    --destination-port-ranges 1433 --protocol Tcp --access Allow</pre>
+      </div>
+      <div class="cell">
+        <h3>4 · Private access and remote admin</h3>
+        <div class="tbl"><table>
+          <tr><th></th><th>Service endpoint</th><th>Private endpoint</th></tr>
+          <tr><td>Service IP</td><td>still public</td><td>private IP in your subnet</td></tr>
+          <tr><td>On-prem access</td><td>no</td><td>yes (VPN/ExpressRoute)</td></tr>
+          <tr><td>DNS changes</td><td>none</td><td>private DNS zone</td></tr>
+          <tr><td>Cost</td><td>free</td><td>hourly + data</td></tr>
+        </table></div>
+        <p><b>Azure Bastion</b> gives RDP/SSH in the browser with no public IP on the VM. Standard or Premium SKU adds native client, scaling and shareable links.</p>
+      </div>
+      <div class="cell">
+        <h3>5 · Azure DNS</h3>
+        <ul>
+          <li><b>Public zones</b>: host records, then delegate by setting the four Azure NS records at your registrar.</li>
+          <li><b>Private zones</b>: link to VNets; <b>auto-registration</b> creates records for VMs (a VNet can have only one registration zone).</li>
+          <li>Alias records point at Azure resources (public IP, Traffic Manager, Front Door) and update automatically.</li>
+          <li>Hybrid name resolution: <b>Private Resolver</b> inbound and outbound endpoints.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Picking a load balancer</h3>
+        <div class="tbl"><table>
+          <tr><th>Service</th><th>Scope</th><th>Layer</th></tr>
+          <tr><td>Load Balancer</td><td>regional</td><td>4 (TCP/UDP), public or internal</td></tr>
+          <tr><td>Application Gateway</td><td>regional</td><td>7, path routing, TLS, WAF</td></tr>
+          <tr><td>Front Door</td><td>global</td><td>7, CDN + WAF at the edge</td></tr>
+          <tr><td>Traffic Manager</td><td>global</td><td>DNS-based</td></tr>
+        </table></div>
+        <p>Load Balancer parts: frontend IP, backend pool, <b>health probe</b>, load-balancing rule, inbound NAT rules, outbound rules. Probes come from <code>168.63.129.16</code>, so don't block the AzureLoadBalancer tag.</p>
+      </div>
+      <div class="cell full">
+        <h3>7 · Troubleshooting with Network Watcher</h3>
+        <div class="tbl"><table>
+          <tr><th>Question</th><th>Tool</th></tr>
+          <tr><td>Is this packet allowed or denied, and by which NSG rule?</td><td>IP flow verify / NSG diagnostics</td></tr>
+          <tr><td>Where does traffic go next?</td><td>Next hop / effective routes</td></tr>
+          <tr><td>Which rules apply to this NIC overall?</td><td>Effective security rules</td></tr>
+          <tr><td>Can VM A reach host B on port X?</td><td>Connection troubleshoot</td></tr>
+          <tr><td>Continuous reachability and latency</td><td>Connection Monitor</td></tr>
+          <tr><td>Record all flows</td><td>VNet flow logs (replacing NSG flow logs) + Traffic Analytics</td></tr>
+          <tr><td>Capture packets on a VM</td><td>Packet capture</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> spoke VNets A and B both peer with a hub. VMs in A can't reach VMs in B.</p>
+      <p><b>Answer:</b> peering isn't transitive. Either peer A and B directly, or route spoke traffic through a firewall or NVA in the hub, with UDRs in each spoke and IP forwarding on the appliance (or use Virtual WAN).</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>A subnet NSG allows port 80 but the NIC NSG doesn't. Inbound traffic is <b>blocked</b>. Both NSGs must allow the traffic.</p></div>
+  </div>
+</section>
+
+
+<!-- MONITOR -->
+<section class="spread" id="monitor" data-name="Monitor &amp; Backup">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Azure Monitor collects metrics and logs into a Log Analytics workspace; alerts call action groups; a Recovery Services vault backs up VMs and Site Recovery replicates them to another region">
+      <rect x="20" y="30" width="120" height="40" rx="6" class="k s2"/><text x="80" y="55" text-anchor="middle" class="lbl">VMs · apps</text>
+      <rect x="20" y="84" width="120" height="40" rx="6" class="k s2"/><text x="80" y="109" text-anchor="middle" class="lbl">Activity log</text>
+      <path d="M140 50 L184 70 M140 104 L184 84" class="k nf flow"/>
+      <rect x="184" y="44" width="150" height="66" rx="8" class="k fc"/><text x="259" y="70" text-anchor="middle" class="lbl on">Azure Monitor</text><text x="259" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">metrics · Log Analytics</text>
+      <path d="M334 77 H360" class="k nf flow lr"/>
+      <rect x="360" y="44" width="100" height="66" rx="8" class="k fr"/><text x="410" y="70" text-anchor="middle" class="lbl on">Alert</text><text x="410" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">→ action group</text>
+      <rect x="40" y="136" width="400" height="44" rx="6" class="k fp"/><text x="56" y="163" class="sm">Perf | where CounterName == "% Processor Time"</text>
+      <text x="240" y="214" text-anchor="middle" class="lbl">Backup and disaster recovery</text>
+      <use href="#srvr" transform="translate(70 270) scale(.8)"/><text x="70" y="316" text-anchor="middle" class="sm">VM</text>
+      <path d="M100 262 H170" class="k nf flow lg"/><text x="135" y="254" text-anchor="middle" class="sm">daily</text>
+      <rect x="170" y="236" width="140" height="56" rx="8" class="k fg"/><text x="240" y="260" text-anchor="middle" class="lbl on">Recovery</text><text x="240" y="278" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Services vault</text>
+      <path d="M100 290 Q240 350 380 290" class="k nf flow lv"/><text x="240" y="352" text-anchor="middle" class="sm">Site Recovery: continuous replication</text>
+      <use href="#srvr" transform="translate(410 270) scale(.8)"/><text x="410" y="316" text-anchor="middle" class="sm">other region</text>
+    </svg>
+    <div class="caption">PLATE 6 — Watch it with Monitor; protect it with Backup; survive a region outage with Site Recovery.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Domain 5 · 10–15%</div>
+    <h2>Monitor, alert, back up, recover</h2>
+    <p><b>Metrics</b> are numbers over time. <b>Logs</b> are records queried with <b>KQL</b> in a Log Analytics workspace. <b>Alerts</b> fire <b>action groups</b> (email, SMS, webhook, runbook, Logic App).</p>
+<pre><span class="p">$</span> az monitor metrics alert create -g rg-web -n cpu80 \
+    --scopes &lt;vmId&gt; --condition "avg Percentage CPU &gt; 80" \
+    --window-size 5m --action &lt;actionGroupId&gt;
+<span class="p">$</span> az backup protection enable-for-vm -g rg-bkp --vault-name rsv \
+    --vm web1 --policy-name DefaultPolicy
+<span class="c"># KQL: VMs that stopped sending heartbeats</span>
+Heartbeat | summarize last=max(TimeGenerated) by Computer
+| where last &lt; ago(10m)</pre>
+    <dl class="terms">
+      <dt>insights</dt><dd>VM insights, Container insights, Application Insights</dd>
+      <dt>Network Watcher</dt><dd>IP flow verify, next hop, connection troubleshoot, Connection Monitor, flow logs</dd>
+      <dt>vaults</dt><dd>Recovery Services vault (VMs, Files, SQL in VM) vs Backup vault (disks, blobs, PostgreSQL)</dd>
+      <dt>restore</dt><dd>whole VM, disks only, or individual files; cross-region restore with GRS vaults</dd>
+      <dt>soft delete</dt><dd>deleted backups kept 14 days</dd>
+      <dt>ASR</dt><dd>replicate VMs to another region, test failover without impact, then fail over and fail back</dd>
+    </dl>
+    <div class="trap"><b>Exam trap</b><p>The vault must be in the <b>same region</b> as the VMs it backs up. Site Recovery replicates to a <b>different</b> region. Test failover uses an isolated network so production keeps running.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Heartbeat alert in Log Analytics, daily backup with 30-day retention, and ASR to the paired region with quarterly test failovers."</p></div>
+  </div>
+</section>
+
+<section class="spread wide" id="monitor-dd" data-name="Deep Dive: Monitor &amp; Recover">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Domain 5 deep dive</div>
+    <h2>Azure Monitor, KQL, alerts, Backup and Site Recovery, in detail</h2>
+    <div class="deep">
+      <div class="cell">
+        <h3>1 · Where monitoring data lives</h3>
+        <ul>
+          <li><b>Metrics</b>: numbers every minute, kept 93 days, fast for alerts and charts.</li>
+          <li><b>Logs</b>: in a Log Analytics workspace, queried with KQL.</li>
+          <li><b>Activity log</b>: who did what to resources at the subscription level, kept 90 days. Send it to a workspace to keep it longer.</li>
+          <li><b>Diagnostic settings</b> route resource logs and metrics to a workspace, storage account or Event Hub.</li>
+          <li>Guest data from VMs: <b>Azure Monitor Agent</b> + <b>data collection rules</b> (the old Log Analytics agent is retired).</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>2 · KQL you should be able to write</h3>
+<pre><span class="c">// VMs silent for 10 minutes</span>
+Heartbeat
+| summarize LastBeat = max(TimeGenerated) by Computer
+| where LastBeat &lt; ago(10m)
+
+<span class="c">// average CPU per VM, 5-minute buckets</span>
+Perf
+| where ObjectName == "Processor" and CounterName == "% Processor Time"
+| summarize avg(CounterValue) by bin(TimeGenerated, 5m), Computer
+| render timechart
+
+<span class="c">// who deleted resources today</span>
+AzureActivity
+| where OperationNameValue endswith "DELETE" and TimeGenerated &gt; ago(1d)
+| project TimeGenerated, Caller, ResourceGroup, _ResourceId</pre>
+      </div>
+      <div class="cell">
+        <h3>3 · Alerts</h3>
+        <ul>
+          <li>Types: <b>metric</b> (near real time), <b>log search</b> (a KQL query on a schedule), <b>activity log</b> (e.g. "VM deleted", service health), smart detection.</li>
+          <li>Severity 0 (critical) to 4 (verbose).</li>
+          <li><b>Action groups</b>: email, SMS, push, voice; webhook, Logic App, Function, Automation runbook, ITSM, Event Hub. Reuse one group across many alerts.</li>
+          <li><b>Alert processing rules</b>: suppress notifications during maintenance windows or add action groups at scale.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>4 · Insights and Network Watcher</h3>
+        <ul>
+          <li><b>VM insights</b>: performance and a dependency map of connections.</li>
+          <li><b>Container insights</b> (AKS), <b>Application Insights</b> (requests, failures, dependencies, availability tests), <b>Network insights</b>.</li>
+          <li><b>Workbooks</b> for interactive reports; dashboards for pinned views.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>5 · Azure Backup</h3>
+        <div class="tbl"><table>
+          <tr><th>Vault</th><th>Protects</th></tr>
+          <tr><td>Recovery Services vault</td><td>Azure VMs, SQL/SAP HANA in VMs, Azure Files, on-prem via MARS/MABS</td></tr>
+          <tr><td>Backup vault</td><td>managed disks, blobs, PostgreSQL, AKS</td></tr>
+        </table></div>
+        <ul>
+          <li>The vault must be in the <b>same region</b> as the VMs it protects.</li>
+          <li>Set the vault's storage redundancy (LRS/ZRS/GRS) <b>before the first backup</b>. Enable cross-region restore for GRS.</li>
+          <li>Policies: daily or weekly (standard), hourly (enhanced); instant-restore snapshots for fast recovery.</li>
+          <li>Restore: new VM, restore disks, replace existing, or <b>file recovery</b> (mount a recovery point with a script).</li>
+          <li>Soft delete keeps deleted backup data 14 days. Immutable vaults and multi-user authorisation protect against ransomware.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>6 · Azure Site Recovery</h3>
+        <ol>
+          <li>Enable replication of VMs to a target region (continuous, RPO usually seconds to minutes).</li>
+          <li>Group VMs and scripts into a <b>recovery plan</b> with boot order.</li>
+          <li>Run a <b>test failover</b> into an isolated VNet, then clean it up.</li>
+          <li>Real event: <b>failover</b> → <b>commit</b> → <b>re-protect</b> → later <b>failback</b>.</li>
+        </ol>
+        <p>Backup = recovering data from a point in time (accidental deletion, ransomware). Site Recovery = keeping the service running when a region fails. Many workloads need both.</p>
+      </div>
+    </div>
+    <div class="scen"><b class="h">Worked scenario</b>
+      <p><b>Problem:</b> the on-call team gets dozens of CPU alerts every Saturday during planned patching.</p>
+      <p><b>Answer:</b> create an <b>alert processing rule</b> scoped to the subscription or resource group that suppresses notifications on a weekly schedule during the maintenance window. Alerts still fire and are recorded, but nobody is paged.</p>
+    </div>
+    <div class="trap"><b>Exam trap</b><p>You can't back up a VM in West Europe to a Recovery Services vault in North Europe. Create a vault in the VM's region. For cross-region protection use GRS with cross-region restore, or Site Recovery.</p></div>
+  </div>
+</section>
+
+
+<!-- QUIZ -->
+<section class="spread wide" id="quiz" data-name="Practice Questions">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 7 · Practice exam</div>
+    <h2>Ten scenario questions, exam-style</h2>
+    <p>Answer each one, then check the explanation. A wrong answer points you to the chapter to re-lab.</p>
+    <ol class="quiz">
+      <li><span class="q">1. The help desk must reset passwords for users in one department only, and nothing else. What do you use?</span><ol><li>User Administrator role at tenant scope</li><li>An administrative unit with Helpdesk Administrator scoped to it</li><li>Owner on the subscription</li><li>A custom Azure RBAC role</li></ol><details><summary>Answer</summary><p><b>B.</b> Administrative units scope Entra roles to a subset of users. Azure RBAC roles don't manage passwords.</p></details></li>
+      <li><span class="q">2. Every resource must have a CostCenter tag or it can't be created. What do you use?</span><ol><li>A resource lock</li><li>An Azure Policy with the deny effect</li><li>An RBAC role</li><li>A budget</li></ol><details><summary>Answer</summary><p><b>B.</b> Policy with deny blocks non-compliant deployments. Modify could add a default tag instead.</p></details></li>
+      <li><span class="q">3. Data must survive a full zone failure <i>and</i> a regional outage, with read access in the secondary region. Which redundancy?</span><ol><li>ZRS</li><li>GRS</li><li>RA-GZRS</li><li>LRS</li></ol><details><summary>Answer</summary><p><b>C.</b> GZRS gives zones plus a paired region; RA- adds read access to the secondary.</p></details></li>
+      <li><span class="q">4. A partner needs read access to one blob for 24 hours, and you must be able to revoke it early. Best option?</span><ol><li>Share the account key</li><li>Service SAS linked to a stored access policy</li><li>Make the container public</li><li>Account SAS with no expiry</li></ol><details><summary>Answer</summary><p><b>B.</b> Deleting or changing the stored access policy revokes SAS tokens tied to it. A user-delegation SAS can also be revoked by revoking delegation keys.</p></details></li>
+      <li><span class="q">5. An existing VM must be protected against a datacentre failure. What's required?</span><ol><li>Add it to an availability set</li><li>Change its zone in the portal</li><li>Recreate it in an availability zone (or use ASR/Resource Mover to move it to a zone)</li><li>Enable boot diagnostics</li></ol><details><summary>Answer</summary><p><b>C.</b> Availability options are set at creation. You can't simply add an existing VM to a set or zone.</p></details></li>
+      <li><span class="q">6. You need zero-downtime deployments for an App Service web app with instant rollback. What do you configure?</span><ol><li>Deployment slots and swap</li><li>Scale out to two instances</li><li>A backup</li><li>A second app in another region</li></ol><details><summary>Answer</summary><p><b>A.</b> Swap staging into production. Swapping back is the rollback. Needs Standard tier or above.</p></details></li>
+      <li><span class="q">7. Spoke VNets A and B are both peered to a hub. VMs in A can't reach B. Why?</span><ol><li>The NSG denies ICMP</li><li>Peering isn't transitive</li><li>DNS is wrong</li><li>The VNets are in different subscriptions</li></ol><details><summary>Answer</summary><p><b>B.</b> Add A–B peering, or route through a hub NVA/firewall with UDRs.</p></details></li>
+      <li><span class="q">8. A VM must reach a storage account over a private IP from inside the VNet, with public access disabled. What do you deploy?</span><ol><li>A service endpoint</li><li>A private endpoint plus a private DNS zone</li><li>A NAT gateway</li><li>A VPN gateway</li></ol><details><summary>Answer</summary><p><b>B.</b> A private endpoint gives the service a private IP; private DNS makes the name resolve to it.</p></details></li>
+      <li><span class="q">9. You must find out which NSG rule blocks inbound 443 traffic to a VM. Fastest tool?</span><ol><li>Connection Monitor</li><li>IP flow verify in Network Watcher</li><li>Activity log</li><li>Azure Advisor</li></ol><details><summary>Answer</summary><p><b>B.</b> IP flow verify returns allow/deny and the name of the rule responsible.</p></details></li>
+      <li><span class="q">10. VMs in East US must be backed up daily. Where must the Recovery Services vault be?</span><ol><li>Any region</li><li>The paired region (West US)</li><li>East US</li><li>A global region</li></ol><details><summary>Answer</summary><p><b>C.</b> The vault must be in the same region as the VMs. Use GRS vault storage and cross-region restore for regional resilience.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="quiz2" data-name="Practice Set 2">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · Practice exam, set 2</div>
+    <h2>Ten harder scenario questions</h2>
+    <p>These match the deep-dive pages. Look for keywords such as least privilege, minimise administrative effort and cost-effective.</p>
+    <ol class="quiz">
+      <li><span class="q">11. A dynamic group for the Sales department can't be created. What's the most likely cause?</span><ol><li>The group type is Microsoft 365</li><li>The tenant lacks Entra ID P1 licences</li><li>Guests are in the tenant</li><li>SSPR is off</li></ol><details><summary>Answer</summary><p><b>B.</b> Dynamic membership needs P1 (or higher).</p></details></li>
+      <li><span class="q">12. A policy with the Modify effect adds a tag to new resources, but existing ones aren't tagged. What should you do?</span><ol><li>Reassign the policy</li><li>Create a remediation task</li><li>Add a lock</li><li>Use Audit</li></ol><details><summary>Answer</summary><p><b>B.</b> Remediation tasks fix existing non-compliant resources using the assignment's managed identity.</p></details></li>
+      <li><span class="q">13. A user is Owner of a storage account but gets 403 reading blobs with Entra sign-in. What fixes it with least privilege?</span><ol><li>Give them the account keys</li><li>Assign Storage Blob Data Reader</li><li>Make them Global Admin</li><li>Assign Contributor</li></ol><details><summary>Answer</summary><p><b>B.</b> Management roles don't include data actions.</p></details></li>
+      <li><span class="q">14. You must cancel a service SAS early without rotating keys. What should you have used?</span><ol><li>An account SAS</li><li>A stored access policy</li><li>A resource lock</li><li>A longer expiry</li></ol><details><summary>Answer</summary><p><b>B.</b> Deleting or changing the stored access policy invalidates the SAS tokens linked to it.</p></details></li>
+      <li><span class="q">15. You redeploy a template to a resource group and three unrelated VMs are deleted. Why?</span><ol><li>Incremental mode</li><li>Complete mode</li><li>What-if</li><li>A CanNotDelete lock</li></ol><details><summary>Answer</summary><p><b>B.</b> Complete mode removes resources not defined in the template.</p></details></li>
+      <li><span class="q">16. A web app needs deployment slots at the lowest cost. Which tier?</span><ol><li>Free</li><li>Basic</li><li>Standard</li><li>Premium v3</li></ol><details><summary>Answer</summary><p><b>C.</b> Standard is the lowest tier with slots (5).</p></details></li>
+      <li><span class="q">17. Spokes must use the hub's VPN gateway to reach on-premises. Which two peering settings?</span><ol><li>Allow gateway transit on the hub</li><li>Use remote gateways on the spoke</li><li>Allow forwarded traffic off</li><li>Global peering</li></ol><details><summary>Answer</summary><p><b>A and B.</b></p></details></li>
+      <li><span class="q">18. A Standard Load Balancer marks all backends unhealthy right after an NSG change. What was likely blocked?</span><ol><li>Internet outbound</li><li>The AzureLoadBalancer service tag (probe source 168.63.129.16)</li><li>VirtualNetwork outbound</li><li>DNS</li></ol><details><summary>Answer</summary><p><b>B.</b> Health probes come from the platform address.</p></details></li>
+      <li><span class="q">19. You need to tell exactly which NSG rule blocks traffic from a VM to 10.1.2.4:1433. Which tool?</span><ol><li>Next hop</li><li>IP flow verify</li><li>Connection Monitor</li><li>Traffic Analytics</li></ol><details><summary>Answer</summary><p><b>B.</b> It returns allow or deny and the rule name.</p></details></li>
+      <li><span class="q">20. Which alert type fires when anyone deletes a VM?</span><ol><li>Metric alert</li><li>Log search alert on Perf</li><li>Activity log alert</li><li>Smart detection</li></ol><details><summary>Answer</summary><p><b>C.</b> Delete operations are recorded in the activity log.</p></details></li>
+    </ol>
+  </div>
+</section>
+
+<section class="spread wide" id="cheat" data-name="Cheat Sheet">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 0 · One-page review</div>
+    <h2>AZ-104 cheat sheet</h2>
+    <p>Read this the night before. Each line is a common point of confusion.</p>
+    <div class="deep">
+      <div class="cell"><h3>Identity</h3><ul><li>Dynamic groups &amp; group licensing → P1</li><li>Licence needs usage location</li><li>Deleted users restorable 30 days</li><li>Contributor can't grant access</li><li>NotActions ≠ deny</li></ul></div>
+      <div class="cell"><h3>Governance</h3><ul><li>Existing resources → remediation task</li><li>Tags don't inherit (use Policy)</li><li>Locks beat RBAC, even Owner</li><li>ReadOnly lock blocks listing keys</li><li>Budgets alert, they don't stop</li></ul></div>
+      <div class="cell"><h3>Storage</h3><ul><li>RA- = read secondary any time</li><li>User delegation SAS = most secure</li><li>Owner ≠ blob data access</li><li>Archive 180 days, offline, rehydrate</li><li>Object replication needs versioning</li></ul></div>
+      <div class="cell"><h3>Compute</h3><ul><li>Complete mode deletes extras</li><li>Availability set only at VM creation</li><li>Set 99.95 · zones 99.99</li><li>Slots from Standard tier</li><li>Disks grow, never shrink</li></ul></div>
+      <div class="cell"><h3>Networking</h3><ul><li>5 reserved IPs per subnet</li><li>Peering not transitive</li><li>NSG lowest priority number wins</li><li>Inbound: subnet then NIC NSG</li><li>Private endpoint works from on-prem</li></ul></div>
+      <div class="cell"><h3>Monitor &amp; backup</h3><ul><li>Metrics 93 days, activity log 90</li><li>Alert processing rule = maintenance mute</li><li>Vault in the same region as the VM</li><li>Set vault redundancy before first backup</li><li>Backup = data · ASR = service</li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLAN -->
+<section class="spread" id="plan" data-name="Study Plan &amp; Exam Day">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A six-week plan: identity, storage, compute, networking, monitoring and backup, then practice assessments; plus a lab environment">
+      <text x="240" y="30" text-anchor="middle" class="lbl">A 6-week plan (≈8–10 hrs/week)</text>
+      <g>
+        <rect x="30" y="50" width="420" height="36" rx="6" class="k fc"/><text x="46" y="73" class="lbl on">Week 1 · Entra ID, RBAC, Policy, locks, cost</text>
+        <rect x="30" y="94" width="420" height="36" rx="6" class="k fg"/><text x="46" y="117" class="lbl on">Week 2 · Storage accounts, SAS, Files, AzCopy</text>
+        <rect x="30" y="138" width="420" height="36" rx="6" class="k fm"/><text x="46" y="161" class="lbl">Week 3 · VMs, Bicep, scale sets, App Service</text>
+        <rect x="30" y="182" width="420" height="36" rx="6" class="k fv"/><text x="46" y="205" class="lbl on">Week 4 · VNets, NSGs, peering, endpoints, LB</text>
+        <rect x="30" y="226" width="420" height="36" rx="6" class="k fr"/><text x="46" y="249" class="lbl on">Week 5 · Monitor, KQL, Backup, Site Recovery</text>
+        <rect x="30" y="270" width="420" height="36" rx="6" class="k fi"/><text x="46" y="293" class="lbl on">Week 6 · Practice assessments + weak spots</text>
+      </g>
+      <text x="240" y="336" text-anchor="middle" class="sm">lab in a free subscription · delete resource groups after</text>
+    </svg>
+    <div class="caption">PLATE 7 — One domain a week, always in a real subscription.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Plan &amp; exam day</div>
+    <h2>Study smart, then pass calmly</h2>
+    <ol>
+      <li><b>Follow the official path.</b> The Microsoft Learn AZ-104 learning paths and the free GitHub labs (MicrosoftLearning/AZ-104) match the skills outline.</li>
+      <li><b>Lab everything twice:</b> once in the portal to understand it, once with Azure CLI, PowerShell or Bicep to remember it.</li>
+      <li><b>Take the free practice assessment</b> on Microsoft Learn and review every explanation.</li>
+    </ol>
+    <h3>Exam-day technique</h3>
+    <ul>
+      <li>Do the case study when you reach it. Read the requirements section first, then the questions.</li>
+      <li>Use the Learn docs only to confirm a fact you're unsure about. Searching costs time.</li>
+      <li>Watch for words like "minimise administrative effort" (pick built-in features) and "least privilege" (narrowest role and scope).</li>
+      <li>Yes/no series can't be revisited. Answer each on its own merits.</li>
+    </ul>
+    <div class="mem"><b>Memory hooks</b>RBAC = who can act · Policy = what may exist · locks beat Owners · peering isn't transitive · vault in the same region · ASR to another region · user-delegation SAS is the safest SAS.</div>
+    <div class="say"><b>After you pass</b><p>Renew free every year on Microsoft Learn. Natural next steps: AZ-305 (Solutions Architect Expert), AZ-500 (Security) or AZ-400 (DevOps).</p></div>
+  </div>
+</section>

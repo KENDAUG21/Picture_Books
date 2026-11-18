@@ -1,0 +1,123 @@
+title: Master authentication and authorisation: build login systems attackers can't break
+intro: Twelve parts covering how to prove who someone is, keep them logged in, decide what they may do, and defend all of it against real attacks. Each part names the standard or RFC to read when you want to go deeper.
+
+## Foundations | Identity basics | pw
+why: Authentication (who are you?) and authorisation (what may you do?) are different problems. Mixing them up causes breaches.
+- Authentication vs authorisation :: proof of identity vs permission
+- Identifiers and credentials :: usernames, emails, secrets
+- Factors :: knowledge, possession, inherence
+- Threat model :: credential stuffing, phishing, session theft, privilege escalation
+- Standards to know :: NIST SP 800-63B, OWASP ASVS, OWASP cheat sheets
+check: Explain the difference between a 401 and a 403 response, with examples.
+lab: Read the OWASP Authentication Cheat Sheet and list five rules your app breaks.
+
+## Foundations | Passwords done right | pw
+why: Passwords are still everywhere. Storing and checking them correctly is non-negotiable.
+- Hashing, not encryption :: one-way functions
+- Slow, salted hashes :: argon2id, scrypt, bcrypt; never MD5 or SHA-256 alone
+- Password policy :: length over complexity, breached-password checks (HIBP), no forced rotation
+- Rate limiting and lockout :: slowing guessing without enabling denial of service
+- Reset flows :: single-use, expiring tokens; don't reveal whether an account exists
+check: Explain why a fast hash like SHA-256 is wrong for passwords, even with a salt.
+lab: Implement registration and login with argon2id and a breached-password check.
+
+## Core | Sessions vs tokens | session
+why: After login, you must remember the user safely on every request.
+- Server-side sessions :: random session IDs in cookies
+- Cookie attributes :: HttpOnly, Secure, SameSite, Path, expiry
+- Session lifecycle :: regenerate ID at login, idle and absolute timeouts, logout
+- Token-based auth :: bearer tokens and their trade-offs
+- Where to store tokens :: cookies vs localStorage and the XSS risk
+check: Explain session fixation and how regenerating the session ID prevents it.
+lab: Build cookie-based sessions with proper attributes and timeouts.
+
+## Core | JSON Web Tokens | jwt
+why: JWTs are popular and frequently misused.
+- Structure :: header, payload, signature (base64url)
+- Signing algorithms :: HS256 vs RS256/ES256 and key distribution (JWKS)
+- Validation :: signature, `exp`, `nbf`, `iss`, `aud`; reject `alg: none`
+- Short-lived access + refresh tokens :: rotation and reuse detection
+- Revocation :: why it's hard and the options
+check: List every check a server must perform on an incoming JWT.
+lab: Issue and verify RS256 JWTs with a JWKS endpoint and refresh token rotation.
+
+## Core | OAuth 2.0, OpenID Connect and SSO | oauth
+why: Delegated access and "Sign in with…" power most modern logins.
+- OAuth roles :: resource owner, client, authorisation server, resource server
+- Authorisation code flow with PKCE :: the right flow for web and mobile
+- Scopes and consent :: limiting what apps can do
+- OpenID Connect :: ID tokens and user info on top of OAuth
+- SAML :: enterprise SSO
+- Common mistakes :: implicit flow, missing state, open redirects
+check: Draw the authorisation code + PKCE flow and explain what PKCE protects against.
+lab: Add "Sign in with GitHub or Google" using OIDC with PKCE.
+
+## Core | MFA and passkeys | mfa
+why: MFA stops most account takeovers; passkeys stop phishing.
+- TOTP :: authenticator apps and shared secrets
+- Push and SMS :: convenience vs risks (SIM swap, MFA fatigue)
+- WebAuthn and FIDO2 :: public-key credentials bound to the site
+- Passkeys :: synced, phishing-resistant, passwordless
+- Recovery :: backup codes and secure account recovery
+check: Explain why passkeys resist phishing but TOTP codes don't.
+lab: Add TOTP and passkey login to your app.
+
+## Core | Authorisation models | authz
+why: Broken access control is the number one web risk.
+- RBAC :: roles and permissions
+- ABAC and policy engines :: attributes, OPA, Cedar
+- ReBAC :: relationship-based (Zanzibar, OpenFGA)
+- Object-level checks :: verify ownership on every request (IDOR)
+- Multi-tenancy :: tenant isolation at every layer
+check: Design permissions for a document-sharing app with owners, editors and viewers.
+lab: Write tests that prove users can't access other users' or tenants' data.
+
+## Advanced | Web attacks against auth | attacks
+why: Attackers target the login and session layer directly.
+- Credential stuffing and brute force :: rate limits, bot detection, MFA
+- XSS :: stealing sessions; output encoding and CSP
+- CSRF :: SameSite cookies and anti-CSRF tokens
+- Clickjacking and open redirects :: frame-ancestors, allow-listed redirects
+- Account enumeration :: identical responses and timing
+- SSRF and injection in auth flows :: validating every input
+check: Explain how SameSite=Lax cookies reduce CSRF and where they don't help.
+lab: Find and fix auth bugs in OWASP Juice Shop or PortSwigger labs.
+
+## Advanced | Secrets, keys and TLS | secrets
+why: Auth systems are only as strong as the keys and transport underneath.
+- Secrets management :: vaults, env injection, rotation
+- Key management :: KMS, HSMs, signing key rotation
+- TLS everywhere :: HSTS, certificate management
+- Service-to-service auth :: mTLS, workload identity
+check: Plan a signing-key rotation for JWTs with no downtime.
+lab: Move your app's secrets into a vault and rotate one live.
+
+## Advanced | Monitoring and incident response | watch
+why: You need to notice attacks against accounts and respond quickly.
+- Security logging :: logins, failures, MFA changes, privilege changes
+- Detection :: impossible travel, spikes in failures, new devices
+- User notifications :: new sign-in and password change emails
+- Response :: forced logout, credential reset, token revocation
+check: List the ten auth events every app should log, with the fields to capture.
+lab: Build an alert for credential-stuffing patterns.
+
+## Mastery | Identity platforms and architecture
+why: At scale, identity becomes a platform shared by many apps.
+- Build vs buy :: Auth0, Okta, Entra ID, Cognito, Keycloak, Clerk
+- Identity federation :: B2B SSO, SCIM provisioning
+- Zero trust :: continuous verification, device posture
+- Privacy :: data minimisation, consent, GDPR rights
+check: Decide build vs buy for a B2B SaaS that needs enterprise SSO, and justify it.
+lab: Set up Keycloak as an identity provider for two apps with SSO.
+
+## Mastery | Verification and checklists | watch
+why: Masters prove their systems are secure with standards and testing.
+- OWASP ASVS :: a checklist by assurance level
+- Security testing :: penetration tests, bug bounties
+- Threat modelling :: STRIDE for auth flows
+- Compliance :: SOC 2, ISO 27001 controls related to access
+check: Score your app against ASVS level 2 for authentication and session management.
+lab: Threat-model your login flow with STRIDE and fix the top three risks.
+
+capstone: Build a complete auth system: argon2id passwords with breached-password checks, secure sessions, OIDC social login with PKCE, TOTP and passkeys, RBAC plus object-level checks, CSRF and XSS defences, security event logging with alerts, key rotation, and an ASVS level 2 self-assessment.
+next: The Cryptography Picture Book; The Cybersecurity Picture Book; How to Build a Backend Picture Book; The Security+ Picture Book

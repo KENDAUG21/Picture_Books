@@ -135,6 +135,327 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master networking: from cables and bits to designing and troubleshooting networks</h2>
+<p class="lede">Fourteen parts that follow the layers upwards: physical links, switching, IP addressing and subnetting, routing, network services, security, wireless, then design, automation and troubleshooting. This is the foundation for the CCNA, Security+ and every cloud certification.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;3</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 4&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;11</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 12&ndash;14</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 72 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Network models and how data moves</h3>
+<p class="why">Layer models give you a map. Every protocol and every fault sits at a layer.</p>
+<div class="inbook">In this book <a href="#osi" data-goto="osi">Ch 1 &middot; Layers</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The OSI model</b> &mdash; physical, data link, network, transport, session, presentation, application</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>The TCP/IP model</b> &mdash; link, internet, transport, application</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Encapsulation</b> &mdash; data → segment → packet → frame → bits</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>PDUs and addressing at each layer</b> &mdash; ports, IP addresses, MAC addresses</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Network types</b> &mdash; LAN, WAN, MAN, WLAN, SD-WAN</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>Topologies</b> &mdash; star, mesh, hybrid, spine-leaf</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Name each layer and a protocol, device and address that lives there.</p>
+<p class="lab"><b>Hands-on</b>Capture a web request in Wireshark and identify each layer's header.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Physical layer and cabling</h3>
+<p class="why">Many "network problems" are cables, connectors and interfaces.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Copper cabling</b> &mdash; Cat5e, Cat6, Cat6a, RJ45, straight vs crossover, PoE</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Fibre</b> &mdash; single-mode vs multimode, SFP transceivers, connectors (LC, SC)</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Interface issues</b> &mdash; speed and duplex mismatch, CRC errors, collisions</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Wireless media</b> &mdash; 2.4, 5 and 6 GHz bands</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain when to use fibre instead of copper and the symptoms of a duplex mismatch.</p>
+<p class="lab"><b>Hands-on</b>Read interface counters (<code>show interfaces</code> or <code>ip -s link</code>) and interpret errors.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>IP addressing and subnetting</h3>
+<p class="why">Subnetting is the single most tested and most practical networking skill.</p>
+<div class="inbook">In this book <a href="#subnet" data-goto="subnet">Ch 2 &middot; IP &amp; Subnetting</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>IPv4 structure</b> &mdash; network and host bits, dotted decimal, binary</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>CIDR and masks</b> &mdash; /24 = 255.255.255.0, block sizes</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Subnetting fast</b> &mdash; hosts per subnet (2ⁿ − 2), magic number method</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Private addresses</b> &mdash; RFC 1918 ranges, APIPA, loopback</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>VLSM</b> &mdash; different-sized subnets from one block</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>IPv6</b> &mdash; 128-bit addresses, shortening rules, link-local, global unicast, SLAAC, EUI-64</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Subnet 192.168.10.0/24 for departments of 100, 50, 25 and 10 hosts using VLSM, in under five minutes.</p>
+<p class="lab"><b>Hands-on</b>Do 20 random subnetting questions a day for two weeks (subnettingpractice.com).</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Transport: TCP and UDP</h3>
+<p class="why">Ports and the transport layer explain how apps share one network connection.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>TCP</b> &mdash; three-way handshake, sequence numbers, acknowledgements, windowing, retransmission</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>UDP</b> &mdash; connectionless, low overhead; DNS, VoIP, streaming</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Ports</b> &mdash; well-known (22, 25, 53, 80, 443, 3389), registered, ephemeral</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Sockets</b> &mdash; IP + port + protocol</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why video calls use UDP while web pages use TCP (or QUIC).</p>
+<p class="lab"><b>Hands-on</b>Watch a TCP handshake and teardown in Wireshark.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Switching and VLANs</h3>
+<p class="why">Switches build LANs. VLANs split them into secure, manageable segments.</p>
+<div class="inbook">In this book <a href="#vlans" data-goto="vlans">Ch 3 &middot; Switching &amp; VLANs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>How switches learn</b> &mdash; MAC address tables, flooding, forwarding</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Broadcast and collision domains</b> &mdash; what switches and routers separate</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>VLANs</b> &mdash; segmenting by function, access ports</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Voice VLANs</b> &mdash; phones and PCs on one port</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Spanning Tree Protocol</b> &mdash; preventing loops; root bridge, port roles, Rapid PVST+, PortFast, BPDU Guard</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what happens to a broadcast storm without STP and how STP stops it.</p>
+<p class="lab"><b>Hands-on</b>In Packet Tracer, build two VLANs on one switch and prove they can't talk without a router.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Trunks, EtherChannel and inter-VLAN routing</h3>
+<p class="why">VLANs must cross switches and reach each other in a controlled way.</p>
+<div class="inbook">In this book <a href="#trunk" data-goto="trunk">Ch 4 &middot; Trunks &amp; Inter-VLAN</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>802.1Q trunks</b> &mdash; tags, native VLAN, allowed VLANs</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>DTP and VTP</b> &mdash; and why many networks disable them</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>EtherChannel</b> &mdash; LACP bundles for bandwidth and redundancy</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Router-on-a-stick</b> &mdash; subinterfaces</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Layer 3 switches</b> &mdash; SVIs and routed ports</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>CDP and LLDP</b> &mdash; discovering neighbours</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Configure a trunk and router-on-a-stick and explain each command.</p>
+<p class="lab"><b>Hands-on</b>Build three VLANs across two switches with an EtherChannel trunk and inter-VLAN routing.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Routing</h3>
+<p class="why">Routers connect networks. Routing tables decide every packet's path.</p>
+<div class="inbook">In this book <a href="#routing" data-goto="routing">Ch 5 &middot; Routing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>The routing table</b> &mdash; connected, static and dynamic routes</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Route selection</b> &mdash; longest prefix match, administrative distance, metric</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Static routes</b> &mdash; default routes, floating static routes</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Dynamic routing</b> &mdash; distance vector vs link state</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>OSPF</b> &mdash; neighbours, areas, router ID, cost, DR/BDR, LSAs</span></label></li>
+<li><label><input type="checkbox" data-k="7.6"><span><b>BGP basics</b> &mdash; how the internet routes between organisations</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given a routing table, predict the path for five destination IPs.</p>
+<p class="lab"><b>Hands-on</b>Configure single-area OSPF between three routers and verify neighbours and routes.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Network services: DHCP, DNS, NAT and more</h3>
+<p class="why">These services make networks usable. When they break, everything seems broken.</p>
+<div class="inbook">In this book <a href="#services" data-goto="services">Ch 6 &middot; DHCP, DNS &amp; NAT</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>DHCP</b> &mdash; DORA process, scopes, reservations, relay (ip helper-address)</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>DNS</b> &mdash; records (A, AAAA, CNAME, MX, TXT, PTR), recursive vs authoritative, caching</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>NAT and PAT</b> &mdash; static, dynamic and overload; inside/outside</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>NTP</b> &mdash; why time matters for logs and certificates</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Management</b> &mdash; SNMP, syslog, SSH, TFTP/FTP</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>QoS</b> &mdash; classification, marking, queuing for voice</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain step by step how a laptop gets an address and loads a website.</p>
+<p class="lab"><b>Hands-on</b>Configure DHCP, NAT overload and NTP on a router in Packet Tracer.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Network security and ACLs</h3>
+<p class="why">Networks are the attacker's highway. Segmentation and filtering slow them down.</p>
+<div class="inbook">In this book <a href="#security" data-goto="security">Ch 7 &middot; Security &amp; ACLs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Threats</b> &mdash; spoofing, sniffing, DoS, MITM, rogue DHCP, ARP poisoning</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Access control lists</b> &mdash; standard vs extended, wildcard masks, implicit deny, placement</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Layer 2 security</b> &mdash; port security, DHCP snooping, dynamic ARP inspection</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Device hardening</b> &mdash; SSH, AAA, strong passwords, disabling unused ports</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Firewalls and IPS</b> &mdash; stateful inspection, next-gen firewalls, zones</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>VPNs</b> &mdash; site-to-site IPsec and remote-access VPNs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write an extended ACL that lets one subnet reach a web server on 443 only, and place it correctly.</p>
+<p class="lab"><b>Hands-on</b>Configure port security and DHCP snooping, then simulate an attack.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Wireless and redundancy</h3>
+<p class="why">Most users connect by Wi-Fi, and networks must survive failures.</p>
+<div class="inbook">In this book <a href="#wireless" data-goto="wireless">Ch 8 &middot; Wireless &amp; Redundancy</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Wi-Fi standards</b> &mdash; 802.11n/ac/ax/be, channels, interference</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>WLAN architectures</b> &mdash; autonomous, controller-based (WLC), cloud-managed</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Wireless security</b> &mdash; WPA2, WPA3, Enterprise 802.1X with RADIUS</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>First-hop redundancy</b> &mdash; HSRP, VRRP, GLBP</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>High availability design</b> &mdash; redundant links, devices and power</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design Wi-Fi for an office floor: channels, security and controller.</p>
+<p class="lab"><b>Hands-on</b>Configure HSRP between two routers and fail one to watch failover.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Troubleshooting methodology</h3>
+<p class="why">Methodical troubleshooting is what employers value most.</p>
+<div class="inbook">In this book <a href="#troubleshoot" data-goto="troubleshoot">Ch 9 &middot; Troubleshooting</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>A method</b> &mdash; define, gather, isolate by layer, test, fix, document</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Top-down, bottom-up, divide and conquer</b> &mdash; choosing an approach</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Tools</b> &mdash; ping, traceroute, nslookup/dig, arp, netstat/ss, Wireshark</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Device commands</b> &mdash; show ip interface brief, show ip route, show vlan, show interfaces trunk</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Diagnose "users in VLAN 20 can't reach the internet" using a layered approach.</p>
+<p class="lab"><b>Hands-on</b>Have a friend break your Packet Tracer lab in three places and fix it.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Network design</h3>
+<p class="why">Masters design networks that scale, perform and survive.</p>
+<div class="inbook">In this book <a href="#together" data-goto="together">Ch 10 &middot; All Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Hierarchical design</b> &mdash; access, distribution, core; collapsed core</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Data centre design</b> &mdash; spine-leaf, east-west traffic</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>WAN options</b> &mdash; MPLS, broadband, SD-WAN</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>IP address planning</b> &mdash; summarisation-friendly schemes</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Documentation</b> &mdash; diagrams, IPAM, change records</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a network for a three-site company with redundancy and an addressing plan.</p>
+<p class="lab"><b>Hands-on</b>Build the design in a simulator (Packet Tracer, GNS3 or Containerlab).</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Automation and programmability</h3>
+<p class="why">Modern networks are managed with code.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Controller-based networking</b> &mdash; SDN, control vs data plane</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>APIs</b> &mdash; REST, JSON, YANG models, NETCONF/RESTCONF</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Automation tools</b> &mdash; Python (Netmiko, NAPALM), Ansible</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Network as code</b> &mdash; version-controlled configs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the difference between the control plane and the data plane with examples.</p>
+<p class="lab"><b>Hands-on</b>Back up configs from three devices with a Python or Ansible script.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Cloud and modern networking</h3>
+<p class="why">Networking now extends into the cloud and the internet edge.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>Cloud networking</b> &mdash; VPCs/VNets, subnets, route tables, security groups</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>Hybrid connectivity</b> &mdash; VPN and Direct Connect/ExpressRoute</span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>CDNs, anycast and load balancing</b> &mdash; global delivery</span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>Zero trust networking</b> &mdash; identity over location</span></label></li>
+<li><label><input type="checkbox" data-k="14.5"><span><b>Certifications</b> &mdash; CCNA, Network+, then CCNP or cloud networking</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how an on-prem network connects securely to a cloud VPC.</p>
+<p class="lab"><b>Hands-on</b>Build a VPC with public and private subnets in a cloud free tier.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Design, build and document a small enterprise network in a simulator: VLSM addressing plan, VLANs with trunks and EtherChannel, inter-VLAN routing, OSPF, DHCP, NAT, ACLs, port security, HSRP, Wi-Fi with WPA3-Enterprise, and an automated config backup. Then troubleshoot five faults someone else injects.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20CCNA%20Picture%20Book.html">The CCNA Picture Book</a></li><li><a href="The%20Cloud%20Computing%20Picture%20Book.html">The Cloud Computing Picture Book</a></li><li><a href="The%20Cybersecurity%20Picture%20Book.html">The Cybersecurity Picture Book</a></li><li><a href="The%20Linux%20Picture%20Book.html">The Linux Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 OSI -->
 <section class="spread" id="osi" data-name="Layers">
   <div class="plate">
@@ -691,4 +1012,53 @@ svg .on{fill:var(--leaf)}
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

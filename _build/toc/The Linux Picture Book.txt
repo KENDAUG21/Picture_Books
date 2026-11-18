@@ -1,0 +1,191 @@
+title: Master Linux: from first command to running servers
+intro: Fifteen parts that take you from "what is a terminal?" to confidently running, securing and fixing Linux servers. Parts 1–4 make you comfortable; 5–8 make you useful at work; 9–12 make you dependable; 13–15 make you the person people call when it breaks.
+
+## Foundations | What Linux is and how it is put together | fs
+why: Every later skill makes sense once you can picture the layers: hardware, kernel, shell, programs, and you.
+- Kernel vs distribution :: the kernel is the core that talks to hardware; a distro (Ubuntu, Fedora, RHEL, Debian, Arch) wraps it with tools, a package manager and defaults
+- Shell vs terminal :: the terminal is the window; the shell (`bash`, `zsh`) is the program inside it that reads your commands
+- The single directory tree :: everything hangs off `/`; disks are mounted into folders, there is no C: drive
+- The FHS map :: `/etc` config, `/home` users, `/var` changing data and logs, `/usr` programs, `/tmp` scratch, `/dev` devices, `/proc` and `/sys` live kernel info
+- Absolute vs relative paths :: `/var/log` always means the same place; `../log` depends on where you are (`pwd`)
+- "Everything is a file" :: devices, pipes and even process info are read and written like files
+- Getting help :: `man`, `--help`, `tldr`, `apropos` and the Arch Wiki
+check: Draw the layer diagram from memory and explain what /etc, /var/log and /proc hold.
+lab: Install a distro in a VM (VirtualBox, UTM or WSL2) and take a snapshot so you can break things safely.
+
+## Foundations | Moving around and handling files | fs
+why: Navigation and file handling are 80% of everyday terminal work.
+- Navigate :: `pwd`, `cd`, `cd -`, `cd ~`, `ls -lah`, tab completion
+- Create and copy :: `mkdir -p`, `touch`, `cp -r`, `mv`, `rm -r` (and why `rm -rf /` jokes exist)
+- Wildcards (globbing) :: `*`, `?`, `[abc]` and brace expansion `{a,b}` are expanded by the shell before the program runs
+- Viewing files :: `cat`, `less`, `head`, `tail -f`
+- Finding things :: `find` by name, size, age and type; `locate`; `which` and `type` for commands
+- Links :: hard links share an inode; symbolic links point to a path (`ln -s`)
+- Archives and compression :: `tar -czf`, `tar -xzf`, `gzip`, `zip`
+- Disk space :: `df -h` for filesystems, `du -sh` for folders
+check: Without a GUI, find every .conf file over 10 KB changed in the last week and copy them to a backup folder.
+lab: Build a project folder tree in one `mkdir -p` command with brace expansion, then archive it.
+
+## Foundations | The shell, text and pipes | shell
+why: Linux power comes from snapping small tools together. This is the skill that separates users from admins.
+- Standard streams :: stdin (0), stdout (1), stderr (2)
+- Redirection :: `>`, `>>`, `2>`, `2>&1`, `<`, `/dev/null`
+- Pipes :: send one program's output into the next with `|`; `tee` to save and pass along
+- grep :: search text with `-i -r -n -v -E` and simple regular expressions
+- cut, sort, uniq, wc :: slice columns, sort, count duplicates, count lines
+- sed and awk basics :: find-and-replace with `sed 's/a/b/g'`; print columns with `awk '{print $1}'`
+- History and shortcuts :: Ctrl+R search, `!!`, Ctrl+A/E, Ctrl+C, Ctrl+Z
+- Environment variables :: `echo $PATH`, `export`, `.bashrc` and `.profile`, aliases
+check: From an access log, print the top 10 IP addresses by request count in one pipeline.
+lab: Customise your prompt and aliases in ~/.bashrc and reload it with `source`.
+
+## Foundations | Editing files in the terminal
+why: Servers rarely have a GUI. You must be able to edit config over SSH.
+- nano :: the friendly editor; Ctrl+O save, Ctrl+X exit
+- vim survival :: `i` insert, Esc, `:w`, `:q`, `:wq`, `:q!`
+- vim moving and editing :: `hjkl`, `w`/`b`, `dd`, `yy`, `p`, `u`, `/search`, `:%s/old/new/g`
+- Safe editing habits :: back up first (`cp file file.bak`), then `diff` before and after
+- Line endings and encodings :: why Windows CRLF files break scripts; `dos2unix`
+check: Open a file in vim, change three lines, search-and-replace a word and save, all without the mouse.
+lab: Complete `vimtutor` once end to end.
+
+## Core | Permissions and ownership | perms
+why: Most "it doesn't work" problems on Linux are permission problems.
+- Owner, group, others :: read `-rwxr-x---` from `ls -l`
+- Numeric and symbolic modes :: `chmod 640`, `chmod u+x,g-w`
+- What x means on a directory :: permission to enter and look up names
+- chown and chgrp :: change owner and group, `-R` for trees
+- umask :: the default mask applied to new files
+- Special bits :: setuid, setgid on directories (shared folders), sticky bit on `/tmp`
+- ACLs :: `getfacl` and `setfacl` for per-user exceptions
+- Security labels :: SELinux and AppArmor add a second "may this happen?" check on top of permissions
+check: Set up a shared folder where everyone in group devs can create files, the group is inherited, and no one can delete others' files.
+lab: Recreate the shared-folder setup on your VM and prove it works with two test users.
+
+## Core | Users, groups and sudo | users
+why: Least privilege starts with separate accounts and careful use of root.
+- Account files :: `/etc/passwd`, `/etc/shadow`, `/etc/group`
+- Create and change users :: `useradd`/`adduser`, `usermod -aG`, `passwd`, `userdel -r`
+- Groups :: primary vs supplementary groups; `id`, `groups`
+- sudo and sudoers :: `visudo`, rules in `/etc/sudoers.d/`, logging
+- su vs sudo :: switching user vs borrowing root for one command
+- Password policy :: `chage` ageing, locking accounts
+- Service accounts :: no login shell (`/usr/sbin/nologin`), own only their data
+check: Give a user permission to restart nginx with sudo, and nothing else.
+lab: Write a sudoers drop-in file and verify it with `sudo -l -U username`.
+
+## Core | Processes, jobs and resources | proc
+why: You need to see what the machine is doing and stop what misbehaves.
+- Processes and PIDs :: parents, children and `systemd` as PID 1
+- Inspecting :: `ps aux`, `ps -ef --forest`, `top`, `htop`, `pgrep`
+- Signals :: SIGTERM vs SIGKILL vs SIGHUP; `kill`, `pkill`, `killall`
+- Jobs :: `&`, Ctrl+Z, `bg`, `fg`, `jobs`, `nohup`, and `tmux` for sessions that survive disconnects
+- Priority :: `nice` and `renice`
+- Memory and load :: `free -h`, `uptime`, load average vs CPU count
+- Open files and ports :: `lsof`, `ss -tulpn`
+check: Find what is using port 8080 and the most CPU, then stop it politely and, if needed, forcefully.
+lab: Run a long task inside tmux, detach, log out, log back in and reattach.
+
+## Core | Installing and updating software | pkg
+why: Every server needs software installed, patched and kept consistent.
+- Packages and repositories :: signed archives of software from trusted mirrors
+- apt (Debian/Ubuntu) :: `update`, `upgrade`, `install`, `remove`, `search`, `show`
+- dnf (Fedora/RHEL) :: the same jobs, plus `dnf history` and module streams
+- Low-level tools :: `dpkg -l`, `dpkg -L`, `rpm -qa`, `rpm -qf`
+- Adding repositories :: GPG keys, `/etc/apt/sources.list.d/`, `/etc/yum.repos.d/`
+- Universal formats :: Snap, Flatpak, AppImage, and when to use them
+- Building from source :: `./configure && make && sudo make install`, and why packages are usually better
+- Patching strategy :: unattended security updates and planned reboots
+check: Find which package installed `/usr/bin/curl`, which version is installed, and what would change on upgrade.
+lab: Add a third-party repository (Docker or NodeSource) by hand, with its signing key.
+
+## Advanced | Networking and remote access | net
+why: Servers are useful because they are on a network. You must reach them, and diagnose them when you can't.
+- Addresses and routes :: `ip addr`, `ip route`, default gateway
+- Name resolution :: `/etc/hosts`, `/etc/resolv.conf`, `dig`, `resolvectl`
+- Connectivity tests :: `ping`, `traceroute`/`mtr`, `curl -v`, `nc -zv host port`
+- Listening services :: `ss -tulpn`
+- Persistent config :: NetworkManager (`nmcli`) and netplan
+- SSH :: key pairs, `ssh-copy-id`, `~/.ssh/config`, jump hosts
+- Moving files :: `scp`, `rsync -avz`, `sftp`
+- Tunnels :: local (`-L`) and remote (`-R`) port forwarding
+- Firewalls :: `ufw`, `firewalld`, and nftables underneath
+check: Explain step by step why `ping` succeeds but `curl` fails, and find the cause.
+lab: Set up key-only SSH to a second VM, disable password login, and connect through a jump host.
+
+## Advanced | Services, boot and logs | systemd
+why: Production software runs as services. Knowing systemd is knowing modern Linux operations.
+- systemctl :: `status`, `start`, `stop`, `restart`, `reload`, `enable --now`, `--failed`
+- Unit files :: `[Unit]`, `[Service]`, `[Install]`, `Restart=`, `User=`, overrides with `systemctl edit`
+- Targets :: `multi-user.target`, `graphical.target`, rescue and emergency mode
+- journald :: `journalctl -u`, `-f`, `-p err`, `-b`, `--since`
+- Classic logs :: `/var/log`, rsyslog, `logrotate`
+- Timers :: systemd timers as a modern alternative to cron
+- The boot process :: firmware → bootloader (GRUB) → kernel → initramfs → systemd
+- Recovering a broken boot :: edit kernel parameters at GRUB, rescue target, reset a lost root password
+check: Turn a script into a service that starts at boot, restarts on failure, and logs to the journal.
+lab: Deliberately break a unit file, then diagnose it using only `systemctl status` and `journalctl`.
+
+## Advanced | Storage and filesystems
+why: Disks fill up, fail and need growing. Storage mistakes cause the worst outages.
+- Block devices :: `lsblk`, `blkid`, `/dev/sda` vs `/dev/nvme0n1`
+- Partitioning :: MBR vs GPT, `fdisk`, `parted`
+- Filesystems :: ext4, XFS, Btrfs; `mkfs`, `fsck`
+- Mounting :: `mount`, `umount`, `/etc/fstab` with UUIDs, `findmnt`
+- LVM :: physical volumes, volume groups, logical volumes, growing online
+- Swap :: swap files and partitions, `swapon`
+- Network filesystems :: NFS and SMB mounts
+- Inodes and "disk full" :: why `df -i` matters
+check: Add a new disk, put it under LVM, mount it persistently, then extend it with no downtime.
+lab: Fill a filesystem on purpose, find what filled it, and recover space safely.
+
+## Advanced | Shell scripting and automation | script
+why: Anything done twice should become a script. Anything done daily should be scheduled.
+- Script basics :: shebang, `chmod +x`, `set -euo pipefail`
+- Variables and quoting :: `"$var"`, `$(command)`, `${var:-default}`
+- Tests and branching :: `[[ ]]`, `if`, `case`, exit codes and `$?`
+- Loops :: `for`, `while read line`, looping over files safely
+- Functions and arguments :: `$1`, `$@`, `getopts`
+- Scheduling :: crontab syntax, `/etc/cron.d`, systemd timers
+- Robustness :: logging, `trap` for cleanup, idempotent scripts
+- Linting :: `shellcheck`
+check: Write a backup script that takes arguments, logs, cleans up on failure and passes shellcheck.
+lab: Schedule the backup script nightly and confirm it ran from the logs the next day.
+
+## Mastery | Security hardening
+why: An exposed Linux box is scanned within minutes. Hardening is part of the job, not an extra.
+- SSH hardening :: keys only, no root login, `AllowUsers`, fail2ban
+- Minimise attack surface :: remove unused packages and services, close ports
+- Patching discipline :: automatic security updates, kernel live patching
+- SELinux / AppArmor :: modes, contexts and profiles, and reading denials
+- Auditing :: `auditd`, `last`, `lastb`, `/var/log/auth.log` or `secure`
+- File integrity :: AIDE, and checking package files with `rpm -V` or `debsums`
+- Benchmarks :: CIS benchmarks and the `lynis` audit tool
+check: Run lynis on a fresh VM, then raise its hardening score by fixing the top findings.
+lab: Expose a hardened VM's SSH to your LAN and confirm fail2ban bans repeated failed logins.
+
+## Mastery | Performance and troubleshooting
+why: Mastery is calm, methodical diagnosis when production is slow or down.
+- A method :: the USE method (utilisation, saturation, errors) for every resource
+- CPU :: `top`, `mpstat`, `pidstat`, load vs utilisation
+- Memory :: `free`, `vmstat`, the OOM killer in `dmesg`
+- Disk I/O :: `iostat -x`, `iotop`
+- Network :: `ss -s`, `iftop`, `tcpdump`
+- Tracing :: `strace` for system calls, `lsof` for file handles, `perf` for profiling
+- Kernel tuning :: `sysctl`, `/proc/sys`, ulimits
+check: Given a slow server, identify within five minutes whether CPU, memory, disk or network is the bottleneck.
+lab: Use `stress-ng` to create each bottleneck in turn, then catch it with the tools above.
+
+## Mastery | Linux in the modern stack
+why: Today Linux is the base under containers, cloud and automation. Mastery means seeing how they connect.
+- Containers are Linux :: namespaces and cgroups underneath Docker and Kubernetes
+- Configuration management :: Ansible playbooks to configure many servers the same way
+- Cloud images :: cloud-init and immutable servers
+- Virtualisation :: KVM, libvirt, `virsh`
+- Monitoring :: node_exporter, Prometheus and Grafana
+- Career path :: LPIC-1, Linux Foundation LFCS and RHCSA as proof of skill
+check: Explain how `docker run` uses namespaces and cgroups, and automate one hardening task with Ansible.
+lab: Write an Ansible playbook that sets up a user, SSH keys, a firewall and nginx on two VMs.
+
+capstone: Build a small production-style server from a blank VM: users with sudo rules, key-only SSH, a firewall, a web app running as a systemd service, LVM storage for its data, nightly backups via a timer, log rotation, and a one-page runbook that explains how to restore it.
+next: The Operating Systems Picture Book; The Networking Picture Book; The RHCSA Picture Book; The Docker and Kubernetes Picture Book

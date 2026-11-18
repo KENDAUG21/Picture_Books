@@ -1,0 +1,115 @@
+title: Master DevOps and CI/CD: ship small changes quickly, safely and often
+intro: Eleven parts covering the culture and the machinery of DevOps: pipelines, quality gates, deployment strategies, infrastructure as code, GitOps, observability, incident response, security and platform engineering. Measured throughout by the four DORA metrics.
+
+## Foundations | Why DevOps | culture
+why: DevOps exists to remove the wall between building software and running it.
+- The problem it solves :: slow, risky, big-bang releases and blame between teams
+- CALMS :: culture, automation, lean, measurement, sharing
+- The Three Ways :: flow, feedback, continual learning
+- DORA metrics :: deployment frequency, lead time for changes, change failure rate, time to restore
+- Value stream mapping :: finding where work waits
+check: Measure the four DORA metrics for a project (even roughly) and pick one to improve.
+lab: Map the value stream from "idea" to "running in production" for a team you know.
+
+## Foundations | Version control and branching for delivery | ci
+why: Continuous integration starts with how a team uses Git.
+- Trunk-based development :: small branches merged daily
+- Pull requests and reviews :: fast, small and automated checks
+- Feature flags :: merging unfinished work safely
+- Semantic versioning and tags :: marking releases
+check: Explain why long-lived feature branches make integration painful.
+lab: Introduce a feature flag that hides an unfinished feature on main.
+
+## Core | Continuous integration pipelines | ci
+why: CI catches problems minutes after they're made, not weeks later.
+- Pipeline anatomy :: triggers, stages, jobs, steps, artefacts
+- Tools :: GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI
+- Build once :: immutable, versioned artefacts
+- Speed :: caching, parallel jobs, test splitting
+- Runners :: hosted vs self-hosted
+check: Get a pipeline to lint, test and build in under ten minutes with caching.
+lab: Write a GitHub Actions workflow with a test matrix across two language versions.
+
+## Core | Quality gates | qa
+why: Automated gates enforce quality without slowing people down.
+- Test levels in CI :: unit, integration, end-to-end, contract
+- Static analysis :: linters, type-checkers, SonarQube
+- Coverage and mutation testing :: useful numbers vs vanity numbers
+- Security scans :: SAST, dependency scanning, secret scanning
+- Branch protection :: required checks and reviews
+check: Decide which gates must block a merge and which should only warn, and why.
+lab: Add a required security scan that blocks merges on critical findings.
+
+## Core | Continuous delivery and deployment strategies | cd
+why: How you release decides how much a mistake hurts.
+- Delivery vs deployment :: manual approval vs fully automatic
+- Environments and promotion :: dev → staging → production
+- Rolling deployments :: replacing instances gradually
+- Blue-green :: switch traffic between two environments
+- Canary :: send a small percentage of traffic first
+- Rollbacks and database migrations :: expand/contract pattern
+check: Pick a strategy for a bank's payment service and a blog, and explain the difference.
+lab: Implement a canary release with automatic rollback on errors.
+
+## Core | Infrastructure as code and configuration | iac
+why: Servers and clouds defined in code can be reviewed, repeated and rebuilt.
+- Declarative vs imperative :: describing the end state vs the steps
+- Terraform/OpenTofu :: providers, resources, state, modules, plan/apply
+- Configuration management :: Ansible, Chef, Puppet
+- Immutable infrastructure :: replace, don't patch
+- Drift detection :: noticing manual changes
+check: Explain why "pets vs cattle" changed how servers are managed.
+lab: Provision a server with Terraform and configure it with Ansible from one pipeline.
+
+## Advanced | Containers and GitOps | gitops
+why: Containers standardise delivery; GitOps makes Git the source of truth for what runs.
+- Container images in pipelines :: build, scan, sign, push
+- Kubernetes deployments :: manifests, Helm, Kustomize
+- GitOps principles :: declarative, versioned, pulled, continuously reconciled
+- Argo CD and Flux :: sync, drift and rollback
+- Progressive delivery :: Argo Rollouts, Flagger
+check: Explain how a GitOps rollback works and why it's auditable.
+lab: Deploy an app with Argo CD and roll back by reverting a commit.
+
+## Advanced | Monitoring, observability and incidents | ops
+why: You only learn how software behaves in production by watching it.
+- The three pillars :: metrics, logs, traces (and profiles)
+- Golden signals :: latency, traffic, errors, saturation
+- SLIs, SLOs and error budgets :: reliability as a number
+- Alerting :: on symptoms, with runbooks, avoiding fatigue
+- Incident response :: roles, communication, status pages
+- Blameless post-mortems :: learning, not punishing
+check: Write an SLO and error-budget policy for a checkout service.
+lab: Set up Prometheus + Grafana with an alert, then run a mock incident and write a post-mortem.
+
+## Advanced | DevSecOps | devsecops
+why: Security has to move as fast as delivery, so it gets built into the pipeline.
+- Shift left :: threat modelling and security in design and code review
+- Pipeline security :: SAST, DAST, SCA, IaC scanning, container scanning
+- Secrets management :: Vault, cloud secret stores, OIDC instead of long-lived keys
+- Supply chain security :: SBOMs, signing, SLSA levels
+- Policy as code :: OPA/Kyverno admission rules
+check: Explain how a compromised dependency could reach production, and the controls that stop it.
+lab: Replace a pipeline's static cloud keys with OIDC federation.
+
+## Mastery | Platform engineering | platform
+why: At scale, a platform team builds paved roads so product teams ship without friction.
+- Internal developer platforms :: self-service environments, templates
+- Golden paths :: opinionated, supported defaults
+- Developer portals :: Backstage, service catalogues
+- Platform as a product :: measuring developer experience
+check: Design a "new service in 15 minutes" golden path.
+lab: Create a repository template that includes CI, Dockerfile and deployment config.
+
+## Mastery | Reliability engineering and continuous improvement | platform
+why: Mastery is improving the system that delivers software, not just using it.
+- SRE practices :: toil reduction, capacity planning
+- Chaos engineering :: controlled experiments to find weaknesses
+- FinOps in pipelines :: cost visibility per service
+- Measuring improvement :: tracking DORA metrics over time
+- Certifications :: AWS DevOps Pro, Azure AZ-400, CKA, Terraform Associate
+check: Run a chaos experiment and turn what you learn into an improvement.
+lab: Build a dashboard of your team's DORA metrics from pipeline data.
+
+capstone: Build a full delivery platform for one service: trunk-based Git, a fast CI pipeline with quality and security gates, signed container images, Terraform-provisioned infrastructure, GitOps deploys with canary releases and automatic rollback, SLO-based alerting, a practised incident with a post-mortem, and a DORA metrics dashboard.
+next: The Docker and Kubernetes Picture Book; The Cloud Computing Picture Book; The Git and GitHub Picture Book; The System Design Picture Book

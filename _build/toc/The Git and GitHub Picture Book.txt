@@ -1,0 +1,127 @@
+title: Master Git and GitHub: from first commit to team workflows
+intro: Eleven parts that take you from saving your first snapshot to running clean, safe team workflows and rescuing any repository. You'll understand what Git is doing underneath, so its errors stop being scary.
+
+## Foundations | Why version control, and how Git thinks | model
+why: Git makes sense once you see it as a graph of snapshots, not a list of file changes.
+- What version control solves :: history, undo, collaboration and blame-free experiments
+- Snapshots, not diffs :: each commit records the whole project state
+- The three areas :: working tree, staging area (index), repository
+- Commits and hashes :: every commit has a unique SHA and points to its parent
+- Local vs remote :: Git works offline; GitHub is a place to share
+- Installing and configuring :: `git config --global user.name`, `user.email`, default branch, editor
+check: Explain the three areas and what `git add` and `git commit` move between them.
+lab: Install Git, set your identity, and make your first repository with `git init`.
+
+## Foundations | Everyday commands | daily
+why: Ninety percent of Git use is a handful of commands done well.
+- Status and diff :: `git status`, `git diff`, `git diff --staged`
+- Staging :: `git add file`, `git add -p` for picking hunks
+- Committing :: `git commit -m`, writing good messages (imperative mood, why not what)
+- History :: `git log --oneline --graph --all`, `git show`
+- Ignoring files :: `.gitignore` patterns, global ignores
+- Moving and deleting :: `git mv`, `git rm`
+check: Make three commits where each changes one logical thing, with clear messages.
+lab: Write a .gitignore for a Python or Node project and confirm ignored files stay untracked.
+
+## Core | Branches and merging | branch
+why: Branches let you work on several things at once without stepping on each other.
+- What a branch is :: a movable label pointing at a commit; HEAD points at your branch
+- Creating and switching :: `git switch -c feature`, `git switch main`
+- Fast-forward vs merge commit :: when Git can just move the label
+- Merge conflicts :: reading conflict markers, resolving, and finishing the merge
+- Rebase :: replaying commits on a new base for a straight history
+- Merge vs rebase :: when each is appropriate, and the golden rule (don't rebase shared history)
+- Tags :: marking releases with `git tag -a v1.0`
+check: Create a conflict on purpose between two branches and resolve it cleanly.
+lab: Do the same feature with merge and with rebase, then compare the graphs with `git log --graph`.
+
+## Core | Remotes and GitHub | remote
+why: Remotes are how you back up and share work. GitHub adds collaboration around them.
+- Remotes :: `origin`, `git remote -v`, adding more remotes
+- Clone, fetch, pull and push :: what each one transfers
+- Tracking branches :: `git push -u origin feature`, ahead/behind counts
+- Authentication :: SSH keys and personal access tokens, Git Credential Manager
+- Forks vs clones :: contributing to projects you don't own
+- Upstream sync :: keeping a fork up to date
+check: Explain the difference between `git fetch` and `git pull`, and when you'd use each.
+lab: Fork a public repo, clone it, add the original as `upstream`, and sync your fork.
+
+## Core | Pull requests and code review | pr
+why: Pull requests are where teams discuss, review and protect their main branch.
+- The PR flow :: branch → commits → push → open PR → review → merge
+- Writing a good PR :: small, focused, with a description, screenshots and testing notes
+- Reviewing well :: kind, specific, and focused on correctness, clarity and tests
+- Merge strategies :: merge commit, squash and merge, rebase and merge
+- Draft PRs and linking issues :: `Fixes #12` closes issues automatically
+- Branch protection :: required reviews and checks before merging
+check: Review someone else's PR with at least one suggestion and one question, then merge it.
+lab: Open a PR on your own repo with a protected main branch that requires a passing check.
+
+## Core | Undoing things safely | undo
+why: Confidence with Git comes from knowing you can always get back.
+- Unstage and discard :: `git restore --staged`, `git restore file`
+- Amend :: fix the last commit with `git commit --amend`
+- Reset :: `--soft`, `--mixed`, `--hard` and what each throws away
+- Revert :: undo a commit on shared history by adding a new commit
+- The reflog :: Git's safety net that remembers where HEAD has been
+- Stash :: `git stash push -m`, `git stash list`, `apply` vs `pop`
+- Recovering deleted branches :: find the commit in the reflog and recreate the branch
+check: Delete a branch with unmerged work, then recover it using the reflog.
+lab: Practise each undo command in a throwaway repo until you can predict the result before running it.
+
+## Advanced | Team workflows | flow
+why: Teams need agreed rules for branches and releases, or history becomes chaos.
+- Trunk-based development :: short-lived branches merged often
+- GitHub Flow :: main is always deployable, every change via PR
+- Git Flow :: develop, release and hotfix branches, and when it's overkill
+- Conventional commits :: `feat:`, `fix:`, `chore:` and automated changelogs
+- Semantic versioning :: MAJOR.MINOR.PATCH
+- Monorepos vs polyrepos :: trade-offs, CODEOWNERS
+check: Recommend a workflow for a 3-person startup and a 200-person company, and explain why they differ.
+lab: Set up conventional commits with a commit-msg hook and generate a changelog.
+
+## Advanced | GitHub features | ghfeat
+why: GitHub is a full platform: planning, automation, security and hosting.
+- Issues and Projects :: labels, milestones, kanban boards
+- GitHub Actions :: workflows, jobs, triggers, secrets, matrix builds
+- Security features :: Dependabot, secret scanning, code scanning
+- Releases and Packages :: release notes and artefacts
+- GitHub Pages :: hosting static sites
+- The gh CLI :: `gh pr create`, `gh pr checkout`, `gh run watch`
+check: Build a workflow that runs tests on every PR and blocks merging when they fail.
+lab: Deploy a static site with GitHub Pages from a repo using an Actions workflow.
+
+## Advanced | Advanced history editing | fix
+why: Clean history makes reviews and debugging much easier.
+- Interactive rebase :: squash, reword, reorder and drop commits
+- Cherry-pick :: copy one commit onto another branch
+- Bisect :: binary search through history to find the commit that broke something
+- Blame and log -S :: who changed a line, and when a string appeared
+- Worktrees :: several branches checked out at once
+- Submodules and subtrees :: including other repos, and their pitfalls
+check: Use `git bisect` to find a deliberately introduced bug in 50 commits.
+lab: Squash a messy feature branch into three clean commits before opening a PR.
+
+## Mastery | Git internals
+why: Knowing the object model makes every command predictable.
+- Objects :: blobs, trees, commits and annotated tags
+- The .git directory :: `objects`, `refs`, `HEAD`, `index`
+- Plumbing commands :: `git cat-file -p`, `git hash-object`, `git rev-parse`
+- Packfiles and garbage collection :: how Git stays small
+- Hooks :: client-side (pre-commit) and server-side
+check: Walk from HEAD to a file's contents using only `git cat-file`.
+lab: Create a commit using only plumbing commands.
+
+## Mastery | Fixing anything and keeping it safe | fix
+why: Masters stay calm when a repo is in a strange state, and keep secrets out of history.
+- Detached HEAD :: what it means and how to keep work made there
+- Diverged branches :: rebase vs merge to reconcile
+- Force pushing safely :: `--force-with-lease`
+- Removing secrets from history :: `git filter-repo`, then rotate the secret anyway
+- Large files :: Git LFS
+- Signing commits :: SSH or GPG signatures and "Verified" badges
+check: Explain what you would do, in order, if someone pushed an API key to a public repo.
+lab: Remove a fake secret from history with git filter-repo and verify it's gone.
+
+capstone: Run a small open-source-style project: a protected main branch, issues on a project board, conventional commits, a CI workflow, Dependabot, signed commits, release tags with generated notes, and a CONTRIBUTING guide. Then invite a friend to contribute through a fork and PR.
+next: The DevOps and CI-CD Picture Book; The App-Building Picture Book; The Linux Picture Book

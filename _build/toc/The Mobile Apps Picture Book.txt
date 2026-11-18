@@ -1,0 +1,114 @@
+title: Master mobile app development: from first screen to the app stores
+intro: Eleven parts that cover what makes mobile different, how to build smooth UIs with navigation and state, how to work offline and use device features, and how to test, ship and maintain apps on iOS and Android.
+
+## Foundations | How mobile is different | model
+why: Phones have small screens, flaky networks, limited battery and strict OS rules. Every design decision follows from that.
+- Constraints :: screen size, touch input, battery, memory, intermittent network
+- App lifecycle :: foreground, background, suspended, killed
+- Approaches :: native (Swift/Kotlin), cross-platform (React Native, Flutter), and web/PWA
+- Platform guidelines :: Apple Human Interface Guidelines and Material Design
+- Permissions model :: asking at the right moment
+check: Explain when you'd choose native, React Native/Flutter, or a PWA for a new app.
+lab: Install Expo (or Flutter) and run a hello-world app on your own phone.
+
+## Foundations | UI and layout | ui
+why: Mobile UI must be clear, thumb-friendly and adapt to many screen sizes.
+- Core components :: View, Text, Image, ScrollView, Pressable (or Flutter widgets)
+- Flexbox layout on mobile :: column by default
+- Lists :: FlatList/RecyclerView for long, fast lists
+- Safe areas and notches :: SafeAreaView, insets
+- Touch targets and gestures :: 44–48pt minimum, swipe and long-press
+- Dark mode and dynamic type :: respecting user settings
+check: Build a screen that looks right on a small phone, a large phone and a tablet.
+lab: Build a contacts list with 1,000 items that scrolls smoothly.
+
+## Core | Navigation | nav
+why: Navigation is the skeleton of an app; users notice when it feels wrong.
+- Stack navigation :: push and pop screens
+- Tabs and drawers :: top-level sections
+- Passing params :: and typing them
+- Deep links and universal links :: opening a specific screen from a URL
+- Auth flows :: switching between logged-in and logged-out stacks
+check: Build tabs, each with its own stack, and a deep link that opens a detail screen.
+lab: Implement a login flow that remembers the user across restarts.
+
+## Core | State and data | data
+why: Mobile apps juggle UI state, server data and persisted data.
+- Local state and hooks :: or Flutter's setState and providers
+- Global state :: Zustand, Redux, Riverpod, Bloc
+- Fetching data :: TanStack Query or equivalent for caching and retries
+- Forms on mobile :: keyboards, input types, validation
+- Secure storage :: Keychain and Keystore for tokens
+check: Explain where you'd keep an auth token, a theme preference and a list of posts.
+lab: Build a news reader with pull-to-refresh and cached data.
+
+## Core | Offline-first | offline
+why: Networks drop in lifts and on trains. Great apps keep working.
+- Local databases :: SQLite, WatermelonDB, Realm, Drift
+- Caching strategies :: cache-first, network-first, stale-while-revalidate
+- Sync :: queues of pending changes, conflict resolution
+- Network awareness :: detecting connectivity changes
+check: Show your app adding items in airplane mode and syncing them when back online.
+lab: Build a notes app that works fully offline and syncs to a backend.
+
+## Core | Device features | native
+why: Using the camera, location and notifications is what makes mobile apps powerful.
+- Camera and photos :: capture, pick and upload images
+- Location and maps :: foreground vs background location
+- Push notifications :: APNs, FCM, permission prompts, notification channels
+- Sensors and biometrics :: accelerometer, Face ID/fingerprint
+- Native modules :: when you need to write Swift or Kotlin
+check: Explain the full path of a push notification from your server to the lock screen.
+lab: Build a photo diary that tags entries with location and reminds you daily.
+
+## Advanced | Performance | perf
+why: Janky scrolling and slow starts get apps uninstalled.
+- 60/120 fps :: what blocks the UI thread
+- Rendering cost :: memoisation, avoiding unnecessary re-renders
+- Lists and images :: virtualisation, caching, correct image sizes
+- Startup time :: lazy loading and reducing bundle size
+- Profiling :: Flipper/React DevTools, Xcode Instruments, Android Studio Profiler
+check: Find and fix a re-render or memory issue using a profiler.
+lab: Cut your app's cold start time and measure before and after.
+
+## Advanced | Testing and quality | test
+why: You can't hot-fix an app instantly once it's in users' hands; quality has to be built in.
+- Unit and component tests :: Jest and Testing Library
+- End-to-end tests :: Detox or Maestro
+- Accessibility :: screen readers (VoiceOver, TalkBack), labels, contrast
+- Crash reporting :: Sentry, Crashlytics
+- Device coverage :: emulators, real devices and device farms
+check: Write an E2E test for sign-up and verify the screen works with VoiceOver or TalkBack.
+lab: Add crash reporting and trigger a test crash to confirm it arrives.
+
+## Advanced | Build and publish | ship
+why: Getting through app review and shipping updates is its own skill.
+- Signing :: certificates, provisioning profiles, keystores
+- Build services :: EAS Build, Fastlane, Codemagic
+- Store listings :: screenshots, descriptions, privacy labels
+- Review guidelines :: common rejection reasons
+- Beta testing :: TestFlight and Play internal testing
+- Over-the-air updates :: what you can and can't change without review
+check: List every step from code merge to an app update reaching users on both stores.
+lab: Ship a build to TestFlight or Play internal testing.
+
+## Mastery | Security and privacy
+why: Phones hold personal data; mistakes become headlines.
+- OWASP Mobile Top 10 :: insecure storage, weak auth, insecure communication
+- Secure networking :: HTTPS only, certificate pinning trade-offs
+- Data minimisation :: collect less, and handle tracking consent (ATT)
+- Reverse engineering risks :: never ship secrets in the app
+check: Review your app against the OWASP Mobile Top 10.
+lab: Inspect your app's network traffic with a proxy to confirm nothing sensitive leaks.
+
+## Mastery | Growth and maintenance
+why: Masters keep apps healthy over years and OS versions.
+- Analytics :: events that answer product questions, respecting privacy
+- Feature flags and staged rollouts :: release to 1%, then everyone
+- OS upgrades :: yearly iOS and Android changes, deprecations
+- Native development depth :: SwiftUI and Jetpack Compose
+check: Plan a staged rollout with a kill switch for a risky feature.
+lab: Add a feature flag and roll a feature out to a subset of test users.
+
+capstone: Build and publish a real app to TestFlight or Play testing: offline-first data with sync, push notifications, a device feature, navigation with deep links, secure token storage, E2E tests, crash reporting and a staged rollout plan.
+next: How to Build a Frontend Picture Book; How to Build a Backend Picture Book; The App-Building Picture Book

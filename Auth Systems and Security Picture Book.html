@@ -131,6 +131,293 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master authentication and authorisation: build login systems attackers can't break</h2>
+<p class="lede">Twelve parts covering how to prove who someone is, keep them logged in, decide what they may do, and defend all of it against real attacks. Each part names the standard or RFC to read when you want to go deeper.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 58 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Identity basics</h3>
+<p class="why">Authentication (who are you?) and authorisation (what may you do?) are different problems. Mixing them up causes breaches.</p>
+<div class="inbook">In this book <a href="#pw" data-goto="pw">Ch 1 &middot; Passwords</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Authentication vs authorisation</b> &mdash; proof of identity vs permission</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Identifiers and credentials</b> &mdash; usernames, emails, secrets</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Factors</b> &mdash; knowledge, possession, inherence</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Threat model</b> &mdash; credential stuffing, phishing, session theft, privilege escalation</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Standards to know</b> &mdash; NIST SP 800-63B, OWASP ASVS, OWASP cheat sheets</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the difference between a 401 and a 403 response, with examples.</p>
+<p class="lab"><b>Hands-on</b>Read the OWASP Authentication Cheat Sheet and list five rules your app breaks.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Passwords done right</h3>
+<p class="why">Passwords are still everywhere. Storing and checking them correctly is non-negotiable.</p>
+<div class="inbook">In this book <a href="#pw" data-goto="pw">Ch 1 &middot; Passwords</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Hashing, not encryption</b> &mdash; one-way functions</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Slow, salted hashes</b> &mdash; argon2id, scrypt, bcrypt; never MD5 or SHA-256 alone</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Password policy</b> &mdash; length over complexity, breached-password checks (HIBP), no forced rotation</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Rate limiting and lockout</b> &mdash; slowing guessing without enabling denial of service</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Reset flows</b> &mdash; single-use, expiring tokens; don't reveal whether an account exists</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a fast hash like SHA-256 is wrong for passwords, even with a salt.</p>
+<p class="lab"><b>Hands-on</b>Implement registration and login with argon2id and a breached-password check.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Sessions vs tokens</h3>
+<p class="why">After login, you must remember the user safely on every request.</p>
+<div class="inbook">In this book <a href="#session" data-goto="session">Ch 2 &middot; Sessions vs Tokens</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Server-side sessions</b> &mdash; random session IDs in cookies</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Cookie attributes</b> &mdash; HttpOnly, Secure, SameSite, Path, expiry</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Session lifecycle</b> &mdash; regenerate ID at login, idle and absolute timeouts, logout</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Token-based auth</b> &mdash; bearer tokens and their trade-offs</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Where to store tokens</b> &mdash; cookies vs localStorage and the XSS risk</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain session fixation and how regenerating the session ID prevents it.</p>
+<p class="lab"><b>Hands-on</b>Build cookie-based sessions with proper attributes and timeouts.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>JSON Web Tokens</h3>
+<p class="why">JWTs are popular and frequently misused.</p>
+<div class="inbook">In this book <a href="#jwt" data-goto="jwt">Ch 3 &middot; JWT</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Structure</b> &mdash; header, payload, signature (base64url)</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Signing algorithms</b> &mdash; HS256 vs RS256/ES256 and key distribution (JWKS)</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Validation</b> &mdash; signature, <code>exp</code>, <code>nbf</code>, <code>iss</code>, <code>aud</code>; reject <code>alg: none</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Short-lived access + refresh tokens</b> &mdash; rotation and reuse detection</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Revocation</b> &mdash; why it's hard and the options</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List every check a server must perform on an incoming JWT.</p>
+<p class="lab"><b>Hands-on</b>Issue and verify RS256 JWTs with a JWKS endpoint and refresh token rotation.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>OAuth 2.0, OpenID Connect and SSO</h3>
+<p class="why">Delegated access and "Sign in with…" power most modern logins.</p>
+<div class="inbook">In this book <a href="#oauth" data-goto="oauth">Ch 4 &middot; OAuth &amp; SSO</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>OAuth roles</b> &mdash; resource owner, client, authorisation server, resource server</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Authorisation code flow with PKCE</b> &mdash; the right flow for web and mobile</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Scopes and consent</b> &mdash; limiting what apps can do</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>OpenID Connect</b> &mdash; ID tokens and user info on top of OAuth</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>SAML</b> &mdash; enterprise SSO</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Common mistakes</b> &mdash; implicit flow, missing state, open redirects</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Draw the authorisation code + PKCE flow and explain what PKCE protects against.</p>
+<p class="lab"><b>Hands-on</b>Add "Sign in with GitHub or Google" using OIDC with PKCE.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>MFA and passkeys</h3>
+<p class="why">MFA stops most account takeovers; passkeys stop phishing.</p>
+<div class="inbook">In this book <a href="#mfa" data-goto="mfa">Ch 5 &middot; MFA &amp; Passkeys</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>TOTP</b> &mdash; authenticator apps and shared secrets</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Push and SMS</b> &mdash; convenience vs risks (SIM swap, MFA fatigue)</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>WebAuthn and FIDO2</b> &mdash; public-key credentials bound to the site</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Passkeys</b> &mdash; synced, phishing-resistant, passwordless</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Recovery</b> &mdash; backup codes and secure account recovery</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why passkeys resist phishing but TOTP codes don't.</p>
+<p class="lab"><b>Hands-on</b>Add TOTP and passkey login to your app.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Authorisation models</h3>
+<p class="why">Broken access control is the number one web risk.</p>
+<div class="inbook">In this book <a href="#authz" data-goto="authz">Ch 6 &middot; Authorization</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>RBAC</b> &mdash; roles and permissions</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>ABAC and policy engines</b> &mdash; attributes, OPA, Cedar</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>ReBAC</b> &mdash; relationship-based (Zanzibar, OpenFGA)</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Object-level checks</b> &mdash; verify ownership on every request (IDOR)</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Multi-tenancy</b> &mdash; tenant isolation at every layer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design permissions for a document-sharing app with owners, editors and viewers.</p>
+<p class="lab"><b>Hands-on</b>Write tests that prove users can't access other users' or tenants' data.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Web attacks against auth</h3>
+<p class="why">Attackers target the login and session layer directly.</p>
+<div class="inbook">In this book <a href="#attacks" data-goto="attacks">Ch 7 &middot; Web Attacks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Credential stuffing and brute force</b> &mdash; rate limits, bot detection, MFA</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>XSS</b> &mdash; stealing sessions; output encoding and CSP</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>CSRF</b> &mdash; SameSite cookies and anti-CSRF tokens</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Clickjacking and open redirects</b> &mdash; frame-ancestors, allow-listed redirects</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Account enumeration</b> &mdash; identical responses and timing</span></label></li>
+<li><label><input type="checkbox" data-k="8.6"><span><b>SSRF and injection in auth flows</b> &mdash; validating every input</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how SameSite=Lax cookies reduce CSRF and where they don't help.</p>
+<p class="lab"><b>Hands-on</b>Find and fix auth bugs in OWASP Juice Shop or PortSwigger labs.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Secrets, keys and TLS</h3>
+<p class="why">Auth systems are only as strong as the keys and transport underneath.</p>
+<div class="inbook">In this book <a href="#secrets" data-goto="secrets">Ch 8 &middot; Secrets &amp; TLS</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Secrets management</b> &mdash; vaults, env injection, rotation</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Key management</b> &mdash; KMS, HSMs, signing key rotation</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>TLS everywhere</b> &mdash; HSTS, certificate management</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Service-to-service auth</b> &mdash; mTLS, workload identity</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Plan a signing-key rotation for JWTs with no downtime.</p>
+<p class="lab"><b>Hands-on</b>Move your app's secrets into a vault and rotate one live.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Monitoring and incident response</h3>
+<p class="why">You need to notice attacks against accounts and respond quickly.</p>
+<div class="inbook">In this book <a href="#watch" data-goto="watch">Ch 9 &middot; Monitor &amp; Checklist</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Security logging</b> &mdash; logins, failures, MFA changes, privilege changes</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Detection</b> &mdash; impossible travel, spikes in failures, new devices</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>User notifications</b> &mdash; new sign-in and password change emails</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Response</b> &mdash; forced logout, credential reset, token revocation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List the ten auth events every app should log, with the fields to capture.</p>
+<p class="lab"><b>Hands-on</b>Build an alert for credential-stuffing patterns.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Identity platforms and architecture</h3>
+<p class="why">At scale, identity becomes a platform shared by many apps.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Build vs buy</b> &mdash; Auth0, Okta, Entra ID, Cognito, Keycloak, Clerk</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Identity federation</b> &mdash; B2B SSO, SCIM provisioning</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Zero trust</b> &mdash; continuous verification, device posture</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Privacy</b> &mdash; data minimisation, consent, GDPR rights</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Decide build vs buy for a B2B SaaS that needs enterprise SSO, and justify it.</p>
+<p class="lab"><b>Hands-on</b>Set up Keycloak as an identity provider for two apps with SSO.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Verification and checklists</h3>
+<p class="why">Masters prove their systems are secure with standards and testing.</p>
+<div class="inbook">In this book <a href="#watch" data-goto="watch">Ch 9 &middot; Monitor &amp; Checklist</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>OWASP ASVS</b> &mdash; a checklist by assurance level</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Security testing</b> &mdash; penetration tests, bug bounties</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Threat modelling</b> &mdash; STRIDE for auth flows</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Compliance</b> &mdash; SOC 2, ISO 27001 controls related to access</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Score your app against ASVS level 2 for authentication and session management.</p>
+<p class="lab"><b>Hands-on</b>Threat-model your login flow with STRIDE and fix the top three risks.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a complete auth system: argon2id passwords with breached-password checks, secure sessions, OIDC social login with PKCE, TOTP and passkeys, RBAC plus object-level checks, CSRF and XSS defences, security event logging with alerts, key rotation, and an ASVS level 2 self-assessment.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Cryptography%20Picture%20Book.html">The Cryptography Picture Book</a></li><li><a href="The%20Cybersecurity%20Picture%20Book.html">The Cybersecurity Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="The%20Security+%20Picture%20Book.html">The Security+ Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 PASSWORDS -->
 <section class="spread" id="pw" data-name="Passwords">
   <div class="plate">
@@ -616,4 +903,53 @@ audit(req, 'role.changed', { target: id, from: 'user', to: 'admin' });</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

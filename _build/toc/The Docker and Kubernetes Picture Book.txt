@@ -1,0 +1,122 @@
+title: Master Docker and Kubernetes: from one container to production clusters
+intro: Twelve parts: containers and images, networking and storage, Compose for local stacks, then Kubernetes architecture, workloads, networking, config, scaling, security and operations. Ends at the level of the CKA/CKAD certifications.
+
+## Foundations | What containers are | why
+why: Containers package an app with everything it needs, so it runs the same everywhere.
+- Containers vs VMs :: shared kernel vs full guest OS
+- Linux building blocks :: namespaces for isolation, cgroups for limits, union file systems
+- Images vs containers :: the recipe vs the running instance
+- Registries :: Docker Hub, GHCR, ECR, ACR
+- The OCI standard :: Docker, containerd, Podman
+check: Explain why a container starts in milliseconds but a VM takes much longer.
+lab: Install Docker, run `hello-world`, `nginx` and an interactive `ubuntu` container.
+
+## Foundations | Docker CLI essentials | why
+why: Daily container work is a handful of commands.
+- Running :: `docker run -d -p 8080:80 --name web nginx`
+- Inspecting :: `ps`, `logs -f`, `exec -it`, `inspect`, `stats`
+- Lifecycle :: stop, start, rm, restart policies
+- Images :: pull, tag, push, `image ls`, prune
+check: Run a container, find its IP, follow its logs and open a shell in it.
+lab: Run a Postgres container and connect to it from your host.
+
+## Core | Writing Dockerfiles | dockerfile
+why: Good images are small, fast to build and secure.
+- Instructions :: FROM, RUN, COPY, WORKDIR, ENV, EXPOSE, CMD, ENTRYPOINT
+- Layer caching :: order instructions from least to most changing
+- Multi-stage builds :: build in one stage, ship a small runtime stage
+- Small base images :: slim, alpine, distroless
+- Security :: non-root USER, no secrets in layers, .dockerignore
+- Image scanning :: Trivy, Docker Scout
+check: Shrink an image by 80% with a multi-stage build and explain each change.
+lab: Containerise an app in your language with a non-root, multi-stage Dockerfile.
+
+## Core | Volumes and networks | vol
+why: Containers are disposable; data and connections need planning.
+- Volumes vs bind mounts vs tmpfs :: where data lives
+- Persisting databases :: named volumes
+- Network drivers :: bridge, host, none, overlay
+- Container DNS :: reaching services by name on user-defined networks
+- Port publishing :: host:container mapping
+check: Destroy and recreate a database container without losing data.
+lab: Put an app and a database on a custom network and connect by name.
+
+## Core | Docker Compose | compose
+why: Compose runs a whole multi-container stack with one file and one command.
+- compose.yaml :: services, ports, volumes, networks, environment
+- Dependencies and health checks :: `depends_on` with conditions
+- Env files and profiles :: config per environment
+- Developer workflow :: `docker compose up --build`, `logs`, `down -v`, watch mode
+check: Write a Compose file for a web app, API, database and Redis with health checks.
+lab: Give a new teammate a repo they can run with one command.
+
+## Core | Kubernetes architecture | arch
+why: Kubernetes keeps a desired state running across many machines. Its architecture explains its behaviour.
+- Why Kubernetes :: scheduling, self-healing, scaling and rollouts
+- Control plane :: API server, etcd, scheduler, controller manager
+- Worker nodes :: kubelet, kube-proxy, container runtime
+- Declarative model :: desired state in YAML, controllers reconcile
+- Local clusters :: kind, minikube, k3d
+- kubectl basics :: `get`, `describe`, `apply`, `logs`, `exec`
+check: Explain what happens, component by component, after `kubectl apply -f deploy.yaml`.
+lab: Create a local cluster with kind and explore it with kubectl.
+
+## Core | Pods and Deployments | deploy
+why: Workloads are what you actually run.
+- Pods :: one or more containers sharing network and storage
+- ReplicaSets and Deployments :: scaling and rolling updates, rollbacks
+- Probes :: liveness, readiness, startup
+- Resources :: requests vs limits, QoS classes
+- Other workloads :: StatefulSets, DaemonSets, Jobs, CronJobs
+check: Roll out a broken image, watch readiness stop the rollout, then roll back.
+lab: Deploy an app with three replicas, probes and resource limits.
+
+## Core | Services and Ingress | svc
+why: Pods come and go; Services give them stable addresses.
+- Service types :: ClusterIP, NodePort, LoadBalancer, headless
+- Service discovery :: cluster DNS names
+- Ingress and Gateway API :: HTTP routing, TLS termination
+- Network policies :: default-deny and allow rules
+check: Explain how traffic reaches a pod from the internet through an Ingress.
+lab: Expose two apps on different paths with one Ingress and TLS.
+
+## Advanced | Config, secrets and storage | config
+why: Apps need configuration and persistent data without baking them into images.
+- ConfigMaps and Secrets :: env vars and mounted files
+- Secrets management :: External Secrets, Sealed Secrets, cloud secret stores
+- Persistent storage :: PersistentVolumes, PVCs, StorageClasses
+- StatefulSets for databases :: and why managed databases are often better
+check: Explain why Kubernetes Secrets are not encrypted by default and how to fix that.
+lab: Run Postgres in a StatefulSet with a PVC and survive a pod deletion.
+
+## Advanced | Debugging and operations | debug
+why: Things break. Masters know the debugging path by heart.
+- Pod states :: Pending, CrashLoopBackOff, ImagePullBackOff, OOMKilled
+- Debug flow :: `describe` → events → `logs --previous` → `exec` → `debug`
+- Observability :: metrics-server, Prometheus, Grafana, Loki
+- Autoscaling :: HPA, VPA, cluster autoscaler, KEDA
+check: Diagnose five deliberately broken deployments using only kubectl.
+lab: Set up an HPA and load-test until it scales out.
+
+## Mastery | Packaging, GitOps and security
+why: Production clusters need repeatable deploys and strong security.
+- Helm and Kustomize :: packaging and environment overlays
+- GitOps :: Argo CD or Flux syncing from Git
+- RBAC :: roles, bindings, service accounts, least privilege
+- Pod security :: Pod Security Standards, non-root, read-only file systems
+- Supply chain :: image signing (cosign), admission policies (Kyverno, OPA Gatekeeper)
+check: Explain how a change goes from a Git commit to running pods in a GitOps setup.
+lab: Package your app with Helm and deploy it with Argo CD.
+
+## Mastery | Production clusters and certification
+why: Running clusters in production is its own discipline.
+- Managed Kubernetes :: EKS, AKS, GKE
+- Cluster operations :: upgrades, etcd backups, node pools
+- Multi-tenancy :: namespaces, quotas, limit ranges
+- Service meshes :: Istio, Linkerd, and when you need one
+- Certifications :: KCNA, CKAD, CKA, CKS
+check: Plan a zero-downtime cluster upgrade.
+lab: Take a CKAD-style practice exam under time pressure.
+
+capstone: Containerise a three-tier app with secure multi-stage images, run it locally with Compose, then deploy it to Kubernetes with Helm and Argo CD: Deployments with probes and limits, Ingress with TLS, network policies, external secrets, a StatefulSet or managed database, HPA autoscaling, RBAC and Prometheus dashboards.
+next: The DevOps and CI-CD Picture Book; The Cloud Computing Picture Book; The Linux Picture Book; The System Design Picture Book

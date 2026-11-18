@@ -1,0 +1,143 @@
+title: Master data structures and algorithms: think in patterns, not memorised answers
+intro: Thirteen parts that build from measuring cost to solving unfamiliar problems under interview pressure. Learn each structure by what it's fast at, each algorithm by the pattern it uses, and practise until you recognise patterns on sight.
+
+## Foundations | Measuring cost with Big-O | bigo
+why: You can't choose between solutions until you can measure how they grow.
+- Why Big-O :: describing growth as input size n gets large
+- Common classes :: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!)
+- Time vs space :: memory is a cost too
+- Best, average and worst case :: and why we usually quote the worst
+- Amortised analysis :: why appending to a dynamic array is O(1) on average
+- Analysing loops and recursion :: nested loops multiply; halving gives log n
+check: Give the Big-O of ten short code snippets, including a recursive one.
+lab: Time a linear search and a binary search on lists of 1,000 to 10 million items and plot the results.
+
+## Foundations | Arrays, strings and linked lists | arrays
+why: Arrays are the most-used structure; linked lists teach pointer thinking.
+- Static and dynamic arrays :: contiguous memory, indexing O(1), insert in the middle O(n)
+- Strings as arrays :: immutability and building strings efficiently
+- Two pointers :: from both ends, or fast and slow
+- Sliding window :: fixed and variable windows over arrays
+- Prefix sums :: answer range-sum questions in O(1)
+- Linked lists :: singly and doubly linked, insert and delete in O(1) given the node
+- Classic list tricks :: reverse a list, find the middle, detect a cycle (Floyd)
+check: Solve "longest substring without repeating characters" with a sliding window and explain its complexity.
+lab: Implement a dynamic array and a doubly linked list from scratch with tests.
+
+## Core | Hash maps and sets | hash
+why: Hashing turns "search" into "look up". It's the most common way to speed up a slow solution.
+- How hashing works :: hash function → bucket index
+- Collisions :: chaining vs open addressing, load factor and resizing
+- Typical uses :: counting, deduplicating, grouping, caching
+- Two-sum pattern :: store what you've seen to find complements in O(n)
+- Ordered alternatives :: tree maps when you need sorted keys
+check: Solve two-sum, group anagrams and longest consecutive sequence, each in O(n).
+lab: Build a hash map with chaining and resizing, then measure its performance.
+
+## Core | Stacks, queues and deques | stackq
+why: Stacks and queues model "undo", "matching" and "first come, first served".
+- Stack (LIFO) :: push, pop, peek; the call stack
+- Queue (FIFO) :: enqueue, dequeue, and the circular buffer
+- Deque :: both ends; sliding-window maximum
+- Monotonic stack :: next greater element, largest rectangle
+- Classic problems :: balanced brackets, evaluate expressions, min-stack
+check: Solve "valid parentheses" and "daily temperatures" and explain why a stack fits.
+lab: Write a calculator that evaluates expressions with + − × ÷ and parentheses.
+
+## Core | Recursion and backtracking | trees
+why: Recursion is how you think about problems made of smaller copies of themselves.
+- Base case and recursive case :: and the call stack underneath
+- Recursion trees :: drawing calls to find complexity
+- Divide and conquer :: split, solve, combine
+- Backtracking :: build a choice, recurse, undo; permutations, subsets, N-Queens
+- Pruning :: stop early when a path can't succeed
+check: Generate all subsets and all permutations of a list, and state their complexity.
+lab: Write a Sudoku solver with backtracking.
+
+## Core | Trees | trees
+why: Trees model hierarchies and give fast ordered operations.
+- Terminology :: root, child, leaf, height, depth
+- Traversals :: pre-order, in-order, post-order, level-order (BFS)
+- Binary search trees :: search, insert, delete; and why balance matters
+- Balanced trees :: AVL and red-black trees (concept level)
+- Tries :: prefix trees for autocomplete
+- Common problems :: max depth, lowest common ancestor, validate a BST, serialise a tree
+check: Write all four traversals recursively and iteratively.
+lab: Build a trie and use it for autocomplete over a word list.
+
+## Core | Heaps and priority queues | stackq
+why: Heaps answer "what's the smallest/largest right now?" in O(log n).
+- Binary heap :: array layout, sift up, sift down
+- Heap operations :: push and pop O(log n), heapify O(n)
+- Top-k pattern :: keep a heap of size k
+- Merging sorted lists :: k-way merge with a heap
+- Two heaps :: running median
+check: Find the k most frequent elements in O(n log k).
+lab: Implement a min-heap and use it to merge k sorted files.
+
+## Core | Graphs | graphs
+why: Networks, maps, dependencies and social links are all graphs.
+- Representations :: adjacency list vs matrix
+- BFS :: shortest path in unweighted graphs, level by level
+- DFS :: connected components, cycle detection, path finding
+- Topological sort :: ordering tasks with dependencies (Kahn's algorithm)
+- Shortest paths :: Dijkstra, Bellman-Ford for negative edges
+- Minimum spanning trees :: Prim and Kruskal
+- Union-find :: disjoint sets with path compression
+check: Solve "number of islands", "course schedule" and "network delay time".
+lab: Build a route finder on a small city map using Dijkstra's algorithm.
+
+## Core | Sorting and searching | sort
+why: Sorting is the most common preprocessing step; binary search is the most powerful search idea.
+- Simple sorts :: bubble, selection, insertion, and when insertion sort is good
+- Efficient sorts :: merge sort, quicksort, heap sort
+- Stability and in-place :: what they mean and why they matter
+- Non-comparison sorts :: counting sort, radix sort
+- Binary search :: on sorted arrays and on the answer space
+- Built-in sorts :: Timsort in Python, and custom keys
+check: Implement merge sort and quicksort, and binary-search for the first position of a value.
+lab: Use binary search on the answer to solve "minimum capacity to ship packages in D days".
+
+## Advanced | Dynamic programming | dp
+why: DP solves problems with overlapping subproblems by remembering answers instead of recomputing them.
+- Recognising DP :: optimal substructure and overlapping subproblems
+- Memoisation (top-down) :: recursion plus a cache
+- Tabulation (bottom-up) :: fill a table in order
+- 1-D patterns :: climbing stairs, house robber, coin change
+- 2-D patterns :: longest common subsequence, edit distance, grid paths
+- Knapsack :: 0/1 and unbounded
+- Space optimisation :: keep only the rows you need
+check: Solve coin change and edit distance, both top-down and bottom-up.
+lab: Write a diff tool based on longest common subsequence.
+
+## Advanced | Greedy algorithms and intervals | dp
+why: Greedy algorithms make the locally best choice. When they work, they're simple and fast.
+- When greedy works :: the greedy-choice property and proving it
+- Interval problems :: merge intervals, meeting rooms, non-overlapping intervals
+- Scheduling :: activity selection by earliest finish time
+- Huffman coding :: greedy compression
+check: Explain why greedy works for activity selection but fails for 0/1 knapsack.
+lab: Solve five interval problems in a row and spot the shared pattern.
+
+## Mastery | Advanced structures and techniques
+why: Harder problems and real systems use specialised structures.
+- Segment trees and Fenwick trees :: range queries with updates
+- LRU cache :: hash map plus doubly linked list
+- Bit manipulation :: masks, XOR tricks, counting bits
+- String algorithms :: KMP, rolling hash (Rabin-Karp)
+- Probabilistic structures :: Bloom filters, HyperLogLog
+check: Implement an LRU cache with O(1) get and put.
+lab: Build a Bloom filter and measure its false-positive rate.
+
+## Mastery | Solving unfamiliar problems | solve
+why: Interviews and real work test whether you can solve problems you haven't seen.
+- A repeatable method :: understand, examples, brute force, optimise, code, test
+- Pattern recognition :: map problem clues to patterns (sorted → binary search; "top k" → heap)
+- Communicating :: think aloud, state trade-offs, test with edge cases
+- Practice plan :: NeetCode 150 or Blind 75, spaced repetition, timed sessions
+- Mock interviews :: practise with a partner or recorded sessions
+check: Solve three unseen medium problems in 45 minutes each while explaining your thinking out loud.
+lab: Keep a pattern journal: for every problem, write which clue pointed to which pattern.
+
+capstone: Solve 150 problems covering every part (track them in a spreadsheet by pattern), implement each core structure from scratch in one language with tests, and pass two mock interviews with a partner.
+next: The Python Picture Book; The System Design Picture Book; The Databases Picture Book

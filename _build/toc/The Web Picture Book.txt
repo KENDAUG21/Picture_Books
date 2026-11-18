@@ -1,0 +1,161 @@
+title: Master the web: HTML, CSS and JavaScript from zero to real sites
+intro: Fifteen parts that follow the order professionals learn in: how the web works, structure with HTML, style and layout with CSS, then behaviour with JavaScript. Every chapter in this book has live examples you can edit, so tick topics only once you've built them yourself.
+
+## Foundations | How the web works | web
+why: Knowing what happens between typing a URL and seeing a page explains every later topic.
+- Clients and servers :: browsers request; servers respond
+- URLs :: scheme, host, path, query string, fragment
+- DNS :: turning a name into an IP address
+- HTTP :: methods (GET, POST), status codes (200, 301, 404, 500), headers
+- HTTPS and TLS :: why the padlock matters
+- How browsers render :: HTML → DOM, CSS → CSSOM, layout, paint
+- Developer tools :: Elements, Console, Network panels
+check: Explain, step by step, what happens when you type a URL and press Enter.
+lab: Open DevTools on a news site and find the largest file it downloads and its status code.
+
+## Foundations | HTML document structure | skeleton
+why: HTML is the skeleton every page hangs on. Get it right and everything else is easier.
+- Elements, tags and attributes :: opening, closing, void elements
+- The document skeleton :: `<!doctype html>`, `<html lang>`, `<head>`, `<body>`
+- Metadata :: `<title>`, `<meta charset>`, the viewport meta tag
+- Text elements :: headings h1–h6, paragraphs, lists, emphasis
+- Nesting and validity :: the W3C validator
+check: Write a valid page from memory with a title, heading, paragraph and list.
+lab: Validate one of your pages and fix every error.
+
+## Foundations | Semantic layout | semantic
+why: Semantic HTML helps screen readers, search engines and the next developer.
+- Landmarks :: `header`, `nav`, `main`, `article`, `section`, `aside`, `footer`
+- Heading outline :: one h1, logical order
+- Why not div soup :: meaning vs appearance
+- SEO basics :: titles, descriptions and structured data
+check: Turn a page built from divs into semantic HTML without changing how it looks.
+lab: Navigate your page with a screen reader (NVDA or VoiceOver) by landmarks.
+
+## Foundations | Links, images and media | media
+why: Links make the web a web; media makes it rich.
+- Links :: absolute vs relative URLs, `target`, `rel="noopener"`
+- Images :: `alt` text, width and height, `loading="lazy"`
+- Responsive images :: `srcset`, `sizes`, `<picture>`, modern formats (WebP, AVIF)
+- Audio and video :: `<video controls>`, captions with `<track>`
+- Tables :: for tabular data only, with `<th>` and `scope`
+check: Add a responsive image that serves a smaller file on phones.
+lab: Build a recipe page with an image, a video and an ingredients table.
+
+## Core | Forms and accessibility | forms
+why: Forms are how users talk to your site. Accessibility makes sure everyone can.
+- Inputs :: text, email, number, date, checkbox, radio, select, textarea
+- Labels :: every input needs a `<label for>`
+- Built-in validation :: `required`, `pattern`, `min`, `max`
+- Buttons :: `<button>` for actions, `<a>` for navigation
+- WCAG basics :: perceivable, operable, understandable, robust
+- Keyboard and focus :: tab order, visible focus
+- ARIA :: when to use it (rarely) and the first rule of ARIA
+check: Build a sign-up form you can complete with the keyboard alone that announces errors to screen readers.
+lab: Run Lighthouse and axe on your form and fix every accessibility issue.
+
+## Core | Selectors and the cascade | cascade
+why: CSS problems are usually cascade problems. Understanding it ends the "why won't my style apply?" frustration.
+- Selectors :: type, class, id, attribute, descendant, child, pseudo-classes
+- Specificity :: how the browser picks the winner
+- The cascade order :: origin, importance, specificity, source order
+- Inheritance :: which properties pass down
+- Cascade layers and :where() :: modern ways to manage specificity
+check: Predict the colour of an element given five competing rules, then verify in DevTools.
+lab: Restyle a page using only classes, with no ids and no !important.
+
+## Core | The box model and units | box
+why: Every element is a box. Sizing and spacing all come from the box model.
+- Content, padding, border, margin :: and `box-sizing: border-box`
+- Display types :: block, inline, inline-block
+- Margin collapsing :: and how to avoid surprises
+- Units :: px, %, em, rem, vw, vh, ch
+- Overflow :: hidden, scroll, auto
+check: Explain why two 50% boxes with padding don't fit side by side, and fix it.
+lab: Recreate a card component pixel for pixel from a screenshot.
+
+## Core | Flexbox | flex
+why: Flexbox handles one-dimensional layout: rows and columns of items.
+- Container vs items :: `display: flex` on the parent
+- Main and cross axis :: `justify-content` vs `align-items`
+- Wrapping and gaps :: `flex-wrap`, `gap`
+- Growing and shrinking :: `flex: 1`, `flex-basis`
+- Common patterns :: nav bars, centring, sticky footers
+check: Build a nav bar with a logo left and links right that wraps neatly on small screens.
+lab: Complete Flexbox Froggy.
+
+## Core | CSS Grid | grid
+why: Grid handles two-dimensional layout: whole pages and galleries.
+- Tracks :: `grid-template-columns`, `fr` units, `repeat()`
+- Placement :: line numbers and named areas
+- Auto-fit and minmax :: responsive grids without media queries
+- Grid vs flexbox :: when to use which
+- Subgrid :: aligning nested content
+check: Build a page layout with header, sidebar, main and footer using named grid areas.
+lab: Complete Grid Garden, then build a photo gallery with auto-fit.
+
+## Core | Responsive design and variables | responsive
+why: Most visitors use phones. Responsive design makes one site work everywhere.
+- Mobile first :: start small, add complexity with min-width queries
+- Media queries :: breakpoints and feature queries like `prefers-color-scheme`
+- Container queries :: components that respond to their container
+- Custom properties :: `--brand: #2F5BEA`, theming, dark mode
+- Fluid type :: `clamp()`
+check: Make one page work at 320px, 768px and 1440px wide, with a dark mode.
+lab: Build a theme switcher using custom properties.
+
+## Core | JavaScript basics | jsbasics
+why: JavaScript makes pages interactive. Learn the language before frameworks.
+- Variables :: `const` vs `let`, and why to avoid `var`
+- Types :: string, number, boolean, null, undefined, object
+- Operators :: `===` vs `==`, truthy and falsy
+- Control flow :: if, switch, for, while
+- Functions :: declarations, arrow functions, parameters, return
+- Scope and closures :: what a function remembers
+check: Write a function that returns a counter, and explain why it remembers its count.
+lab: Build FizzBuzz and a temperature converter in the console.
+
+## Core | Arrays and objects | arrays
+why: Real data is lists of objects. Array methods make it easy to work with.
+- Objects :: properties, methods, destructuring, spread
+- Arrays :: push, slice, splice, includes
+- Array methods :: `map`, `filter`, `reduce`, `find`, `some`, `sort`
+- JSON :: `JSON.parse` and `JSON.stringify`
+- Modules :: `import` and `export`
+check: From an array of products, get the total price of in-stock items using filter and reduce.
+lab: Build a grade-book that calculates averages from an array of student objects.
+
+## Advanced | The DOM and events | dom
+why: The DOM is how JavaScript reads and changes the page.
+- Selecting :: `querySelector`, `querySelectorAll`
+- Changing :: `textContent`, `classList`, attributes, creating elements
+- Events :: `addEventListener`, the event object, `preventDefault`
+- Event delegation :: one listener for many children
+- Forms in JS :: reading values, custom validation
+- Storing state :: `localStorage`
+check: Build a to-do list that adds, completes and deletes items and survives a refresh.
+lab: Rebuild the to-do list using event delegation with a single listener.
+
+## Advanced | Async JavaScript and fetch | async
+why: The web is asynchronous. Talking to servers without freezing the page is essential.
+- The event loop :: call stack, task queue, why JS doesn't block
+- Promises :: pending, fulfilled, rejected; `then` and `catch`
+- async/await :: writing async code that reads top to bottom
+- fetch :: GET and POST JSON, checking `response.ok`
+- Loading and error states :: what the user sees while waiting
+- CORS :: why some requests are blocked
+check: Fetch data from a public API, show a spinner while loading, and show a friendly error on failure.
+lab: Build a weather or Pokémon lookup page using a public API.
+
+## Mastery | All together, and what comes next | together
+why: Masters combine HTML, CSS and JS into fast, accessible, maintainable sites, then choose tools wisely.
+- Project structure :: folders, naming and components without a framework
+- Performance :: Core Web Vitals, lazy loading, minimising JS
+- Deploying :: GitHub Pages, Netlify or Vercel
+- Tooling :: npm, Vite, Prettier, ESLint
+- Next steps :: TypeScript, React or another framework
+check: Score 90+ on all four Lighthouse categories for a site you built.
+lab: Deploy a multi-page portfolio site with a custom domain.
+
+capstone: Build and deploy a portfolio site from scratch with semantic HTML, a responsive grid layout, dark mode, an accessible contact form with validation, a projects page that loads data from a JSON file with fetch, and Lighthouse scores of 90+ everywhere.
+next: How to Build a Frontend Picture Book; The TypeScript and Node Picture Book; The Full-Stack Picture Book

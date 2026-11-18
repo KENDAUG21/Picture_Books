@@ -124,6 +124,323 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master cybersecurity: think like a defender, understand the attacker</h2>
+<p class="lede">Fourteen parts from core principles to running detection and incident response, managing risk and choosing a career path. This map lines up with Security+, CySA+ and CISSP, which each have their own book in this library.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;3</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 4&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;11</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 12&ndash;14</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 68 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Core principles</h3>
+<p class="why">Every control exists to protect confidentiality, integrity or availability.</p>
+<div class="inbook">In this book <a href="#cia" data-goto="cia">Ch 1 &middot; CIA &amp; Threats</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The CIA triad</b> &mdash; confidentiality, integrity, availability</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Beyond CIA</b> &mdash; authenticity, non-repudiation, privacy (and the DAD triad attackers aim for)</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Defence in depth</b> &mdash; layered controls</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Least privilege and zero trust</b> &mdash; never trust, always verify</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Control types</b> &mdash; preventive, detective, corrective, deterrent; technical, administrative, physical</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>For five controls, say which part of CIA they protect and what type of control they are.</p>
+<p class="lab"><b>Hands-on</b>Audit your own accounts: enable MFA everywhere and use a password manager.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Threats, actors and attacks</h3>
+<p class="why">You defend better when you know who attacks, why, and how.</p>
+<div class="inbook">In this book <a href="#cia" data-goto="cia">Ch 1 &middot; CIA &amp; Threats</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Threat actors</b> &mdash; nation states, organised crime, hacktivists, insiders, script kiddies</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Malware</b> &mdash; viruses, worms, trojans, ransomware, rootkits, spyware</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Social engineering</b> &mdash; phishing, vishing, pretexting, business email compromise</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Network attacks</b> &mdash; DoS/DDoS, MITM, spoofing</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Frameworks</b> &mdash; Cyber Kill Chain and MITRE ATT&amp;CK</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Map a real ransomware incident to the stages of MITRE ATT&amp;CK.</p>
+<p class="lab"><b>Hands-on</b>Analyse three real phishing emails and list every red flag.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/4</span></div>
+<h3>Networking for security</h3>
+<p class="why">Most attacks travel over networks. You need to see and understand traffic.</p>
+<div class="inbook">In this book <a href="#netdef" data-goto="netdef">Ch 4 &middot; Network Defence</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>TCP/IP and ports</b> &mdash; what normal looks like</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Key protocols</b> &mdash; DNS, HTTP(S), SSH, SMB, RDP and their risks</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Packet analysis</b> &mdash; Wireshark basics</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Network devices</b> &mdash; firewalls, proxies, IDS/IPS, VPNs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Spot unusual traffic in a packet capture (for example DNS tunnelling or port scanning).</p>
+<p class="lab"><b>Hands-on</b>Capture your own traffic in Wireshark and identify every protocol.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Cryptography in practice</h3>
+<p class="why">Crypto protects data in transit and at rest. Misusing it is a classic failure.</p>
+<div class="inbook">In this book <a href="#crypto" data-goto="crypto">Ch 2 &middot; Cryptography</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Symmetric vs asymmetric</b> &mdash; AES vs RSA/ECC</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Hashing</b> &mdash; SHA-256, integrity checks, salted password hashing</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Digital signatures and certificates</b> &mdash; PKI and certificate authorities</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>TLS</b> &mdash; how HTTPS works</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Key management</b> &mdash; generation, storage, rotation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how TLS uses both symmetric and asymmetric crypto.</p>
+<p class="lab"><b>Hands-on</b>Generate keys, sign a file and verify the signature with OpenSSL or GPG.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Identity and access management</h3>
+<p class="why">Stolen credentials are the most common way in.</p>
+<div class="inbook">In this book <a href="#iam" data-goto="iam">Ch 3 &middot; Identity &amp; Access</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Authentication factors</b> &mdash; something you know, have, are</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>MFA and passkeys</b> &mdash; phishing-resistant options</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>SSO and federation</b> &mdash; SAML, OAuth, OIDC</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Authorisation models</b> &mdash; RBAC, ABAC, DAC, MAC</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Privileged access management</b> &mdash; just-in-time admin, vaulting</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>Account lifecycle</b> &mdash; joiners, movers, leavers</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design access for a new employee from day one to their last day.</p>
+<p class="lab"><b>Hands-on</b>Set up SSO with MFA for a free identity provider (Entra ID or Okta developer).</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Network defence</h3>
+<p class="why">Segmentation and filtering limit how far an attacker can move.</p>
+<div class="inbook">In this book <a href="#netdef" data-goto="netdef">Ch 4 &middot; Network Defence</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Firewalls</b> &mdash; stateful, next-gen, rules and default deny</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Segmentation</b> &mdash; VLANs, DMZs, micro-segmentation</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>IDS/IPS</b> &mdash; signature vs anomaly detection</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Secure remote access</b> &mdash; VPN, ZTNA</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Wireless security</b> &mdash; WPA3, 802.1X</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Email security</b> &mdash; SPF, DKIM, DMARC</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a segmented network for a small office with a public web server.</p>
+<p class="lab"><b>Hands-on</b>Set up a pfSense or OPNsense firewall in a VM lab with a DMZ.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Hardening systems</h3>
+<p class="why">Default configurations are rarely secure.</p>
+<div class="inbook">In this book <a href="#hard" data-goto="hard">Ch 5 &middot; Hardening</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Baselines</b> &mdash; CIS Benchmarks, STIGs</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Patching</b> &mdash; vulnerability windows and patch management</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Endpoint protection</b> &mdash; EDR, application allow-listing</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Hardening Windows and Linux</b> &mdash; services, accounts, logging</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Cloud hardening</b> &mdash; misconfigurations are the top cloud risk</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Harden a fresh VM against a CIS benchmark and measure the improvement.</p>
+<p class="lab"><b>Hands-on</b>Scan a VM with a benchmark tool (CIS-CAT Lite or Lynis), fix findings, rescan.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Application security</h3>
+<p class="why">Applications are exposed to the internet and full of valuable data.</p>
+<div class="inbook">In this book <a href="#appsec" data-goto="appsec">Ch 6 &middot; App Security</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>OWASP Top 10</b> &mdash; broken access control, injection, misconfiguration and more</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Secure development lifecycle</b> &mdash; threat modelling, code review, testing</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Testing tools</b> &mdash; SAST, DAST, SCA</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>API security</b> &mdash; authentication, rate limiting, object-level authorisation</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain three OWASP Top 10 risks with an example and the fix for each.</p>
+<p class="lab"><b>Hands-on</b>Work through the first ten challenges of OWASP Juice Shop.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Vulnerability management</h3>
+<p class="why">Finding and fixing weaknesses before attackers do is continuous work.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Scanning</b> &mdash; Nessus, OpenVAS, Qualys</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Scoring</b> &mdash; CVSS, EPSS and CISA's KEV catalogue</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Prioritisation</b> &mdash; risk-based, not just by score</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Remediation and exceptions</b> &mdash; tracking and verifying fixes</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Penetration testing</b> &mdash; scope, rules of engagement, reporting</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Prioritise a list of 20 vulnerabilities using CVSS, exploitability and asset value.</p>
+<p class="lab"><b>Hands-on</b>Scan your home lab with OpenVAS and write a remediation plan.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Detection and monitoring</h3>
+<p class="why">Prevention eventually fails. Detection decides how long attackers stay.</p>
+<div class="inbook">In this book <a href="#detect" data-goto="detect">Ch 7 &middot; Detection</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Logging</b> &mdash; what to log and centralising it</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>SIEM</b> &mdash; correlation rules, dashboards (Splunk, Sentinel, Elastic, Wazuh)</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Threat intelligence</b> &mdash; IOCs, TTPs, feeds</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Detection engineering</b> &mdash; writing rules mapped to ATT&amp;CK (Sigma)</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Threat hunting</b> &mdash; hypothesis-driven searches</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a detection rule for brute-force logins followed by a success.</p>
+<p class="lab"><b>Hands-on</b>Build a Wazuh or Elastic SIEM lab and detect a simulated attack.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Incident response</h3>
+<p class="why">How you respond decides how much an incident costs.</p>
+<div class="inbook">In this book <a href="#ir" data-goto="ir">Ch 8 &middot; Incident Response</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>IR lifecycle</b> &mdash; preparation, detection and analysis, containment, eradication, recovery, lessons learned (NIST SP 800-61)</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Playbooks</b> &mdash; ransomware, phishing, account compromise</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Digital forensics basics</b> &mdash; order of volatility, chain of custody, imaging</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Communication</b> &mdash; legal, management, customers, regulators</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Walk through your response to a ransomware alert at 2 a.m., step by step.</p>
+<p class="lab"><b>Hands-on</b>Run a tabletop exercise using a public scenario.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Risk, governance and compliance</h3>
+<p class="why">Security exists to reduce business risk. Masters speak the language of risk.</p>
+<div class="inbook">In this book <a href="#risk" data-goto="risk">Ch 9 &middot; Risk &amp; People</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Risk management</b> &mdash; identify, assess, treat (mitigate, transfer, avoid, accept)</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Frameworks</b> &mdash; NIST CSF 2.0, ISO 27001, CIS Controls</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Regulations</b> &mdash; GDPR, HIPAA, PCI DSS, SOX</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Policies and awareness</b> &mdash; security culture and training</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Business continuity and DR</b> &mdash; BIA, RPO, RTO</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Do a simple risk assessment for a small business and recommend three priorities.</p>
+<p class="lab"><b>Hands-on</b>Map an organisation's controls to the NIST CSF functions.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Cloud and modern security</h3>
+<p class="why">Security has moved to the cloud, to identities and to the software supply chain.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Cloud shared responsibility</b> &mdash; what you secure</span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>CSPM and CNAPP</b> &mdash; finding cloud misconfigurations</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Container and Kubernetes security</b> &mdash; images, RBAC, policies</span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Supply chain security</b> &mdash; SBOMs, signed artefacts</span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>AI security</b> &mdash; prompt injection, data leakage, model abuse</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the top three cloud misconfigurations and how to detect each.</p>
+<p class="lab"><b>Hands-on</b>Run a cloud security scanner (Prowler or ScoutSuite) on a free-tier account.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Career path and certifications</h3>
+<p class="why">A clear path turns knowledge into a job.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>Roles</b> &mdash; SOC analyst, security engineer, pentester, GRC analyst, cloud security</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>Certification ladder</b> &mdash; Security+ → CySA+ or PenTest+ → CISSP</span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>Building experience</b> &mdash; home labs, CTFs, write-ups, open-source</span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>Communication</b> &mdash; writing reports executives understand</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a 12-month plan: one certification, one lab project and one public write-up.</p>
+<p class="lab"><b>Hands-on</b>Complete a beginner path on TryHackMe or Hack The Box Academy.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a home security lab with a firewall, segmented networks, a Windows and a Linux endpoint with EDR or Sysmon, and a SIEM. Run a simulated attack (Atomic Red Team), detect it, respond with a playbook, and write an incident report and a risk-based improvement plan.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Security+%20Picture%20Book.html">The Security+ Picture Book</a></li><li><a href="The%20CySA+%20Picture%20Book.html">The CySA+ Picture Book</a></li><li><a href="The%20CISSP%20Picture%20Book.html">The CISSP Picture Book</a></li><li><a href="Auth%20Systems%20and%20Security%20Picture%20Book.html">Auth Systems and Security Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 CIA & THREATS -->
 <section class="spread" id="cia" data-name="CIA &amp; Threats">
   <div class="plate">
@@ -532,4 +849,53 @@ svg .on{fill:var(--leaf)}
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

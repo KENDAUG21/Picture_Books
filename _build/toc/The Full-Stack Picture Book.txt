@@ -1,0 +1,106 @@
+title: Master full-stack development: how every layer fits together
+intro: Eleven parts that walk the whole stack, from browser to database to server and back, then show how to build, secure and ship one complete product. Use the other books in the library for depth; use this map to see how the pieces connect.
+
+## Foundations | The map of the stack | map
+why: Full-stack means understanding the whole path, even if you specialise later.
+- Layers :: client (browser/app), API server, database, infrastructure
+- How they talk :: HTTP, JSON, WebSockets
+- Where code runs :: in the browser, on the server, at the edge
+- Common stacks :: MERN, Next.js + Postgres, Django, Rails, Laravel
+- Tooling everyone uses :: Git, terminal, editor, package managers
+check: Draw the full path of a "like" button click from the browser to the database and back.
+lab: Set up Git, Node or Python, a code editor and Docker on your machine.
+
+## Foundations | Frontend essentials | frontend
+why: The frontend is what users see. You need solid HTML, CSS and JS before a framework.
+- HTML, CSS and JS :: semantics, layout and the DOM
+- A framework :: React, Vue or Svelte components and state
+- Fetching data :: loading and error states
+- Accessibility and responsiveness :: from the start
+check: Build a responsive page that loads and displays data from a public API.
+lab: Complete the core parts of The Web Picture Book's mastery map.
+
+## Core | Backend essentials | backend
+why: The backend owns business rules and data. It must be correct and secure.
+- HTTP APIs :: REST routes, status codes, validation
+- Server frameworks :: Express/Fastify, FastAPI/Django
+- Business logic :: services separated from routes
+- Error handling and logging :: consistent and structured
+check: Build a CRUD API with validation and consistent errors.
+lab: Write an OpenAPI spec and test the API with an HTTP client.
+
+## Core | Databases | database
+why: Data outlives code. Model it carefully.
+- Relational modelling :: tables, keys, relations, constraints
+- SQL :: select, joins, aggregates
+- ORMs and migrations :: schema changes in code
+- When NoSQL fits :: documents, key-value and caches
+check: Design the schema for a marketplace and write the five most important queries.
+lab: Add Postgres with migrations to your API.
+
+## Core | Security across the stack | security
+why: Every layer has its own attacks. Full-stack devs must defend all of them.
+- Authentication :: sessions, JWTs, OAuth
+- Authorisation :: checking ownership on every request
+- Web attacks :: XSS, CSRF, SQL injection
+- HTTPS, CORS and secrets :: configured deliberately
+check: Explain how XSS, CSRF and SQL injection work and the defence for each.
+lab: Add login, protected routes and CSRF protection to your app.
+
+## Core | Frameworks and meta-frameworks | frameworks
+why: Frameworks save time if you understand what they do for you.
+- Full-stack frameworks :: Next.js, Remix, Nuxt, SvelteKit, Django, Rails, Laravel
+- Rendering modes :: SSR, SSG, CSR, server components
+- Type safety end to end :: TypeScript, tRPC, generated clients
+- Choosing :: team skills, hosting and ecosystem
+check: Justify a framework choice for a content site, a dashboard and a real-time chat app.
+lab: Rebuild a small feature in a meta-framework and compare it to the separate frontend + API version.
+
+## Core | Servers and deployment | servers
+why: Code only matters once users can reach it.
+- Hosting options :: PaaS (Render, Railway, Fly), Vercel/Netlify, VMs, containers
+- Domains, DNS and HTTPS :: pointing a domain at your app
+- Environments :: dev, staging, production; env vars
+- Containers :: Docker and Compose
+- CI/CD :: tests and deploys on every merge
+check: Deploy an app with a database, a custom domain, HTTPS and automatic deploys from main.
+lab: Containerise your stack with Docker Compose.
+
+## Advanced | All together: a real feature end to end | together
+why: Building one feature through every layer teaches more than ten tutorials.
+- Requirements to schema :: start from the user story
+- API contract first :: agree on request and response shapes
+- UI states :: loading, empty, error, success
+- Testing each layer :: unit, integration, end to end
+check: Ship a feature (for example comments) with a migration, API, UI and tests in one PR.
+lab: Write a short design doc before building, then compare it with what you built.
+
+## Advanced | Real-time, files and background jobs
+why: Modern apps need live updates, uploads and work outside the request.
+- WebSockets and server-sent events :: live updates
+- File uploads :: direct-to-S3 with pre-signed URLs
+- Background jobs :: queues for emails and reports
+- Caching :: Redis and HTTP caching
+check: Explain why uploads should go straight to object storage instead of through your server.
+lab: Add real-time notifications and image uploads to your app.
+
+## Mastery | Operating and scaling your product
+why: Masters keep products fast, reliable and affordable as usage grows.
+- Observability :: logs, metrics, traces, error tracking
+- Performance :: frontend vitals and backend latency
+- Scaling :: stateless servers, read replicas, CDNs
+- Cost awareness :: what each service costs at scale
+check: Given a traffic spike, list what breaks first in your app and how you'd fix it.
+lab: Add monitoring dashboards and an alert for your error rate.
+
+## Mastery | Your build order and career path | roadmap
+why: A clear learning order avoids tutorial hell.
+- Learning order :: web basics → one backend → SQL → auth → deploy → testing → scale
+- Build projects, not tutorials :: increasing scope
+- Portfolio :: three complete, deployed projects with READMEs
+- Specialising :: frontend, backend, DevOps, mobile or data
+check: Write your personal 6-month plan with one deployed project per stage.
+lab: Publish a portfolio page linking your three projects.
+
+capstone: Build and launch a complete product (for example a booking or community app): responsive accessible frontend, typed API, Postgres with migrations, auth with ownership checks, file uploads, real-time updates, background jobs, tests in CI, a custom domain with HTTPS and monitoring.
+next: The Web Picture Book; How to Build a Backend Picture Book; The Databases Picture Book; The App-Building Picture Book

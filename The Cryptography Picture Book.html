@@ -124,6 +124,280 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master applied cryptography: use the right primitive, the right way</h2>
+<p class="lede">Eleven parts that teach the purpose of each building block, how to use it safely with modern libraries, and how real protocols such as TLS combine them. The goal is to know what to use and what never to do, not to invent your own ciphers.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;8</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 9&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 11</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 55 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>What cryptography gives you</h3>
+<p class="why">Crypto provides confidentiality, integrity, authenticity and non-repudiation. Each needs a different tool.</p>
+<div class="inbook">In this book <a href="#hash" data-goto="hash">Ch 1 &middot; Hashing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The goals</b> &mdash; confidentiality, integrity, authentication, non-repudiation</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Kerckhoffs's principle</b> &mdash; only the key is secret</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Encoding vs hashing vs encryption</b> &mdash; base64 is not encryption</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Threat models</b> &mdash; passive eavesdroppers vs active attackers</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Golden rule</b> &mdash; don't roll your own crypto; use vetted libraries (libsodium, Tink, platform APIs)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>For five scenarios, say whether you need encoding, hashing, a MAC, encryption or a signature.</p>
+<p class="lab"><b>Hands-on</b>Base64-encode, SHA-256 hash and AES-encrypt the same text, and explain the differences.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Hash functions and MACs</h3>
+<p class="why">Hashes prove data hasn't changed; MACs prove who sent it.</p>
+<div class="inbook">In this book <a href="#hash" data-goto="hash">Ch 1 &middot; Hashing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Properties</b> &mdash; preimage resistance, second preimage, collision resistance</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Algorithms</b> &mdash; SHA-2, SHA-3, BLAKE2/3; MD5 and SHA-1 are broken</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Uses</b> &mdash; integrity checks, content addressing, Git</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>HMAC</b> &mdash; keyed hashes for authenticity</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Length extension attacks</b> &mdash; why HMAC instead of hash(key + message)</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a hash alone can't prove who sent a message, but an HMAC can.</p>
+<p class="lab"><b>Hands-on</b>Verify a downloaded file against its published SHA-256 checksum.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Symmetric encryption</h3>
+<p class="why">Symmetric ciphers protect most data in the world because they're fast.</p>
+<div class="inbook">In this book <a href="#sym" data-goto="sym">Ch 2 &middot; Symmetric Encryption</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Block vs stream ciphers</b> &mdash; AES and ChaCha20</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Modes</b> &mdash; why ECB leaks patterns; CBC, CTR</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>AEAD</b> &mdash; AES-GCM and ChaCha20-Poly1305 encrypt and authenticate together</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Nonces and IVs</b> &mdash; never reuse a nonce with the same key</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Key sizes</b> &mdash; 128 vs 256 bits</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain what goes wrong if you reuse a nonce in AES-GCM.</p>
+<p class="lab"><b>Hands-on</b>Encrypt and decrypt a file with an AEAD cipher using libsodium or Python's cryptography library.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Public-key cryptography</h3>
+<p class="why">Public keys let strangers communicate securely without sharing a secret first.</p>
+<div class="inbook">In this book <a href="#asym" data-goto="asym">Ch 3 &middot; Public-Key Crypto</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Key pairs</b> &mdash; public to share, private to keep</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>RSA</b> &mdash; encryption and signatures, padding (OAEP, PSS)</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Elliptic curves</b> &mdash; ECDSA, Ed25519, X25519</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Digital signatures</b> &mdash; signing and verifying</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Hybrid encryption</b> &mdash; public-key to share a symmetric key</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why we don't encrypt large files directly with RSA.</p>
+<p class="lab"><b>Hands-on</b>Generate an Ed25519 key pair, sign a message and verify it.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Key exchange</h3>
+<p class="why">Key exchange lets two parties agree on a secret over a public network.</p>
+<div class="inbook">In this book <a href="#kex" data-goto="kex">Ch 4 &middot; Key Exchange</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Diffie–Hellman</b> &mdash; the paint-mixing idea</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>ECDH and X25519</b> &mdash; modern key exchange</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Forward secrecy</b> &mdash; ephemeral keys protect past sessions</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Man-in-the-middle</b> &mdash; why exchanges need authentication</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Key derivation</b> &mdash; HKDF</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why forward secrecy means a stolen server key can't decrypt yesterday's traffic.</p>
+<p class="lab"><b>Hands-on</b>Perform an X25519 key exchange between two scripts and derive a shared key with HKDF.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Certificates, PKI and TLS</h3>
+<p class="why">TLS protects the web, and certificates tell you who you're really talking to.</p>
+<div class="inbook">In this book <a href="#tls" data-goto="tls">Ch 5 &middot; Certificates &amp; TLS</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>X.509 certificates</b> &mdash; subject, issuer, public key, validity, SANs</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Certificate authorities and chains</b> &mdash; root, intermediate, leaf</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>The TLS 1.3 handshake</b> &mdash; key share, certificate, finished</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Revocation</b> &mdash; CRLs, OCSP, short-lived certificates</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Let's Encrypt and ACME</b> &mdash; automated certificates</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Certificate transparency</b> &mdash; public logs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Walk through a TLS 1.3 handshake and say which primitive is used at each step.</p>
+<p class="lab"><b>Hands-on</b>Inspect a site's certificate chain with <code>openssl s_client</code> and get a certificate with certbot.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Randomness and key management</h3>
+<p class="why">Bad randomness and leaked keys break otherwise perfect crypto.</p>
+<div class="inbook">In this book <a href="#random" data-goto="random">Ch 6 &middot; Randomness &amp; Keys</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>CSPRNGs</b> &mdash; <code>/dev/urandom</code>, <code>secrets</code>, <code>crypto.getRandomValues</code>; never <code>Math.random</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Generating keys</b> &mdash; correct lengths and sources</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Storing keys</b> &mdash; KMS, HSMs, vaults, OS keychains</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Rotation and lifecycle</b> &mdash; generate, use, rotate, retire, destroy</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Envelope encryption</b> &mdash; data keys wrapped by master keys</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain envelope encryption and why cloud KMS uses it.</p>
+<p class="lab"><b>Hands-on</b>Encrypt data with a cloud KMS data key using envelope encryption.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Password storage</h3>
+<p class="why">Passwords need special, deliberately slow hashing.</p>
+<div class="inbook">In this book <a href="#pw" data-goto="pw">Ch 7 &middot; Password Storage</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Why not fast hashes</b> &mdash; GPUs try billions per second</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Password hashing functions</b> &mdash; argon2id, scrypt, bcrypt, PBKDF2</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Salts and peppers</b> &mdash; unique per user, optional secret</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Tuning cost</b> &mdash; target time per hash</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Choose argon2id parameters for a login server and justify them.</p>
+<p class="lab"><b>Hands-on</b>Benchmark bcrypt vs argon2id and crack a weak MD5 hash with hashcat to see why slow hashes matter.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Common mistakes and attacks</h3>
+<p class="why">Most crypto failures are misuse, not broken algorithms.</p>
+<div class="inbook">In this book <a href="#mistakes" data-goto="mistakes">Ch 8 &middot; Common Mistakes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Misuse patterns</b> &mdash; ECB, nonce reuse, unauthenticated encryption, hard-coded keys</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Padding oracles</b> &mdash; why errors must not leak</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Timing attacks</b> &mdash; constant-time comparisons</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Downgrade attacks</b> &mdash; disabling old protocol versions</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>JWT and API pitfalls</b> &mdash; <code>alg: none</code>, key confusion</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Review a code snippet and find three crypto mistakes.</p>
+<p class="lab"><b>Hands-on</b>Complete the first set of Cryptopals challenges.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Putting it together in real systems</h3>
+<p class="why">Real security comes from combining primitives correctly in protocols.</p>
+<div class="inbook">In this book <a href="#apply" data-goto="apply">Ch 9 &middot; Putting It Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Encrypting data at rest</b> &mdash; disk, database and field-level encryption</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>End-to-end encryption</b> &mdash; the Signal protocol idea (double ratchet)</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Secure messaging and storage designs</b> &mdash; who holds which keys</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Signing software</b> &mdash; code signing, Sigstore</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Compliance</b> &mdash; FIPS 140-3, approved algorithms</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design encryption for a notes app where the server can't read users' notes.</p>
+<p class="lab"><b>Hands-on</b>Build a small end-to-end encrypted message exchange with libsodium boxes.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Advanced and future cryptography</h3>
+<p class="why">Masters know what's coming and the limits of today's tools.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>Post-quantum cryptography</b> &mdash; ML-KEM (Kyber) and ML-DSA (Dilithium), hybrid TLS</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Crypto agility</b> &mdash; designing to swap algorithms</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Zero-knowledge proofs</b> &mdash; proving without revealing</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Homomorphic encryption and MPC</b> &mdash; computing on encrypted data</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Learning path</b> &mdash; "Serious Cryptography", Dan Boneh's course</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain "harvest now, decrypt later" and how hybrid post-quantum key exchange helps.</p>
+<p class="lab"><b>Hands-on</b>Connect to a server using hybrid post-quantum TLS and inspect the key share.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Design and build a small secure file-sharing tool: AEAD file encryption, X25519 key exchange, Ed25519 signatures, argon2id-protected key files, keys in the OS keychain, TLS for transport, and a written threat model explaining what an attacker with server access can and can't do.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="Auth%20Systems%20and%20Security%20Picture%20Book.html">Auth Systems and Security Picture Book</a></li><li><a href="The%20Cybersecurity%20Picture%20Book.html">The Cybersecurity Picture Book</a></li><li><a href="The%20Security+%20Picture%20Book.html">The Security+ Picture Book</a></li><li><a href="The%20CISSP%20Picture%20Book.html">The CISSP Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 HASHES -->
 <section class="spread" id="hash" data-name="Hashing">
   <div class="plate">
@@ -602,4 +876,53 @@ print(pt)      # b'meet at 6'</pre>
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

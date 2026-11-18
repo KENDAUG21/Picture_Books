@@ -1,0 +1,147 @@
+title: Master networking: from cables and bits to designing and troubleshooting networks
+intro: Fourteen parts that follow the layers upwards: physical links, switching, IP addressing and subnetting, routing, network services, security, wireless, then design, automation and troubleshooting. This is the foundation for the CCNA, Security+ and every cloud certification.
+
+## Foundations | Network models and how data moves | osi
+why: Layer models give you a map. Every protocol and every fault sits at a layer.
+- The OSI model :: physical, data link, network, transport, session, presentation, application
+- The TCP/IP model :: link, internet, transport, application
+- Encapsulation :: data → segment → packet → frame → bits
+- PDUs and addressing at each layer :: ports, IP addresses, MAC addresses
+- Network types :: LAN, WAN, MAN, WLAN, SD-WAN
+- Topologies :: star, mesh, hybrid, spine-leaf
+check: Name each layer and a protocol, device and address that lives there.
+lab: Capture a web request in Wireshark and identify each layer's header.
+
+## Foundations | Physical layer and cabling
+why: Many "network problems" are cables, connectors and interfaces.
+- Copper cabling :: Cat5e, Cat6, Cat6a, RJ45, straight vs crossover, PoE
+- Fibre :: single-mode vs multimode, SFP transceivers, connectors (LC, SC)
+- Interface issues :: speed and duplex mismatch, CRC errors, collisions
+- Wireless media :: 2.4, 5 and 6 GHz bands
+check: Explain when to use fibre instead of copper and the symptoms of a duplex mismatch.
+lab: Read interface counters (`show interfaces` or `ip -s link`) and interpret errors.
+
+## Foundations | IP addressing and subnetting | subnet
+why: Subnetting is the single most tested and most practical networking skill.
+- IPv4 structure :: network and host bits, dotted decimal, binary
+- CIDR and masks :: /24 = 255.255.255.0, block sizes
+- Subnetting fast :: hosts per subnet (2ⁿ − 2), magic number method
+- Private addresses :: RFC 1918 ranges, APIPA, loopback
+- VLSM :: different-sized subnets from one block
+- IPv6 :: 128-bit addresses, shortening rules, link-local, global unicast, SLAAC, EUI-64
+check: Subnet 192.168.10.0/24 for departments of 100, 50, 25 and 10 hosts using VLSM, in under five minutes.
+lab: Do 20 random subnetting questions a day for two weeks (subnettingpractice.com).
+
+## Core | Transport: TCP and UDP
+why: Ports and the transport layer explain how apps share one network connection.
+- TCP :: three-way handshake, sequence numbers, acknowledgements, windowing, retransmission
+- UDP :: connectionless, low overhead; DNS, VoIP, streaming
+- Ports :: well-known (22, 25, 53, 80, 443, 3389), registered, ephemeral
+- Sockets :: IP + port + protocol
+check: Explain why video calls use UDP while web pages use TCP (or QUIC).
+lab: Watch a TCP handshake and teardown in Wireshark.
+
+## Core | Switching and VLANs | vlans
+why: Switches build LANs. VLANs split them into secure, manageable segments.
+- How switches learn :: MAC address tables, flooding, forwarding
+- Broadcast and collision domains :: what switches and routers separate
+- VLANs :: segmenting by function, access ports
+- Voice VLANs :: phones and PCs on one port
+- Spanning Tree Protocol :: preventing loops; root bridge, port roles, Rapid PVST+, PortFast, BPDU Guard
+check: Explain what happens to a broadcast storm without STP and how STP stops it.
+lab: In Packet Tracer, build two VLANs on one switch and prove they can't talk without a router.
+
+## Core | Trunks, EtherChannel and inter-VLAN routing | trunk
+why: VLANs must cross switches and reach each other in a controlled way.
+- 802.1Q trunks :: tags, native VLAN, allowed VLANs
+- DTP and VTP :: and why many networks disable them
+- EtherChannel :: LACP bundles for bandwidth and redundancy
+- Router-on-a-stick :: subinterfaces
+- Layer 3 switches :: SVIs and routed ports
+- CDP and LLDP :: discovering neighbours
+check: Configure a trunk and router-on-a-stick and explain each command.
+lab: Build three VLANs across two switches with an EtherChannel trunk and inter-VLAN routing.
+
+## Core | Routing | routing
+why: Routers connect networks. Routing tables decide every packet's path.
+- The routing table :: connected, static and dynamic routes
+- Route selection :: longest prefix match, administrative distance, metric
+- Static routes :: default routes, floating static routes
+- Dynamic routing :: distance vector vs link state
+- OSPF :: neighbours, areas, router ID, cost, DR/BDR, LSAs
+- BGP basics :: how the internet routes between organisations
+check: Given a routing table, predict the path for five destination IPs.
+lab: Configure single-area OSPF between three routers and verify neighbours and routes.
+
+## Core | Network services: DHCP, DNS, NAT and more | services
+why: These services make networks usable. When they break, everything seems broken.
+- DHCP :: DORA process, scopes, reservations, relay (ip helper-address)
+- DNS :: records (A, AAAA, CNAME, MX, TXT, PTR), recursive vs authoritative, caching
+- NAT and PAT :: static, dynamic and overload; inside/outside
+- NTP :: why time matters for logs and certificates
+- Management :: SNMP, syslog, SSH, TFTP/FTP
+- QoS :: classification, marking, queuing for voice
+check: Explain step by step how a laptop gets an address and loads a website.
+lab: Configure DHCP, NAT overload and NTP on a router in Packet Tracer.
+
+## Advanced | Network security and ACLs | security
+why: Networks are the attacker's highway. Segmentation and filtering slow them down.
+- Threats :: spoofing, sniffing, DoS, MITM, rogue DHCP, ARP poisoning
+- Access control lists :: standard vs extended, wildcard masks, implicit deny, placement
+- Layer 2 security :: port security, DHCP snooping, dynamic ARP inspection
+- Device hardening :: SSH, AAA, strong passwords, disabling unused ports
+- Firewalls and IPS :: stateful inspection, next-gen firewalls, zones
+- VPNs :: site-to-site IPsec and remote-access VPNs
+check: Write an extended ACL that lets one subnet reach a web server on 443 only, and place it correctly.
+lab: Configure port security and DHCP snooping, then simulate an attack.
+
+## Advanced | Wireless and redundancy | wireless
+why: Most users connect by Wi-Fi, and networks must survive failures.
+- Wi-Fi standards :: 802.11n/ac/ax/be, channels, interference
+- WLAN architectures :: autonomous, controller-based (WLC), cloud-managed
+- Wireless security :: WPA2, WPA3, Enterprise 802.1X with RADIUS
+- First-hop redundancy :: HSRP, VRRP, GLBP
+- High availability design :: redundant links, devices and power
+check: Design Wi-Fi for an office floor: channels, security and controller.
+lab: Configure HSRP between two routers and fail one to watch failover.
+
+## Advanced | Troubleshooting methodology | troubleshoot
+why: Methodical troubleshooting is what employers value most.
+- A method :: define, gather, isolate by layer, test, fix, document
+- Top-down, bottom-up, divide and conquer :: choosing an approach
+- Tools :: ping, traceroute, nslookup/dig, arp, netstat/ss, Wireshark
+- Device commands :: show ip interface brief, show ip route, show vlan, show interfaces trunk
+check: Diagnose "users in VLAN 20 can't reach the internet" using a layered approach.
+lab: Have a friend break your Packet Tracer lab in three places and fix it.
+
+## Mastery | Network design | together
+why: Masters design networks that scale, perform and survive.
+- Hierarchical design :: access, distribution, core; collapsed core
+- Data centre design :: spine-leaf, east-west traffic
+- WAN options :: MPLS, broadband, SD-WAN
+- IP address planning :: summarisation-friendly schemes
+- Documentation :: diagrams, IPAM, change records
+check: Design a network for a three-site company with redundancy and an addressing plan.
+lab: Build the design in a simulator (Packet Tracer, GNS3 or Containerlab).
+
+## Mastery | Automation and programmability
+why: Modern networks are managed with code.
+- Controller-based networking :: SDN, control vs data plane
+- APIs :: REST, JSON, YANG models, NETCONF/RESTCONF
+- Automation tools :: Python (Netmiko, NAPALM), Ansible
+- Network as code :: version-controlled configs
+check: Explain the difference between the control plane and the data plane with examples.
+lab: Back up configs from three devices with a Python or Ansible script.
+
+## Mastery | Cloud and modern networking
+why: Networking now extends into the cloud and the internet edge.
+- Cloud networking :: VPCs/VNets, subnets, route tables, security groups
+- Hybrid connectivity :: VPN and Direct Connect/ExpressRoute
+- CDNs, anycast and load balancing :: global delivery
+- Zero trust networking :: identity over location
+- Certifications :: CCNA, Network+, then CCNP or cloud networking
+check: Explain how an on-prem network connects securely to a cloud VPC.
+lab: Build a VPC with public and private subnets in a cloud free tier.
+
+capstone: Design, build and document a small enterprise network in a simulator: VLSM addressing plan, VLANs with trunks and EtherChannel, inter-VLAN routing, OSPF, DHCP, NAT, ACLs, port security, HSRP, Wi-Fi with WPA3-Enterprise, and an automated config backup. Then troubleshoot five faults someone else injects.
+next: The CCNA Picture Book; The Cloud Computing Picture Book; The Cybersecurity Picture Book; The Linux Picture Book

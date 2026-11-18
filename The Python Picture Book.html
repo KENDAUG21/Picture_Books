@@ -139,6 +139,358 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master Python: from your first script to professional code</h2>
+<p class="lede">Sixteen parts that take you from installing Python to writing tested, typed, packaged programs. Each part lists exactly what to learn, links the picture chapter that explains it, and gives you a small task that proves you've got it.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;4</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 5&ndash;12</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 13&ndash;14</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 15&ndash;16</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 81 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Setting up like a professional</h3>
+<p class="why">A clean setup avoids most of the confusing errors beginners hit.</p>
+<div class="inbook">In this book <a href="#setup" data-goto="setup">Ch 1 &middot; Install &amp; venv</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Installing Python 3</b> &mdash; python.org, Microsoft Store, Homebrew, or your Linux package manager; check with <code>python --version</code></span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>The REPL</b> &mdash; try ideas interactively; <code>help()</code> and <code>dir()</code></span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Virtual environments</b> &mdash; <code>python -m venv .venv</code>, activate, and why every project gets its own</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>pip</b> &mdash; <code>pip install</code>, <code>pip freeze &gt; requirements.txt</code>, <code>pip install -r</code></span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Modern tools</b> &mdash; <code>uv</code> and <code>poetry</code> for fast, reproducible environments</span></label></li>
+<li><label><input type="checkbox" data-k="1.6"><span><b>An editor</b> &mdash; VS Code with the Python extension, a linter and a formatter</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Create a project with its own venv, install requests, and recreate it from requirements.txt on another folder.</p>
+<p class="lab"><b>Hands-on</b>Set up VS Code to use your venv's interpreter and run a script with the debugger.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Your first programs</h3>
+<p class="why">Running and reading code builds the habit of experimenting.</p>
+<div class="inbook">In this book <a href="#first" data-goto="first">Ch 2 &middot; First Script</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Running scripts</b> &mdash; <code>python app.py</code>, and <code>if __name__ == "__main__":</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>print and input</b> &mdash; output and reading from the keyboard</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Comments and docstrings</b> &mdash; <code>#</code> and triple-quoted strings</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Indentation</b> &mdash; blocks are defined by indentation, not braces</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Reading errors</b> &mdash; tracebacks read bottom-up; the last line names the problem</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a script that asks for a name and age and prints the year they turn 100.</p>
+<p class="lab"><b>Hands-on</b>Break your script three different ways and read each traceback.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Foundations</span><span class="cnt">0/6</span></div>
+<h3>Values, variables and types</h3>
+<p class="why">Everything in Python is an object with a type. Knowing the core types prevents many bugs.</p>
+<div class="inbook">In this book <a href="#vars" data-goto="vars">Ch 3 &middot; Variables &amp; Types</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Numbers</b> &mdash; <code>int</code>, <code>float</code>, <code>decimal.Decimal</code> for money, integer division <code>//</code>, <code>%</code>, <code>**</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Booleans and None</b> &mdash; <code>True</code>, <code>False</code>, truthiness and <code>None</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Variables are names</b> &mdash; names point to objects; assignment doesn't copy</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Mutability</b> &mdash; lists and dicts change in place; ints, strings and tuples don't</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Conversion</b> &mdash; <code>int("3")</code>, <code>str(3)</code>, <code>float()</code>, and handling bad input</span></label></li>
+<li><label><input type="checkbox" data-k="3.6"><span><b>Type hints</b> &mdash; <code>age: int = 3</code>, and why they help</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why <code>a = [1]; b = a; b.append(2)</code> changes <code>a</code>, but the same with numbers doesn't.</p>
+<p class="lab"><b>Hands-on</b>Build a tip calculator that handles bad input without crashing.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Strings and text</h3>
+<p class="why">Most programs read, clean and produce text.</p>
+<div class="inbook">In this book <a href="#strings" data-goto="strings">Ch 4 &middot; Strings</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Indexing and slicing</b> &mdash; <code>s[0]</code>, <code>s[-1]</code>, <code>s[1:4]</code>, <code>s[::-1]</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>String methods</b> &mdash; <code>strip</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>lower</code>, <code>startswith</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>f-strings</b> &mdash; <code>f"{name!r} is {age:&gt;3}"</code> and number formatting</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Unicode and encodings</b> &mdash; <code>str</code> vs <code>bytes</code>, UTF-8</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Regular expressions</b> &mdash; <code>re.search</code>, <code>re.findall</code>, groups</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Turn "  Hello,   WORLD  " into "hello world" in one expression.</p>
+<p class="lab"><b>Hands-on</b>Write a word counter that prints the ten most common words in a text file.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Lists, tuples and sequences</h3>
+<p class="why">Collections hold your data. Choosing the right one makes code simpler and faster.</p>
+<div class="inbook">In this book <a href="#lists" data-goto="lists">Ch 5 &middot; Lists &amp; Tuples</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Lists</b> &mdash; append, extend, insert, pop, remove, sort vs sorted</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Slicing and copying</b> &mdash; <code>lst[:]</code>, <code>copy</code>, and <code>deepcopy</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Tuples</b> &mdash; fixed records, unpacking <code>x, y = point</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Iteration helpers</b> &mdash; <code>enumerate</code>, <code>zip</code>, <code>reversed</code>, <code>range</code></span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Sorting with keys</b> &mdash; <code>sorted(people, key=lambda p: p.age)</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Sort a list of (name, score) tuples by score descending, then by name.</p>
+<p class="lab"><b>Hands-on</b>Write a to-do list program that adds, removes and lists items.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Dicts and sets</h3>
+<p class="why">Dictionaries are Python's workhorse; sets answer "is it in there?" instantly.</p>
+<div class="inbook">In this book <a href="#dicts" data-goto="dicts">Ch 6 &middot; Dicts &amp; Sets</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Dict basics</b> &mdash; create, read with <code>get</code>, update, delete, loop over <code>items()</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Counting and grouping</b> &mdash; <code>collections.Counter</code>, <code>defaultdict</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Sets</b> &mdash; membership, union, intersection, difference</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Hashing</b> &mdash; why keys must be immutable</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Nested data</b> &mdash; lists of dicts, and JSON with the <code>json</code> module</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Group a list of words by their first letter into a dict of lists.</p>
+<p class="lab"><b>Hands-on</b>Load a JSON file of products and print totals per category.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Decisions and pattern matching</h3>
+<p class="why">Programs branch based on data. Clear branching is clear thinking.</p>
+<div class="inbook">In this book <a href="#if" data-goto="if">Ch 7 &middot; If / Match</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>if, elif, else</b> &mdash; and comparison operators</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Boolean logic</b> &mdash; <code>and</code>, <code>or</code>, <code>not</code>, short-circuiting</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Conditional expressions</b> &mdash; <code>x if cond else y</code></span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>match/case</b> &mdash; structural pattern matching on values and shapes</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Guard clauses</b> &mdash; return early to avoid deep nesting</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Rewrite a deeply nested if-block using guard clauses and match.</p>
+<p class="lab"><b>Hands-on</b>Build a simple command interpreter using match on user input.</p>
+</li>
+<li class="toc-part lv-Core" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Loops and iteration</h3>
+<p class="why">Loops do the repetitive work. Iterators make them memory-efficient.</p>
+<div class="inbook">In this book <a href="#loops" data-goto="loops">Ch 8 &middot; Loops</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>for and while</b> &mdash; and when to use each</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>break, continue, else on loops</b> &mdash; the loop-else clause</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Iterators and iterables</b> &mdash; <code>iter()</code>, <code>next()</code>, and the iteration protocol</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Generators</b> &mdash; <code>yield</code> for lazy sequences</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>itertools</b> &mdash; <code>chain</code>, <code>groupby</code>, <code>islice</code>, <code>product</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a generator that yields Fibonacci numbers forever, and take the first 20.</p>
+<p class="lab"><b>Hands-on</b>Process a 1 GB log file line by line with a generator without running out of memory.</p>
+</li>
+<li class="toc-part lv-Core" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Comprehensions</h3>
+<p class="why">Comprehensions turn loops-that-build-collections into one clear line.</p>
+<div class="inbook">In this book <a href="#comps" data-goto="comps">Ch 9 &middot; Comprehensions</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>List comprehensions</b> &mdash; <code>[x*2 for x in nums if x &gt; 0]</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Dict and set comprehensions</b> &mdash; <code>{k: v for ...}</code>, <code>{x for ...}</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Generator expressions</b> &mdash; <code>sum(x*x for x in nums)</code></span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Readability limits</b> &mdash; when a normal loop is clearer</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Convert five loops in an old script into comprehensions, and leave one as a loop on purpose.</p>
+<p class="lab"><b>Hands-on</b>Build an index of {word: [line numbers]} from a text file with comprehensions.</p>
+</li>
+<li class="toc-part lv-Core" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Functions</h3>
+<p class="why">Functions are how you name ideas and reuse code.</p>
+<div class="inbook">In this book <a href="#funcs" data-goto="funcs">Ch 10 &middot; Functions</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Defining and returning</b> &mdash; <code>def</code>, <code>return</code>, multiple returns via tuples</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Arguments</b> &mdash; positional, keyword, defaults, <code>*args</code>, <code>**kwargs</code>, keyword-only</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>The mutable default trap</b> &mdash; why <code>def f(x=[])</code> is a bug</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Scope</b> &mdash; local, enclosing, global, built-in (LEGB)</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>First-class functions</b> &mdash; passing functions, lambdas, closures</span></label></li>
+<li><label><input type="checkbox" data-k="10.6"><span><b>Decorators</b> &mdash; wrapping functions, <code>functools.wraps</code>, <code>lru_cache</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a decorator that times any function and prints how long it took.</p>
+<p class="lab"><b>Hands-on</b>Refactor a 100-line script into small, named functions.</p>
+</li>
+<li class="toc-part lv-Core" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Errors and exceptions</h3>
+<p class="why">Robust programs expect failure and handle it clearly.</p>
+<div class="inbook">In this book <a href="#errors" data-goto="errors">Ch 11 &middot; Errors</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>try, except, else, finally</b> &mdash; what runs when</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>Catching specific exceptions</b> &mdash; never a bare <code>except:</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Raising</b> &mdash; <code>raise ValueError("...")</code>, and custom exception classes</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Context managers</b> &mdash; <code>with</code> statements and <code>contextlib</code></span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Logging</b> &mdash; the <code>logging</code> module instead of print</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a function that reads a config file and gives clear errors for missing files and bad JSON.</p>
+<p class="lab"><b>Hands-on</b>Add logging with levels to an existing script and log to a file.</p>
+</li>
+<li class="toc-part lv-Core" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Files and the filesystem</h3>
+<p class="why">Real programs read and write files: data, configs and reports.</p>
+<div class="inbook">In this book <a href="#files" data-goto="files">Ch 12 &middot; Files &amp; pathlib</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Opening files</b> &mdash; <code>open()</code> modes, encodings, always with <code>with</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>pathlib</b> &mdash; <code>Path</code>, <code>/</code> joining, <code>glob</code>, <code>read_text</code>, <code>exists</code></span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>CSV and JSON</b> &mdash; the <code>csv</code> and <code>json</code> modules</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Working with folders</b> &mdash; <code>shutil</code> copy, move, archive</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Rename every .jpeg in a folder tree to .jpg using pathlib.</p>
+<p class="lab"><b>Hands-on</b>Write a script that converts a CSV of expenses into a JSON summary.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-13">
+<div class="top"><span class="pn">Part 13</span><span class="lvn">Advanced</span><span class="cnt">0/6</span></div>
+<h3>Objects and classes</h3>
+<p class="why">Classes bundle data with behaviour. Python's data model makes your objects feel built-in.</p>
+<div class="inbook">In this book <a href="#classes" data-goto="classes">Ch 13 &middot; Classes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="13.1"><span><b>Classes and instances</b> &mdash; <code>__init__</code>, attributes, methods, <code>self</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.2"><span><b>Dataclasses</b> &mdash; <code>@dataclass</code> for simple records</span></label></li>
+<li><label><input type="checkbox" data-k="13.3"><span><b>Dunder methods</b> &mdash; <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code>, <code>__len__</code>, <code>__iter__</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.4"><span><b>Properties</b> &mdash; computed attributes with <code>@property</code></span></label></li>
+<li><label><input type="checkbox" data-k="13.5"><span><b>Inheritance vs composition</b> &mdash; and when to prefer composition</span></label></li>
+<li><label><input type="checkbox" data-k="13.6"><span><b>Protocols and ABCs</b> &mdash; duck typing with type hints</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Model a bank account with a dataclass that prevents overdrafts and prints nicely.</p>
+<p class="lab"><b>Hands-on</b>Build a small inventory system with classes and save it to JSON.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-14">
+<div class="top"><span class="pn">Part 14</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Modules, packages and the ecosystem</h3>
+<p class="why">Python's power is its libraries. You need to organise your code and use others' well.</p>
+<div class="inbook">In this book <a href="#modules" data-goto="modules">Ch 14 &middot; Modules &amp; pip</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="14.1"><span><b>Modules and imports</b> &mdash; <code>import</code>, <code>from x import y</code>, the import path</span></label></li>
+<li><label><input type="checkbox" data-k="14.2"><span><b>Packages</b> &mdash; folders with <code>__init__.py</code>, relative imports</span></label></li>
+<li><label><input type="checkbox" data-k="14.3"><span><b>The standard library tour</b> &mdash; <code>datetime</code>, <code>collections</code>, <code>itertools</code>, <code>subprocess</code>, <code>argparse</code></span></label></li>
+<li><label><input type="checkbox" data-k="14.4"><span><b>Third-party packages</b> &mdash; requests, httpx, pandas, rich</span></label></li>
+<li><label><input type="checkbox" data-k="14.5"><span><b>Packaging your own</b> &mdash; <code>pyproject.toml</code>, building and publishing</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Split a single-file program into a package with three modules and a CLI entry point.</p>
+<p class="lab"><b>Hands-on</b>Build a CLI tool with argparse or typer and install it with <code>pip install -e .</code>.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-15">
+<div class="top"><span class="pn">Part 15</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Testing, typing and quality</h3>
+<p class="why">Professional Python is tested, typed and formatted automatically.</p>
+<div class="inbook">In this book <a href="#together" data-goto="together">Ch 15 &middot; All Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="15.1"><span><b>pytest</b> &mdash; test functions, fixtures, parametrize</span></label></li>
+<li><label><input type="checkbox" data-k="15.2"><span><b>Mocking</b> &mdash; <code>unittest.mock</code> and monkeypatch</span></label></li>
+<li><label><input type="checkbox" data-k="15.3"><span><b>Static typing</b> &mdash; mypy or pyright, generics, <code>TypedDict</code></span></label></li>
+<li><label><input type="checkbox" data-k="15.4"><span><b>Linting and formatting</b> &mdash; ruff and black</span></label></li>
+<li><label><input type="checkbox" data-k="15.5"><span><b>Pre-commit hooks</b> &mdash; run checks before every commit</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Get a project to 90% test coverage with mypy passing in strict mode.</p>
+<p class="lab"><b>Hands-on</b>Add pytest, ruff and mypy to a project and run them in GitHub Actions.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-16">
+<div class="top"><span class="pn">Part 16</span><span class="lvn">Mastery</span><span class="cnt">0/4</span></div>
+<h3>Concurrency, performance and where to specialise</h3>
+<p class="why">Masters know how to make Python fast enough and where to go next.</p>
+<div class="inbook">In this book <a href="#together" data-goto="together">Ch 15 &middot; All Together</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="16.1"><span><b>Profiling</b> &mdash; <code>cProfile</code>, <code>timeit</code>, and finding the real bottleneck</span></label></li>
+<li><label><input type="checkbox" data-k="16.2"><span><b>Threads, processes and the GIL</b> &mdash; <code>concurrent.futures</code>, and free-threaded Python 3.13+</span></label></li>
+<li><label><input type="checkbox" data-k="16.3"><span><b>asyncio</b> &mdash; <code>async</code>/<code>await</code> for many network calls at once</span></label></li>
+<li><label><input type="checkbox" data-k="16.4"><span><b>Specialisations</b> &mdash; web (FastAPI, Django), data (pandas, Polars), AI (PyTorch), automation and scripting</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Speed up a slow script 10× by profiling it and fixing the hot spot.</p>
+<p class="lab"><b>Hands-on</b>Download 100 web pages sequentially, then with asyncio, and compare the time.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build and publish a real tool: a command-line app with typed, tested modules, a pyproject.toml, logging, error handling, a README, CI running pytest, ruff and mypy, and a release to PyPI or a GitHub release.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Data%20Structures%20and%20Algorithms%20Picture%20Book.html">The Data Structures and Algorithms Picture Book</a></li><li><a href="How%20to%20Build%20a%20Backend%20Picture%20Book.html">How to Build a Backend Picture Book</a></li><li><a href="How%20to%20Build%20an%20AI%20Picture%20Book.html">How to Build an AI Picture Book</a></li><li><a href="The%20Data%20Engineering%20Picture%20Book.html">The Data Engineering Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 SETUP -->
 <section class="spread" id="setup" data-name="Install &amp; venv">
   <div class="plate">
@@ -1059,4 +1411,53 @@ if __name__ == "__main__":
   go(s<0?0:s);
 })();
 </script>
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

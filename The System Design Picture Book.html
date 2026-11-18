@@ -131,6 +131,296 @@ svg .on{fill:var(--leaf)}
   </div>
 </section>
 
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master system design: build systems that scale, stay up and make sense</h2>
+<p class="lede">Twelve parts that give you a repeatable method, the building blocks (load balancers, caches, databases, queues), the distributed-systems theory behind them, and practice on classic case studies. Useful for real architecture work and system design interviews.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;7</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 8&ndash;10</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Parts 11&ndash;12</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 61 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>The method</h3>
+<p class="why">A clear method turns a vague prompt into a solid design.</p>
+<div class="inbook">In this book <a href="#frame" data-goto="frame">Ch 1 &middot; The Method</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Clarify requirements</b> &mdash; functional vs non-functional, scope, users</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Estimate scale</b> &mdash; back-of-the-envelope maths for traffic, storage and bandwidth</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>High-level design</b> &mdash; boxes and arrows first</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Deep dives</b> &mdash; the hardest components in detail</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Trade-offs and bottlenecks</b> &mdash; say them out loud</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Estimate the daily storage and peak requests per second for a photo-sharing app with 10 million users.</p>
+<p class="lab"><b>Hands-on</b>Memorise the latency numbers every programmer should know.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Fundamentals of scale</h3>
+<p class="why">Every technique is a response to one of a few basic limits.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Vertical vs horizontal scaling</b> &mdash; bigger machines vs more machines</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Latency vs throughput</b> &mdash; and percentiles (p50, p95, p99)</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Stateless services</b> &mdash; the key to horizontal scaling</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Availability maths</b> &mdash; nines, and serial vs parallel components</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Networking basics</b> &mdash; DNS, TCP, HTTP/2 and HTTP/3</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Calculate the availability of a system with three components in series at 99.9% each.</p>
+<p class="lab"><b>Hands-on</b>Load test a stateless service on one instance, then two, and compare throughput.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Load balancing</h3>
+<p class="why">Load balancers spread traffic and hide failures.</p>
+<div class="inbook">In this book <a href="#lb" data-goto="lb">Ch 2 &middot; Load Balancing</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Layer 4 vs layer 7</b> &mdash; TCP vs HTTP-aware balancing</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Algorithms</b> &mdash; round robin, least connections, consistent hashing</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Health checks</b> &mdash; removing bad instances</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Sticky sessions</b> &mdash; and why to avoid them</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Global load balancing</b> &mdash; DNS-based and anycast</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain consistent hashing and why it matters when servers join or leave.</p>
+<p class="lab"><b>Hands-on</b>Put nginx or HAProxy in front of three instances and kill one.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Caching</h3>
+<p class="why">Caching is the cheapest way to make reads fast, and the easiest way to show stale data.</p>
+<div class="inbook">In this book <a href="#cache" data-goto="cache">Ch 3 &middot; Caching</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Where to cache</b> &mdash; browser, CDN, reverse proxy, application, database</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Patterns</b> &mdash; cache-aside, read-through, write-through, write-behind</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Eviction</b> &mdash; LRU, LFU, TTL</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Invalidation</b> &mdash; the hard problem</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Thundering herd</b> &mdash; request coalescing and jittered TTLs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design caching for a product page that changes price a few times a day.</p>
+<p class="lab"><b>Hands-on</b>Add Redis cache-aside to an API and measure the hit rate.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Databases and scaling data</h3>
+<p class="why">Data is usually the hardest part to scale.</p>
+<div class="inbook">In this book <a href="#dbscale" data-goto="dbscale">Ch 4 &middot; Scaling Data</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>SQL vs NoSQL</b> &mdash; choosing by access pattern and consistency needs</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Replication</b> &mdash; leader-follower, multi-leader, leaderless</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Partitioning/sharding</b> &mdash; by range, hash or directory; hot partitions</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Indexes and denormalisation</b> &mdash; speeding reads</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Consistency models</b> &mdash; strong, eventual, read-your-writes</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>CAP and PACELC</b> &mdash; what you give up</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Choose a shard key for a chat app and explain the hot-spot risks.</p>
+<p class="lab"><b>Hands-on</b>Simulate replication lag and show a read-your-writes bug.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Queues, streams and async processing</h3>
+<p class="why">Queues smooth spikes and decouple services.</p>
+<div class="inbook">In this book <a href="#queue" data-goto="queue">Ch 5 &middot; Queues &amp; Events</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Message queues vs event streams</b> &mdash; SQS/RabbitMQ vs Kafka</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Delivery semantics</b> &mdash; at-least-once and idempotency</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Back-pressure and dead-letter queues</b> &mdash; handling overload and poison messages</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Fan-out</b> &mdash; pub/sub</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Workflows</b> &mdash; sagas, orchestration vs choreography</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design an order pipeline that never charges a customer twice.</p>
+<p class="lab"><b>Hands-on</b>Build a producer and an idempotent consumer with retries and a DLQ.</p>
+</li>
+<li class="toc-part lv-Core" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>APIs and rate limiting</h3>
+<p class="why">APIs are the front door; limits keep it from being kicked in.</p>
+<div class="inbook">In this book <a href="#apis" data-goto="apis">Ch 6 &middot; APIs &amp; Limits</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>API styles</b> &mdash; REST, GraphQL, gRPC, WebSockets</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Pagination and versioning</b> &mdash; for large and evolving APIs</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Rate limiting</b> &mdash; token bucket, leaky bucket, sliding window</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>API gateways</b> &mdash; auth, routing and limits in one place</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Idempotency keys</b> &mdash; safe retries for payments</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Design a distributed rate limiter for 1 million users.</p>
+<p class="lab"><b>Hands-on</b>Implement a token-bucket limiter with Redis.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Reliability</h3>
+<p class="why">At scale, something is always failing. Design so users don't notice.</p>
+<div class="inbook">In this book <a href="#rel" data-goto="rel">Ch 7 &middot; Reliability</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Redundancy</b> &mdash; no single points of failure</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Timeouts, retries and backoff with jitter</b> &mdash; and retry storms</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Circuit breakers and bulkheads</b> &mdash; containing failure</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Graceful degradation</b> &mdash; serving less instead of nothing</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Disaster recovery</b> &mdash; RPO, RTO, multi-region</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List the failure modes of your design and the mitigation for each.</p>
+<p class="lab"><b>Hands-on</b>Inject latency into a dependency and show a circuit breaker protecting the caller.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Observability</h3>
+<p class="why">Large systems can only be operated with good telemetry.</p>
+<div class="inbook">In this book <a href="#obs" data-goto="obs">Ch 8 &middot; Observability</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Metrics, logs, traces</b> &mdash; what each answers</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>SLOs and error budgets</b> &mdash; reliability targets</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>Distributed tracing</b> &mdash; following one request across services</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Capacity planning</b> &mdash; forecasting from metrics</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Define SLIs and SLOs for a URL shortener.</p>
+<p class="lab"><b>Hands-on</b>Add OpenTelemetry tracing across two services and find the slow span.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-10">
+<div class="top"><span class="pn">Part 10</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Distributed systems theory</h3>
+<p class="why">The theory explains why distributed systems are hard and which guarantees are possible.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="10.1"><span><b>Time and ordering</b> &mdash; clock skew, logical clocks, vector clocks</span></label></li>
+<li><label><input type="checkbox" data-k="10.2"><span><b>Consensus</b> &mdash; Raft and Paxos, leader election</span></label></li>
+<li><label><input type="checkbox" data-k="10.3"><span><b>Quorums</b> &mdash; R + W &gt; N</span></label></li>
+<li><label><input type="checkbox" data-k="10.4"><span><b>Distributed transactions</b> &mdash; two-phase commit and why it's avoided</span></label></li>
+<li><label><input type="checkbox" data-k="10.5"><span><b>Unique IDs</b> &mdash; Snowflake IDs, UUIDv7</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain how Raft elects a leader and handles a network partition.</p>
+<p class="lab"><b>Hands-on</b>Run a three-node etcd cluster and kill the leader.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-11">
+<div class="top"><span class="pn">Part 11</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Classic case studies</h3>
+<p class="why">Practising known designs builds intuition for new ones.</p>
+<div class="inbook">In this book <a href="#case" data-goto="case">Ch 9 &middot; Case Study</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="11.1"><span><b>URL shortener</b> &mdash; ID generation, redirects, analytics</span></label></li>
+<li><label><input type="checkbox" data-k="11.2"><span><b>News feed</b> &mdash; fan-out on write vs read</span></label></li>
+<li><label><input type="checkbox" data-k="11.3"><span><b>Chat system</b> &mdash; WebSockets, presence, message ordering</span></label></li>
+<li><label><input type="checkbox" data-k="11.4"><span><b>Video streaming</b> &mdash; upload pipeline, transcoding, CDN</span></label></li>
+<li><label><input type="checkbox" data-k="11.5"><span><b>Ride sharing</b> &mdash; geospatial indexing, matching</span></label></li>
+<li><label><input type="checkbox" data-k="11.6"><span><b>Search autocomplete</b> &mdash; tries and top-k</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Present a design for each case study in 35 minutes, including estimates and trade-offs.</p>
+<p class="lab"><b>Hands-on</b>Do three mock system design interviews with a partner.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-12">
+<div class="top"><span class="pn">Part 12</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Designing in the real world</h3>
+<p class="why">Real systems are shaped by teams, budgets and time, not only by scale.</p>
+<div class="inbook"><span class="beyond">Beyond this book: study from the topic list and official docs</span></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="12.1"><span><b>Cost-aware design</b> &mdash; the cheapest design that meets requirements</span></label></li>
+<li><label><input type="checkbox" data-k="12.2"><span><b>Build vs buy</b> &mdash; managed services vs self-hosted</span></label></li>
+<li><label><input type="checkbox" data-k="12.3"><span><b>Evolution</b> &mdash; start simple and design for change</span></label></li>
+<li><label><input type="checkbox" data-k="12.4"><span><b>Security and privacy by design</b> &mdash; threat modelling, encryption, data residency</span></label></li>
+<li><label><input type="checkbox" data-k="12.5"><span><b>Reading list</b> &mdash; "Designing Data-Intensive Applications", engineering blogs</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Take an over-engineered design and simplify it to fit a 3-person team's budget.</p>
+<p class="lab"><b>Hands-on</b>Write a design doc for a real system and get it reviewed.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Write and present a full design doc for a large system (for example a ticketing platform for stadium concerts): requirements, estimates, high-level diagram, data model and sharding, caching, queues, rate limiting, failure modes, SLOs, cost estimate, and a phased plan from MVP to global scale.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Software%20Architecture%20Picture%20Book.html">The Software Architecture Picture Book</a></li><li><a href="The%20Databases%20Picture%20Book.html">The Databases Picture Book</a></li><li><a href="The%20DevOps%20and%20CI-CD%20Picture%20Book.html">The DevOps and CI-CD Picture Book</a></li><li><a href="The%20Data%20Structures%20and%20Algorithms%20Picture%20Book.html">The Data Structures and Algorithms Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- 1 FRAMEWORK -->
 <section class="spread" id="frame" data-name="The Method">
   <div class="plate">
@@ -572,4 +862,53 @@ CREATE TABLE links (
 })();
 </script>
 
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
 </body></html>

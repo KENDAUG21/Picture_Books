@@ -1,0 +1,115 @@
+title: Master software architecture: design systems that stay easy to change
+intro: Eleven parts that build architectural judgement: the principles behind good code structure, the patterns that apply them, how to split a system, how to model a domain, how to weigh quality attributes, and how to document and evolve decisions over years.
+
+## Foundations | What architecture is and why it matters | principles
+why: Architecture is the set of decisions that are expensive to change. Its main goal is to keep change cheap.
+- Definition :: the important structure, and the decisions behind it
+- The architect's job :: trade-offs, not perfect answers
+- Coupling and cohesion :: the two forces in every design
+- Complexity :: essential vs accidental
+- Conway's law :: systems mirror the organisations that build them
+check: Explain coupling and cohesion with an example from code you've written.
+lab: Draw the module dependencies of an existing project and find the most-coupled module.
+
+## Foundations | Design principles | principles
+why: Principles are the reasoning tools behind every pattern.
+- SOLID :: single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion
+- DRY, KISS and YAGNI :: and when they conflict
+- Separation of concerns :: one reason to change per part
+- Composition over inheritance :: flexible building blocks
+- Law of Demeter :: talk only to close friends
+check: Refactor a "god class" by applying single responsibility and dependency inversion.
+lab: Review a PR and name the principle behind each suggestion you make.
+
+## Core | Layers and clean architecture | layers
+why: Layering keeps business rules independent of frameworks, databases and UIs.
+- Layered architecture :: presentation, application, domain, infrastructure
+- Hexagonal (ports and adapters) :: the core talks to the world through interfaces
+- Clean and onion architecture :: dependencies point inward
+- Dependency injection :: passing collaborators in
+- Testing benefits :: test the core without a database
+check: Show your domain logic running in a unit test with no database or web framework.
+lab: Refactor a feature so the database is behind a repository interface.
+
+## Core | Design patterns | patterns
+why: Patterns are proven solutions with names, so teams can talk about design quickly.
+- Creational :: factory, builder, singleton (and its dangers)
+- Structural :: adapter, decorator, facade, proxy, composite
+- Behavioural :: strategy, observer, command, state, template method
+- Anti-patterns :: god object, spaghetti code, golden hammer
+- Patterns in modern languages :: when a function replaces a class
+check: Pick the right pattern for five scenarios and explain why the others fit worse.
+lab: Replace a long if/else chain with the strategy pattern.
+
+## Core | Monolith, modular monolith, microservices | mono
+why: How you split a system is one of the most important and expensive decisions.
+- Monolith :: simple to build, test and deploy
+- Modular monolith :: strong internal boundaries, one deployable
+- Microservices :: independent deploys and scaling, at the cost of distributed complexity
+- Serverless :: functions and managed services
+- Choosing and migrating :: the strangler fig pattern
+check: Argue for and against microservices for a 5-person team and a 300-person company.
+lab: Enforce module boundaries in a monolith with an architecture-test tool (ArchUnit, dependency-cruiser).
+
+## Core | Domain modelling and DDD | ddd
+why: Software that mirrors the business language is easier to change when the business changes.
+- Ubiquitous language :: one vocabulary shared by devs and experts
+- Bounded contexts :: where a model applies, and context maps
+- Entities, value objects and aggregates :: consistency boundaries
+- Domain events :: things that happened
+- Event storming :: discovering the domain together
+check: Identify bounded contexts and aggregates for an online shop.
+lab: Run a small event-storming session for a familiar process (for example, ordering food).
+
+## Advanced | Events, messaging and CQRS | events
+why: Events decouple parts of a system in time and in knowledge.
+- Synchronous vs asynchronous communication :: request/response vs messages
+- Event-driven architecture :: publish/subscribe
+- CQRS :: separate models for writing and reading
+- Event sourcing :: storing events as the source of truth
+- Sagas and the outbox pattern :: consistency across services
+- Idempotency and ordering :: handling duplicates and out-of-order messages
+check: Explain the outbox pattern and the bug it prevents.
+lab: Build an order flow where payment and shipping react to an OrderPlaced event.
+
+## Advanced | Quality attributes and trade-offs | quality
+why: Architecture is mainly about non-functional requirements: how well the system does things.
+- Quality attributes :: performance, scalability, availability, security, maintainability, cost
+- Measurable requirements :: "p95 under 200ms at 1,000 req/s"
+- Trade-off analysis :: ATAM and simple decision matrices
+- CAP and PACELC :: consistency vs availability in distributed systems
+- Fitness functions :: automated tests for architecture qualities
+check: Write measurable quality attribute scenarios for a ticketing system.
+lab: Add a fitness function to CI (for example, a dependency rule or bundle-size budget).
+
+## Advanced | Refactoring and technical debt | debt
+why: Every system decays. Architects keep it healthy deliberately.
+- Code smells :: long methods, feature envy, shotgun surgery
+- Refactoring safely :: tests first, small steps
+- Technical debt :: intentional vs accidental, and the debt quadrant
+- Measuring health :: churn vs complexity hot spots
+- Large-scale change :: branch by abstraction, feature toggles
+check: Find the top three hot spots (high churn and complexity) in a repo and plan their refactoring.
+lab: Refactor a legacy function under test using small, committed steps.
+
+## Mastery | Decisions and documentation | adr
+why: Good decisions are lost if no one remembers why they were made.
+- Architecture decision records :: context, decision, consequences
+- C4 model :: context, container, component and code diagrams
+- Diagrams as code :: Structurizr, Mermaid, PlantUML
+- RFCs and design reviews :: getting buy-in
+- Architecture katas :: practising design
+check: Write an ADR and a C4 container diagram for a real decision on your project.
+lab: Run a design review of a colleague's proposal using a checklist.
+
+## Mastery | The architect's role and growth
+why: Masters influence through people, not just diagrams.
+- Communicating trade-offs :: to engineers and executives
+- Evolutionary architecture :: designing for change
+- Platform thinking :: paved roads for teams
+- Reading list :: "Fundamentals of Software Architecture", "Designing Data-Intensive Applications", "Domain-Driven Design Distilled"
+check: Explain a technical decision's business impact to a non-technical audience in two minutes.
+lab: Mentor someone through designing a small system.
+
+capstone: Design and document a system (for example a food-delivery platform): bounded contexts, a C4 diagram set, five ADRs, quality attribute scenarios, an event flow with the outbox pattern, and a modular-monolith implementation with automated boundary tests.
+next: The System Design Picture Book; The App-Building Picture Book; How to Build a Backend Picture Book
