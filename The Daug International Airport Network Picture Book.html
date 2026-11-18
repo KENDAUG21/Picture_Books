@@ -1,0 +1,692 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Daug International Airport Network Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="rtr"><ellipse cx="0" cy="8" rx="30" ry="10" class="k fc"/><rect x="-30" y="-8" width="60" height="16" class="fc"/><path d="M-30 -8 V8 M30 -8 V8" class="k nf"/><ellipse cx="0" cy="-8" rx="30" ry="10" class="k fc"/><path d="M-14 -8 h28 M0 -14 v12" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+<g id="sw"><rect x="-34" y="-14" width="68" height="28" rx="3" class="k fg"/><path d="M-20 -4 h40 M20 -4 l-6 -4 M-20 4 h40 M-20 4 l6 4" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+<g id="fw"><rect x="-26" y="-18" width="52" height="36" rx="2" class="k fr"/><path d="M-26 -6 h52 M-26 6 h52 M-10 -18 v12 M10 -6 v12 M-10 6 v12" class="nf" style="stroke:var(--leaf);stroke-width:1.6"/></g>
+</defs></svg>
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The airport network in four tiers: Internet and perimeter at the top, a pair of core switches, distribution pairs for each building block, and dual-homed access switches at the bottom">
+      <use href="#cloudp" x="240" y="40"/><text x="240" y="44" text-anchor="middle" class="lbl">Simulated Internet · 2 ISPs</text>
+      <path d="M200 66 V96 M280 66 V96" class="k nf flow"/>
+      <use href="#rtr" x="200" y="112"/><text x="200" y="146" text-anchor="middle" class="sm">EDGE-01</text>
+      <use href="#rtr" x="280" y="112"/><text x="280" y="146" text-anchor="middle" class="sm">EDGE-02</text>
+      <path d="M200 130 V160 M280 130 V160" class="k nf"/>
+      <use href="#fw" x="240" y="176"/><text x="290" y="180" class="sm">FW-01</text>
+      <path d="M220 194 L170 222 M260 194 L310 222" class="k nf"/>
+      <use href="#sw" x="150" y="238"/><text x="150" y="268" text-anchor="middle" class="sm">CORE-01</text>
+      <use href="#sw" x="330" y="238"/><text x="330" y="268" text-anchor="middle" class="sm">CORE-02</text>
+      <path d="M184 238 H296" class="k nf lc" style="stroke-width:4"/>
+      <g>
+        <rect x="30" y="290" width="62" height="24" rx="4" class="k fm"/><text x="61" y="306" text-anchor="middle" class="sm">Term A</text>
+        <rect x="98" y="290" width="62" height="24" rx="4" class="k fm"/><text x="129" y="306" text-anchor="middle" class="sm">Term B</text>
+        <rect x="166" y="290" width="62" height="24" rx="4" class="k fm"/><text x="197" y="306" text-anchor="middle" class="sm">Term C</text>
+        <rect x="234" y="290" width="62" height="24" rx="4" class="k fv"/><text x="265" y="306" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Admin/AOC</text>
+        <rect x="302" y="290" width="70" height="24" rx="4" class="k fr"/><text x="337" y="306" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Security/Bag</text>
+        <rect x="378" y="290" width="72" height="24" rx="4" class="k fg"/><text x="414" y="306" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Data centre</text>
+      </g>
+      <path d="M150 256 L61 290 M150 256 L197 290 M330 256 L265 290 M330 256 L414 290" class="k nf" style="stroke-width:1.2"/>
+      <text x="240" y="346" text-anchor="middle" class="sm">41 network devices · 75 end devices · 23 VLANs</text>
+    </svg>
+    <div class="caption">PLATE 0 — One airport, one network, divided so a problem in one place can't reach the rest.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book of a real design project · Cisco Packet Tracer 9.0</div>
+    <h1>Daug International Airport: An Enterprise Network</h1>
+    <p class="lede">Thirteen spreads that walk through the DIA network design, from the requirements, through VLANs, STP, HSRP, OSPF, NAT and the DMZ, to ACL policy, hardening, failure tests, and an honest account of what was verified.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Three-tier campus with HSRP cores, Rapid PVST+ aligned to the active gateway, OSPF area 0 to a dual-ISP perimeter, and zone-based inbound ACLs, so safety systems only ever answer authorized peers."</p></div>
+    <p>Based on the project's own technical report. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 MISSION -->
+<section class="spread" id="mission" data-name="The Brief">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Airport functions grouped by trust: public and tenants at the edge, passenger processing and corporate in the middle, safety and security systems and operations at the centre, each as a ring">
+      <circle cx="240" cy="180" r="160" class="k s2"/><text x="240" y="36" text-anchor="middle" class="sm">UNTRUSTED · passenger Wi-Fi · retail tenants</text>
+      <circle cx="240" cy="190" r="128" class="k s1"/><text x="240" y="76" text-anchor="middle" class="sm">SEMI-TRUSTED · airlines · check-in · gates · staff Wi-Fi</text>
+      <circle cx="240" cy="200" r="96" class="k s3"/><text x="240" y="116" text-anchor="middle" class="sm">TRUSTED · administration · operations center</text>
+      <circle cx="240" cy="210" r="62" class="k fm"/><text x="240" y="196" text-anchor="middle" class="sm">RESTRICTED</text><text x="240" y="212" text-anchor="middle" class="sm">CCTV · access control</text><text x="240" y="228" text-anchor="middle" class="sm">baggage · building IoT</text>
+      <circle cx="240" cy="258" r="22" class="k fr"/><text x="240" y="262" text-anchor="middle" class="sm on" style="fill:var(--leaf)">OPSYS</text>
+    </svg>
+    <div class="caption">PLATE 1 — The closer to safety, the fewer systems may talk to you.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Requirements</div>
+    <h2>What an airport network has to serve</h2>
+    <p>Every airport function gets connectivity to exactly the services it uses, and nothing more. The report maps each function to switches, VLANs and a security zone.</p>
+    <div class="tbl"><table>
+      <tr><th>Function</th><th>VLAN</th><th>Key requirement</th></tr>
+      <tr><td>Check-in, gates</td><td>40, 50</td><td>FIDS + Internet (airline cloud)</td></tr>
+      <tr><td>Airline offices</td><td>30</td><td>intranet, FIDS, mail, Internet only</td></tr>
+      <tr><td>Security / CCTV / access control</td><td>60, 70, 65</td><td>reachable from Security only; no Internet</td></tr>
+      <tr><td>Baggage handling</td><td>80</td><td>isolated; AOC (Operations) only</td></tr>
+      <tr><td>Retail and restaurants</td><td>100</td><td>Internet only (PCI-style isolation)</td></tr>
+      <tr><td>Passenger / staff Wi-Fi</td><td>110 / 120</td><td>Internet only / limited intranet + Internet</td></tr>
+      <tr><td>Server farm, management</td><td>150, 140</td><td>servers answer only; only VLAN 140 manages devices</td></tr>
+      <tr><td>Simulated operational systems</td><td>170</td><td>one authorized AOC console</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Non-functional:</b> least privilege, high availability, safety-critical isolation, secure management, Internet access with a DMZ, and full reproducibility.</li>
+      <li><b>Educational simulation:</b> VLAN 170 is a simplified stand-in. It doesn't model real air-traffic-control infrastructure.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"One VLAN per function, one zone per trust level, and default-deny between zones."</p></div>
+  </div>
+</section>
+
+<!-- 2 ARCHITECTURE -->
+<section class="spread" id="arch" data-name="Architecture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Perimeter chain: Internet, ISP routers, two edge routers with a DMZ switch, an inner firewall, two core switches linked by LACP and a routed link, then distribution pairs and access switches dual-homed">
+      <use href="#cloudp" x="240" y="30"/><text x="240" y="34" text-anchor="middle" class="sm">Internet</text>
+      <rect x="40" y="56" width="90" height="26" rx="4" class="k s2"/><text x="85" y="74" text-anchor="middle" class="sm">ISP-RTR-01</text><rect x="350" y="56" width="90" height="26" rx="4" class="k s2"/><text x="395" y="74" text-anchor="middle" class="sm">ISP-RTR-02</text>
+      <use href="#rtr" x="85" y="118"/><text x="85" y="146" text-anchor="middle" class="sm">EDGE-01 primary</text><use href="#rtr" x="395" y="118"/><text x="395" y="146" text-anchor="middle" class="sm">EDGE-02 backup</text>
+      <path d="M85 82 V104 M395 82 V104 M130 56 L200 38 M350 56 L280 38" class="k nf"/>
+      <rect x="150" y="104" width="60" height="26" rx="4" class="k fm"/><text x="180" y="122" text-anchor="middle" class="sm">DMZ-SW1</text><path d="M115 118 H150" class="k nf"/>
+      <use href="#fw" x="240" y="180"/><text x="240" y="212" text-anchor="middle" class="sm">FW-01</text>
+      <path d="M100 136 L216 168 M380 136 L264 168" class="k nf flow"/>
+      <use href="#sw" x="150" y="248"/><use href="#sw" x="330" y="248"/><text x="150" y="276" text-anchor="middle" class="sm">CORE-01</text><text x="330" y="276" text-anchor="middle" class="sm">CORE-02</text>
+      <path d="M220 192 L170 236 M260 192 L310 236 M184 248 H296" class="k nf flow"/>
+      <rect x="20" y="294" width="440" height="56" rx="6" class="k fpa"/>
+      <text x="34" y="318" class="sm">core: all gateways, HSRP, OSPF, inter-VLAN ACLs · distribution: a PAIR per block, 2-link LACP to BOTH cores</text>
+      <text x="34" y="338" class="sm">access: 2960s, dual-homed (Gi0/1 + Gi0/2) · perimeter: edge (NAT, DMZ) + inner firewall</text>
+    </svg>
+    <div class="caption">PLATE 2 — Pairs everywhere above the access layer, so no single box takes a building offline.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Architecture &amp; topology</div>
+    <h2>Three tiers plus a screened perimeter</h2>
+    <dl class="terms">
+      <dt>Core</dt><dd>DIA-CORE-01/02 (3560): host every VLAN gateway, run OSPF to the firewall, enforce inter-VLAN ACLs. Joined by an LACP bundle (L2) and a routed link (L3).</dd>
+      <dt>Distribution</dt><dd>a pair per block (Terminals A, B, C+Cargo, Operations, Security), each with a 2-link LACP bundle to each core.</dd>
+      <dt>Access</dt><dd>2960 switches with port security, PortFast, BPDU guard, DHCP snooping, dual-homed to both switches of their pair.</dd>
+      <dt>Perimeter</dt><dd>DIA-EDGE-01 (NAT, outer ACL, DMZ gateway) and DIA-FW-01 (inner ACL), then the simulated ISPs.</dd>
+    </dl>
+    <div class="tbl"><table>
+      <tr><th>Decision</th><th>Why</th></tr>
+      <tr><td>Layer 3 at the core</td><td>distribution is a pair, so it couldn't give a redundant first-hop gateway on its own</td></tr>
+      <tr><td>HSRP on both cores</td><td>survives the loss of either core; Active == STP root</td></tr>
+      <tr><td>VTP transparent</td><td>no revision-number accident can wipe the VLAN database</td></tr>
+      <tr><td>Central DHCP + relay</td><td>one place to manage 12 pools</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"Collapsing L3 into a redundant core pair and keeping distribution as aggregated L2 gave us first-hop redundancy without doubling the subnets."</p></div>
+  </div>
+</section>
+
+<!-- 3 ADDRESSING -->
+<section class="spread" id="addr" data-name="Addressing">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The addressing scheme: 10.10.VLAN.0 where the third octet equals the VLAN ID; examples for VLAN 40 and VLAN 110; host range conventions along a number line from .1 to .254">
+      <rect x="20" y="30" width="440" height="50" rx="8" class="k fi"/><text x="240" y="62" text-anchor="middle" class="lbl on" style="font-size:20px;font-family:var(--mono)">10 . 10 . VLAN . host</text>
+      <rect x="20" y="96" width="215" height="70" rx="6" class="k fc"/><text x="34" y="120" class="lbl on">VLAN 40 CHECK_IN</text><text x="34" y="142" class="sm on" style="fill:var(--leaf)">10.10.40.0/24 · gateway .1</text><text x="34" y="158" class="sm on" style="fill:var(--leaf)">CORE-01 .2 · CORE-02 .3</text>
+      <rect x="245" y="96" width="215" height="70" rx="6" class="k fg"/><text x="259" y="120" class="lbl on">VLAN 110 PUBLIC_WIFI</text><text x="259" y="142" class="sm on" style="fill:var(--leaf)">10.10.110.0/23 · 510 hosts</text><text x="259" y="158" class="sm on" style="fill:var(--leaf)">DHCP .100 → 111.243</text>
+      <rect x="20" y="184" width="440" height="30" rx="4" class="k fpa"/>
+      <rect x="20" y="184" width="14" height="30" class="k fr"/><rect x="34" y="184" width="30" height="30" class="k fm"/><rect x="64" y="184" width="60" height="30" class="k fg"/><rect x="124" y="184" width="170" height="30" class="k fc"/><rect x="294" y="184" width="166" height="30" class="k s2"/>
+      <text x="27" y="228" text-anchor="middle" class="sm">.1</text><text x="49" y="228" text-anchor="middle" class="sm">.2–.3</text><text x="94" y="228" text-anchor="middle" class="sm">.4–.9</text><text x="209" y="228" text-anchor="middle" class="sm">.100–.199 DHCP</text><text x="377" y="228" text-anchor="middle" class="sm">.200–.254 reserved</text>
+      <text x="20" y="246" class="sm">VIP · core SVIs · reserved · (.10–.99 static servers) · DHCP · reserved</text>
+      <rect x="20" y="262" width="440" height="80" rx="6" class="k fpa"/>
+      <text x="34" y="288" class="lbl">VLSM where it pays</text>
+      <text x="34" y="310" class="sm">/23 Wi-Fi (two big pools) · /26 management · /28 DMZ · /30 transit links · /32 loopbacks (router IDs)</text>
+      <text x="34" y="330" class="sm">public: 198.51.100.0/30 WAN, 198.51.100.16/28 DIA block</text>
+    </svg>
+    <div class="caption">PLATE 3 — The third octet is the VLAN number, so any address tells you where it lives.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · IP addressing</div>
+    <h2>Self-describing addresses</h2>
+    <p>The whole campus is carved from <code>10.10.0.0/16</code>. A device at <code>10.10.70.15</code> is in VLAN 70 (CCTV) before you open any document.</p>
+    <div class="tbl"><table>
+      <tr><th>Range</th><th>Use</th></tr>
+      <tr><td>10.10.&lt;VLAN&gt;.0/24</td><td>user and service VLANs</td></tr>
+      <tr><td>10.10.110.0/23, 120.0/23</td><td>passenger and staff Wi-Fi</td></tr>
+      <tr><td>10.10.140.0/26</td><td>management (62 hosts)</td></tr>
+      <tr><td>10.10.190.0/28</td><td>DMZ (14 hosts)</td></tr>
+      <tr><td>10.10.254.x/32</td><td>loopbacks: EDGE-01 .1, FW-01 .2, CORE-01 .3, CORE-02 .4, EDGE-02 .5</td></tr>
+      <tr><td>10.10.255.0/24</td><td>/30 transit links between routed devices</td></tr>
+    </table></div>
+<pre><span class="c"># VLAN 110: a /23 spans two "third octets"</span>
+network   10.10.110.0     mask 255.255.254.0     wildcard 0.0.1.255
+usable    10.10.110.1 – 10.10.111.254          broadcast 10.10.111.255
+DHCP pool 10.10.110.100 – 10.10.111.243  (400 leases)</pre>
+    <dl class="terms">
+      <dt>why /23</dt><dd>a terminal's worth of passengers won't fit in 254 addresses</dd>
+      <dt>why /28 for the DMZ</dt><dd>one web server today; no point wasting a /24</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Third octet equals VLAN ID, VLSM for Wi-Fi, management and DMZ, and /30s for point-to-point links."</p></div>
+  </div>
+</section>
+
+<!-- 4 VLANs & TRUNKS -->
+<section class="spread" id="vlans" data-name="VLANs &amp; Trunks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A passenger phone on Wi-Fi VLAN 110 attempting to reach a CCTV camera in VLAN 70: the packet must go through the core where the VLAN 110 ACL drops it; a trunk carries only the VLANs needed behind it; native VLAN 999 and black-hole VLAN 998 shown">
+      <rect x="20" y="30" width="130" height="70" rx="8" class="k fr"/><text x="85" y="58" text-anchor="middle" class="lbl on">VLAN 110</text><text x="85" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">passenger phone</text>
+      <use href="#sw" x="240" y="66"/><text x="240" y="96" text-anchor="middle" class="sm">CORE SVI + ACL</text>
+      <rect x="330" y="30" width="130" height="70" rx="8" class="k fg"/><text x="395" y="58" text-anchor="middle" class="lbl on">VLAN 70</text><text x="395" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">CCTV camera</text>
+      <path d="M150 66 H206 M274 66 H330" class="k nf flow lr dash"/><text x="240" y="40" text-anchor="middle" class="sm" style="fill:var(--coral)">✘ dropped here</text>
+      <rect x="20" y="124" width="440" height="100" rx="6" class="k fpa"/>
+      <text x="34" y="150" class="lbl">Same VLAN = same broadcast domain = no router = no ACL</text>
+      <text x="34" y="174" class="sm">ARP-spoofing, rogue DHCP, sniffing and floods all work at layer 2</text>
+      <text x="34" y="194" class="sm">so passengers and cameras must never share a VLAN: every packet between them is forced through a router</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k s3"/>
+      <text x="34" y="264" class="lbl">Trunk hygiene</text>
+      <text x="34" y="288" class="sm">native VLAN 999 (no ports, no SVI) · allowed list pruned to what's behind the link · DTP off (nonegotiate)</text>
+      <text x="34" y="308" class="sm">VLAN 998 BLACKHOLE_UNUSED for every shut-down unused port · never trunked · separate from 999</text>
+      <text x="34" y="328" class="sm">e.g. DIA-ACC-A1 uplink carries only 30, 40, 130, 140, 999</text>
+    </svg>
+    <div class="caption">PLATE 4 — Segmentation is only real when the router, and its ACL, sits between the segments.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · VLAN design &amp; trunks</div>
+    <h2>Blast radius, native VLANs, and pruned trunks</h2>
+    <p>An 802.1Q trunk inserts a 4-byte tag carrying the VLAN ID. The design shrinks what each trunk can carry and removes the usual VLAN-hopping tricks.</p>
+<pre><span class="c"># DIA-ACC-A1: an access port and an uplink trunk</span>
+interface FastEthernet0/1
+ description DIA-A-CHKPC-01 - Check-in counter A01 workstation
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/1
+ description TRUNK_TO_DIA-DIST-A1_Gi0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,40,130,140,999
+ switchport nonegotiate</pre>
+    <dl class="terms">
+      <dt>double tagging</dt><dd>an attack that rides the default native VLAN 1; moving native to an unused VLAN removes it</dd>
+      <dt>native mismatch</dt><dd>CDP reports it, and traffic can leak between VLANs; both ends must agree</dd>
+      <dt>voice VLAN</dt><dd>IP phones sit on their own access port with voice VLAN 130 plus a data VLAN</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Native VLAN 999 on every trunk, allowed lists pruned, DTP off, and unused ports parked in 998 and shut."</p></div>
+  </div>
+</section>
+
+<!-- 5 STP & ETHERCHANNEL -->
+<section class="spread" id="stp" data-name="STP &amp; EtherChannel">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Spanning tree root placement: CORE-01 is root for VLANs 10 to 90, CORE-02 for VLANs 100 to 180; a distribution switch has two port-channels, one forwarding and one alternate blocking per VLAN group; LACP bundles of two links">
+      <use href="#sw" x="130" y="50"/><text x="130" y="80" text-anchor="middle" class="sm">CORE-01 · root VLANs 10–90</text>
+      <use href="#sw" x="350" y="50"/><text x="350" y="80" text-anchor="middle" class="sm">CORE-02 · root VLANs 100–180</text>
+      <path d="M164 50 H316" class="k nf lc" style="stroke-width:5"/><text x="240" y="42" text-anchor="middle" class="sm">Po1 · 2×Gi LACP</text>
+      <use href="#sw" x="240" y="170"/><text x="240" y="200" text-anchor="middle" class="sm">DIST-A1</text>
+      <path d="M110 64 L222 160 M148 64 L224 158" class="k nf lg" style="stroke-width:2"/><text x="120" y="130" text-anchor="end" class="sm">Po1 FWD for VLAN 30–90</text>
+      <path d="M332 64 L258 160 M370 64 L262 158" class="k nf lr dash" style="stroke-width:2"/><text x="364" y="130" class="sm">Po2 BLK for VLAN 30–90</text>
+      <rect x="20" y="222" width="440" height="120" rx="6" class="k fpa"/>
+      <text x="34" y="248" class="lbl">Root == HSRP Active, per VLAN</text>
+      <text x="34" y="272" class="sm">traffic leaves the access layer on the path towards the core that is the gateway: no detour via the inter-core link</text>
+      <text x="34" y="302" class="lbl">LACP bundles (mode active)</text>
+      <text x="34" y="326" class="sm">11 on each core: Po1 inter-core · Po2–Po11 one to EVERY distribution switch · members configured while shut, then bundled</text>
+    </svg>
+    <div class="caption">PLATE 5 — Deliberate loops for redundancy, with Rapid PVST+ blocking exactly one side of each.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Spanning tree &amp; EtherChannel</div>
+    <h2>Loops on purpose, controlled</h2>
+    <p>Each distribution switch connects to <b>both</b> cores. That's a physical loop. Rapid PVST+ runs one instance per VLAN and blocks the path towards the non-root core, so load is shared by VLAN and a failure re-converges in about 1–3 seconds.</p>
+<pre><span class="c"># root and HSRP priority are set together, per VLAN group</span>
+DIA-CORE-01:  spanning-tree vlan 10-90   root primary   (priority 24586 for VLAN 10)
+              spanning-tree vlan 100-180 root secondary (28782 for VLAN 110)
+DIA-CORE-02:  spanning-tree vlan 100-180 root primary   (24686 for VLAN 110)
+
+<span class="p">DIA-DIST-A1#</span> show spanning-tree vlan 110
+  Po1  Altn BLK      Po2  Root FWD          <span class="c"># expected port roles</span>
+<span class="p">DIA-CORE-01#</span> show etherchannel summary
+  Po2(SU)  Fa0/2(P) Fa0/3(P)               <span class="c"># S = layer 2, U = in use, P = bundled</span></pre>
+    <dl class="terms">
+      <dt>LACP vs none</dt><dd>without EtherChannel STP would block one of two parallel links and waste it</dd>
+      <dt>mismatch</dt><dd>LACP suspends a member (flag s) whose settings disagree instead of creating a loop</dd>
+      <dt>bandwidth</dt><dd>2 × 100 Mb/s core–distribution, 2 × 1 Gb/s between cores; one flow still uses one member</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"STP root and HSRP Active are the same core for each VLAN, and every uplink is a 2-member LACP bundle."</p></div>
+  </div>
+</section>
+
+<!-- 6 ROUTING & HSRP -->
+<section class="spread" id="route" data-name="HSRP &amp; OSPF">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="HSRP: two cores share a virtual gateway 10.10.40.1; the active core forwards, the standby watches hellos; OSPF area 0 connects edge, firewall and both cores with equal-cost paths and a default route originated at the edge">
+      <circle cx="240" cy="50" r="30" class="k fi"/><text x="240" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">VIP</text><text x="240" y="62" text-anchor="middle" class="sm on" style="fill:var(--leaf)">.1</text>
+      <use href="#sw" x="120" y="60"/><text x="120" y="90" text-anchor="middle" class="sm">CORE-01 .2 · Active</text>
+      <use href="#sw" x="360" y="60"/><text x="360" y="90" text-anchor="middle" class="sm">CORE-02 .3 · Standby</text>
+      <path d="M154 56 H210 M326 56 H270" class="k nf flow"/>
+      <text x="240" y="108" text-anchor="middle" class="sm">hello 3 s · hold 10 s · priority 110 vs 100 · preempt</text>
+      <rect x="20" y="124" width="440" height="218" rx="6" class="k fpa"/>
+      <text x="34" y="150" class="lbl">OSPF process 10, area 0: four L3 devices</text>
+      <use href="#rtr" x="100" y="196"/><use href="#fw" x="190" y="196"/><use href="#sw" x="290" y="170"/><use href="#sw" x="290" y="224"/>
+      <text x="100" y="226" text-anchor="middle" class="sm">EDGE-01</text><text x="190" y="226" text-anchor="middle" class="sm">FW-01</text><text x="340" y="174" class="sm">CORE-01</text><text x="340" y="228" class="sm">CORE-02</text>
+      <path d="M130 196 H164 M216 190 L256 172 M216 202 L256 222 M290 184 V210" class="k nf flow"/>
+      <text x="34" y="262" class="sm">router IDs = loopbacks 10.10.254.x · reference bandwidth 1000 · SVIs passive</text>
+      <text x="34" y="282" class="sm">edge originates the default: appears as O*E2 0.0.0.0/0 [110/1]</text>
+      <text x="34" y="302" class="sm">FW-01 learns every VLAN from BOTH cores: equal-cost multipath</text>
+      <text x="34" y="326" class="sm">transit /30s: EDGE–FW .255.0 · FW–CORE01 .4 · FW–CORE02 .8 · CORE01–CORE02 .12</text>
+    </svg>
+    <div class="caption">PLATE 6 — Hosts see one gateway. Behind it, two switches, and a routing protocol that heals.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Inter-VLAN routing, HSRP &amp; OSPF</div>
+    <h2>One gateway address that survives a core failure</h2>
+<pre><span class="c"># DIA-CORE-01: VLAN 70 SVI (the Active core for VLANs 10–90)</span>
+interface Vlan70
+ description GATEWAY_CCTV
+ ip address 10.10.70.2 255.255.255.0
+ standby 70 ip 10.10.70.1
+ standby 70 priority 110
+ standby 70 preempt
+ ip access-group ACL_V70_CCTV_IN in
+!
+<span class="c"># the same SVI on DIA-CORE-02 has priority 100 (and the opposite for VLANs 100–180)</span></pre>
+    <dl class="terms">
+      <dt>SVI</dt><dd>virtual L3 interface per VLAN; needs <code>ip routing</code> and at least one port up in the VLAN</dd>
+      <dt>HSRP</dt><dd>VIP 10.10.X.1 is owned by the group; hosts never change their gateway when a core dies</dd>
+      <dt>passive SVIs</dt><dd>no OSPF hellos in user VLANs, so nothing there can form an adjacency or inject routes</dd>
+      <dt>core-to-core link</dt><dd>a separate routed Fa0/24 keeps OSPF off user VLANs</dd>
+    </dl>
+<pre><span class="p">DIA-CORE-01#</span> show standby brief       <span class="c"># Active / Standby per VLAN</span>
+<span class="p">DIA-CORE-01#</span> show ip ospf neighbor      <span class="c"># FULL with FW-01 and CORE-02</span>
+<span class="p">DIA-FW-01#</span> show ip route ospf          <span class="c"># two equal paths to each VLAN</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"HSRP gives hosts a stable gateway, and OSPF with ECMP gives the firewall two paths to every VLAN."</p></div>
+  </div>
+</section>
+
+<!-- 7 SERVICES -->
+<section class="spread" id="services" data-name="Services &amp; Wi-Fi">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="DHCP relay: a client in VLAN 40 broadcasts DISCOVER, the core SVI relays it as unicast to the DHCP server in VLAN 150 with giaddr set, the server offers from the VLAN 40 pool; two SSIDs mapped to two VLANs by access points">
+      <use href="#box" x="50" y="60"/><text x="50" y="106" text-anchor="middle" class="sm">client VLAN 40</text>
+      <use href="#sw" x="190" y="60"/><text x="190" y="92" text-anchor="middle" class="sm">core SVI</text><text x="190" y="104" text-anchor="middle" class="sm">ip helper-address</text>
+      <use href="#srvr" x="400" y="60"/><text x="400" y="106" text-anchor="middle" class="sm">DHCP-01 .150.10</text>
+      <path d="M84 48 H156" class="k nf flow"/><text x="120" y="42" text-anchor="middle" class="sm">1 Discover (bcast)</text>
+      <path d="M224 48 H374" class="k nf flow lc"/><text x="300" y="42" text-anchor="middle" class="sm">2 unicast + giaddr 10.10.40.2</text>
+      <path d="M374 72 H224 M156 72 H84" class="k nf flow lg"/><text x="300" y="86" text-anchor="middle" class="sm">3 Offer · 4 Request · 5 Ack</text>
+      <rect x="20" y="124" width="440" height="102" rx="6" class="k fpa"/>
+      <text x="34" y="150" class="lbl">Why relay, and why the ACLs permit UDP 67</text>
+      <text x="34" y="172" class="sm">routers don't forward broadcasts · the server picks the pool from giaddr</text>
+      <text x="34" y="192" class="sm">both cores relay, so replies may arrive at the non-Active core and cross a client-VLAN ACL</text>
+      <text x="34" y="212" class="sm">fix: every client ACL has  permit udp any any eq 67</text>
+      <rect x="20" y="242" width="215" height="100" rx="6" class="k s3"/><text x="34" y="266" class="lbl">DIA-PUBLIC</text><text x="34" y="288" class="sm">VLAN 110 · WPA2-PSK/AES</text><text x="34" y="308" class="sm">DHCP, DNS, public web, Internet</text><text x="34" y="328" class="sm">one WRT300N per SSID per port</text>
+      <rect x="245" y="242" width="215" height="100" rx="6" class="k s2"/><text x="259" y="266" class="lbl">DIA-STAFF</text><text x="259" y="288" class="sm">VLAN 120 · WPA2-PSK/AES</text><text x="259" y="308" class="sm">intranet, FIDS, mail, Internet</text><text x="259" y="328" class="sm">APs bridge only; DHCP server off</text>
+    </svg>
+    <div class="caption">PLATE 7 — One DHCP server for twelve pools, and one access point per SSID per VLAN.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Network services &amp; wireless</div>
+    <h2>DHCP, DNS, servers, and Wi-Fi</h2>
+    <div class="tbl"><table>
+      <tr><th>Server</th><th>Address</th><th>Job</th></tr>
+      <tr><td>DIA-DHCP-01</td><td>10.10.150.10</td><td>12 client pools</td></tr>
+      <tr><td>DIA-DNS-01</td><td>10.10.150.11</td><td>airport.local (17 records) + lab names</td></tr>
+      <tr><td>DIA-WEB-01 / FIDS-01</td><td>.150.20 / .21</td><td>intranet / flight information</td></tr>
+      <tr><td>DIA-MAIL-01 / FILE-01</td><td>.150.22 / .23</td><td>mail / FTP</td></tr>
+      <tr><td>DIA-AAA-01 / NMS-01</td><td>.150.30 / .31</td><td>TACACS+ / Syslog + NTP</td></tr>
+      <tr><td>DIA-DMZWEB-01</td><td>10.10.190.10</td><td>public site (static NAT 198.51.100.17)</td></tr>
+    </table></div>
+<pre><span class="c"># on every client-VLAN SVI of both cores</span>
+interface Vlan40
+ ip helper-address 10.10.150.10</pre>
+    <dl class="terms">
+      <dt>split-horizon DNS</dt><dd>internal clients get private answers; the "public" DNS answers www.airport.local with the public address</dd>
+      <dt>Wi-Fi in production</dt><dd>use a wireless controller, WPA3 or 802.1X for staff, and a captive portal with client isolation for passengers</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Central DHCP behind relays on both cores, split-horizon DNS, and each SSID mapped to its own VLAN."</p></div>
+  </div>
+</section>
+
+<!-- 8 EDGE -->
+<section class="spread" id="edge" data-name="Edge, NAT &amp; DMZ">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Back-to-back screened subnet: Internet to edge router with outer ACL and NAT, DMZ web server off a separate interface, then an inner firewall protecting the campus; PAT shares one public address; static NAT publishes the web server; backup edge via ISP-B">
+      <use href="#cloudp" x="60" y="60"/><text x="60" y="64" text-anchor="middle" class="sm">Internet</text>
+      <path d="M100 60 H150" class="k nf flow"/>
+      <use href="#rtr" x="180" y="60"/><text x="180" y="92" text-anchor="middle" class="sm">EDGE-01</text><text x="180" y="104" text-anchor="middle" class="sm">NAT · ACL_EDGE_OUTSIDE_IN</text>
+      <path d="M210 60 H260" class="k nf flow"/>
+      <use href="#fw" x="290" y="60"/><text x="290" y="92" text-anchor="middle" class="sm">FW-01</text><text x="290" y="104" text-anchor="middle" class="sm">ACL_FW_OUTSIDE_IN</text>
+      <path d="M316 60 H360" class="k nf flow"/><rect x="360" y="44" width="100" height="32" rx="6" class="k fm"/><text x="410" y="64" text-anchor="middle" class="sm">campus cores</text>
+      <path d="M180 76 V126" class="k nf flow lc"/>
+      <rect x="130" y="126" width="100" height="40" rx="6" class="k fr"/><text x="180" y="144" text-anchor="middle" class="sm on" style="fill:var(--leaf)">DMZ 10.10.190.0/28</text><text x="180" y="158" text-anchor="middle" class="sm on" style="fill:var(--leaf)">web .190.10</text>
+      <rect x="20" y="186" width="440" height="156" rx="6" class="k fpa"/>
+      <text x="34" y="212" class="lbl">Two NAT jobs</text>
+      <text x="34" y="234" class="sm">PAT: every inside host → 198.51.100.2, ports keep flows apart (ip nat inside source list 1 … overload)</text>
+      <text x="34" y="254" class="sm">static NAT: 198.51.100.17 ↔ 10.10.190.10 so the Internet can open connections to the website</text>
+      <text x="34" y="284" class="lbl">Order of operations</text>
+      <text x="34" y="306" class="sm">the inbound ACL is checked BEFORE NAT, so it names the PUBLIC addresses (.2 and .17)</text>
+      <text x="34" y="328" class="sm">failover: EDGE-02 via ISP-B injects a default at metric 100 (EDGE-01's is metric 1)</text>
+    </svg>
+    <div class="caption">PLATE 8 — The DMZ is the only place the Internet may start a conversation, and it can't start one inward.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Internet edge, NAT &amp; the DMZ</div>
+    <h2>A back-to-back screened subnet</h2>
+<pre>ip route 0.0.0.0 0.0.0.0 198.51.100.1
+router ospf 10
+ default-information originate
+ip nat inside source list 1 interface FastEthernet0/0 overload
+ip nat inside source static 10.10.190.10 198.51.100.17
+
+ip access-list extended ACL_EDGE_OUTSIDE_IN
+ deny ip 10.0.0.0 0.255.255.255 any            <span class="c"># anti-spoofing: private sources can't come from outside</span>
+ deny ip 172.16.0.0 0.15.255.255 any
+ deny ip 192.168.0.0 0.0.255.255 any
+ deny ip 127.0.0.0 0.255.255.255 any
+ permit tcp any host 198.51.100.17 eq 80       <span class="c"># published website</span>
+ permit tcp any host 198.51.100.17 eq 443
+ permit tcp any host 198.51.100.2 established  <span class="c"># return traffic for PAT sessions</span>
+ permit icmp any host 198.51.100.2 echo-reply
+ deny ip any any</pre>
+    <dl class="terms">
+      <dt>inside local / global</dt><dd>10.10.110.100 (real) vs 198.51.100.2 (what the Internet sees)</dd>
+      <dt>compromised DMZ host</dt><dd>EDGE filters DMZ → anywhere and FW-01 blocks DMZ and Internet from opening anything into the campus</dd>
+      <dt>known gap</dt><dd>the perimeter is single-box (FW-01, EDGE-01 for the website); production would duplicate it</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Anti-spoofing at the edge, PAT for users, static NAT for the website, and a second firewall so a DMZ compromise can't pivot inward."</p></div>
+  </div>
+</section>
+
+<!-- 9 ZONES & ACLs -->
+<section class="spread" id="acl" data-name="Zones &amp; ACLs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Inbound ACLs on each VLAN gateway: the CCTV ACL permits only replies to the security VLAN, NTP and NOC ping, then denies all; stateless answer-only rules use the established keyword; the passenger Wi-Fi ACL permits DNS, public web and Internet while blocking private ranges">
+      <rect x="20" y="30" width="215" height="190" rx="8" class="k fr"/><text x="34" y="54" class="lbl on">ACL_V70_CCTV_IN</text>
+      <text x="34" y="80" class="sm on" style="fill:var(--leaf)">1 HSRP hellos (udp 1985)</text>
+      <text x="34" y="100" class="sm on" style="fill:var(--leaf)">2 ping own gateway</text>
+      <text x="34" y="120" class="sm on" style="fill:var(--leaf)">3 tcp established → VLAN 60</text>
+      <text x="34" y="140" class="sm on" style="fill:var(--leaf)">4 icmp echo-reply → VLAN 60</text>
+      <text x="34" y="160" class="sm on" style="fill:var(--leaf)">5 NTP to 10.10.150.31</text>
+      <text x="34" y="180" class="sm on" style="fill:var(--leaf)">6 echo-reply to NOC</text>
+      <text x="34" y="204" class="sm on" style="fill:var(--leaf)">7 deny ip any any</text>
+      <rect x="245" y="30" width="215" height="190" rx="8" class="k fg"/><text x="259" y="54" class="lbl on">ACL_V110_PUBLIC_WIFI_IN</text>
+      <text x="259" y="80" class="sm on" style="fill:var(--leaf)">1 HSRP · 2 DHCP (udp 67)</text>
+      <text x="259" y="100" class="sm on" style="fill:var(--leaf)">3 ping gateway</text>
+      <text x="259" y="120" class="sm on" style="fill:var(--leaf)">4 DNS → 10.10.150.11</text>
+      <text x="259" y="140" class="sm on" style="fill:var(--leaf)">5 http/https → DMZ web</text>
+      <text x="259" y="160" class="sm on" style="fill:var(--leaf)">6 deny 10/8, 172.16/12, 192.168/16</text>
+      <text x="259" y="180" class="sm on" style="fill:var(--leaf)">7 permit ip any (the Internet)</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k fpa"/>
+      <text x="34" y="264" class="lbl">Rules of this design</text>
+      <text x="34" y="288" class="sm">one inbound ACL per SVI, identical on both cores · top-down, first match wins · IOS ACLs are stateless</text>
+      <text x="34" y="308" class="sm">sources are always the VLAN's own subnet (anything else is spoofed) · restricted VLANs may only answer, never initiate</text>
+      <text x="34" y="328" class="sm">one ACL per routed VLAN plus perimeter ACLs; "ping own gateway" and HSRP lines come first or the VLAN breaks</text>
+    </svg>
+    <div class="caption">PLATE 9 — Each VLAN's ACL states what it may send, including the replies it may return.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Security zones &amp; ACL policy</div>
+    <h2>Fourteen zones, default deny between them</h2>
+    <div class="tbl"><table>
+      <tr><th>Zone</th><th>VLANs</th><th>Policy in one line</th></tr>
+      <tr><td>PUBLIC</td><td>110</td><td>Internet + DHCP/DNS + public site only</td></tr>
+      <tr><td>COMMERCIAL</td><td>100</td><td>tenants isolated (PCI-style)</td></tr>
+      <tr><td>SECURITY</td><td>60, 65, 70</td><td>no Internet; CCTV and access control answer Security only</td></tr>
+      <tr><td>OT</td><td>80, 180</td><td>answer Operations only; no Internet</td></tr>
+      <tr><td>CRITICAL_OPS</td><td>170</td><td>answers one authorized console (10.10.20.10)</td></tr>
+      <tr><td>MANAGEMENT</td><td>140</td><td>the only VLAN allowed to SSH to devices</td></tr>
+      <tr><td>DATA_CENTER</td><td>150</td><td>servers answer; they never initiate</td></tr>
+      <tr><td>DMZ</td><td>190</td><td>reachable from outside; can't open connections inward</td></tr>
+    </table></div>
+<pre>ip access-list extended ACL_V170_OPERATIONAL_SYSTEMS_IN
+ permit udp 10.10.170.0 0.0.0.255 host 224.0.0.2 eq 1985
+ permit icmp 10.10.170.0 0.0.0.255 host 10.10.170.1 echo
+ permit tcp 10.10.170.0 0.0.0.255 host 10.10.20.10 established    <span class="c"># answer the AOC console only</span>
+ permit icmp 10.10.170.0 0.0.0.255 host 10.10.20.10 echo-reply
+ permit icmp 10.10.170.0 0.0.0.255 host 10.10.140.10 echo-reply  <span class="c"># NOC may ping to monitor</span>
+ permit udp 10.10.170.0 0.0.0.255 host 10.10.150.31 eq 123       <span class="c"># time sync</span>
+ deny ip any any</pre>
+    <div class="say"><b>Say it like a pro</b><p>"ACLs are applied inbound on each SVI, so every inter-VLAN packet is checked, and safety systems can only reply."</p></div>
+  </div>
+</section>
+
+<!-- 10 DEVICE SECURITY -->
+<section class="spread" id="harden" data-name="Device Security">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Management plane protection: only the management VLAN 140 may open SSH to devices; TACACS+ authentication with local fallback; port security with sticky MAC and violation modes; unused ports parked in black-hole VLAN and shut down">
+      <rect x="20" y="30" width="215" height="110" rx="8" class="k fc"/><text x="34" y="54" class="lbl on">Management plane</text><text x="34" y="78" class="sm on" style="fill:var(--leaf)">SSHv2 only · no Telnet</text><text x="34" y="98" class="sm on" style="fill:var(--leaf)">VTY access-class → VLAN 140</text><text x="34" y="118" class="sm on" style="fill:var(--leaf)">TACACS+, local fallback</text>
+      <rect x="245" y="30" width="215" height="110" rx="8" class="k fg"/><text x="259" y="54" class="lbl on">Audit</text><text x="259" y="78" class="sm on" style="fill:var(--leaf)">central Syslog + NTP</text><text x="259" y="98" class="sm on" style="fill:var(--leaf)">banners · exec timeouts</text><text x="259" y="118" class="sm on" style="fill:var(--leaf)">individual accounts</text>
+      <rect x="20" y="156" width="440" height="106" rx="6" class="k fpa"/>
+      <text x="34" y="182" class="lbl">Port security on user ports</text>
+      <text x="34" y="206" class="sm">sticky MAC, maximum 1 (phone ports 3) · violation shutdown: port goes err-disabled</text>
+      <text x="34" y="226" class="sm">server ports: restrict, so an incident can't take a server offline · protect not used (no audit trail)</text>
+      <text x="34" y="246" class="sm">AP ports not secured (many wireless MACs): rely on DHCP snooping, BPDU guard and VLAN ACLs</text>
+      <rect x="20" y="278" width="440" height="64" rx="6" class="k s3"/>
+      <text x="34" y="304" class="lbl">Unused ports are a physical attack surface</text>
+      <text x="34" y="326" class="sm">VLAN 998, forced access mode, shut down. Re-enabling one by mistake still leads nowhere.</text>
+    </svg>
+    <div class="caption">PLATE 10 — Whoever controls a switch controls everything behind it. Treat the devices as the crown jewels.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 10 · Device &amp; port hardening</div>
+    <h2>Protect the network devices themselves</h2>
+<pre><span class="c"># user port on an access switch</span>
+interface FastEthernet0/1
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+<span class="c"># management lines: only VLAN 140 (access-list 10) may SSH in</span>
+line vty 0 4
+ transport input ssh
+ access-class 10 in
+ login local</pre>
+    <dl class="terms">
+      <dt>err-disabled</dt><dd>recover with <code>shutdown</code> / <code>no shutdown</code> after removing the cause</dd>
+      <dt>BPDU guard</dt><dd>PortFast ports shut down if they ever receive a BPDU: stops rogue switches</dd>
+      <dt>DHCP snooping</dt><dd>untrusted ports can't answer DHCP, blocking rogue servers</dd>
+      <dt>credentials</dt><dd>the report's passwords are lab-only; real deployments use unique secrets from a vault</dd>
+    </dl>
+<pre><span class="p">DIA-ACC-A1#</span> show port-security interface fa0/1
+<span class="p">DIA-ACC-A1#</span> show errdisable recovery</pre>
+    <div class="say"><b>Say it like a pro</b><p>"VTY access-class limited to the management VLAN, TACACS+ with fallback, sticky port security, and every unused port in the black-hole VLAN."</p></div>
+  </div>
+</section>
+
+<!-- 11 FAILURE TESTS -->
+<section class="spread" id="fail" data-name="Failure Tests">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A table of eight failure tests R01 to R08 with expected behaviour: EtherChannel member, distribution uplink bundle, HSRP failover, OSPF reconvergence, firewall link, whole core, access uplink, primary ISP">
+      <g class="sm">
+        <rect x="20" y="24" width="440" height="36" rx="4" class="k fg"/><text x="30" y="46" class="sm on" style="fill:var(--leaf)">R01 · LACP member down → bundle stays up, STP unchanged</text>
+        <rect x="20" y="64" width="440" height="36" rx="4" class="k fc"/><text x="30" y="86" class="sm on" style="fill:var(--leaf)">R02 · uplink bundle to a core → alternate forwards in ~1–3 s</text>
+        <rect x="20" y="104" width="440" height="36" rx="4" class="k fm"/><text x="30" y="126" class="sm">R03 · HSRP Active fails → Standby takes over after the 10 s hold</text>
+        <rect x="20" y="144" width="440" height="36" rx="4" class="k fv"/><text x="30" y="166" class="sm on" style="fill:var(--leaf)">R04 · CORE-01 loses firewall link → OSPF default via the other core</text>
+        <rect x="20" y="184" width="440" height="36" rx="4" class="k fg"/><text x="30" y="206" class="sm on" style="fill:var(--leaf)">R05 · FW → CORE-02 link down → ECMP leaves one path, ping continues</text>
+        <rect x="20" y="224" width="440" height="36" rx="4" class="k fr"/><text x="30" y="246" class="sm on" style="fill:var(--leaf)">R06 · whole core fails → survivor Active + root for ALL VLANs</text>
+        <rect x="20" y="264" width="440" height="36" rx="4" class="k fc"/><text x="30" y="286" class="sm on" style="fill:var(--leaf)">R07 · access uplink / DIST switch fails → Gi0/2 takes over in 1–3 s</text>
+        <rect x="20" y="304" width="440" height="36" rx="4" class="k fm"/><text x="30" y="326" class="sm">R08 · ISP-A fails → default via EDGE-02 (metric 100); website offline</text>
+      </g>
+      <text x="240" y="360" text-anchor="middle" class="sm">each test has: how to break it · what to see · how to recover</text>
+    </svg>
+    <div class="caption">PLATE 11 — A design is only as good as the failures you've rehearsed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 11 · Redundancy &amp; failure testing</div>
+    <h2>Break it on purpose</h2>
+    <div class="tbl"><table>
+      <tr><th>Failure</th><th>Protection</th></tr>
+      <tr><td>one LACP member</td><td>LACP</td></tr>
+      <tr><td>uplink bundle to a core</td><td>Rapid PVST+</td></tr>
+      <tr><td>one core switch</td><td>HSRP + STP secondary root + OSPF</td></tr>
+      <tr><td>access uplink / a distribution switch</td><td>dual-homed access + Rapid PVST+</td></tr>
+      <tr><td>primary Internet</td><td>second ISP + edge, OSPF default metric 1 vs 100</td></tr>
+      <tr><td>FW-01 / EDGE-01 / ISP</td><td>none (single perimeter): a documented gap</td></tr>
+    </table></div>
+<pre><span class="c"># R03 · HSRP failover for VLAN 10: shut the Active SVI, observe, then restore</span>
+<span class="p">DIA-CORE-01(config)#</span> interface Vlan10
+<span class="p">DIA-CORE-01(config-if)#</span> shutdown
+<span class="p">DIA-CORE-02#</span> show standby brief          <span class="c"># Vl10  Active  local  10.10.10.1</span>
+<span class="p">PC&gt;</span> ping -t 10.10.10.1                  <span class="c"># a few timeouts, then replies resume</span>
+<span class="p">DIA-CORE-01(config-if)#</span> no shutdown         <span class="c"># preempt: CORE-01 becomes Active again</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"We tested each failure with a written expected result, and the recovery step is part of the test."</p></div>
+  </div>
+</section>
+
+<!-- 12 VERIFICATION & LESSONS -->
+<section class="spread" id="status" data-name="Verification &amp; Lessons">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Verification layers: static validation passes all 21 design checks and 132 of 132 policy tests in a simulator, while Packet Tracer observation is mostly not yet recorded; bars show the difference">
+      <rect x="20" y="30" width="440" height="70" rx="6" class="k fpa"/><text x="34" y="54" class="lbl">Designed + generated</text><rect x="34" y="64" width="410" height="16" rx="3" class="k fg"/><text x="40" y="76" class="sm on" style="fill:var(--leaf)">21/21 design checks pass</text>
+      <rect x="20" y="108" width="440" height="70" rx="6" class="k fpa"/><text x="34" y="132" class="lbl">Policy simulated</text><rect x="34" y="142" width="410" height="16" rx="3" class="k fc"/><text x="40" y="154" class="sm on" style="fill:var(--leaf)">132/132 tests match intent (82 must pass, 50 must be blocked)</text>
+      <rect x="20" y="186" width="440" height="70" rx="6" class="k fpa"/><text x="34" y="210" class="lbl">Observed in Packet Tracer</text><rect x="34" y="220" width="410" height="16" rx="3" class="k s1"/><rect x="34" y="220" width="30" height="16" rx="3" class="k fm"/><text x="74" y="232" class="sm">a few items verified (DHCP lease, project opens); the rest: NOT TESTED</text>
+      <rect x="20" y="274" width="440" height="68" rx="6" class="k fr"/><text x="34" y="300" class="lbl on">Honest status matters</text><text x="34" y="322" class="sm on" style="fill:var(--leaf)">"designed and simulated" is not the same claim as "observed working"</text>
+    </svg>
+    <div class="caption">PLATE 12 — The report keeps three claims separate: designed, simulated, and observed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 12 · Verification, lessons &amp; next steps</div>
+    <h2>What was proven, and what the design taught</h2>
+    <p>Everything is generated from one data model, so the design, addresses, configs and tests can't drift apart. A validator and an ACL/NAT path simulator checked it before any device was touched. Packet Tracer results are only recorded when actually observed.</p>
+    <div class="tbl"><table>
+      <tr><th>Problem found</th><th>Fix</th></tr>
+      <tr><td>HSRP broke once restrictive ACLs were applied</td><td>first line of every SVI ACL permits HSRP hellos (UDP 1985)</td></tr>
+      <tr><td>DHCP replies crossed a client ACL at the non-Active core</td><td>permit <code>udp any any eq 67</code></td></tr>
+      <tr><td>static NAT relied on proxy-ARP</td><td>ISP routes a separate public /28; NAT uses .17</td></tr>
+      <tr><td>VLAN 999 doing two jobs</td><td>998 = black hole, 999 = native, never mixed</td></tr>
+      <tr><td>test-suite blind spots (mutation testing)</td><td>added flows no test exercised</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Troubleshoot bottom-up:</b> physical → data link → network → policy → application.</li>
+      <li><b>Production upgrades suggested:</b> stateful firewalls, 802.1X and WPA3-Enterprise, redundant perimeter, SNMPv3, OSPF authentication.</li>
+      <li><b>Lab limits:</b> stateless ACLs only check TCP flags, and Packet Tracer's DNS doesn't recurse.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"We verify in three tiers: statically validated, simulated against policy, then observed in the lab, and we only claim what we observed."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

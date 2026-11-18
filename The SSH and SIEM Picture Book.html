@@ -1,0 +1,600 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The SSH and SIEM Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="SSH as a secure tunnel between a laptop and a server, whose login events flow as logs into a SIEM that raises alerts to an analyst">
+      <use href="#box" x="60" y="70"/><text x="60" y="118" text-anchor="middle" class="lbl">Laptop</text>
+      <use href="#srvr" x="240" y="70"/><text x="240" y="118" text-anchor="middle" class="lbl">Server</text>
+      <path d="M94 62 H206" class="k nf flow lg" style="stroke-width:5"/><text x="150" y="52" text-anchor="middle" class="sm">SSH · encrypted</text>
+      <path d="M270 70 H320" class="k nf flow"/><text x="295" y="60" text-anchor="middle" class="sm">logs</text>
+      <rect x="320" y="40" width="140" height="60" rx="8" class="k fi"/><text x="390" y="68" text-anchor="middle" class="lbl on">SIEM</text><text x="390" y="86" text-anchor="middle" class="sm on" style="fill:var(--leaf)">collect · correlate</text>
+      <path d="M390 100 V130" class="k nf flow lr"/>
+      <circle cx="390" cy="160" r="28" class="k fr"/><text x="390" y="165" text-anchor="middle" class="lbl on">Alert</text>
+      <rect x="20" y="206" width="440" height="136" rx="6" class="k fpa"/>
+      <text x="34" y="232" class="lbl">Two halves of one idea</text>
+      <text x="34" y="256" class="sm">SSH: the safe way in to remote machines (and the most attacked door on the internet)</text>
+      <text x="34" y="276" class="sm">SIEM: the system that watches every door, joins the clues, and tells you something's wrong</text>
+      <text x="34" y="306" class="sm">SSH login failures are the classic first detection use case</text>
+    </svg>
+    <div class="caption">PLATE 0 — Lock the door well, then watch who tries it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with configs and queries</div>
+    <h1>SSH and SIEM</h1>
+    <p class="lede">Nine spreads. The first four cover how SSH works and how to run it safely. The last five cover how a SIEM collects logs, detects attacks (starting with SSH brute force), and supports a security team.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Key-only SSH behind a bastion with MFA, every login shipped to the SIEM, and alerts on failed-then-successful logins from new places."</p></div>
+    <p>Defensive focus, for systems you own. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 HOW SSH WORKS -->
+<section class="spread" id="ssh" data-name="How SSH Works">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The SSH connection steps: TCP connect on port 22, protocol and algorithm negotiation, key exchange giving an encrypted session, host key verification, then user authentication, then channels for shell, file transfer and port forwarding">
+      <use href="#box" x="50" y="60"/><text x="50" y="106" text-anchor="middle" class="lbl">Client</text>
+      <use href="#srvr" x="430" y="60"/><text x="430" y="106" text-anchor="middle" class="lbl">sshd :22</text>
+      <path d="M90 36 H390" class="k nf flow"/><text x="240" y="30" text-anchor="middle" class="sm">1 TCP connect · versions · algorithms</text>
+      <path d="M90 56 H390 M390 70 H90" class="k nf flow lc"/><text x="240" y="50" text-anchor="middle" class="sm">2 key exchange → shared session key</text>
+      <path d="M390 92 H90" class="k nf flow lg"/><text x="240" y="88" text-anchor="middle" class="sm">3 server proves identity (host key)</text>
+      <path d="M90 112 H390" class="k nf flow lm"/><text x="240" y="108" text-anchor="middle" class="sm">4 user authenticates (key / password / MFA)</text>
+      <rect x="20" y="134" width="440" height="208" rx="6" class="k fpa"/>
+      <text x="34" y="160" class="lbl">Then channels run inside one encrypted connection</text>
+      <rect x="34" y="172" width="120" height="40" rx="6" class="k fc"/><text x="94" y="197" text-anchor="middle" class="sm on" style="fill:var(--leaf)">shell / exec</text>
+      <rect x="164" y="172" width="120" height="40" rx="6" class="k fg"/><text x="224" y="197" text-anchor="middle" class="sm on" style="fill:var(--leaf)">SFTP / scp</text>
+      <rect x="294" y="172" width="152" height="40" rx="6" class="k fm"/><text x="370" y="197" text-anchor="middle" class="sm">port forwarding</text>
+      <text x="34" y="242" class="lbl">Trust on first use</text>
+      <text x="34" y="266" class="sm">the first connection shows the host key fingerprint; you accept it once and it's saved in known_hosts</text>
+      <text x="34" y="286" class="sm">a changed host key later = possible man-in-the-middle, or a rebuilt server. Never ignore the warning.</text>
+      <text x="34" y="316" class="sm">a good SSH setup replaces telnet, rsh, and plain FTP everywhere</text>
+    </svg>
+    <div class="caption">PLATE 1 — One connection: negotiate, agree a key, verify the server, log in, then do many things.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · How SSH works</div>
+    <h2>A secure channel over an untrusted network</h2>
+<pre><span class="p">$</span> ssh user@203.0.113.9                          <span class="c"># log in</span>
+<span class="p">$</span> ssh -p 2222 user@host                         <span class="c"># non-default port</span>
+<span class="p">$</span> ssh user@host 'uptime; df -h /'                <span class="c"># run one command and return</span>
+<span class="p">$</span> ssh -v user@host                              <span class="c"># verbose (-vvv for more): shows each stage above</span>
+<span class="p">$</span> scp report.pdf user@host:/tmp/                <span class="c"># copy a file</span>
+<span class="p">$</span> rsync -avz --progress ./site/ user@host:/var/www/site/
+<span class="p">$</span> sftp user@host                                <span class="c"># interactive file transfer</span>
+<span class="p">$</span> ssh-keyscan -t ed25519 host                    <span class="c"># fetch a host key to compare out of band</span>
+<span class="p">$</span> ssh-keygen -lf ~/.ssh/known_hosts                <span class="c"># fingerprints you trust</span></pre>
+    <dl class="terms">
+      <dt>host key</dt><dd>identifies the server (<code>/etc/ssh/ssh_host_ed25519_key</code>)</dd>
+      <dt>user key</dt><dd>identifies you; the private half stays on your machine</dd>
+      <dt>SSH-2</dt><dd>the only version to use (SSH-1 is obsolete)</dd>
+      <dt>ports</dt><dd>22 by default; changing it only reduces log noise, it isn't security</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"SSH negotiates algorithms, does an ephemeral key exchange, verifies the host key, then authenticates the user."</p></div>
+  </div>
+</section>
+
+<!-- 2 KEYS & AUTH -->
+<section class="spread" id="keys" data-name="Keys &amp; Auth">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Key-based login: the private key stays on the client, the public key is listed in authorized_keys on the server; the server sends a challenge which the client signs; agent forwarding and hardware keys also shown">
+      <rect x="20" y="30" width="190" height="110" rx="8" class="k fc"/><text x="34" y="54" class="lbl on">Your laptop</text><text x="34" y="80" class="sm on" style="fill:var(--leaf)">~/.ssh/id_ed25519</text><text x="34" y="100" class="sm on" style="fill:var(--leaf)">private key 🔒 (passphrase)</text><text x="34" y="124" class="sm on" style="fill:var(--leaf)">ssh-agent holds it unlocked</text>
+      <rect x="270" y="30" width="190" height="110" rx="8" class="k fg"/><text x="284" y="54" class="lbl on">Server</text><text x="284" y="80" class="sm on" style="fill:var(--leaf)">~/.ssh/authorized_keys</text><text x="284" y="100" class="sm on" style="fill:var(--leaf)">public key (safe to share)</text><text x="284" y="124" class="sm on" style="fill:var(--leaf)">chmod 700 ~/.ssh · 600 file</text>
+      <path d="M270 60 H210" class="k nf flow lr"/><text x="240" y="52" text-anchor="middle" class="sm">challenge</text>
+      <path d="M210 100 H270" class="k nf flow lg"/><text x="240" y="118" text-anchor="middle" class="sm">signature</text>
+      <rect x="20" y="158" width="440" height="184" rx="6" class="k fpa"/>
+      <text x="34" y="184" class="lbl">Stronger than passwords because…</text>
+      <text x="34" y="208" class="sm">nothing secret is sent · can't be guessed or phished · can require a hardware token</text>
+      <text x="34" y="238" class="lbl">Good habits</text>
+      <text x="34" y="262" class="sm">Ed25519 keys · a passphrase on every private key · one key per device · remove old keys</text>
+      <text x="34" y="282" class="sm">FIDO2 security keys (ed25519-sk) so a stolen file alone is useless</text>
+      <text x="34" y="302" class="sm">SSH certificates signed by a CA: short-lived, no authorized_keys sprawl</text>
+      <text x="34" y="322" class="sm">avoid agent forwarding to untrusted hosts; prefer ProxyJump</text>
+    </svg>
+    <div class="caption">PLATE 2 — Prove who you are by signing a challenge, not by sending a secret.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Keys &amp; authentication</div>
+    <h2>Passwords out, keys in</h2>
+<pre><span class="p">$</span> ssh-keygen -t ed25519 -a 100 -C "ama@laptop-2026"     <span class="c"># -a: stronger passphrase KDF</span>
+<span class="p">$</span> ssh-keygen -t ed25519-sk -C "ama-yubikey"              <span class="c"># hardware-backed key (FIDO2)</span>
+<span class="p">$</span> ssh-copy-id -i ~/.ssh/id_ed25519.pub user@host         <span class="c"># install the PUBLIC key</span>
+<span class="p">$</span> ssh user@host                                         <span class="c"># now works without the account password</span>
+<span class="p">$</span> eval "$(ssh-agent -s)" &amp;&amp; ssh-add ~/.ssh/id_ed25519      <span class="c"># unlock once per session</span>
+<span class="p">$</span> ssh-add -l ; ssh-add -D                                <span class="c"># list / remove loaded keys</span>
+<span class="p">$</span> chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/id_ed25519 ~/.ssh/authorized_keys
+
+<span class="c"># key restrictions in authorized_keys: lock a key to one job and one network</span>
+from="203.0.113.0/24",command="/usr/local/bin/backup.sh",no-pty,no-port-forwarding ssh-ed25519 AAAA… backup-bot
+
+<span class="c"># SSH certificates: sign a user key, valid for 8 hours</span>
+<span class="p">$</span> ssh-keygen -s ca_key -I ama -n ubuntu -V +8h id_ed25519.pub
+<span class="c"># server: TrustedUserCAKeys /etc/ssh/ca.pub</span></pre>
+    <dl class="terms">
+      <dt>authentication methods</dt><dd>public key · password · keyboard-interactive (MFA / TOTP) · GSSAPI (Kerberos)</dd>
+      <dt>MFA</dt><dd>key + TOTP via PAM, or FIDO2 keys, for admins and bastions</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"Ed25519 keys with passphrases or hardware tokens, restricted in authorized_keys, and short-lived certificates where we can."</p></div>
+  </div>
+</section>
+
+<!-- 3 HARDENING -->
+<section class="spread" id="harden" data-name="Hardening sshd">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Layers protecting sshd: firewall allowlist, key-only authentication, no root login, user allowlist, fail2ban rate limiting, MFA, logging; each as a concentric barrier">
+      <circle cx="240" cy="170" r="150" class="k s2"/><text x="240" y="34" text-anchor="middle" class="sm">firewall: allowlist IPs / VPN</text>
+      <circle cx="240" cy="180" r="118" class="k s1"/><text x="240" y="76" text-anchor="middle" class="sm">fail2ban · rate limits</text>
+      <circle cx="240" cy="190" r="86" class="k s3"/><text x="240" y="118" text-anchor="middle" class="sm">AllowUsers · no root login</text>
+      <circle cx="240" cy="200" r="54" class="k fc"/><text x="240" y="196" text-anchor="middle" class="sm on" style="fill:var(--leaf)">keys + MFA</text>
+      <circle cx="240" cy="226" r="18" class="k fg"/><text x="240" y="231" text-anchor="middle" class="sm on" style="fill:var(--leaf)">sshd</text>
+      <rect x="20" y="336" width="440" height="36" rx="6" class="k fpa"/><text x="34" y="359" class="sm">every login attempt is logged and forwarded to the SIEM</text>
+    </svg>
+    <div class="caption">PLATE 3 — Several small barriers beat one big one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Hardening the SSH server</div>
+    <h2>A safe /etc/ssh/sshd_config</h2>
+<pre><span class="c"># /etc/ssh/sshd_config.d/10-hardening.conf</span>
+Protocol 2
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey                  # or: publickey,keyboard-interactive for MFA
+AllowUsers deploy ama                            # or AllowGroups sshusers
+MaxAuthTries 3
+LoginGraceTime 20
+MaxStartups 10:30:60                             # throttle unauthenticated connections
+ClientAliveInterval 300
+ClientAliveCountMax 2                            # drop idle sessions
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no                            # enable per user when truly needed
+LogLevel VERBOSE                                 # logs key fingerprints: great for the SIEM
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com</pre>
+<pre><span class="p">$</span> sudo sshd -t &amp;&amp; sudo systemctl reload ssh          <span class="c"># validate, then reload. Keep a second session open!</span>
+<span class="p">$</span> sudo sshd -T | grep -E 'passwordauth|permitroot|allowusers'     <span class="c"># effective settings</span>
+<span class="p">$</span> sudo ufw allow from 203.0.113.0/24 to any port 22 proto tcp
+<span class="p">$</span> sudo apt install fail2ban &amp;&amp; sudo fail2ban-client status sshd
+<span class="p">$</span> ssh-audit your-server.example                        <span class="c"># audit your own server's algorithms and config</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"No root, no passwords, an allowlist of users, strong algorithms, verbose logging, and a firewall in front."</p></div>
+  </div>
+</section>
+
+<!-- 4 TUNNELS & JUMP HOSTS -->
+<section class="spread" id="tunnel" data-name="Tunnels &amp; Bastions">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A bastion host: the laptop connects through a hardened jump server into a private network to reach internal servers; local forwarding exposes a remote database port locally; dynamic forwarding acts as a SOCKS proxy">
+      <use href="#box" x="50" y="70"/><text x="50" y="116" text-anchor="middle" class="lbl">Laptop</text>
+      <rect x="150" y="48" width="110" height="52" rx="8" class="k fr"/><text x="205" y="72" text-anchor="middle" class="lbl on">Bastion</text><text x="205" y="90" text-anchor="middle" class="sm on" style="fill:var(--leaf)">hardened, MFA, logged</text>
+      <path d="M84 74 H150" class="k nf flow lg" style="stroke-width:4"/>
+      <rect x="310" y="30" width="150" height="110" rx="8" class="k s3 dash"/><text x="385" y="50" text-anchor="middle" class="sm">private network</text>
+      <use href="#srvr" x="350" y="90"/><use href="#srvr" x="420" y="90"/>
+      <path d="M260 74 H310" class="k nf flow lg" style="stroke-width:4"/>
+      <rect x="20" y="158" width="440" height="184" rx="6" class="k fpa"/>
+      <text x="34" y="184" class="lbl">Three kinds of forwarding</text>
+      <text x="34" y="208" class="sm">local  -L  your port → a service on the far side (reach a private database)</text>
+      <text x="34" y="228" class="sm">remote -R  a port on the server → a service on your side (use sparingly)</text>
+      <text x="34" y="248" class="sm">dynamic -D  a SOCKS proxy through the server</text>
+      <text x="34" y="278" class="lbl">Security trade-offs</text>
+      <text x="34" y="302" class="sm">tunnels bypass firewalls and inspection: allow them deliberately, by user, and log them</text>
+      <text x="34" y="322" class="sm">the bastion is the single choke point to monitor: all admin access goes through it</text>
+    </svg>
+    <div class="caption">PLATE 4 — One guarded front door into the private network, and tunnels only where needed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Tunnels, jump hosts &amp; config</div>
+    <h2>Reach private systems safely</h2>
+<pre><span class="c"># ~/.ssh/config: save typing and enforce good defaults</span>
+Host *
+    ServerAliveInterval 60
+    IdentitiesOnly yes
+    HashKnownHosts yes
+    AddKeysToAgent yes
+
+Host bastion
+    HostName bastion.example.com
+    User ama
+    IdentityFile ~/.ssh/id_ed25519
+
+Host db-prod
+    HostName 10.0.2.15
+    User ama
+    ProxyJump bastion                      <span class="c"># hop through the bastion transparently</span>
+    LocalForward 5433 127.0.0.1:5432       <span class="c"># psql -h localhost -p 5433</span></pre>
+<pre><span class="p">$</span> ssh db-prod                                          <span class="c"># goes laptop → bastion → db-prod</span>
+<span class="p">$</span> ssh -J bastion user@10.0.2.15                       <span class="c"># one-off jump</span>
+<span class="p">$</span> ssh -N -L 8080:internal-web:80 bastion                <span class="c"># browse http://localhost:8080</span>
+<span class="p">$</span> ssh -N -D 1080 bastion                              <span class="c"># SOCKS proxy on localhost:1080</span>
+<span class="p">$</span> ssh -O check bastion ; ssh -O exit bastion            <span class="c"># with ControlMaster multiplexing</span>
+<span class="p">$</span> sudo ss -tnp | grep sshd                            <span class="c"># who is connected right now</span></pre>
+    <div class="say"><b>Say it like a pro</b><p>"All admin access goes through one logged bastion using ProxyJump, and forwarding is off unless a user needs it."</p></div>
+  </div>
+</section>
+
+<!-- 5 SIEM CONCEPTS -->
+<section class="spread" id="siem" data-name="What is a SIEM">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="SIEM architecture: sources such as servers, firewalls, cloud and identity send logs to collectors and a parser; storage and search index them; correlation rules and analytics produce alerts; dashboards and case management serve the analysts">
+      <g>
+        <rect x="14" y="30" width="80" height="26" rx="4" class="k fc"/><text x="54" y="48" text-anchor="middle" class="sm on" style="fill:var(--leaf)">servers</text>
+        <rect x="14" y="60" width="80" height="26" rx="4" class="k fg"/><text x="54" y="78" text-anchor="middle" class="sm on" style="fill:var(--leaf)">firewalls</text>
+        <rect x="14" y="90" width="80" height="26" rx="4" class="k fm"/><text x="54" y="108" text-anchor="middle" class="sm">cloud</text>
+        <rect x="14" y="120" width="80" height="26" rx="4" class="k fv"/><text x="54" y="138" text-anchor="middle" class="sm on" style="fill:var(--leaf)">identity</text>
+      </g>
+      <path d="M94 88 H124" class="k nf flow"/>
+      <rect x="124" y="50" width="80" height="76" rx="8" class="k fi"/><text x="164" y="82" text-anchor="middle" class="lbl on">collect</text><text x="164" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">agents · syslog</text>
+      <path d="M204 88 H234" class="k nf flow"/>
+      <rect x="234" y="50" width="80" height="76" rx="8" class="k fc"/><text x="274" y="82" text-anchor="middle" class="lbl on">parse</text><text x="274" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">normalize</text>
+      <path d="M314 88 H344" class="k nf flow"/>
+      <rect x="344" y="50" width="122" height="76" rx="8" class="k fg"/><text x="405" y="82" text-anchor="middle" class="lbl on">store + search</text><text x="405" y="102" text-anchor="middle" class="sm on" style="fill:var(--leaf)">index · retention</text>
+      <path d="M405 126 V150" class="k nf flow"/>
+      <rect x="244" y="150" width="222" height="44" rx="8" class="k fr"/><text x="355" y="178" text-anchor="middle" class="lbl on">correlate · detect · alert</text>
+      <path d="M355 194 V214" class="k nf flow"/>
+      <rect x="244" y="214" width="222" height="40" rx="8" class="k fm"/><text x="355" y="240" text-anchor="middle" class="lbl">dashboards · cases · SOAR</text>
+      <rect x="20" y="274" width="440" height="68" rx="6" class="k fpa"/>
+      <text x="34" y="300" class="lbl">SIEM = Security Information and Event Management</text>
+      <text x="34" y="322" class="sm">gathers logs centrally, makes them searchable, finds patterns across sources, and keeps evidence</text>
+    </svg>
+    <div class="caption">PLATE 5 — One place where every system's story can be read together.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · What a SIEM does</div>
+    <h2>Centralize, correlate, alert, investigate</h2>
+    <p>One failed SSH login means nothing. 300 failures from one address, followed by a success, then a new admin account created, is an incident. A SIEM connects those events across machines and time.</p>
+    <dl class="terms">
+      <dt>log</dt><dd>a record of something that happened (auth, process, network, API call)</dd>
+      <dt>normalization</dt><dd>mapping different formats to common fields: <code>src_ip</code>, <code>user</code>, <code>action</code>, <code>outcome</code></dd>
+      <dt>correlation</dt><dd>rules that join events: "failures then success", "login then privilege change"</dd>
+      <dt>use cases</dt><dd>detection, investigation, compliance reporting (PCI, SOC 2, ISO 27001), forensics</dd>
+      <dt>products</dt><dd>Splunk · Elastic Security · Microsoft Sentinel · Wazuh (open source) · QRadar · Graylog · Chronicle</dd>
+      <dt>related</dt><dd>EDR (endpoints), NDR (network), SOAR (automation), XDR (all combined)</dd>
+    </dl>
+    <div class="tbl"><table>
+      <tr><th>Question</th><th>SIEM answers with</th></tr>
+      <tr><td>Who logged in as root?</td><td>auth logs from every host</td></tr>
+      <tr><td>Did this IP touch anything else?</td><td>search across firewall, web, VPN, cloud</td></tr>
+      <tr><td>What happened before the alert?</td><td>timeline of related events</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"Logs from every source are normalized into one schema, so we can correlate and search across the whole estate."</p></div>
+  </div>
+</section>
+
+<!-- 6 COLLECTION & PARSING -->
+<section class="spread" id="collect" data-name="Log Collection">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A raw SSH auth log line parsed into structured fields; collection methods agent, syslog forwarding and API; what to log priorities">
+      <rect x="20" y="30" width="440" height="52" rx="6" class="k fi"/><text x="30" y="52" class="sm on" style="fill:var(--leaf)">Oct 31 09:14:02 web1 sshd[1234]: Failed password for invalid user admin</text><text x="30" y="70" class="sm on" style="fill:var(--leaf)">from 198.51.100.7 port 51522 ssh2</text>
+      <path d="M240 82 V104" class="k nf flow"/><text x="250" y="98" class="sm">parse</text>
+      <rect x="20" y="104" width="440" height="102" rx="6" class="k fpa"/>
+      <text x="34" y="128" class="sm">@timestamp: 2026-10-31T09:14:02Z      host: web1      program: sshd</text>
+      <text x="34" y="148" class="sm">event.action: ssh_login      event.outcome: failure</text>
+      <text x="34" y="168" class="sm">user.name: admin (invalid user)      source.ip: 198.51.100.7      source.port: 51522</text>
+      <text x="34" y="188" class="sm">geo: country=…      asn=…      threat_intel: match / no match</text>
+      <rect x="20" y="224" width="440" height="118" rx="6" class="k s3"/>
+      <text x="34" y="250" class="lbl">Ways to collect</text>
+      <text x="34" y="274" class="sm">agent on each host (Wazuh, Elastic Agent, Splunk UF) · syslog/rsyslog forwarding over TLS</text>
+      <text x="34" y="294" class="sm">cloud APIs (CloudTrail, Azure Activity) · network taps / NetFlow · SaaS audit logs</text>
+      <text x="34" y="320" class="sm">sync clocks with NTP: correlation falls apart when timestamps disagree</text>
+    </svg>
+    <div class="caption">PLATE 6 — Raw text becomes fields. Fields become searches, rules and charts.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Collecting &amp; normalizing logs</div>
+    <h2>Get the right logs in, in a usable shape</h2>
+<pre><span class="p">$</span> sudo grep sshd /var/log/auth.log | tail             <span class="c"># Debian/Ubuntu (RHEL: /var/log/secure)</span>
+<span class="p">$</span> journalctl -u ssh --since "1 hour ago" -o short-iso
+<span class="p">$</span> last -n 10 ; lastb -n 10 ; lastlog | head          <span class="c"># logins, failed logins</span>
+<span class="p">$</span> sudo ausearch -m USER_LOGIN -ts today              <span class="c"># auditd records</span>
+
+<span class="c"># forward everything to the SIEM collector over TLS (rsyslog)</span>
+# /etc/rsyslog.d/90-siem.conf
+module(load="imfile")
+action(type="omfwd" target="siem.example.com" port="6514" protocol="tcp"
+       StreamDriver="gtls" StreamDriverMode="1" StreamDriverAuthMode="x509/name")
+<span class="p">$</span> sudo systemctl restart rsyslog
+<span class="p">$</span> logger -p auth.warning "test event from $(hostname)"      <span class="c"># prove the pipeline end to end</span></pre>
+<pre><span class="c"># Logstash grok: turn the SSH failure line into fields</span>
+filter {
+  grok { match => { "message" => "Failed %{WORD:auth_method} for (invalid user )?%{USERNAME:user} from %{IP:src_ip} port %{INT:src_port}" } }
+  geoip { source => "src_ip" }
+}</pre>
+    <ul>
+      <li><b>Prioritize:</b> authentication, privilege changes, process starts, network edge, DNS, cloud audit, EDR.</li>
+      <li><b>Protect the logs:</b> TLS in transit, restricted access, write-once or immutable storage.</li>
+      <li><b>Plan retention</b> and cost: hot (30–90 days), warm, cold archive (compliance often wants 1 year).</li>
+      <li><b>Avoid logging secrets</b> (passwords, tokens); mask personal data.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"Auth, process and edge logs are shipped over TLS, parsed to a common schema, time-synced, and retained to policy."</p></div>
+  </div>
+</section>
+
+<!-- 7 DETECTION RULES -->
+<section class="spread" id="rules" data-name="Detection Rules">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A timeline of SSH events: many failures from one IP in a few minutes, followed by a success, then a new user creation and sudo use; a correlation rule joins them into one high-severity alert">
+      <g>
+        <rect x="14" y="40" width="30" height="26" rx="3" class="k fr"/><rect x="48" y="40" width="30" height="26" rx="3" class="k fr"/><rect x="82" y="40" width="30" height="26" rx="3" class="k fr"/><rect x="116" y="40" width="30" height="26" rx="3" class="k fr"/><rect x="150" y="40" width="30" height="26" rx="3" class="k fr"/><rect x="184" y="40" width="30" height="26" rx="3" class="k fr"/>
+        <rect x="218" y="40" width="40" height="26" rx="3" class="k fg"/><rect x="268" y="40" width="70" height="26" rx="3" class="k fm"/><rect x="348" y="40" width="60" height="26" rx="3" class="k fv"/>
+      </g>
+      <text x="100" y="84" text-anchor="middle" class="sm">50 failed logins / 2 min, one IP</text><text x="238" y="100" text-anchor="middle" class="sm">success</text><text x="303" y="84" text-anchor="middle" class="sm">useradd</text><text x="378" y="100" text-anchor="middle" class="sm">sudo</text>
+      <path d="M14 120 H408" class="k nf lr" style="stroke-width:3"/><text x="211" y="116" text-anchor="middle" class="sm" style="fill:var(--coral)">one correlated HIGH alert: probable brute-force compromise</text>
+      <rect x="20" y="136" width="440" height="206" rx="6" class="k fpa"/>
+      <text x="34" y="162" class="lbl">Good detections are specific and actionable</text>
+      <text x="34" y="186" class="sm">threshold: N failures per source in T minutes (spray: many users, few tries each)</text>
+      <text x="34" y="206" class="sm">sequence: failures → success from the same IP → persistence or privilege change</text>
+      <text x="34" y="226" class="sm">anomaly: login from a new country, impossible travel, unusual hour, new key fingerprint</text>
+      <text x="34" y="246" class="sm">threat intel match: source in a known-bad list</text>
+      <text x="34" y="276" class="lbl">Map to MITRE ATT&amp;CK</text>
+      <text x="34" y="300" class="sm">T1110 brute force · T1078 valid accounts · T1021.004 SSH · T1098 account manipulation</text>
+      <text x="34" y="324" class="sm">attach: what it means, how to check, how to respond (a runbook link)</text>
+    </svg>
+    <div class="caption">PLATE 7 — The story across several events is what separates noise from an attack.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Detection &amp; correlation rules</div>
+    <h2>Catching SSH brute force, step by step</h2>
+<pre># Splunk SPL: 10+ failures from one IP in 5 minutes, then a success
+index=linux sourcetype=linux_secure (action=failure OR action=success)
+| bin _time span=5m
+| stats count(eval(action="failure")) AS fails count(eval(action="success")) AS wins values(user) AS users by _time, src_ip
+| where fails&gt;=10 AND wins&gt;=1</pre>
+<pre># Elastic KQL: failed SSH logins
+event.dataset:"system.auth" and event.action:"ssh_login" and event.outcome:"failure"
+# Elastic EQL: sequence of failures then success from one source, within 10 minutes
+sequence by source.ip with maxspan=10m
+  [authentication where event.outcome == "failure"] with runs=10
+  [authentication where event.outcome == "success"]</pre>
+<pre># Sigma: a portable detection rule (converts to Splunk, Elastic, Sentinel…)
+title: SSH Brute Force Followed By Success
+logsource: { product: linux, service: auth }
+detection:
+  fail:    { message|contains: 'Failed password' }
+  success: { message|contains: 'Accepted ' }
+  condition: fail | count(source.ip) by source.ip &gt; 10
+level: high
+tags: [attack.credential_access, attack.t1110]</pre>
+<pre><span class="c"># the same idea in plain shell, to understand what the rule does</span>
+<span class="p">$</span> sudo grep "Failed password" /var/log/auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head</pre>
+    <div class="say"><b>Say it like a pro</b><p>"The rule alerts on a threshold of failures followed by a success from the same source, mapped to T1110 with a runbook attached."</p></div>
+  </div>
+</section>
+
+<!-- 8 BUILD A SIEM -->
+<section class="spread" id="build" data-name="Build a Lab SIEM">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A lab SIEM with Wazuh: agents on Linux hosts send to the Wazuh manager, which indexes into OpenSearch, viewed in a dashboard; an attacker VM in the lab generates test SSH failures">
+      <rect x="14" y="30" width="110" height="50" rx="6" class="k fc"/><text x="69" y="60" text-anchor="middle" class="sm on" style="fill:var(--leaf)">web1 + agent</text>
+      <rect x="14" y="90" width="110" height="50" rx="6" class="k fc"/><text x="69" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">db1 + agent</text>
+      <rect x="14" y="150" width="110" height="50" rx="6" class="k fr dash"/><text x="69" y="180" text-anchor="middle" class="sm on" style="fill:var(--leaf)">test VM (lab)</text>
+      <path d="M124 55 L170 90 M124 115 H170 M124 175 L170 130" class="k nf flow"/>
+      <rect x="170" y="70" width="130" height="80" rx="8" class="k fg"/><text x="235" y="100" text-anchor="middle" class="lbl on">Wazuh manager</text><text x="235" y="120" text-anchor="middle" class="sm on" style="fill:var(--leaf)">decode · rules</text>
+      <path d="M300 110 H336" class="k nf flow"/>
+      <rect x="336" y="70" width="130" height="80" rx="8" class="k fm"/><text x="401" y="100" text-anchor="middle" class="lbl">Indexer +</text><text x="401" y="120" text-anchor="middle" class="lbl">Dashboard</text>
+      <rect x="20" y="222" width="440" height="120" rx="6" class="k fpa"/>
+      <text x="34" y="248" class="lbl">Isolated lab, your own machines only</text>
+      <text x="34" y="272" class="sm">host-only network · snapshots before tests · never test against systems you don't own</text>
+      <text x="34" y="296" class="sm">generate a few failed logins from the test VM and watch the alert appear</text>
+      <text x="34" y="320" class="sm">other free options: Security Onion · Elastic Stack · Graylog · Splunk Free</text>
+    </svg>
+    <div class="caption">PLATE 8 — A small home SIEM teaches more than any diagram.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Build a lab SIEM</div>
+    <h2>Wazuh quick start, and a first alert</h2>
+<pre><span class="c"># on the SIEM server (4 vCPU, 8 GB RAM, Ubuntu): all-in-one install</span>
+<span class="p">$</span> curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
+<span class="p">$</span> sudo bash ./wazuh-install.sh -a                  <span class="c"># prints the admin password at the end</span>
+<span class="c"># dashboard: https://&lt;server-ip&gt;  (self-signed cert in a lab is fine)</span>
+
+<span class="c"># on each monitored Linux host: install the agent (the dashboard's "Add agent" page generates this command)</span>
+<span class="p">$</span> sudo WAZUH_MANAGER="10.0.0.10" apt install wazuh-agent -y
+<span class="p">$</span> sudo systemctl enable --now wazuh-agent
+
+<span class="c"># from the lab test VM only: a few bad SSH logins against your own lab host</span>
+<span class="p">$</span> for i in 1 2 3 4 5 6; do ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no fakeuser@10.0.0.21; done
+<span class="c"># → "sshd: authentication failed" and "multiple authentication failures" alerts appear</span></pre>
+<pre>&lt;!-- /var/ossec/etc/rules/local_rules.xml : a custom rule --&gt;
+&lt;group name="local,sshd,"&gt;
+  &lt;rule id="100100" level="12" frequency="8" timeframe="120"&gt;
+    &lt;if_matched_sid&gt;5760&lt;/if_matched_sid&gt;     &lt;!-- sshd authentication failed --&gt;
+    &lt;same_source_ip /&gt;
+    &lt;description&gt;SSH brute force: 8 failures in 2 minutes from one IP&lt;/description&gt;
+    &lt;mitre&gt;&lt;id&gt;T1110&lt;/id&gt;&lt;/mitre&gt;
+  &lt;/rule&gt;
+&lt;/group&gt;</pre>
+<pre><span class="p">$</span> sudo /var/ossec/bin/wazuh-logtest                     <span class="c"># paste a log line and see which rules fire</span>
+<span class="p">$</span> sudo systemctl restart wazuh-manager</pre>
+    <div class="say"><b>Say it like a pro</b><p>"I tested the rule in logtest, then in the lab with controlled failures, before enabling it for the real fleet."</p></div>
+  </div>
+</section>
+
+<!-- 9 SOC WORKFLOW -->
+<section class="spread" id="soc" data-name="SOC Workflow">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="SOC alert lifecycle: alert triage as true or false positive, investigate with pivots across logs, contain via blocking and account disable, document and close, then tune the rule; metrics of mean time to detect and respond">
+      <g>
+        <rect x="14" y="30" width="80" height="40" rx="6" class="k fr"/><text x="54" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">alert</text>
+        <rect x="104" y="30" width="80" height="40" rx="6" class="k fm"/><text x="144" y="54" text-anchor="middle" class="sm">triage</text>
+        <rect x="194" y="30" width="90" height="40" rx="6" class="k fc"/><text x="239" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">investigate</text>
+        <rect x="294" y="30" width="80" height="40" rx="6" class="k fg"/><text x="334" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">contain</text>
+        <rect x="384" y="30" width="82" height="40" rx="6" class="k fv"/><text x="425" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">close+tune</text>
+      </g>
+      <path d="M94 50 H104 M184 50 H194 M284 50 H294 M374 50 H384" class="k nf flow"/>
+      <rect x="20" y="90" width="440" height="252" rx="6" class="k fpa"/>
+      <text x="34" y="116" class="lbl">Investigating an SSH alert: pivot, don't guess</text>
+      <text x="34" y="140" class="sm">1 · is the source IP internal, a known scanner, a VPN, or new? (geo, ASN, threat intel)</text>
+      <text x="34" y="160" class="sm">2 · did any attempt succeed? which account, which key fingerprint, from where?</text>
+      <text x="34" y="180" class="sm">3 · what happened after login: commands, new users, cron jobs, outbound connections</text>
+      <text x="34" y="200" class="sm">4 · did the same IP or account touch other hosts?</text>
+      <text x="34" y="230" class="lbl">If compromised</text>
+      <text x="34" y="254" class="sm">isolate the host · disable the account · revoke keys · block the IP · preserve logs · rotate secrets</text>
+      <text x="34" y="284" class="lbl">Keep the SIEM healthy</text>
+      <text x="34" y="308" class="sm">measure true-positive rate, MTTD / MTTR · tune noisy rules · add allowlists with an owner and expiry</text>
+      <text x="34" y="328" class="sm">test detections regularly (purple team, Atomic Red Team) · watch for silent log sources</text>
+    </svg>
+    <div class="caption">PLATE 9 — An alert is the start of a question, not the end of one.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · The SOC workflow &amp; tuning</div>
+    <h2>From alert to resolution</h2>
+<pre><span class="c"># investigation pivots on the affected host (after an alert, with authorization)</span>
+<span class="p">$</span> sudo grep "Accepted" /var/log/auth.log | tail                   <span class="c"># which logins succeeded, and how (publickey / password)</span>
+<span class="p">$</span> sudo grep -E "Accepted publickey" /var/log/auth.log | grep -oE 'SHA256:[A-Za-z0-9+/]+' | sort | uniq -c   <span class="c"># key fingerprints in use</span>
+<span class="p">$</span> last -F -n 20 ; who -a ; w
+<span class="p">$</span> sudo ausearch -ua deploy -ts today -i | tail                    <span class="c"># what that user ran, if auditd is on</span>
+<span class="p">$</span> sudo grep -rE 'ssh-(rsa|ed25519)' /home/*/.ssh/authorized_keys /root/.ssh/authorized_keys   <span class="c"># unexpected keys?</span>
+<span class="p">$</span> crontab -l ; sudo ls -la /etc/cron.* ; getent passwd | awk -F: '$3==0'   <span class="c"># persistence checks, extra UID 0?</span>
+<span class="p">$</span> sudo ss -tnp ; sudo lsof -i -nP | grep ESTABLISHED                 <span class="c"># outbound connections</span>
+<span class="p">$</span> sudo passwd -l baduser ; sudo usermod -L baduser                <span class="c"># lock an account</span>
+<span class="p">$</span> sudo ufw deny from 198.51.100.7                                 <span class="c"># block the source, if it is clearly hostile</span></pre>
+    <ol>
+      <li><b>Document everything</b> in the case: timeline, evidence, decisions, who approved containment.</li>
+      <li><b>Tune after every incident:</b> if it was noise, adjust the rule; if you missed it, add the detection.</li>
+      <li><b>Keep playbooks short</b> and automate the safe, repetitive steps (enrichment, ticket creation).</li>
+    </ol>
+    <dl class="terms">
+      <dt>practise</dt><dd>BlueTeamLabs Online · CyberDefenders · Security Onion labs · LetsDefend · Splunk Boss of the SOC datasets</dd>
+      <dt>read next</dt><dd>the Cybersecurity, Auth Systems and Linux picture books · "Practical Threat Detection Engineering" · MITRE ATT&amp;CK</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"We triaged, pivoted from the alert to the account, key and follow-on commands, contained by locking the user and revoking the key, then tuned the rule."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>

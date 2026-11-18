@@ -1,0 +1,563 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The OSI Model Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="rtr"><ellipse cx="0" cy="8" rx="30" ry="10" class="k fc"/><rect x="-30" y="-8" width="60" height="16" class="fc"/><path d="M-30 -8 V8 M30 -8 V8" class="k nf"/><ellipse cx="0" cy="-8" rx="30" ry="10" class="k fc"/><path d="M-14 -8 h28 M0 -14 v12" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g></defs></svg>
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The seven OSI layers stacked from Physical at the bottom to Application at the top, each with its data unit and a typical protocol">
+      <g>
+        <rect x="30" y="24" width="420" height="40" rx="4" class="k s2"/><text x="44" y="49" class="lbl">7 Application</text><text x="440" y="49" text-anchor="end" class="sm">HTTP · DNS · SMTP · SSH</text>
+        <rect x="30" y="68" width="420" height="40" rx="4" class="k s2"/><text x="44" y="93" class="lbl">6 Presentation</text><text x="440" y="93" text-anchor="end" class="sm">TLS · encoding · compression</text>
+        <rect x="30" y="112" width="420" height="40" rx="4" class="k s2"/><text x="44" y="137" class="lbl">5 Session</text><text x="440" y="137" text-anchor="end" class="sm">sessions · RPC · NetBIOS</text>
+        <rect x="30" y="156" width="420" height="40" rx="4" class="k fm"/><text x="44" y="181" class="lbl">4 Transport</text><text x="440" y="181" text-anchor="end" class="sm">TCP · UDP · QUIC · segments</text>
+        <rect x="30" y="200" width="420" height="40" rx="4" class="k fc"/><text x="44" y="225" class="lbl on">3 Network</text><text x="440" y="225" text-anchor="end" class="sm on" style="fill:var(--leaf)">IP · ICMP · routing · packets</text>
+        <rect x="30" y="244" width="420" height="40" rx="4" class="k fg"/><text x="44" y="269" class="lbl on">2 Data Link</text><text x="440" y="269" text-anchor="end" class="sm on" style="fill:var(--leaf)">Ethernet · Wi-Fi · MAC · frames</text>
+        <rect x="30" y="288" width="420" height="40" rx="4" class="k fv"/><text x="44" y="313" class="lbl on">1 Physical</text><text x="440" y="313" text-anchor="end" class="sm on" style="fill:var(--leaf)">cables · radio · bits</text>
+      </g>
+      <text x="240" y="352" text-anchor="middle" class="sm">"Please Do Not Throw Sausage Pizza Away" (1 → 7)</text>
+    </svg>
+    <div class="caption">PLATE 0 — Seven layers, each with one job, each talking only to its neighbours.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with captures</div>
+    <h1>The OSI Model, Layer by Layer</h1>
+    <p class="lede">Nine spreads that go inside each layer: the headers, addresses, devices and failures, with real commands that let you see every layer on your own network.</p>
+    <div class="say"><b>Say it like a pro</b><p>"Ping works but the page won't load, so layers 1 to 3 are fine and I'll look at 4 through 7: the port, TLS, then the application."</p></div>
+    <p>Pairs with the Networking book. Use the tabs or the ← → keys.</p>
+  </div>
+</section>
+
+<!-- 1 WHY LAYERS & ENCAPSULATION -->
+<section class="spread" id="encap" data-name="Layers &amp; Encapsulation">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two hosts with seven-layer stacks; data travels down the sender stack gaining headers at each layer, across the wire, and up the receiver stack where each layer strips its header; peer layers talk logically">
+      <rect x="20" y="30" width="170" height="250" rx="8" class="k fpa"/><text x="105" y="50" text-anchor="middle" class="lbl">Sender</text>
+      <rect x="290" y="30" width="170" height="250" rx="8" class="k fpa"/><text x="375" y="50" text-anchor="middle" class="lbl">Receiver</text>
+      <g class="sm">
+        <rect x="34" y="62" width="142" height="26" class="k s2"/><text x="105" y="80" text-anchor="middle" class="sm">7 data</text>
+        <rect x="34" y="92" width="142" height="26" class="k s2"/><text x="105" y="110" text-anchor="middle" class="sm">6 · 5</text>
+        <rect x="34" y="122" width="142" height="26" class="k fm"/><text x="105" y="140" text-anchor="middle" class="sm">4 + TCP header</text>
+        <rect x="34" y="152" width="142" height="26" class="k fc"/><text x="105" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3 + IP header</text>
+        <rect x="34" y="182" width="142" height="26" class="k fg"/><text x="105" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 + Eth header/trailer</text>
+        <rect x="34" y="212" width="142" height="26" class="k fv"/><text x="105" y="230" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1 bits on the wire</text>
+        <rect x="304" y="62" width="142" height="26" class="k s2"/><text x="375" y="80" text-anchor="middle" class="sm">7 data</text>
+        <rect x="304" y="92" width="142" height="26" class="k s2"/><text x="375" y="110" text-anchor="middle" class="sm">6 · 5</text>
+        <rect x="304" y="122" width="142" height="26" class="k fm"/><text x="375" y="140" text-anchor="middle" class="sm">4 strip TCP</text>
+        <rect x="304" y="152" width="142" height="26" class="k fc"/><text x="375" y="170" text-anchor="middle" class="sm on" style="fill:var(--leaf)">3 strip IP</text>
+        <rect x="304" y="182" width="142" height="26" class="k fg"/><text x="375" y="200" text-anchor="middle" class="sm on" style="fill:var(--leaf)">2 strip Eth</text>
+        <rect x="304" y="212" width="142" height="26" class="k fv"/><text x="375" y="230" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1 bits arrive</text>
+      </g>
+      <path d="M176 225 H304" class="k nf flow lc" style="stroke-width:4"/>
+      <path d="M190 135 H290" class="k nf dash"/><text x="240" y="128" text-anchor="middle" class="sm">peer layers "talk"</text>
+      <rect x="20" y="296" width="440" height="46" rx="6" class="k s3"/><text x="34" y="324" class="sm">encapsulation going down: add a header · decapsulation going up: remove it</text>
+    </svg>
+    <div class="caption">PLATE 1 — Each layer wraps what it's given and hands it down. The receiver unwraps in reverse.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Why layers, and encapsulation</div>
+    <h2>Divide the problem so each part can change</h2>
+    <p>Layering lets Wi-Fi replace Ethernet without touching TCP, and lets HTTP ride on any network. Each layer offers a <b>service</b> to the one above and uses the one below. The unit of data has a name at each layer (PDU).</p>
+    <div class="tbl"><table>
+      <tr><th>#</th><th>Layer</th><th>PDU</th><th>Address</th><th>Device</th></tr>
+      <tr><td>7</td><td>Application</td><td>data/message</td><td>URL, name</td><td>host, proxy</td></tr>
+      <tr><td>4</td><td>Transport</td><td>segment / datagram</td><td>port</td><td>firewall, LB</td></tr>
+      <tr><td>3</td><td>Network</td><td>packet</td><td>IP</td><td>router</td></tr>
+      <tr><td>2</td><td>Data link</td><td>frame</td><td>MAC</td><td>switch, AP</td></tr>
+      <tr><td>1</td><td>Physical</td><td>bit / symbol</td><td>none</td><td>cable, hub, radio</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>OSI vs TCP/IP</dt><dd>OSI is the 7-layer teaching model; the Internet runs TCP/IP's 4–5 layers (link, internet, transport, application). Layers 5–7 are one "application" layer in practice.</dd>
+      <dt>MTU / MSS</dt><dd>largest frame payload (1500 B Ethernet) / largest TCP data per segment (~1460 B)</dd>
+    </dl>
+<pre><span class="p">$</span> sudo tcpdump -ni eth0 -e -vv -c 1 'tcp port 80'     <span class="c"># -e shows the L2 header; -vv the IP and TCP fields</span>
+<span class="p">$</span> ip link show eth0 | grep mtu</pre>
+    <div class="say"><b>Say it like a pro</b><p>"Each layer encapsulates the one above, so a frame carries a packet that carries a segment that carries the data."</p></div>
+  </div>
+</section>
+
+<!-- 2 PHYSICAL -->
+<section class="spread" id="l1" data-name="L1 Physical">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Physical layer media: twisted pair copper, fiber optic with light pulses, and radio waves; signal encoded as voltage levels; attenuation, interference and crosstalk problems">
+      <rect x="20" y="30" width="140" height="80" rx="8" class="k fc"/><text x="90" y="58" text-anchor="middle" class="lbl on">Copper</text><text x="90" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">Cat5e/6/6a · 100 m</text><text x="90" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">1–10 Gb/s</text>
+      <rect x="170" y="30" width="140" height="80" rx="8" class="k fg"/><text x="240" y="58" text-anchor="middle" class="lbl on">Fibre</text><text x="240" y="80" text-anchor="middle" class="sm on" style="fill:var(--leaf)">light pulses</text><text x="240" y="96" text-anchor="middle" class="sm on" style="fill:var(--leaf)">km range · immune to EMI</text>
+      <rect x="320" y="30" width="140" height="80" rx="8" class="k fm"/><text x="390" y="58" text-anchor="middle" class="lbl">Radio</text><text x="390" y="80" text-anchor="middle" class="sm">2.4 / 5 / 6 GHz</text><text x="390" y="96" text-anchor="middle" class="sm">shared air</text>
+      <text x="20" y="140" class="lbl">Bits become signals</text>
+      <path d="M20 190 H50 V160 H110 V190 H140 V160 H170 V190 H230 V160 H260" class="k nf lc" style="stroke-width:3"/><text x="280" y="180" class="sm">1 0 1 1 0 … (line coding)</text>
+      <rect x="20" y="212" width="440" height="130" rx="6" class="k fpa"/>
+      <text x="34" y="238" class="lbl">What goes wrong at L1</text>
+      <text x="34" y="262" class="sm">bad or long cable · loose connector · attenuation (signal fades with distance)</text>
+      <text x="34" y="282" class="sm">interference (EMI, microwaves, neighbouring Wi-Fi) · crosstalk · duplex mismatch</text>
+      <text x="34" y="312" class="sm">symptoms: link down, flapping, CRC/FCS errors, slow speed negotiation</text>
+    </svg>
+    <div class="caption">PLATE 2 — Layer 1 is the real world: copper, glass and radio, carrying raw bits.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Layer 1: Physical</div>
+    <h2>Cables, light, and radio</h2>
+    <dl class="terms">
+      <dt>bandwidth vs throughput</dt><dd>link capacity vs actual achieved rate</dd>
+      <dt>duplex</dt><dd>full (send and receive at once, switches) vs half (take turns, hubs); mismatches cause collisions and errors</dd>
+      <dt>auto-negotiation</dt><dd>both ends agree speed and duplex; a bad cable may drop to 100 Mb/s</dd>
+      <dt>PoE</dt><dd>power over Ethernet for APs and cameras</dd>
+      <dt>hub / repeater</dt><dd>L1 devices: they just regenerate bits to everyone</dd>
+    </dl>
+<pre><span class="p">$</span> ip -s link show eth0                          <span class="c"># RX/TX errors, drops, overruns</span>
+<span class="p">$</span> sudo ethtool eth0                             <span class="c"># Speed, Duplex, Link detected</span>
+<span class="p">$</span> sudo ethtool -S eth0 | grep -iE 'err|crc|drop' <span class="c"># NIC counters: rising CRC = bad cable or port</span>
+<span class="p">$</span> sudo ethtool -m eth0                          <span class="c"># fibre module (SFP) light levels, if supported</span>
+<span class="p">$</span> iw dev wlan0 link ; iwconfig wlan0 | grep -i 'signal'   <span class="c"># Wi-Fi signal strength</span>
+<span class="p">PS&gt;</span> Get-NetAdapter | Select Name,Status,LinkSpeed,FullDuplex</pre>
+    <ol>
+      <li><b>Link light on both ends?</b> No? Replace the cable and try another port.</li>
+      <li><b>Speed lower than expected?</b> Suspect cable category, a bad crimp, or a 4-pair vs 2-pair fault.</li>
+      <li><b>Errors climbing?</b> Reseat, replace, check for bends or EMI sources.</li>
+    </ol>
+    <div class="say"><b>Say it like a pro</b><p>"CRC errors are rising on the port and the link negotiated at 100 half, so it's a cable or duplex problem at layer 1."</p></div>
+  </div>
+</section>
+
+<!-- 3 DATA LINK -->
+<section class="spread" id="l2" data-name="L2 Data Link">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An Ethernet frame: preamble, destination MAC, source MAC, EtherType, payload up to 1500 bytes, FCS checksum; a switch builds a MAC address table from learned source addresses; ARP resolves IP to MAC">
+      <g>
+        <rect x="14" y="30" width="60" height="40" class="k s1"/><text x="44" y="54" text-anchor="middle" class="sm">preamble</text>
+        <rect x="74" y="30" width="90" height="40" class="k fc"/><text x="119" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">dst MAC 6 B</text>
+        <rect x="164" y="30" width="90" height="40" class="k fg"/><text x="209" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">src MAC 6 B</text>
+        <rect x="254" y="30" width="60" height="40" class="k fm"/><text x="284" y="46" text-anchor="middle" class="sm">type</text><text x="284" y="60" text-anchor="middle" class="sm">0x0800</text>
+        <rect x="314" y="30" width="100" height="40" class="k fp"/><text x="364" y="54" text-anchor="middle" class="sm">payload ≤1500</text>
+        <rect x="414" y="30" width="52" height="40" class="k fv"/><text x="440" y="54" text-anchor="middle" class="sm on" style="fill:var(--leaf)">FCS</text>
+      </g>
+      <rect x="20" y="92" width="215" height="130" rx="8" class="k fpa"/><text x="34" y="114" class="lbl">Switch MAC table</text>
+      <text x="34" y="140" class="sm">aa:aa:aa:00:00:01 → port 1</text><text x="34" y="160" class="sm">aa:aa:aa:00:00:02 → port 2</text><text x="34" y="180" class="sm">aa:aa:aa:00:00:03 → port 3</text><text x="34" y="204" class="sm">learn from source · forward by dest · flood if unknown</text>
+      <rect x="245" y="92" width="215" height="130" rx="8" class="k s3"/><text x="259" y="114" class="lbl">ARP: who has 192.168.1.1?</text>
+      <text x="259" y="140" class="sm">broadcast ff:ff:ff:ff:ff:ff</text><text x="259" y="160" class="sm">"I do: aa:aa:aa:00:00:01"</text><text x="259" y="184" class="sm">cached in the ARP table</text><text x="259" y="204" class="sm">IPv6 uses NDP instead</text>
+      <rect x="20" y="238" width="440" height="104" rx="6" class="k fpa"/>
+      <text x="34" y="264" class="lbl">Also at layer 2</text>
+      <text x="34" y="288" class="sm">VLANs (802.1Q tag) · STP prevents loops · LACP bundles links · port security · Wi-Fi (802.11) association</text>
+      <text x="34" y="308" class="sm">a MAC address is local: it changes at every router hop</text>
+      <text x="34" y="328" class="sm">L2 is one broadcast domain: broadcasts reach everyone in the same VLAN</text>
+    </svg>
+    <div class="caption">PLATE 3 — Frames travel between neighbours on one network, addressed by MAC.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Layer 2: Data Link</div>
+    <h2>Frames, MAC addresses, switches, and ARP</h2>
+    <dl class="terms">
+      <dt>MAC address</dt><dd>48-bit hardware address; first 3 bytes (OUI) identify the maker</dd>
+      <dt>broadcast domain</dt><dd>everything a broadcast frame reaches; VLANs split them</dd>
+      <dt>FCS</dt><dd>checksum; a frame that fails it is silently dropped (L2 has no retransmit on Ethernet)</dd>
+      <dt>LLC / MAC sublayers</dt><dd>logical link control and media access control</dd>
+    </dl>
+<pre><span class="p">$</span> ip link show                              <span class="c"># interfaces and their MAC addresses</span>
+<span class="p">$</span> ip neigh show                             <span class="c"># ARP table (IP ↔ MAC); STALE/REACHABLE/FAILED</span>
+<span class="p">$</span> sudo arping -I eth0 192.168.1.1            <span class="c"># ARP "ping": works even when ICMP is blocked</span>
+<span class="p">$</span> sudo tcpdump -ni eth0 -e arp                <span class="c"># watch who-has / is-at</span>
+<span class="p">$</span> bridge fdb show ; bridge vlan show        <span class="c"># Linux bridge MAC table and VLANs</span>
+<span class="p">$</span> sudo tcpdump -ni eth0 -e vlan             <span class="c"># see 802.1Q tags</span>
+<span class="c"># Cisco switch</span>
+Switch# show mac address-table
+Switch# show interfaces status ; show spanning-tree ; show vlan brief</pre>
+    <div class="say"><b>Say it like a pro</b><p>"The switch learns source MACs per port and forwards by destination; unknown unicast is flooded within the VLAN."</p></div>
+  </div>
+</section>
+
+<!-- 4 NETWORK -->
+<section class="spread" id="l3" data-name="L3 Network">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An IPv4 header with version, header length, TTL, protocol, source and destination addresses; a packet crossing routers where TTL decreases and the MAC addresses change at each hop while IP addresses stay the same">
+      <g>
+        <rect x="14" y="26" width="452" height="30" class="k fc"/><text x="26" y="46" class="sm on" style="fill:var(--leaf)">ver 4 · IHL · DSCP · total length</text>
+        <rect x="14" y="56" width="452" height="30" class="k fg"/><text x="26" y="76" class="sm on" style="fill:var(--leaf)">identification · flags · fragment offset</text>
+        <rect x="14" y="86" width="452" height="30" class="k fm"/><text x="26" y="106" class="sm">TTL 64 · protocol 6 (TCP) / 17 (UDP) / 1 (ICMP) · checksum</text>
+        <rect x="14" y="116" width="452" height="30" class="k fv"/><text x="26" y="136" class="sm on" style="fill:var(--leaf)">source IP 192.168.1.20</text>
+        <rect x="14" y="146" width="452" height="30" class="k fr"/><text x="26" y="166" class="sm on" style="fill:var(--leaf)">destination IP 93.184.216.34</text>
+      </g>
+      <use href="#box" x="50" y="230"/><use href="#rtr" x="170" y="230"/><use href="#rtr" x="290" y="230"/><use href="#srvr" x="420" y="230"/>
+      <path d="M84 230 H134 M206 230 H254 M326 230 H396" class="k nf flow"/>
+      <text x="109" y="218" text-anchor="middle" class="sm">TTL 64</text><text x="230" y="218" text-anchor="middle" class="sm">63</text><text x="361" y="218" text-anchor="middle" class="sm">62</text>
+      <rect x="20" y="270" width="440" height="72" rx="6" class="k fpa"/>
+      <text x="34" y="296" class="lbl">At every router hop</text>
+      <text x="34" y="318" class="sm">TTL −1 (0 → dropped + ICMP "time exceeded") · new L2 header · same L3 addresses</text>
+    </svg>
+    <div class="caption">PLATE 4 — IP addresses stay end to end. MAC addresses change at every hop.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Layer 3: Network</div>
+    <h2>Addressing, routing, and ICMP</h2>
+    <dl class="terms">
+      <dt>routing table</dt><dd>longest-prefix match picks the next hop; <code>0.0.0.0/0</code> is the default route</dd>
+      <dt>subnet / gateway</dt><dd>same-subnet traffic goes direct (ARP); everything else goes to the default gateway</dd>
+      <dt>fragmentation / PMTUD</dt><dd>big packets split or trigger "frag needed"; black-holed ICMP breaks path MTU discovery</dd>
+      <dt>protocols</dt><dd>IPv4, IPv6, ICMP/ICMPv6, IPsec; routing: OSPF, BGP, static</dd>
+    </dl>
+<pre><span class="p">$</span> ip addr ; ip route ; ip route get 8.8.8.8           <span class="c"># which route and source IP will be used?</span>
+<span class="p">$</span> ping -c 3 192.168.1.1                               <span class="c"># gateway reachable?</span>
+<span class="p">$</span> ping -c 3 -M do -s 1472 8.8.8.8                      <span class="c"># test MTU: 1472 + 28 = 1500, DF set</span>
+<span class="p">$</span> traceroute -n 8.8.8.8 ; mtr -rwc 20 8.8.8.8         <span class="c"># per-hop path, loss and latency</span>
+<span class="p">$</span> sudo tcpdump -ni eth0 icmp
+<span class="p">$</span> ip -6 addr ; ping -6 ipv6.google.com
+<span class="p">PS&gt;</span> Get-NetRoute ; Test-NetConnection 8.8.8.8 -TraceRoute
+<span class="c"># Cisco router</span>
+R1# show ip route ; show ip interface brief ; show ip ospf neighbor</pre>
+    <div class="say"><b>Say it like a pro</b><p>"The default gateway answers ping but traceroute dies at hop 3, so I'll check the route and ACLs on that router."</p></div>
+  </div>
+</section>
+
+<!-- 5 TRANSPORT -->
+<section class="spread" id="l4" data-name="L4 Transport">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The TCP three-way handshake SYN, SYN-ACK, ACK; then data with sequence numbers and acknowledgements; connection teardown with FIN; UDP shown as fire-and-forget">
+      <use href="#box" x="60" y="60"/><text x="60" y="108" text-anchor="middle" class="lbl">Client</text>
+      <use href="#srvr" x="420" y="60"/><text x="420" y="108" text-anchor="middle" class="lbl">Server :443</text>
+      <path d="M96 40 H386" class="k nf flow"/><text x="240" y="34" text-anchor="middle" class="sm">1 SYN seq=100</text>
+      <path d="M386 62 H96" class="k nf flow lg"/><text x="240" y="56" text-anchor="middle" class="sm">2 SYN-ACK seq=300 ack=101</text>
+      <path d="M96 84 H386" class="k nf flow"/><text x="240" y="78" text-anchor="middle" class="sm">3 ACK ack=301 · connected</text>
+      <path d="M96 114 H386" class="k nf flow lc"/><text x="240" y="108" text-anchor="middle" class="sm">data seq=101 len=500</text>
+      <path d="M386 134 H96" class="k nf flow lg"/><text x="240" y="130" text-anchor="middle" class="sm">ACK 601 (got up to 600)</text>
+      <rect x="20" y="152" width="440" height="190" rx="6" class="k fpa"/>
+      <text x="34" y="178" class="lbl">TCP gives you…</text>
+      <text x="34" y="200" class="sm">reliability (retransmit lost segments) · ordering (sequence numbers) · flow control (window)</text>
+      <text x="34" y="220" class="sm">congestion control (slow start, CUBIC/BBR) · connection state</text>
+      <text x="34" y="250" class="lbl">UDP gives you…</text>
+      <text x="34" y="272" class="sm">8-byte header, no handshake, no guarantees · DNS, VoIP, games, video · QUIC rebuilds reliability on top</text>
+      <text x="34" y="302" class="lbl">Ports: the L4 address</text>
+      <text x="34" y="324" class="sm">well-known 0–1023 (22, 53, 80, 443) · ephemeral 32768+ chosen by the client · 5-tuple identifies a flow</text>
+    </svg>
+    <div class="caption">PLATE 5 — IP delivers to a host. Transport delivers to the right program, and decides how carefully.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Layer 4: Transport</div>
+    <h2>TCP, UDP, ports, and flows</h2>
+    <div class="tbl"><table>
+      <tr><th>TCP flag</th><th>Meaning</th></tr>
+      <tr><td>SYN</td><td>open a connection</td></tr>
+      <tr><td>ACK</td><td>acknowledge data</td></tr>
+      <tr><td>FIN</td><td>graceful close</td></tr>
+      <tr><td>RST</td><td>abort: usually "nothing is listening" or a firewall rejecting</td></tr>
+    </table></div>
+<pre><span class="p">$</span> ss -tulpn                                     <span class="c"># what's listening, and which process</span>
+<span class="p">$</span> ss -tan state established | head ; ss -s     <span class="c"># live connections and summary</span>
+<span class="p">$</span> nc -vz example.com 443                       <span class="c"># can I open a TCP connection? (succeeded = port reachable)</span>
+<span class="p">$</span> nc -vzu 192.168.1.1 53                       <span class="c"># UDP probe (less reliable)</span>
+<span class="p">$</span> sudo tcpdump -ni eth0 'tcp[tcpflags] &amp; (tcp-syn|tcp-rst) != 0 and port 443'
+<span class="p">$</span> nmap -sS -p 22,80,443 192.168.1.10             <span class="c"># open / closed / filtered (your own hosts only)</span>
+<span class="p">$</span> sudo ss -tin dst example.com | grep -E 'rtt|cwnd|retrans'      <span class="c"># per-connection TCP internals</span></pre>
+    <ul>
+      <li><b>Connection refused</b> = a RST came back: host is up, nothing listening on that port.</li>
+      <li><b>Timeout</b> = no reply at all: firewall drop, routing issue, or host down.</li>
+      <li><b>Many retransmits</b> = packet loss, congestion, or a bad link below.</li>
+    </ul>
+    <div class="say"><b>Say it like a pro</b><p>"SYN goes out and nothing returns, so it's filtered by a firewall. A RST would have meant the port is closed."</p></div>
+  </div>
+</section>
+
+<!-- 6 SESSION & PRESENTATION -->
+<section class="spread" id="l56" data-name="L5 &amp; L6">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Layer 5 sessions: establish, maintain and tear down a dialogue with checkpoints; layer 6 presentation: translate data formats, encrypt with TLS, compress; shown as a pipeline in front of the application">
+      <rect x="20" y="30" width="215" height="130" rx="8" class="k fm"/><text x="34" y="54" class="lbl">L5 Session</text>
+      <text x="34" y="80" class="sm">open · maintain · close a dialogue</text><text x="34" y="100" class="sm">login state, tokens, cookies</text><text x="34" y="120" class="sm">checkpoints and resume</text><text x="34" y="140" class="sm">RPC, NetBIOS, SQL sessions</text>
+      <rect x="245" y="30" width="215" height="130" rx="8" class="k fv"/><text x="259" y="54" class="lbl on">L6 Presentation</text>
+      <text x="259" y="80" class="sm on" style="fill:var(--leaf)">translate: JSON · XML · UTF-8</text><text x="259" y="100" class="sm on" style="fill:var(--leaf)">encrypt: TLS</text><text x="259" y="120" class="sm on" style="fill:var(--leaf)">compress: gzip · brotli</text><text x="259" y="140" class="sm on" style="fill:var(--leaf)">images/audio codecs</text>
+      <rect x="20" y="178" width="440" height="164" rx="6" class="k fpa"/>
+      <text x="34" y="204" class="lbl">In the real Internet these are blurred into the application</text>
+      <text x="34" y="228" class="sm">TLS lives "between" TCP and HTTP: argued to be 4/5/6 depending on who you ask</text>
+      <text x="34" y="248" class="sm">HTTP cookies, JWTs, and server-side sessions do the L5 job</text>
+      <text x="34" y="278" class="lbl">Why still learn them</text>
+      <text x="34" y="302" class="sm">they name real concerns: state, encoding, encryption, compression</text>
+      <text x="34" y="322" class="sm">"it's a layer 6 problem" = the bytes arrived but couldn't be decoded or decrypted</text>
+    </svg>
+    <div class="caption">PLATE 6 — Keep the conversation going, and make sure both sides read the bytes the same way.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Layers 5 &amp; 6: Session and Presentation</div>
+    <h2>State, encoding, encryption, compression</h2>
+<pre><span class="c"># Layer 6: encryption and certificate details</span>
+<span class="p">$</span> openssl s_client -connect example.com:443 -servername example.com -brief &lt;/dev/null
+<span class="p">$</span> curl -vI https://example.com 2&gt;&amp;1 | grep -E 'TLS|SSL|ALPN|subject|issuer'
+<span class="p">$</span> openssl s_client -connect example.com:443 -tls1_2 -cipher 'ECDHE+AESGCM' &lt;/dev/null | grep -E 'Protocol|Cipher'
+
+<span class="c"># Layer 6: encoding and compression</span>
+<span class="p">$</span> curl -s -H 'Accept-Encoding: gzip' -D - -o /dev/null https://example.com | grep -i content-encoding
+<span class="p">$</span> file data.txt ; iconv -f ISO-8859-1 -t UTF-8 data.txt     <span class="c"># mojibake: wrong character encoding</span>
+<span class="p">$</span> echo '{"a":1}' | jq . ; base64 &lt;&lt;&lt; "hello"
+
+<span class="c"># Layer 5: sessions and state</span>
+<span class="p">$</span> curl -c jar.txt -d 'user=a&amp;pass=b' https://example.com/login     <span class="c"># store the session cookie</span>
+<span class="p">$</span> curl -b jar.txt https://example.com/account                <span class="c"># reuse the session</span>
+<span class="p">$</span> ss -tn | grep ESTAB | wc -l ; ss -o state established '( sport = :22 )'   <span class="c"># long-lived sessions, keepalive timers</span></pre>
+    <dl class="terms">
+      <dt>handshake failure</dt><dd>cipher or version mismatch, expired/untrusted certificate, wrong SNI name</dd>
+      <dt>session resumption</dt><dd>TLS tickets skip the full handshake on reconnect</dd>
+      <dt>content negotiation</dt><dd><code>Accept</code> / <code>Content-Type</code> headers choose format and language</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"TCP connects but the TLS handshake fails with an unknown CA, which is a presentation-layer certificate problem."</p></div>
+  </div>
+</section>
+
+<!-- 7 APPLICATION -->
+<section class="spread" id="l7" data-name="L7 Application">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Application layer protocols mapped to ports: HTTP/HTTPS, DNS, SMTP/IMAP, SSH, DHCP, NTP; an HTTP request and response with method, status codes and headers; DNS resolution steps">
+      <rect x="20" y="26" width="215" height="130" rx="8" class="k fc"/><text x="34" y="48" class="lbl on">HTTP request</text>
+      <text x="34" y="74" class="sm on" style="fill:var(--leaf)">GET /index.html HTTP/1.1</text><text x="34" y="94" class="sm on" style="fill:var(--leaf)">Host: example.com</text><text x="34" y="114" class="sm on" style="fill:var(--leaf)">Accept: text/html</text><text x="34" y="140" class="sm on" style="fill:var(--leaf)">→ 200 OK · 404 · 500</text>
+      <rect x="245" y="26" width="215" height="130" rx="8" class="k fg"/><text x="259" y="48" class="lbl on">DNS lookup</text>
+      <text x="259" y="74" class="sm on" style="fill:var(--leaf)">stub → recursive resolver</text><text x="259" y="94" class="sm on" style="fill:var(--leaf)">→ root → .com → example.com</text><text x="259" y="114" class="sm on" style="fill:var(--leaf)">answer cached (TTL)</text><text x="259" y="140" class="sm on" style="fill:var(--leaf)">UDP/TCP 53 · DoH 443</text>
+      <rect x="20" y="172" width="440" height="170" rx="6" class="k fpa"/>
+      <text x="34" y="198" class="lbl">Common services</text>
+      <text x="34" y="222" class="sm">HTTP 80 · HTTPS 443 · DNS 53 · DHCP 67/68 · NTP 123 · SSH 22 · SMTP 25/587 · IMAPS 993</text>
+      <text x="34" y="242" class="sm">RDP 3389 · SMB 445 · LDAP 389/636 · MQTT 1883/8883 · Postgres 5432 · Redis 6379</text>
+      <text x="34" y="272" class="lbl">This is where users and developers live</text>
+      <text x="34" y="296" class="sm">status codes, headers, auth, caching, redirects, rate limits, DNS records</text>
+      <text x="34" y="316" class="sm">most "network problems" that survive layers 1–6 are layer 7: app, DNS, or config</text>
+    </svg>
+    <div class="caption">PLATE 7 — Layer 7 is the protocol the application actually speaks.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Layer 7: Application</div>
+    <h2>HTTP, DNS, and the services on top</h2>
+<pre><span class="p">$</span> dig example.com +trace                       <span class="c"># follow DNS from the root down</span>
+<span class="p">$</span> dig +short example.com A AAAA MX ; dig @1.1.1.1 example.com    <span class="c"># record types, a specific resolver</span>
+<span class="p">$</span> resolvectl query example.com ; cat /etc/resolv.conf
+<span class="p">$</span> curl -v https://example.com/ -o /dev/null            <span class="c"># see each layer's work in one command</span>
+<span class="p">$</span> curl -w 'dns %{time_namelookup}s  connect %{time_connect}s  tls %{time_appconnect}s  ttfb %{time_starttransfer}s  total %{time_total}s\n' -o /dev/null -s https://example.com
+<span class="p">$</span> curl -I -L http://example.com                      <span class="c"># follow redirects</span>
+<span class="p">$</span> openssl s_client -starttls smtp -connect mail.example.com:587 &lt;/dev/null
+<span class="p">$</span> nc mail.example.com 25                            <span class="c"># speak SMTP by hand: HELO, MAIL FROM…</span>
+<span class="p">$</span> ssh -v user@host                                 <span class="c"># verbose: negotiation, auth methods, keys</span></pre>
+    <div class="tbl"><table>
+      <tr><th>HTTP status</th><th>Usually means</th></tr>
+      <tr><td>301/302</td><td>redirect</td></tr>
+      <tr><td>400 / 401 / 403 / 404</td><td>bad request / unauthenticated / forbidden / not found</td></tr>
+      <tr><td>429</td><td>rate limited</td></tr>
+      <tr><td>502 / 503 / 504</td><td>bad gateway / unavailable / upstream timeout</td></tr>
+    </table></div>
+    <div class="say"><b>Say it like a pro</b><p>"DNS resolves, TCP and TLS are fast, but time-to-first-byte is 4 seconds, so the slowness is in the application."</p></div>
+  </div>
+</section>
+
+<!-- 8 TROUBLESHOOTING -->
+<section class="spread" id="trouble" data-name="Troubleshoot by Layer">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Troubleshooting approaches: bottom-up from layer 1, top-down from layer 7, divide and conquer starting at layer 3 with ping; a ladder of symptoms mapped to layers">
+      <rect x="20" y="30" width="440" height="42" rx="6" class="k fr"/><text x="34" y="56" class="lbl on">Link light off · interface down</text><text x="450" y="56" text-anchor="end" class="sm on" style="fill:var(--leaf)">→ L1</text>
+      <rect x="20" y="78" width="440" height="42" rx="6" class="k fg"/><text x="34" y="104" class="lbl on">No ARP reply · wrong VLAN · duplicate MAC/IP</text><text x="450" y="104" text-anchor="end" class="sm on" style="fill:var(--leaf)">→ L2</text>
+      <rect x="20" y="126" width="440" height="42" rx="6" class="k fc"/><text x="34" y="152" class="lbl on">Can't ping gateway or remote · wrong mask/route</text><text x="450" y="152" text-anchor="end" class="sm on" style="fill:var(--leaf)">→ L3</text>
+      <rect x="20" y="174" width="440" height="42" rx="6" class="k fm"/><text x="34" y="200" class="lbl">Ping OK, port refused or timing out</text><text x="450" y="200" text-anchor="end" class="sm">→ L4</text>
+      <rect x="20" y="222" width="440" height="42" rx="6" class="k fv"/><text x="34" y="248" class="lbl on">Connects, TLS handshake or certificate error</text><text x="450" y="248" text-anchor="end" class="sm on" style="fill:var(--leaf)">→ L5/6</text>
+      <rect x="20" y="270" width="440" height="42" rx="6" class="k s2"/><text x="34" y="296" class="lbl">Name won't resolve · HTTP 4xx/5xx · app error</text><text x="450" y="296" text-anchor="end" class="sm">→ L7</text>
+      <text x="240" y="340" text-anchor="middle" class="sm">find the lowest layer that's broken: everything above it is a consequence</text>
+    </svg>
+    <div class="caption">PLATE 8 — Symptoms point at layers. Fix the lowest broken one first.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Troubleshooting by layer</div>
+    <h2>A repeatable path from "it's down" to "here's why"</h2>
+<pre><span class="c"># one script that checks each layer in turn (Linux)</span>
+GW=$(ip route | awk '/default/ {print $3; exit}')
+echo "L1  link:";        ip -br link | grep -v lo
+echo "L2  gateway ARP:"; ip neigh show "$GW"
+echo "L3  gateway ping:"; ping -c2 -W1 "$GW" &gt;/dev/null &amp;&amp; echo ok || echo FAIL
+echo "L3  internet ping:"; ping -c2 -W1 1.1.1.1 &gt;/dev/null &amp;&amp; echo ok || echo FAIL
+echo "L7  DNS:";          dig +short +time=2 example.com | head -1 || echo FAIL
+echo "L4  TCP 443:";      nc -vz -w3 example.com 443 2&gt;&amp;1 | tail -1
+echo "L5-6 TLS:";         curl -sS -o /dev/null -w '%{ssl_verify_result} (0 = ok)\n' https://example.com
+echo "L7  HTTP:";         curl -sS -o /dev/null -w '%{http_code} in %{time_total}s\n' https://example.com</pre>
+    <ol>
+      <li><b>Define the problem:</b> who, what, since when, what changed?</li>
+      <li><b>Pick a method:</b> bottom-up (cabling first), top-down (app first), or divide-and-conquer (start with ping at L3).</li>
+      <li><b>Test one hypothesis at a time</b> and record results.</li>
+      <li><b>Capture when stuck:</b> <code>sudo tcpdump -ni eth0 -w cap.pcap host 10.0.0.5</code> then open in Wireshark.</li>
+      <li><b>Confirm the fix</b> and write down the cause.</li>
+    </ol>
+    <dl class="terms">
+      <dt>common culprits</dt><dd>duplicate IPs (L2/L3) · wrong subnet mask · missing default route · MTU black hole · firewall drop · expired certificate · DNS</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"I worked up the stack: link up, ARP resolved, gateway pings, DNS answers, so I captured the TCP handshake to see where it breaks."</p></div>
+  </div>
+</section>
+
+<!-- 9 SECURITY BY LAYER & MAPPING -->
+<section class="spread" id="secure" data-name="Security by Layer">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Each OSI layer with a typical attack and its defence: L1 cable tapping, L2 ARP spoofing and MAC flooding, L3 IP spoofing, L4 SYN floods, L5-6 session hijacking and downgrade, L7 injection and DDoS">
+      <g class="sm">
+        <rect x="14" y="24" width="452" height="42" rx="4" class="k fv"/><text x="26" y="49" class="lbl on">L1</text><text x="70" y="49" class="sm on" style="fill:var(--leaf)">tap / jam / cut  → locked closets, fibre, port protection</text>
+        <rect x="14" y="70" width="452" height="42" rx="4" class="k fg"/><text x="26" y="95" class="lbl on">L2</text><text x="70" y="95" class="sm on" style="fill:var(--leaf)">ARP spoof, MAC flood, VLAN hop  → DAI, port security, 802.1X</text>
+        <rect x="14" y="116" width="452" height="42" rx="4" class="k fc"/><text x="26" y="141" class="lbl on">L3</text><text x="70" y="141" class="sm on" style="fill:var(--leaf)">IP spoofing, route hijack  → uRPF, ACLs, RPKI, IPsec</text>
+        <rect x="14" y="162" width="452" height="42" rx="4" class="k fm"/><text x="26" y="187" class="lbl">L4</text><text x="70" y="187" class="sm">SYN flood, port scans  → SYN cookies, rate limits, firewalls</text>
+        <rect x="14" y="208" width="452" height="42" rx="4" class="k s2"/><text x="26" y="233" class="lbl">L5/6</text><text x="70" y="233" class="sm">session hijack, TLS downgrade, bad certs  → TLS 1.3, HSTS, secure cookies</text>
+        <rect x="14" y="254" width="452" height="42" rx="4" class="k s1"/><text x="26" y="279" class="lbl">L7</text><text x="70" y="279" class="sm">injection, XSS, DDoS, DNS poisoning  → WAF, validation, DNSSEC, rate limits</text>
+      </g>
+      <rect x="14" y="310" width="452" height="38" rx="6" class="k fpa"/><text x="26" y="334" class="sm">defence in depth: one control per layer, so a failure at one doesn't expose everything</text>
+    </svg>
+    <div class="caption">PLATE 9 — Every layer has its own attacks, so every layer needs its own defences.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Security, and the model in the real world</div>
+    <h2>Defend each layer on your own network</h2>
+<pre><span class="c"># inspect your own lab / network for exposure (authorized systems only)</span>
+<span class="p">$</span> ip neigh show | sort                       <span class="c"># duplicate MACs for different IPs? ARP spoofing sign</span>
+<span class="p">$</span> sudo tcpdump -ni eth0 arp | head -30          <span class="c"># flurries of unsolicited ARP replies</span>
+<span class="p">$</span> sudo ss -tulpn                              <span class="c"># only intended services listening</span>
+<span class="p">$</span> sudo nft list ruleset | head ; sudo ufw status verbose
+<span class="p">$</span> sudo iptables -A INPUT -p tcp --syn -m limit --limit 20/s --limit-burst 40 -j ACCEPT   <span class="c"># basic SYN rate limit</span>
+<span class="p">$</span> sudo sysctl net.ipv4.tcp_syncookies                <span class="c"># should be 1</span>
+<span class="p">$</span> testssl.sh yourdomain.example                     <span class="c"># TLS configuration review</span>
+<span class="p">$</span> dig +dnssec example.com                          <span class="c"># DNSSEC records present?</span>
+<span class="c"># switch hardening (Cisco)</span>
+Switch(config-if)# switchport port-security ; spanning-tree bpduguard enable
+Switch(config)# ip dhcp snooping ; ip arp inspection vlan 10</pre>
+    <div class="tbl"><table>
+      <tr><th>OSI</th><th>TCP/IP</th><th>Example</th></tr>
+      <tr><td>7–5</td><td>Application</td><td>HTTP, TLS, DNS, SSH</td></tr>
+      <tr><td>4</td><td>Transport</td><td>TCP, UDP, QUIC</td></tr>
+      <tr><td>3</td><td>Internet</td><td>IP, ICMP</td></tr>
+      <tr><td>2–1</td><td>Link</td><td>Ethernet, Wi-Fi</td></tr>
+    </table></div>
+    <dl class="terms">
+      <dt>next steps</dt><dd>Wireshark labs (Chris Greer's tutorials), Cisco Packet Tracer, CCNA, CompTIA Network+, then the Networking and Cybersecurity picture books</dd>
+    </dl>
+    <div class="say"><b>Say it like a pro</b><p>"We secure every layer: port security and DHCP snooping at L2, ACLs at L3, rate limits at L4, TLS 1.3 at L6, and a WAF at L7."</p></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+</body></html>
