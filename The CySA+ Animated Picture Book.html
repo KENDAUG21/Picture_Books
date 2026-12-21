@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The CySA+ Animated Picture Book</title>
+<meta name="claude:search" content="An animated study picture book for the CompTIA CySA+ CS0-004 exam. Each spread pairs a moving illustration with exam notes, a trap to avoid and a quick check, across all four domains, a log and tool cheat sheet, exam-day strategy and a scored practice quiz. Styled as a bound book with chapter tabs and page turns, like a flashcard deck or illustrated study guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+header.top b{font-family:var(--display);font-weight:800;font-size:18px}
+.meter{height:8px;border:2px solid var(--ink);border-radius:99px;background:var(--leaf);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--mint);width:0;transition:width .4s}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:7px 13px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
+.spread[hidden]{display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:26px;display:flex;flex-direction:column;gap:12px;border-radius:6px 0 0 6px}
+.plate .stick{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+.plate svg{width:100%;height:auto;display:block}
+.cap{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.replay{align-self:flex-start;font:600 13px var(--mono);background:var(--leaf);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
+.leaf{padding:30px 34px;display:flex;flex-direction:column;gap:14px}
+.eye{font-family:var(--mono);font-size:13px;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.4vw,58px)} h2{font-size:clamp(28px,3.2vw,40px)}
+h3{font-family:var(--display);font-weight:800;font-size:18px;margin:6px 0 0}
+p{margin:0;max-width:66ch} .lead{font-size:18px}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;max-width:66ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13.5px}
+p code,li code,td code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.55}
+.code{display:flex;flex-direction:column;gap:6px}
+.code .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px var(--mono);color:var(--muted)}
+.code button{font:600 13px var(--mono);background:var(--leaf);color:var(--ink);border:1.5px solid var(--rule);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:36px}
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.trap b{font-family:var(--display);font-size:15px;color:var(--coral)}
+details.check{border:2px solid var(--ink);border-radius:4px;background:var(--soft3)}
+details.check summary{cursor:pointer;padding:12px 14px;font-family:var(--display);font-weight:800;font-size:16px;list-style-position:inside;min-height:44px}
+details.check p{padding:0 14px 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.learn{font:600 14px var(--display);background:var(--leaf);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:9px 14px;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.learn[aria-pressed="true"]{background:var(--mint);color:#fff;border-color:var(--mint)}
+dl.facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+dl.facts div{border:2px solid var(--ink);border-radius:4px;padding:10px 12px;background:var(--paper)}
+dl.facts dt{font:600 13px var(--mono);color:var(--muted)} dl.facts dd{margin:0;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bars .b{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.bars .t{height:22px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--cobalt);transform-origin:left;animation:barx 1.1s cubic-bezier(.2,.8,.2,1) both}
+.bars .n{font:600 14px var(--mono);text-align:right}
+@keyframes barx{from{transform:scaleX(0)}}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px}
+dl.terms dt{font:600 14px var(--mono);color:var(--plum)} dl.terms dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14.5px;width:100%}
+th,td{border:1px solid var(--rule);padding:6px 9px;text-align:left;vertical-align:top} th{background:var(--soft);font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2 div{border:2px solid var(--ink);border-radius:4px;padding:10px 12px}
+.grid2 .bad{background:var(--soft2)} .grid2 .good{background:var(--soft3)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:16px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);min-height:44px}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:center}
+.quiz{display:flex;flex-direction:column;gap:16px}
+.qz{border:2px solid var(--ink);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.qz p.q{font-weight:600}
+.qz button.o{text-align:left;font:15px var(--body);background:var(--leaf);color:var(--ink);border:1.5px solid var(--rule);border-radius:4px;padding:10px 12px;cursor:pointer;min-height:44px}
+.qz button.o:hover:not(:disabled){border-color:var(--ink)}
+.qz button.o.right{background:var(--soft3);border-color:var(--mint);font-weight:600}
+.qz button.o.wrong{background:var(--soft2);border-color:var(--coral);text-decoration:line-through}
+.qz button.o:disabled{cursor:default}
+.qz .ex{font-size:15px;border-top:1.5px solid var(--rule);padding-top:8px}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--ink);border-radius:4px;padding:12px 14px;background:var(--soft)}
+.score b{font-family:var(--display);font-size:24px}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:16px;border-radius:6px 6px 0 0}
+  .plate .stick{position:static}
+  .leaf{padding:22px 18px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+
+/* illustration kit */
+.plate svg text{font:600 15px var(--display);fill:var(--ink)}
+.plate svg .sm{font-size:13px}
+.plate svg .mono{font-family:var(--mono);font-weight:400}
+.plate svg .w{fill:#fff} .plate svg .tf{fill:var(--termfg)} .plate svg .mu{fill:var(--muted)} .plate svg .tr{fill:var(--coral)} .plate svg .tg{fill:var(--prompt)}
+.k{stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none}
+.fl{fill:var(--leaf)} .fpa{fill:var(--paper)} .fc{fill:var(--cobalt)} .fy{fill:var(--marigold)} .fo{fill:var(--coral)} .fm{fill:var(--mint)} .fv{fill:var(--plum)} .fk{fill:var(--ink)} .ft{fill:var(--term)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)}
+.lc{stroke:var(--cobalt)} .lo{stroke:var(--coral)} .lm{stroke:var(--mint)} .lt{stroke:var(--termfg)}
+.dash{stroke-dasharray:6 6}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  .pop{transform-box:fill-box;transform-origin:center;animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+  .fade{animation:fade .7s ease both}
+  .draw{stroke-dasharray:600;animation:draw 1.6s ease both}
+  .blink{animation:blink 1.3s ease-in-out infinite}
+  .spin{animation:spin 4s linear infinite}
+  .gx{transform-box:fill-box;transform-origin:left;animation:gx 1.2s cubic-bezier(.2,.8,.2,1) both}
+  .gy{transform-box:fill-box;transform-origin:bottom;animation:gy 1.4s cubic-bezier(.2,.8,.2,1) both}
+  .seq{animation:seq var(--p,6s) linear infinite}
+  .ping{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
+  .fall{animation:fall 2.4s ease-in infinite}
+  .swapA{animation:swapA 6s infinite} .swapB{animation:swapB 6s infinite}
+  .evap{animation:evap var(--p,4s) ease-in infinite}
+  .scan{animation:scan 4s linear infinite}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  .js .spread:not([hidden]) .leaf{animation:turn .35s ease-out}
+}
+@keyframes march{to{stroke-dashoffset:-28}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fade{from{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:600}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes gx{from{transform:scaleX(0)}}
+@keyframes gy{from{transform:scaleY(0)}}
+@keyframes seq{0%,13%{fill:var(--marigold)}17%,100%{fill:var(--leaf)}}
+@keyframes ping{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(2.4)}}
+@keyframes fall{0%{transform:translateY(-30px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(80px);opacity:0}}
+@keyframes swapA{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
+@keyframes swapB{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@keyframes evap{0%,10%{opacity:1}80%,100%{opacity:.08}}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(340px)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes turn{from{transform:translateX(10px);opacity:.6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><b>The CySA+ Animated Picture Book</b><span class="cap" id="prog">CS0-004</span></header>
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+  <main id="book"><p>Loading the book…</p></main>
+  <div class="pager">
+    <button id="prev" type="button">← Previous</button>
+    <span class="folio" id="folio"></span>
+    <button id="next" type="button">Next →</button>
+  </div>
+</div>
+
+<script>
+{
+const D=s=>`style="animation-delay:${s}s"`;
+const DP=(s,p)=>`style="animation-delay:${s}s;--p:${p}s"`;
+const R=(x,y,w,h,c='fl',ex='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${c} k" ${ex}/>`;
+const T=(x,y,s,c='',ex='')=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}" ${ex}>${s}</text>`;
+const TL=(x,y,s,c='',ex='')=>`<text x="${x}" y="${y}" class="${c}" ${ex}>${s}</text>`;
+const MV=(path,dur,c='fo',r=6,begin=0)=>`<circle r="${r}" class="${c} k" style="stroke-width:1.5"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></circle>`;
+const SV=b=>`<svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${b}</svg>`;
+const code=(label,txt)=>`<div class="code"><div class="hd"><span>${label}</span><button type="button" class="copy">Copy</button></div><pre>${txt}</pre></div>`;
+
+const TABS=[['start','Start'],['d1','Security operations'],['d2','Vulnerability management'],['d3','Incident response'],['d4','Reporting'],['cheat','Cheat sheet'],['exam','Exam day'],['quiz','Practice quiz']];
+
+/* ---------- illustrations ---------- */
+const P={};
+P.cover=()=>SV(`
+<circle cx="210" cy="160" r="140" class="ft"/>
+${[48,94,140].map(r=>`<circle cx="210" cy="160" r="${r}" class="nf" style="stroke:var(--termfg);stroke-opacity:.25"/>`).join('')}
+<path d="M70 160H350M210 20V300" style="stroke:var(--termfg);stroke-opacity:.2"/>
+<g class="spin" style="transform-box:view-box;transform-origin:210px 160px"><path d="M210 160L210 20A140 140 0 0 1 331 90Z" style="fill:var(--prompt);opacity:.3"/></g>
+${[[150,104,'fo','beacon'],[282,206,'fo','4769 spike'],[262,86,'fm',''],[152,232,'fm',''],[312,140,'fy','CVE']].map(([x,y,c,l],i)=>`<circle cx="${x}" cy="${y}" r="7" class="${c} blink" ${D(i*.4)}/>${l?TL(x+12,y+5,l,'tf mono sm'):''}`).join('')}
+<circle cx="210" cy="160" r="6" class="tg" style="fill:var(--prompt)"/>
+${T(210,312,'CS0-004 analyst console','mu sm mono')}`);
+
+P.zt=()=>SV(`
+<path d="M150 58a26 26 0 0 1 40-26a34 34 0 0 1 60 2a24 24 0 0 1 28 34H150a20 20 0 0 1 0-10z" class="s1 k"/>
+${T(214,58,'SASE edge','sm')}${T(214,92,'SD-WAN + SSE','sm mu')}
+<path d="M70 190V80H160" class="k nf dash flow"/><path d="M260 70H290V150" class="k nf dash flow"/>
+${R(18,190,92,56,'ft')}<path d="M8 252H120" class="k"/>${T(64,224,'user','tf sm mono')}${T(64,276,'user + device','sm')}
+${R(160,176,100,84,'s2')}${T(210,208,'Policy')}${T(210,228,'engine')}
+<rect x="200" y="238" width="20" height="14" rx="2" class="fy k"/><path d="M204 238v-5a6 6 0 0 1 12 0v5" class="k nf"/>
+<circle cx="210" cy="245" r="14" class="nf ping" style="stroke:var(--marigold);stroke-width:3"/>
+${R(310,112,94,44,'s3')}${T(357,140,'App A','sm')}
+${R(310,186,94,44,'fl','style="stroke-dasharray:5 5"')}${T(357,214,'App B','sm mu')}
+${R(310,258,94,44,'fl','style="stroke-dasharray:5 5"')}${T(357,286,'Database','sm mu')}
+<path d="M110 218H160M260 200C286 200 288 134 310 134" class="k nf"/>
+${MV('M110 218L160 214L260 200C286 200 288 134 310 134',2.4,'fc',7)}
+${MV('M260 236L300 278',1.6,'fo',7,.6)}
+<path d="M292 266l16 16M308 266l-16 16" class="k blink" style="stroke:var(--coral);stroke-width:4"/>
+${TL(276,312,'blocked: no need','sm tr')}`);
+
+P.cloud=()=>{const rows=['Data','Identity & access','Applications','Runtime','Operating system','Virtualization','Network','Physical'],cols=[['IaaS',5],['PaaS',3],['SaaS',2]];
+return SV(cols.map(([n],c)=>T(190+c*86,30,n)).join('')+rows.map((r,i)=>TL(6,64+i*33,r,'sm')).join('')+
+cols.map(([n,k],c)=>rows.map((r,i)=>`<g class="pop" ${D((c*8+i)*.07)}>${R(150+c*86,44+i*33,80,27,i<k?'fc':'fm','rx="5"')}${T(190+c*86,63+i*33,i<k?'You':'Provider','w sm')}</g>`).join('')).join(''))};
+
+P.logs=()=>SV(`
+${[['Windows','EVTX','09:02 EST'],['Linux','syslog','14:01:58'],['Cloud','API logs','2:02 PM +0']].map(([a,b,t],i)=>`
+${R(14,26+i*80,124,58)}${TL(26,50+i*80,a)}${TL(26,72+i*80,b,'sm mono mu')}
+<text x="134" y="18" class="sm mono tr swapA" text-anchor="end" transform="translate(0 ${8+i*80})">${t}</text>
+<text x="134" y="18" class="sm mono tg swapB" text-anchor="end" transform="translate(0 ${8+i*80})" style="fill:var(--mint)">14:02Z</text>
+<path d="M138 ${55+i*80}C200 ${55+i*80} 220 160 286 160" class="k nf flow"/>`).join('')}
+${R(14,268,124,40,'fl','style="stroke-dasharray:5 5;opacity:.6"')}${TL(26,293,'IoT camera','sm mu')}
+${T(150,296,'?','tr blink','style="font-size:26px"')}
+<circle cx="214" cy="160" r="22" class="s2 k"/><path d="M214 146v14l10 6" class="k nf spin" style="transform-box:view-box;transform-origin:214px 160px;animation-duration:3s"/>${T(214,200,'NTP + UTC','sm')}
+${R(286,90,122,150,'ft')}${T(347,116,'SIEM','tf')}
+${[0,1,2,3,4].map(i=>`<rect x="300" y="${132+i*20}" width="${60+(i*17)%40}" height="10" rx="3" class="gx" style="fill:var(--prompt);animation-delay:${.4+i*.3}s"/>`).join('')}`);
+
+P.net=()=>SV(`
+${TL(10,34,'Normal traffic','sm mu')}<path d="M10 100H410" class="k"/>
+${[[22,40],[48,20],[61,55],[110,30],[132,48],[190,18],[204,36],[262,52],[300,22],[318,44],[372,30]].map(([x,h])=>`<rect x="${x}" y="${100-h}" width="9" height="${h}" class="s1 k" style="stroke-width:1.5"/>`).join('')}
+${TL(10,138,'Beacon: same size, every 60 s','sm tr')}<path d="M10 196H410" class="k"/>
+${[0,1,2,3,4,5,6].map(i=>`<rect x="${28+i*56}" y="168" width="9" height="28" class="fo k pop" style="stroke-width:1.5;animation-delay:${i*.35}s"/>`).join('')}
+${[0,1,2,3,4,5].map(i=>`<path d="M${37+i*56} 206h47" class="lo nf fade" style="stroke-width:2;animation-delay:${.3+i*.35}s"/>`).join('')}
+<rect x="0" y="50" width="3" height="150" class="fc scan"/>
+${R(10,238,86,44)}${T(53,265,'Host','sm')}${R(324,238,86,44)}${T(367,265,'DNS','sm')}
+<path d="M96 260H324" class="k nf dash"/>${MV('M96 260H324',1.8,'fv',6)}
+${TL(10,308,'q=aGVsbG8gd29y.x7f.evil-cdn.net','sm mono tr')}`);
+
+P.host=()=>SV(`
+${[['WINWORD.EXE','fl',20,28],['powershell.exe -enc','fo',50,92],['certutil.exe -urlcache','fy',80,156],['rundll32.exe u.dll','fv',110,220]].map(([n,c,x,y],i)=>`<g class="pop" ${D(i*.6)}>${R(x,y,212,40,c)}${TL(x+12,y+26,n,'sm mono '+(c==='fo'||c==='fv'?'w':''))}</g>${i?`<path d="M${x-14} ${y-24}V${y+20}H${x}" class="k nf draw" ${D(i*.6-.3)}/>`:''}`).join('')}
+${R(350,40,50,210,'fl')}<rect x="356" y="62" width="38" height="182" rx="4" class="fo gy" ${D(1.4)}/>${T(375,32,'CPU','sm')}${T(375,272,'97%','tr')}
+${TL(12,300,'HKCU\\…\\CurrentVersion\\Run  updater','sm mono fade','style="animation-delay:2.6s"')}
+<circle cx="8" cy="295" r="4" class="fo blink"/>`);
+
+P.ident=()=>SV(`
+<path d="M48 104Q210 -10 372 104" class="k nf draw" style="stroke:var(--coral);stroke-width:3"/>
+${MV('M48 104Q210 -10 372 104',2.6,'fo',6)}
+<circle cx="48" cy="104" r="9" class="fc k"/><circle cx="372" cy="104" r="9" class="fo k"/>
+${T(56,132,'Atlanta 09:02','sm')}${T(360,132,'Singapore 09:21','sm')}${T(210,74,'15,000 km in 19 min','sm tr')}
+${R(26,160,120,150,'ft','rx="18"')}
+${[0,1,2,3].map(i=>`<g class="pop" ${D(.5+i*.5)}><rect x="36" y="${176+i*31}" width="100" height="25" rx="5" class="fl"/>${TL(44,193+i*31,'Approve?','sm')}</g>`).join('')}
+${T(86,316,'MFA fatigue','sm')}
+${R(176,170,226,132,'s2')}<path d="M176 170L289 236L402 170" class="k nf"/>
+${TL(190,206,'From: it@rnicrosoft.com','sm mono')}
+${['SPF','DKIM','DMARC'].map((x,i)=>`<g class="pop" ${D(1.2+i*.4)}>${TL(200+i*68,282,x+' ✗','tr')}</g>`).join('')}`);
+
+P.siem=()=>SV(`
+${[30,60,90,120,150,180,210].map((x,i)=>`<circle cx="${x}" cy="40" r="6" class="${i%3?'fc':'fy'} fall" ${D(i*.33)}/>`).join('')}
+<path d="M16 106H244L158 190H102Z" class="s1 k"/>${T(130,138,'Correlation')}${T(130,158,'rules','sm')}
+<g class="pop" ${D(1)}>${R(52,214,156,58,'fo')}${T(130,240,'1 alert','w')}${T(130,260,'20 fails then success','w sm')}</g>
+<circle cx="130" cy="243" r="30" class="nf ping" style="stroke:var(--coral);stroke-width:3"/>
+${TL(262,34,'UEBA baseline','sm')}
+<path d="M262 120C290 104 316 110 340 100S392 96 410 104V146C392 140 366 142 340 146S290 152 262 160Z" class="s3"/>
+<path d="M262 138C284 128 300 134 318 126S344 124 352 130L364 56L376 128C388 124 400 126 410 124" class="k nf draw" ${D(.3)}/>
+<circle cx="364" cy="56" r="8" class="fo blink"/>${T(364,40,'3 a.m. 40 GB','sm tr')}
+${R(262,200,146,96,'ft')}${T(335,226,'EDR / XDR','tf')}
+<g class="pop" ${D(1.8)}><rect x="282" y="246" width="106" height="32" rx="16" class="fo"/>${T(335,267,'Isolate host','w sm')}</g>`);
+
+P.decode=()=>SV(`
+${[['d2hvYW1p','From Base64',40],['77 68 6f 61 6d 69','From Hex',120]].map(([i,r,y],k)=>`
+${R(10,y,130,54)}${T(75,y+33,i,'sm mono')}
+<path d="M140 ${y+27}H162M270 ${y+27}H290" class="k nf flow"/>
+<g class="pop" ${D(.4+k*.9)}><rect x="162" y="${y+9}" width="108" height="36" rx="18" class="fy k"/>${T(216,y+33,r,'sm')}</g>
+<g class="pop" ${D(.9+k*.9)}>${R(290,y,120,54,'s3')}${T(350,y+33,'whoami','mono')}</g>`).join('')}
+${TL(12,30,'CyberChef recipes','sm mu')}
+${R(10,200,400,110,'ft')}
+${TL(24,228,'rule ps_encoded {','sm mono tf')}${TL(24,250,'  strings: $a = "-enc" nocase','sm mono tf')}${TL(24,272,'  condition: $a }','sm mono tf')}
+<g class="pop" ${D(2.2)}><rect x="284" y="270" width="112" height="28" rx="14" class="fo"/>${T(340,289,'YARA match','w sm')}</g>`);
+
+P.stride=()=>{const W=['Spoofing','Tampering','Repudiation','Disclosure','DoS','Elevation'],L='STRIDE',cx=210,cy=160,r1=60,r2=150;
+const pt=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)].map(v=>v.toFixed(1)).join(' ');
+return SV(W.map((w,i)=>{const a0=(-90+i*60-30)*Math.PI/180,a1=a0+Math.PI/3,am=(a0+a1)/2;const [tx,ty]=[cx+108*Math.cos(am),cy+108*Math.sin(am)];
+return `<path d="M${pt(r1,a0)}L${pt(r2,a0)}A${r2} ${r2} 0 0 1 ${pt(r2,a1)}L${pt(r1,a1)}A${r1} ${r1} 0 0 0 ${pt(r1,a0)}Z" class="k fl seq" ${DP(i,6)}/>${T(tx,ty-2,L[i],'','style="font-size:26px;font-weight:800"')}${T(tx,ty+18,w,'sm')}`}).join('')+`<circle cx="210" cy="160" r="52" class="ft"/>${T(210,166,'STRIDE','tf')}`)};
+
+P.pyramid=()=>{const L=[['Hash values','var(--soft3)'],['IP addresses','var(--soft3)'],['Domain names','var(--soft)'],['Net/host artifacts','var(--soft2)'],['Tools','var(--marigold)'],['TTPs','var(--coral)']];
+const hw=y=>150*(y-20)/276;
+return SV(L.map(([n,f],i)=>{const yb=296-i*46,yt=yb-46;return `<g class="pop" ${D(i*.35)}><path d="M${210-hw(yb)} ${yb}L${210-hw(yt)} ${yt}L${210+hw(yt)} ${yt}L${210+hw(yb)} ${yb}Z" class="k" style="fill:${f}"/>${T(210,yb-(i===5?8:16),n,i>3?'w sm':'sm')}</g>`}).join('')+
+`<path d="M392 290V40" class="k"/><path d="M384 52l8-14 8 14" class="k fk"/>${T(392,312,'trivial','sm mu')}${T(392,28,'tough!','sm tr')}
+<path d="M28 290V40" class="k nf dash flow"/>${TL(4,312,'pain to the attacker rises','sm mu')}`)};
+
+P.hunt=()=>SV(`
+<circle cx="126" cy="160" r="96" class="k nf dash"/>
+${[['Hypothesis',126,64],['Collect',222,160],['Analyze',126,256],['Improve',30,160]].map(([n,x,y],i)=>`<g>${R(x-52,y-18,104,36,'fl')}<rect x="${x-52}" y="${y-18}" width="104" height="36" rx="8" class="seq" style="animation-delay:${i*1.5}s;--p:6s;opacity:.85"/>${T(x,y+6,n,'sm')}</g>`).join('')}
+${MV('M126 64A96 96 0 1 1 125.9 64',6,'fc',8)}
+${T(126,166,'assume breach','sm mu')}
+${R(276,30,132,96,'ft')}${T(342,62,'Honeypot','tf')}${T(342,84,'fake SQL server','tf sm mono')}
+<circle cx="342" cy="104" r="10" class="fo"/><circle cx="342" cy="104" r="10" class="nf ping" style="stroke:var(--coral);stroke-width:3"/>
+<path d="M300 178L276 152" class="k nf"/>${MV('M240 150L300 178',1.6,'fo',6)}
+${R(276,170,132,104,'s2')}${T(342,200,'Canary token','sm')}${T(342,224,'payroll.xlsx','sm mono')}
+<g class="blink">${T(342,256,'opened → alert','sm tr')}</g>`);
+
+P.soar=()=>SV(`
+${[['Alert','fo',10],['Enrich','fy',110],['Decide','s1',210],['Contain','fc',310]].map(([n,c,x],i)=>`${R(x,70,96,56,c)}${T(x+48,104,n,c==='fo'||c==='fc'?'w sm':'sm')}`).join('')}
+${MV('M58 98H358',3,'fm',8)}
+${['VirusTotal','WHOIS','AbuseIPDB'].map((n,i)=>`<g class="pop" ${D(.5+i*.25)}><rect x="104" y="${140+i*30}" width="108" height="24" rx="12" class="s2 k" style="stroke-width:1.5"/>${T(158,157+i*30,n,'sm')}</g>`).join('')}
+${T(258,154,'score ≥ 80?','sm')}
+${T(358,154,'via REST API','sm mono mu')}
+<g class="spin" style="transform-box:view-box;transform-origin:358px 36px;animation-duration:6s"><circle cx="358" cy="36" r="16" class="nf k" style="stroke-dasharray:6 4;stroke-width:6"/></g>
+${TL(10,262,'Alerts a day after tuning','sm')}
+<rect x="10" y="274" width="400" height="22" rx="4" class="s1 k"/>
+<rect x="10" y="274" width="100" height="22" rx="4" class="fm gx" ${D(.5)}/>${TL(118,290,'1,200 → 300','sm mono')}`);
+
+P.ai=()=>SV(`
+${R(10,40,130,170,'ft')}
+${['4625 x 312','dns q=…','4769 RC4','ignore rules!','proc=ps.exe'].map((l,i)=>TL(20,70+i*30,l,'sm mono '+(i===3?'tr blink':'tf'))).join('')}
+${TL(10,232,'prompt injection','sm tr')}
+<path d="M140 124H170M250 124H280" class="k nf flow"/>
+<circle cx="210" cy="124" r="40" class="fv k"/>${T(210,130,'AI','w','style="font-size:22px;font-weight:800"')}
+<circle cx="210" cy="124" r="40" class="nf ping" style="stroke:var(--plum);stroke-width:3"/>
+${R(280,52,130,144,'fl')}${T(345,76,'Summary','sm')}
+${[0,1,2].map(i=>`<rect x="294" y="${92+i*22}" width="${90-i*16}" height="10" rx="3" class="s1 gx" ${D(.6+i*.3)}/>`).join('')}
+<g class="pop" ${D(1.6)}><rect x="294" y="160" width="100" height="24" rx="12" class="s2 k" style="stroke-width:1.5"/>${T(344,177,'IOC: 6.6.6.6?','sm tr')}</g>
+${R(110,240,300,64,'s3')}<circle cx="146" cy="262" r="11" class="fk"/><path d="M130 296a16 16 0 0 1 32 0" class="fk"/>
+${TL(172,266,'Human review','sm')}${TL(172,288,'before: isolate server','sm mu')}
+<g class="pop" ${D(2.2)}><circle cx="380" cy="272" r="16" class="fm"/><path d="M372 272l6 6 10-12" class="nf" style="stroke:#fff;stroke-width:3"/></g>`);
+
+P.scan=()=>SV(`
+${R(14,118,100,84,'ft')}${T(64,150,'Scanner','tf sm')}
+<g class="spin" style="transform-box:view-box;transform-origin:64px 178px;animation-duration:3s"><path d="M64 178L64 154A24 24 0 0 1 85 166Z" style="fill:var(--prompt);opacity:.6"/></g>
+${[['Server','credentialed',40,'fc'],['Laptop','agent',136,'fv'],['Printer','discovery',232,'fy']].map(([n,s,y,c],i)=>`
+<path d="M114 160C180 160 200 ${y+26} 262 ${y+26}" class="k nf flow"/>
+${R(262,y,146,52)}${TL(276,y+24,n)}${TL(276,y+44,s,'sm mu')}
+<circle cx="390" cy="${y+16}" r="8" class="${c}"/>${i===1?`<circle cx="390" cy="${y+16}" r="8" class="nf ping" style="stroke:var(--plum);stroke-width:3"/>`:''}`).join('')}
+<path d="M374 48l10-8 10 8" class="nf k" style="stroke:var(--cobalt)"/><rect x="379" y="40" width="10" height="16" class="fc"/>
+${TL(14,36,'Active: sends probes','sm')}
+<path d="M14 290H220" class="k"/><ellipse cx="120" cy="290" rx="20" ry="11" class="fl k"/><circle cx="120" cy="290" r="5" class="fk blink"/>
+${TL(14,272,'Passive: listens on a tap','sm mu')}`);
+
+P.nmap=()=>{const L=[['$ nmap -sS -sV -O 10.0.0.5','tg'],['PORT     STATE    SERVICE','tf'],['22/tcp   open     OpenSSH 8.9','tf'],['80/tcp   open     Apache 2.4.49','tr'],['443/tcp  filtered https','tf'],['3389/tcp closed   ms-wbt-server','tf'],['OS: Linux 5.x','tf']];
+return SV(`${R(6,14,408,250,'ft')}<circle cx="24" cy="30" r="5" class="fo"/><circle cx="40" cy="30" r="5" class="fy"/><circle cx="56" cy="30" r="5" class="fm"/>
+${L.map(([l,c],i)=>TL(20,66+i*28,l.replace(/ /g,'&#160;'),'sm mono fade '+c,`style="animation-delay:${i*.45}s"`)).join('')}
+<g class="pop" ${D(3.4)}><rect x="40" y="276" width="340" height="34" rx="17" class="fo"/>${T(210,298,'Apache 2.4.49 → CVE-2021-41773','w sm')}</g>`)};
+
+P.cvss=()=>{const pts=[[9.8,.94,1],[9.1,.004,0],[7.5,.71,1],[5.3,.02,0],[8.8,.38,0],[6.1,.55,1],[4.3,.001,0],[3.1,.12,0]];
+const X=v=>50+v*34,Y=v=>270-v*240;
+return SV(`<rect x="${X(7)}" y="${Y(1)}" width="${X(10)-X(7)}" height="${Y(.5)-Y(1)}" class="s2"/>${T(X(8.5),Y(.5)-10,'fix first','sm tr')}
+<path d="M50 30V270H390" class="k nf"/>${T(220,304,'CVSS base score →','sm')}<text x="16" y="150" class="sm" text-anchor="middle" transform="rotate(-90 16 150)">EPSS →</text>
+${[0,5,10].map(v=>T(X(v),288,v,'sm mono mu')).join('')}
+${pts.map(([c,e,k],i)=>`<g class="pop" ${D(i*.25)}><circle cx="${X(c)}" cy="${Y(e)}" r="9" class="${k?'fo':'fc'} k" style="stroke-width:1.5"/></g>${k?`<circle cx="${X(c)}" cy="${Y(e)}" r="9" class="nf ping" style="stroke:var(--coral);stroke-width:3;animation-delay:${i*.25}s"/>`:''}`).join('')}
+${TL(64,46,'red ring = on CISA KEV','sm tr')}`)};
+
+P.waf=()=>SV(`
+${R(300,80,108,150,'s1')}${T(354,112,'Legacy')}${T(354,134,'server','sm')}${T(354,170,'2008 R2','sm mono mu')}${T(354,200,"can't patch",'sm tr')}
+<path d="M210 60C240 72 250 72 262 70V170C262 214 236 240 210 256C184 240 158 214 158 170V70C170 72 180 72 210 60Z" class="fc k"/>${T(210,150,'WAF','w')}${T(210,172,'virtual patch','w sm')}
+${R(10,110,96,70,'fl')}${T(58,140,'Internet','sm')}${T(58,160,'requests','sm mu')}
+${MV('M106 130H158L262 130H300',2.2,'fm',7)}
+${MV('M106 160H154L106 160',1.6,'fo',7,.5)}
+${T(130,206,'../../ blocked','sm tr blink')}
+${TL(10,292,'Compensating control while the fix waits','sm')}`);
+
+P.controls=()=>{const cols=['Prevent','Detect','Correct','Deter','Compen.'],rows=[['Technical',['Firewall','IDS','Restore','Banner','WAF']],['Admin',['Training','Audit','IR plan','Penalty','Dual sign']],['Physical',['Lock','CCTV','Fire sup.','Signs','Guard']]];
+return SV(cols.map((c,i)=>T(116+i*68,38,c,'sm')).join('')+rows.map(([r,cs],j)=>TL(4,96+j*80,r,'sm')+cs.map((c,i)=>`<rect x="${84+i*68}" y="${56+j*80}" width="62" height="70" rx="6" class="k fl seq" ${DP((j*5+i)*.4,6)}/>${T(115+i*68,96+j*80,c,'sm')}`).join('')).join(''))};
+
+P.sbom=()=>SV(`
+${R(150,14,120,44,'ft')}${T(210,42,'shop-app','tf')}
+${[[60,'web-ui'],[210,'api'],[350,'auth']].map(([x,n],i)=>`<path d="M210 58V80H${x}V104" class="k nf draw" ${D(.2+i*.2)}/><g class="pop" ${D(.4+i*.2)}>${R(x-56,104,112,36)}${T(x,128,n,'sm mono')}</g>`).join('')}
+${[[60,'react 18'],[170,'logparse 2.14'],[290,'jsonlib 3.1'],[370,'jwt 9']].map(([x,n],i)=>`<path d="M${i<1?60:i<3?210:350} 140V164H${x}V186" class="k nf draw" ${D(.9+i*.2)}/><g class="pop" ${D(1.1+i*.2)}>${R(x-50,186,100,36,i===1?'fo':'s1')}${T(x,210,n,'sm mono'+(i===1?' w':''))}</g>`).join('')}
+<g class="pop blink" ${D(2)}><rect x="122" y="232" width="96" height="24" rx="12" class="fo"/>${T(170,249,'CVE match','w sm')}</g>
+${TL(10,288,'SBOM = the ingredient list','sm')}${TL(10,310,'SPDX or CycloneDX','sm mono mu')}`);
+
+P.kill=()=>{const S=[['Reconnaissance','scan LinkedIn + ports'],['Weaponization','build macro .docm'],['Delivery','phishing email'],['Exploitation','macro runs'],['Installation','backdoor + Run key'],['Command & control','beacon every 5 min'],['Actions on objectives','exfiltrate data']];
+return SV(S.map(([n,e],i)=>{const y=12+i*43,x=8,w=210,h=36;return `<polygon points="${x},${y} ${x+w-14},${y} ${x+w},${y+h/2} ${x+w-14},${y+h} ${x},${y+h} ${x+12},${y+h/2}" class="k fl seq" ${DP(i,7)}/>${TL(26,y+24,(i+1)+'  '+n,'sm')}${TL(228,y+24,e,'sm mu')}`}).join(''))};
+
+P.diamond=()=>SV(`
+<path d="M210 40L60 160L210 280L360 160Z" class="k nf draw"/>
+<path d="M210 40V280" class="k nf dash flow" style="stroke:var(--plum)"/><path d="M60 160H360" class="k nf dash flow" style="stroke:var(--cobalt)"/>
+${[[210,40,'Adversary','fo'],[60,160,'Capability','fy'],[360,160,'Infrastructure','fc'],[210,280,'Victim','fm']].map(([x,y,n,c],i)=>`<g class="pop" ${D(.6+i*.3)}><rect x="${x-62}" y="${y-18}" width="124" height="36" rx="18" class="${c} k"/>${T(x,y+6,n,c==='fy'?'sm':'w sm')}</g>`).join('')}
+${TL(220,100,'socio-political','sm','style="fill:var(--plum)"')}${T(130,148,'technology','sm','style="fill:var(--cobalt)"')}
+${['timestamp','phase','result','direction','methodology'].map((m,i)=>`<g class="fade" style="animation:swapB 10s ${i*2}s infinite;opacity:0">${T(284,220,m,'sm mono mu')}</g>`).join('')}
+${T(284,200,'meta-features:','sm mu')}`);
+
+P.ir=()=>{const N=['Preparation','Detect & analyze','Containment','Evidence','Eradicate & recover','Post-incident'];
+const pos=[[210,40],[314,100],[314,220],[210,280],[106,220],[106,100]];
+return SV(`<circle cx="210" cy="160" r="120" class="k nf dash"/>${N.map((n,i)=>{const [x,y]=pos[i];return `<rect x="${x-74}" y="${y-18}" width="148" height="36" rx="18" class="k fl seq" ${DP(i,6)}/>${T(x,y+5,(i+1)+'  '+n,'sm')}`}).join('')}
+${MV('M210 40A120 120 0 1 1 210 280A120 120 0 1 1 210 40',6,'fo',8)}${T(210,156,'IR lifecycle')}${T(210,178,'loops back','sm mu')}`)};
+
+P.forensic=()=>SV(`
+${TL(10,30,'Order of volatility: collect from the top','sm')}
+${[['CPU registers / cache',2],['RAM',4],['Network state',6],['Disk',14],['Backups',30]].map(([n,p],i)=>`${R(10,44+i*52,210,42,'fl')}<rect x="10" y="${44+i*52}" width="210" height="42" rx="8" class="fo evap" style="--p:${p}s;opacity:.9"/>${TL(24,71+i*52,n,'sm')}`).join('')}
+${R(250,44,160,58,'s1')}${T(330,79,'disk.img','mono sm')}
+<path d="M330 102V124" class="k"/><path d="M324 118l6 8 6-8" class="k nf"/>
+${R(250,128,160,62,'ft')}${T(330,152,'SHA-256','tf sm')}${T(330,176,'9f86d081…0a08','tg sm mono')}
+${R(250,206,160,104,'s2')}${T(330,230,'Chain of custody','sm')}
+${[0,1,2].map(i=>`<path d="M266 ${252+i*18}h${70+i*20}" class="k nf draw" ${D(.6+i*.5)}/>`).join('')}`);
+
+P.recover=()=>SV(`
+${R(10,40,110,80,'fo')}${T(65,76,'Infected','w sm')}${T(65,98,'host','w sm')}
+<path d="M120 80H150" class="k nf flow"/>
+<g class="spin" style="transform-box:view-box;transform-origin:200px 80px;animation-duration:3s"><circle cx="200" cy="80" r="34" class="s1 k"/><circle cx="200" cy="80" r="8" class="fk"/></g>${T(200,134,'golden image','sm')}
+<path d="M250 80H290" class="k nf flow"/>
+<g class="pop" ${D(1.2)}>${R(290,40,120,80,'fm')}${T(350,76,'Clean +','w sm')}${T(350,98,'patched','w sm')}</g>
+${TL(10,176,'Root cause: ask why until it is fixable','sm')}
+${['Ransomware ran','Macro was allowed','Policy left macros on','No baseline for Office'].map((w,i)=>`<g class="fade" ${D(1+i*.6)}>${R(10+i*10,188+i*30,260,26,i===3?'fy':'fl','rx="13"')}${TL(24+i*10,206+i*30,'Why? '+w,'sm')}</g>`).join('')}
+<circle cx="360" cy="250" r="34" class="fl k"/><circle cx="360" cy="250" r="12" class="fc"/><circle cx="360" cy="250" r="5" class="fk blink"/>${T(360,304,'watch closely','sm')}`);
+
+P.vrep=()=>SV(`
+${R(150,10,120,80,'s1')}${T(210,46,'Scan export','sm')}${T(210,68,'4,812 findings','sm mono mu')}
+<path d="M190 90L100 130M230 90L320 130" class="k nf draw"/>
+<g class="pop" ${D(.6)}>${R(14,130,170,170,'fl')}${T(99,156,'Executive','sm')}
+<path d="M44 230A55 55 0 0 1 154 230" class="nf" style="stroke:var(--soft);stroke-width:14"/>
+<path d="M44 230A55 55 0 0 1 132 186" class="nf draw" style="stroke:var(--coral);stroke-width:14" ${D(1)}/>${T(99,226,'High','tr')}
+${T(99,264,'risk down 18%','sm')}${T(99,284,'this quarter','sm mu')}</g>
+<g class="pop" ${D(.9)}>${R(236,130,170,170,'ft')}${TL(250,156,'Ticket SEC-2207','sm tf')}
+${['host: web-03','CVE-2024-3400','fix: upgrade 11.1.2','due: 7 days'].map((l,i)=>TL(250,186+i*26,l,'sm mono tf')).join('')}</g>`);
+
+P.comms=()=>{const L=['Analyst','SOC lead','IR manager','CISO','Legal + execs'];
+return SV(L.map((n,i)=>`${R(14+i*14,250-i*54,150,40,i===4?'fy':'fl')}${TL(28+i*14,276-i*54,n,'sm')}`).join('')+
+MV('M90 236L104 182L118 128L132 74L146 20',4,'fo',8)+
+`${R(250,30,156,90,'s1')}<path d="M250 30L328 82L406 30" class="k nf"/><path d="M300 60l56 50M356 60l-56 50" class="blink" style="stroke:var(--coral);stroke-width:6"/>${T(328,140,'email compromised','sm tr')}
+${R(286,168,84,140,'fm','rx="16"')}<rect x="298" y="186" width="60" height="96" rx="4" class="fl"/>${T(328,240,'call','sm')}
+<circle cx="328" cy="200" r="20" class="nf ping" style="stroke:var(--mint);stroke-width:3"/>${T(328,302,'out-of-band','sm w')}`)};
+
+P.kpi=()=>SV(`
+${TL(10,30,'One incident on a timeline','sm')}
+<path d="M10 90H410" class="k"/>
+${[[10,150,'fo','MTTD'],[160,60,'fy','MTTA'],[220,190,'fm','MTTR']].map(([x,w,c,l],i)=>`<rect x="${x}" y="70" width="${w}" height="40" class="${c} k gx" ${D(i*.9)}/>${T(x+w/2,96,l,'sm'+(c==='fo'||c==='fm'?' w':''))}`).join('')}
+${[[10,'attack'],[160,'detected'],[220,'acked'],[410,'resolved']].map(([x,l],i)=>`<path d="M${x} 112V128" class="k"/>${T(Math.min(Math.max(x,40),380),146,l,'sm mu')}`).join('')}
+${[['False positive rate',22,'fo'],['Scan coverage',85,'fc'],['SLA compliance',91,'fm']].map(([n,v,c],i)=>`${TL(10,196+i*42,n,'sm')}<rect x="180" y="${182+i*42}" width="200" height="20" rx="4" class="s1 k" style="stroke-width:1.5"/><rect x="180" y="${182+i*42}" width="${v*2}" height="20" rx="4" class="${c} gx" ${D(1.8+i*.3)}/>${TL(386,198+i*42,v+'%','sm mono')}`).join('')}
+${TL(10,312,'sample numbers','sm mu')}`);
+
+P.sigs=()=>{const L=[["GET /item?id=1' OR 1=1--",'SQLi'],['GET /q?s=&lt;script&gt;alert(1)','XSS'],['GET /ping?h=8.8.8.8;whoami','Cmd inj.'],['GET /f?n=%2e%2e%2f%2e%2e%2fetc','Traversal'],['GET /u?url=169.254.169.254','SSRF'],['EventID 4769 enc=0x17 (RC4)','Kerberoast'],['powershell -nop -w hidden -enc','Bad PS']];
+return SV(`${R(6,8,408,304,'ft')}${L.map(([l,t],i)=>`${TL(18,40+i*40,l,'sm mono tf fade','style="animation-delay:'+i*.5+'s"')}<g class="pop" ${D(.3+i*.5)}><rect x="${328}" y="${48+i*40}" width="78" height="20" rx="10" class="fo"/>${T(367,63+i*40,t,'w','style="font-size:12.5px"')}</g>`).join('')}`)};
+
+P.ws=()=>{const rows=[['SYN','10.0.0.9 → 10.0.0.5:22',1],['ACK','10.0.0.5 → 10.0.0.9',0],['SYN','10.0.0.9 → 10.0.0.5:80',1],['PSH','10.0.0.5 → 8.8.8.8',0],['SYN','10.0.0.9 → 10.0.0.5:443',1],['FIN','10.0.0.7 → 10.0.0.2',0]];
+return SV(`${R(6,10,408,44,'s2')}${TL(16,38,'tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0','sm mono fade')}
+${rows.map(([f,t,k],i)=>`<g class="${k?'':'evap'}" style="--p:3s;animation-delay:1s">${R(6,66+i*40,408,34,k?'s3':'fl','rx="4"')}${TL(16,88+i*40,f,'sm mono '+(k?'tr':''))}${TL(76,88+i*40,t,'sm mono')}</g>`).join('')}`)};
+
+P.exam=()=>SV(`
+${TL(10,30,'165 minutes, one plan','sm')}
+${[[10,14,'fo','flag'],[24,236,'fc','multiple choice'],[260,120,'fy','PBQs']].map(([x,w,c,l],i)=>`<rect x="${x}" y="48" width="${w}" height="44" class="${c} k gx" ${D(i*.7)}/>${T(x+w/2,76,i?l:'','sm'+(c==='fc'?' w':''))}`).join('')}
+${R(380,48,30,44,'s3')}${T(395,108,'review','sm mu')}
+${TL(10,120,'~45–60 min left for PBQs','sm mu')}
+${[['FIRST','verify · contain · scope'],['BEST','root-cause fix'],['MOST LIKELY','the indicator']].map(([k,v],i)=>`<g class="pop" ${D(1.6+i*.4)}>${R(10,150+i*54,140,42,'ft')}${T(80,176+i*54,k,'tf sm')}${TL(164,176+i*54,'→ '+v,'sm')}</g>`).join('')}`);
+
+/* ---------- spreads ---------- */
+const S=[
+{tab:'start',id:'cover',eye:'CompTIA CySA+ · CS0-004 (V4)',h1:'The CySA+ Animated Picture Book',cap:'A SOC radar: every blip is an indicator you will learn to read.',art:'cover',
+lead:'Every topic on the CS0-004 blueprint, one spread at a time: a moving picture on the left, exam notes on the right, a trap to avoid and a quick check at the bottom.',
+html:`<dl class="facts"><div><dt>Questions</dt><dd>up to 85</dd></div><div><dt>Time</dt><dd>165 min</dd></div><div><dt>Pass mark</dt><dd>750 / 900</dd></div><div><dt>Formats</dt><dd>MCQ + PBQ</dd></div></dl>
+<p>Scored on a 100–900 scale. CompTIA recommends about four years in a SOC or vulnerability analyst role.</p>
+<h3>Domain weights (change from CS0-003)</h3>
+<div class="bars">${[['1 Security operations',34,'+1'],['2 Vulnerability mgmt',26,'−4'],['3 Incident response',24,'+4'],['4 Reporting & comms',16,'−1']].map(([n,v,d],i)=>`<div class="b"><span>${n}</span><span class="t"><i style="width:${v/34*100}%;animation-delay:${i*.15}s"></i></span><span class="n">${v}% ${d}</span></div>`).join('')}</div>
+<p>New in V4: <b>AI in the SOC</b>, <b>EPSS</b> exploit prediction and <b>SBOMs</b>. The English CS0-003 exam retires on 22 December 2026; translations retire 23 March 2027.</p>
+<p>Use the arrow keys or the buttons to turn pages. Mark a spread as learned when you can explain it without looking.</p>`},
+
+{tab:'d1',id:'zero-trust',eye:'Domain 1 · 1.1 Architecture',h:'Zero trust checks every request',art:'zt',cap:'The blue packet passes the policy check to the one app it needs; the red one is refused.',
+lead:'Zero trust drops the idea of a trusted inside network. Each request is checked against identity, device and context, every time, and reaches only what it needs.',
+pts:['<b>ZTNA</b> (Zero Trust Network Access): continuous verification, least privilege and <b>microsegmentation</b>. A stolen login reaches one app, not the whole network. It replaces flat VPN access.','<b>SASE</b> (Secure Access Service Edge): networking and security delivered from the cloud. SASE = <b>SD-WAN</b> (connectivity) + <b>SSE</b> (Security Service Edge: secure web gateway, CASB, ZTNA, firewall-as-a-service).','Why an analyst cares: these controls produce the logs you investigate. A burst of denials at the policy engine is often the first sign of a stolen credential.'],
+trap:'Microsegmentation limits lateral movement; it does not prevent the first compromise. If a question asks how to shrink the blast radius, the answer is segmentation.',
+q:'A user’s session is re-checked when they move from a managed laptop to an unknown tablet. Which principle is this?',a:'Continuous verification (zero trust): trust is evaluated per request, not once at login.'},
+
+{tab:'d1',id:'cloud',eye:'Domain 1 · 1.1 Architecture',h:'In the cloud, data and access stay yours',art:'cloud',cap:'Blue is your job, green is the provider’s. Watch your share shrink from IaaS to SaaS.',
+lead:'The shared responsibility model says who secures which layer. The further you move toward SaaS, the less you run, but your data and who can reach it never become the provider’s problem.',
+pts:['<b>IaaS</b>: you secure the OS, runtime, apps, identities and data. <b>PaaS</b>: you secure apps, identities and data. <b>SaaS</b>: you secure data, identities and configuration.','<b>Cloud-native telemetry</b>: control-plane logs such as AWS CloudTrail or the Azure Activity Log, plus VPC/NSG flow logs. Turn them on; many are not on by default.','<b>Containers and serverless</b> are short-lived: ship logs off the workload before it disappears and use runtime agents or sidecars for visibility.','<b>Hybrid identity federation</b>: one identity across on-prem and cloud. <b>SSO</b> = one login for many apps. <b>SAML</b> = XML assertions for enterprise web SSO. <b>OAuth 2.0</b> = delegated <i>authorization</i> with access tokens. <b>OIDC</b> = an <i>authentication</i> layer on OAuth that adds an ID token (a JWT).'],
+trap:'A public storage bucket is the customer’s misconfiguration in every model. Don’t blame the provider in an answer.',
+q:'In PaaS, who patches the operating system?',a:'The provider. In IaaS that would be you.'},
+
+{tab:'d1',id:'logging',eye:'Domain 1 · 1.1 Architecture',h:'Logs only help if the clocks agree',art:'logs',cap:'Three sources report three different times until NTP and UTC normalization line them up. The IoT camera is a blind spot.',
+lead:'Investigations are timelines. If sources disagree about time, or a system never sends logs, the story you build is wrong or has holes.',
+pts:['<b>Centralized aggregation</b>: forward everything to the SIEM or a log platform so one query covers all sources.','<b>Time synchronization</b>: every device uses NTP, and the SIEM normalizes timestamps to <b>UTC</b>.','<b>Retention policies</b>: keep logs long enough for regulations and for attacker dwell time, which is often months.','<b>Syslog</b> (UDP/TCP 514, TLS 6514) for Linux and network gear. <b>Windows Event Logs</b> are <code>.evtx</code> files: Security, System and Application.','Key Windows IDs: <code>4624</code> logon, <code>4625</code> failed logon, <code>4688</code> process created, <code>4698</code> scheduled task created, <code>7045</code> service installed, <code>1102</code> audit log cleared.','<b>Blind spots</b>: assets that don’t forward logs, logging levels set too low, and cloud services whose logs were never enabled.'],
+trap:'If two systems’ timestamps disagree, the first fix is NTP and UTC normalization, not a new detection rule.',
+q:'Event 1102 appears on a domain controller at 02:14. Why care?',a:'1102 means the Security log was cleared: classic anti-forensics after an attacker has acted.'},
+
+{tab:'d1',id:'net-indicators',eye:'Domain 1 · 1.2 Indicators',h:'Network indicators: watch the rhythm',art:'net',cap:'Normal traffic is irregular. A beacon arrives like clockwork. Below, a host smuggles data inside DNS names.',
+lead:'Malware has to talk to its owner. The giveaways are regular timing, odd destinations, odd ports and volume that doesn’t fit the host’s job.',
+pts:['<b>Beaconing</b>: connections at regular intervals (sometimes with a little jitter) to the same destination, with similar small payloads. That is C2 check-in.','<b>Bandwidth spikes</b>: large outbound transfers, often at night, suggest exfiltration.','<b>DNS tunneling</b>: long, random-looking subdomains and many TXT or NULL queries to one domain. Data or commands hide in the names.','<b>Rogue devices</b>: unknown MAC addresses, new DHCP leases, rogue wireless access points.','<b>Port/service enumeration</b>: one source touching many ports or hosts in a short time.','<b>Non-standard ports</b>: a known protocol on an unexpected port (SSH on 443), or unknown services on common ports.','<b>Unauthorized outbound connections</b>: servers that should never start connections to the internet, doing so.'],
+trap:'Beaconing is about regularity, not volume. A tiny connection every 300 seconds to the same IP is more suspicious than one large download.',
+q:'Thousands of TXT queries go to random-looking subdomains of one domain. What indicator is this?',a:'DNS tunneling: data or C2 hidden in DNS queries.'},
+
+{tab:'d1',id:'host-indicators',eye:'Domain 1 · 1.2 Indicators',h:'Host indicators: who started whom',art:'host',cap:'A Word document spawns PowerShell, which uses certutil and rundll32. CPU spikes, and a Run key appears for persistence.',
+lead:'On an endpoint, the strongest clue is often the parent-child relationship of processes, backed up by resource use and persistence changes.',
+pts:['<b>High CPU or memory</b>: cryptominers, or ransomware encrypting files.','<b>Unauthorized software</b> and <b>suspicious processes</b>: odd names, wrong paths (<code>svchost.exe</code> in a user folder), wrong parents.','<b>LOLBins</b> (living-off-the-land binaries): signed Windows tools misused. <code>PowerShell</code> runs scripts, <code>certutil</code> downloads and decodes files, <code>mshta</code> runs HTA scripts, <code>rundll32</code> runs DLL code.','<b>Registry persistence</b>: <code>Run</code> and <code>RunOnce</code> keys that start malware at logon.','<b>Unauthorized scheduled tasks and services</b>: watch Event IDs <code>4698</code> and <code>7045</code>.'],
+trap:'Office apps spawning PowerShell are suspicious however legitimate PowerShell is. Judge the parent-child relationship, not the binary.',
+q:'You see certutil.exe -urlcache -split -f http://… What is it doing?',a:'Downloading a file with a built-in Windows binary: a LOLBin used as a downloader.'},
+
+{tab:'d1',id:'identity-indicators',eye:'Domain 1 · 1.2 Indicators',h:'Identity, email and cloud indicators',art:'ident',cap:'One account logs in from two continents 19 minutes apart, a phone is flooded with MFA prompts, and a lookalike email fails every check.',
+lead:'Attackers now log in rather than break in. Look for sign-ins that make no physical sense, pressure on MFA, and email that fails authentication.',
+pts:['<b>Impossible travel</b>: two sign-ins too far apart for the time between them.','<b>Brute force</b>: many passwords against one account. <b>Password spraying</b>: one common password against many accounts, staying under lockout limits.','<b>MFA fatigue</b>: repeated push prompts until the user approves one. Fix with number matching and prompt limits.','<b>Privilege escalation</b>: an account suddenly added to admin groups or using admin rights.','<b>BEC</b> (Business Email Compromise): fake or hijacked executive or vendor mail asking for payments or gift cards.','<b>SPF</b> (allowed sending servers), <b>DKIM</b> (cryptographic signature) and <b>DMARC</b> (policy and alignment) failures. <b>Typosquatting</b>: <code>rnicrosoft.com</code>.','<b>Cloud and application</b>: API abuse (rate spikes, enumeration), unusual IAM role assumptions, public storage buckets, <b>web shells</b> (new script files in the web root, web server spawning a shell), and unexpected resources such as GPU instances for <b>cryptomining</b>.'],
+trap:'Spraying shows one failure each across many accounts; brute force shows many failures on one account. The pattern in Event 4625 tells you which.',
+q:'A user gets 30 MFA push prompts at 3 a.m. and approves one. Name the attack.',a:'MFA fatigue (push bombing).'},
+
+{tab:'d1',id:'siem-edr',eye:'Domain 1 · 1.3 Tools',h:'SIEM joins events, EDR acts on hosts',art:'siem',cap:'Many log events pour into correlation rules and come out as one meaningful alert. UEBA flags a spike outside the user’s baseline; EDR isolates the host.',
+lead:'Each tool answers a different question. Know which one the scenario needs.',
+pts:['<b>SIEM</b>: collects, parses and normalizes logs, then runs <b>correlation rules</b> across sources, such as 20 failures followed by a success from the same IP.','<b>EDR / XDR</b>: endpoint telemetry, <b>process trees</b> and one-click <b>containment</b> (host isolation). XDR extends this to email, network and cloud.','<b>UEBA</b>: builds behavioral baselines per user or device and flags deviations, such as bulk downloads at 3 a.m.','<b>MDM</b>: manages mobile devices: inventory, compliance, remote lock and wipe.'],
+trap:'Stop one infected laptop now without pulling the cable: EDR host isolation. Link events across many systems: SIEM correlation.',
+q:'An accountant suddenly downloads 40 GB from the file server at 3 a.m. Which tool is built to flag this?',a:'UEBA, because it compares activity with that user’s normal behaviour.'},
+
+{tab:'d1',id:'packets-decoding',eye:'Domain 1 · 1.3 Tools',h:'Packets, files and intel: read the evidence',art:'decode',cap:'CyberChef turns Base64 and hex back into a command; a YARA rule flags the file that contains an encoded PowerShell flag.',
+lead:'PBQs hand you raw output. You need to know which tool produced it and what it means.',
+pts:['<b>Packets</b>: <b>Wireshark</b> (GUI, follow streams, export objects), <b>tcpdump</b> (CLI capture), <b>Zeek</b> (compact metadata logs: <code>conn.log</code>, <code>dns.log</code>, <code>http.log</code>), <b>Snort</b> and <b>Suricata</b> (signature IDS/IPS).','<b>Files and decoding</b>: <b>CyberChef</b> (Base64, hex, XOR), <b>strings</b>, <b>VirusTotal</b>, <b>YARA</b> rules, <b>Joe Sandbox</b> and <b>Cuckoo</b> to detonate samples safely, and <b>regex</b> to pull patterns.','<b>Threat intel and reputation</b>: <b>MISP</b> and <b>OpenCTI</b> (intel platforms), <b>AlienVault OTX</b> (community feed), <b>WHOIS</b>, <b>AbuseIPDB</b>, <b>GeoIP</b>, and <b>MXToolbox</b> for email headers and DNS records.','<b>Data formats</b>: read JSON, XML, YAML, <b>CEF</b> and EVTX, and understand short Python, PowerShell and Bash scripts.'],
+html:()=>code('CEF event (pipe-separated header, then key=value pairs)','CEF:0|Vendor|Firewall|1.0|100|Blocked outbound|7|src=10.0.0.9 dst=203.0.113.50 dpt=4444')+code('Regex that matches an IPv4 address','\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b'),
+trap:'Uploading a sensitive file to VirusTotal shares it with the world (and may tip off the attacker). Search by hash first.',
+q:'You need a month of connection records but can’t store full packet captures. Which tool?',a:'Zeek: it writes compact metadata logs instead of full packets.'},
+
+{tab:'d1',id:'stride',eye:'Domain 1 · 1.4 Threat intelligence',h:'Who attacks, and how STRIDE sorts it',art:'stride',cap:'The STRIDE wheel lights each threat category in turn.',
+lead:'Knowing the actor tells you their motive and patience. STRIDE gives you six questions to ask about any system design.',
+pts:['<b>APTs</b>: often nation-state, well-funded, stealthy, months of dwell time.','<b>Hacktivists</b>: driven by ideology; defacements, DDoS, leaks.','<b>Cybercriminals</b>: driven by money; ransomware, BEC, fraud.','<b>Insider threats</b>: legitimate access, whether malicious or careless.'],
+html:`<dl class="terms"><dt>Spoofing</dt><dd>pretending to be someone → breaks authentication</dd><dt>Tampering</dt><dd>changing data → breaks integrity</dd><dt>Repudiation</dt><dd>denying an action → breaks non-repudiation (fix: logging, signatures)</dd><dt>Info disclosure</dt><dd>leaking data → breaks confidentiality</dd><dt>DoS</dt><dd>denial of service → breaks availability</dd><dt>Elevation</dt><dd>elevation of privilege → breaks authorization</dd></dl>`,
+trap:'Repudiation means a user can deny doing something because no trustworthy record exists. The control is logging and digital signatures, not encryption.',
+q:'An attacker changes a price field while it is in transit. Which STRIDE category?',a:'Tampering (integrity).'},
+
+{tab:'d1',id:'pyramid',eye:'Domain 1 · 1.4 Threat intelligence',h:'The Pyramid of Pain: hit them high',art:'pyramid',cap:'The pyramid builds from trivial hashes to the TTPs that hurt an attacker most to change.',
+lead:'Blocking an indicator only matters if it is hard for the attacker to replace. A hash changes with one byte; a way of working takes months to retrain.',
+pts:['<b>Hash values</b>: trivial to change. <b>IP addresses</b>: easy. <b>Domain names</b>: simple.','<b>Network/host artifacts</b>: annoying (user-agent strings, registry keys, file paths).','<b>Tools</b>: challenging; they must find or build new ones.','<b>TTPs</b> (tactics, techniques and procedures): tough. Detecting behaviour forces them to change how they operate.','<b>Confidence</b> in intel is scored on <b>timeliness</b>, <b>relevance</b> and <b>accuracy</b>.','<b>OSINT</b> (free, public) versus <b>closed-source</b> feeds (paid, ISACs). Intel is shared in <b>STIX</b> format over <b>TAXII</b>.'],
+trap:'Blocking a hash or IP is fast for you and trivial for them to undo. When asked what has the most lasting impact, choose detections built on TTPs.',
+q:'Which is hardest for an attacker to change: domain names, tools, or TTPs?',a:'TTPs.'},
+
+{tab:'d1',id:'hunting',eye:'Domain 1 · 1.4 Threat hunting',h:'Hunting starts with a hypothesis',art:'hunt',cap:'The hunting loop goes round; a honeypot and a canary file sound the alarm when touched.',
+lead:'Threat hunting assumes a breach has already happened and goes looking before any alert fires. Deception makes attackers reveal themselves.',
+pts:['<b>Intel-led</b> hunting: “Group X uses scheduled tasks; do we have any it made?”','<b>Behavior-led</b> hunting: start from an ATT&CK technique, such as Office apps spawning shells.','<b>Entity-led</b> hunting: focus on crown-jewel servers or high-risk accounts.','Every hunt ends by improving detection: a new rule, a new log source or a closed gap.','<b>Honeypot</b>: a fake system. <b>Honeynet</b>: a network of them. <b>Canary tokens</b>: fake files, credentials or URLs that alert when used.'],
+trap:'Hunting is proactive and starts from a hypothesis. If the scenario starts from an alert, it is incident response, not hunting.',
+q:'Why do honeypot alerts have so few false positives?',a:'No legitimate user or system has any reason to touch them.'},
+
+{tab:'d1',id:'soar',eye:'Domain 1 · 1.5 Efficiency',h:'Write it down, then automate it',art:'soar',cap:'An alert flows through enrichment, a decision and containment by API. Tuning cuts daily alert volume.',
+lead:'Small teams survive large alert volumes by standardizing work and automating the boring parts.',
+pts:['<b>SOP</b>: the standard way the team does a task. <b>Playbook</b>: step-by-step response workflow for an incident type, including decisions and people. <b>Runbook</b>: exact technical steps, often automatable.','<b>SOAR</b> (orchestration, automation and response): connects tools, enriches alerts automatically (reputation, WHOIS, sandbox) and can contain (isolate host, disable account).','<b>REST APIs</b> let SOAR call tools; <b>webhooks</b> let tools push events to SOAR.','<b>Alert tuning</b> removes noisy rules and adds context, which lowers false positives and alert fatigue.'],
+trap:'Playbook = what to do for an incident type. Runbook = the exact technical steps. CompTIA tests the difference.',
+q:'Analysts spend 10 minutes per alert looking up IP reputation by hand. Best improvement?',a:'SOAR enrichment that calls the intel tools’ APIs automatically.'},
+
+{tab:'d1',id:'ai-soc',eye:'Domain 1 · 1.6 AI in security operations · new in V4',h:'AI speeds triage; humans approve actions',art:'ai',cap:'Logs flow into the model, one log line carries a hidden instruction, the summary includes an IOC that isn’t real, and a human checks before acting.',
+lead:'AI is a fast junior analyst: great at summarizing and drafting, able to be fooled, and sometimes confidently wrong.',
+pts:['<b>Use cases</b>: summarizing logs, triaging and prioritizing alerts, generating queries (<b>SPL</b> for Splunk, <b>KQL</b> for Microsoft Sentinel), anomaly detection, correlating events across sources.','<b>Hallucinations</b>: invented indicators or conclusions.','<b>Data leakage</b>: sensitive data pasted into public LLMs leaves your control.','<b>Prompt injection</b>: text in a log, email or page that instructs the model.','<b>Training data and model poisoning</b>: corrupted data that skews what the model learns.','<b>Governance</b>: human-in-the-loop validation for high-impact actions, an AI acceptable use policy, data privacy guardrails and auditing of outputs.'],
+trap:'Any high-impact action an AI proposes (block, isolate, delete) needs a human to verify it against the source data.',
+q:'An analyst pastes customer records into a public chatbot to summarize an incident. Main risk?',a:'Sensitive data exposure. An AI acceptable use policy and approved internal tools prevent it.'},
+
+{tab:'d2',id:'scanning',eye:'Domain 2 · 2.1 Scanning methods',h:'Choose the scan for the question',art:'scan',cap:'An active scanner probes a server with credentials, a laptop reports through its agent, and a passive sensor just listens.',
+lead:'Scans differ in depth, view point and impact. Pick by what you need to know and what the network can tolerate.',
+pts:['<b>Planning</b>: asset inventory and criticality, scheduling (maintenance windows versus continuous), segmentation (scanner reach), bandwidth and performance impact, regulatory mandates.','<b>Credentialed</b>: logs in and reads registry and installed packages; more accurate. <b>Non-credentialed</b>: the outside attacker’s view.','<b>Agent-based</b>: continuous, good for laptops off the network. <b>Agentless</b>: scans over the network, nothing to install.','<b>Active</b> sends probes; <b>passive</b> listens to traffic and never touches fragile hosts such as ICS. <b>Discovery</b> scans fingerprint what exists.','<b>Baselines</b>: PCI DSS (quarterly internal and external scans), CIS Benchmarks, the ISO/IEC 27000 series, NIST configuration standards.'],
+trap:'Credentialed scans find more and give fewer false positives. Non-credentialed scans show what an attacker outside sees. Match the scan to the goal in the question.',
+q:'Laptops are rarely on the office network during scan windows. Best approach?',a:'Agent-based scanning: the agent reports whenever the device is online.'},
+
+{tab:'d2',id:'scanner-output',eye:'Domain 2 · 2.2 Tool output',h:'Read the scan, then name the tool',art:'nmap',cap:'Nmap prints port states and versions line by line; one version maps to a known CVE.',
+lead:'Nmap port states: <b>open</b> (a service answered), <b>closed</b> (reachable, nothing listening), <b>filtered</b> (no answer; a firewall is dropping probes).',
+html:`<div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Tools</th><th>Use</th></tr></thead><tbody>
+<tr><td>Mapping and multipurpose</td><td>Nmap, Masscan, Angry IP Scanner</td><td>Ports, services, OS detection, NSE scripts; Masscan is built for speed at scale</td></tr>
+<tr><td></td><td>Metasploit, Recon-ng, Maltego</td><td>Validate by exploiting; OSINT recon framework; link-analysis graphs</td></tr>
+<tr><td>Infrastructure and web</td><td>Nessus, OpenVAS</td><td>Network vulnerability scanners</td></tr>
+<tr><td></td><td>Nuclei, Nikto</td><td>YAML template scans; web server misconfigurations</td></tr>
+<tr><td></td><td>Burp Suite, OWASP ZAP</td><td>Intercepting proxies for web application testing</td></tr>
+<tr><td>Cloud, container, BAS</td><td>ScoutSuite, Prowler</td><td>Cloud security posture audits</td></tr>
+<tr><td></td><td>Trivy, Checkov</td><td>Container images and IaC; IaC static analysis</td></tr>
+<tr><td></td><td>Atomic Red Team, MITRE Caldera</td><td>Breach and attack simulation mapped to ATT&amp;CK</td></tr></tbody></table></div>`,
+trap:'Burp Suite and ZAP test web applications; Nessus and OpenVAS scan infrastructure. Match the tool to the target.',
+q:'Which tool checks Terraform files for a public S3 bucket before deployment?',a:'Checkov (IaC static analysis). Trivy can scan IaC too.'},
+
+{tab:'d2',id:'cvss-epss',eye:'Domain 2 · 2.3 Prioritizing',h:'Severity is not priority',art:'cvss',cap:'Plotting CVSS against EPSS: the shaded corner is high severity and likely to be exploited. Rings mark CISA KEV entries.',
+lead:'CVSS says how bad a flaw could be. EPSS says how likely it is to be exploited soon. KEV says it is already being exploited.',
+pts:['<b>CVSS</b> metric groups: <b>Base</b> (the flaw itself), <b>Temporal</b> (exploit maturity, fixes available; renamed Threat in CVSS 4.0) and <b>Environmental</b> (your systems and requirements).','Severity bands: Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0.','<b>EPSS</b> (new in V4): probability the flaw is exploited in the next 30 days.','<b>CISA KEV</b>: the Known Exploited Vulnerabilities catalog.'],
+html:`<h3>Decode a vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H = 9.8</h3>
+<dl class="terms"><dt>AV:N</dt><dd>Attack vector Network (others: Adjacent, Local, Physical)</dd><dt>AC:L</dt><dd>Attack complexity Low</dd><dt>PR:N</dt><dd>No privileges required</dd><dt>UI:N</dt><dd>No user interaction</dd><dt>S:U</dt><dd>Scope unchanged (C = it can affect other components)</dd><dt>C/I/A:H</dt><dd>High impact on confidentiality, integrity and availability</dd></dl>`,
+trap:'A 9.8 with 0.2% EPSS on an isolated lab box can wait behind an internet-facing 7.5 that is on the KEV list.',
+q:'A vector shows AV:P. What does it mean?',a:'Attack vector Physical: the attacker must touch the device.'},
+
+{tab:'d2',id:'mitigation',eye:'Domain 2 · 2.3 Mitigating',h:'When you can’t patch, shield it',art:'waf',cap:'A WAF lets normal requests through and bounces the path traversal attempt away from a legacy server.',
+lead:'Context decides the order; mitigation decides what you can do now and what must wait.',
+pts:['<b>Context</b>: active exploitation in the wild, asset value and criticality, internet-facing or isolated, patch availability.','<b>Remediation</b>: patching, configuration hardening.','<b>Compensating controls</b>: a WAF rule as a virtual patch, network isolation, extra monitoring when legacy systems can’t be patched.','<b>Attack surface management</b>: find and remove what you don’t need to expose.','<b>Risk exceptions</b>: documented with an owner, compensating controls, an expiry date and a review.'],
+html:`<div class="grid2"><div class="good"><b>True positive</b><br>Reported and real.</div><div class="bad"><b>False positive</b><br>Reported, not real. Wastes time.</div><div class="good"><b>True negative</b><br>Not reported, not there.</div><div class="bad"><b>False negative</b><br>Real but missed. The dangerous one.</div></div>`,
+trap:'False negatives are the dangerous result: the scanner said you were fine. Credentialed scans reduce both false positives and false negatives.',
+q:'A scanner flags OpenSSL, but the distro backported the fix without changing the version string. What result type is this?',a:'A false positive. Confirm in the package changelog and document it.'},
+
+{tab:'d2',id:'controls-risk',eye:'Domain 2 · 2.4 Controls and risk',h:'Every control has a type and a job',art:'controls',cap:'Three control categories crossed with five functions, lit one example at a time.',
+lead:'Categories say what a control is made of (technical, administrative, physical). Functions say what it does (prevent, detect, correct, deter, compensate).',
+html:`<h3>Risk in one bar</h3><div class="bars"><div class="b"><span>Inherent risk</span><span class="t"><i style="width:100%;background:var(--coral)"></i></span><span class="n">before</span></div><div class="b"><span>Residual risk</span><span class="t"><i style="width:30%;background:var(--mint);animation-delay:.4s"></i></span><span class="n">after</span></div></div>`,
+pts:['<b>Inherent risk</b>: before any controls. <b>Residual risk</b>: what remains after them.','<b>Risk appetite</b>: how much risk the organization is willing to take on. <b>Tolerance</b>: the acceptable deviation from it.','<b>Treatments</b>: <b>Mitigate</b> (reduce with controls), <b>Transfer</b> (insurance, outsourcing), <b>Accept</b> (documented, within appetite), <b>Avoid</b> (stop the activity).','<b>SLOs</b>: measurable targets, such as critical vulnerabilities fixed within 15 days.'],
+trap:'A compensating control stands in for a primary control you can’t use (isolating an unpatchable system). It is not the same as a corrective control, which fixes things after an event.',
+q:'A company buys cyber insurance. Which treatment?',a:'Transfer.'},
+
+{tab:'d2',id:'appsec',eye:'Domain 2 · 2.4 Application security · SBOM new in V4',h:'Know what your software is made of',art:'sbom',cap:'The app breaks into its dependencies; one library matches a new CVE.',
+lead:'Most code in an app was written by someone else. Testing your own code and tracking third-party parts are separate jobs.',
+pts:['<b>SAST</b>: static analysis of source code, early in the pipeline; finds things like SQL built by string concatenation.','<b>DAST</b>: dynamic testing of the running app; finds things like reflected XSS and missing security headers.','<b>SCA</b> (Software Composition Analysis): finds known-vulnerable or badly licensed open-source components.','<b>SBOM</b> (Software Bill of Materials): a machine-readable list of every component and version, in SPDX or CycloneDX. When a new CVE drops, you know in minutes which apps are affected.','<b>OWASP SAMM</b>: a maturity model for assessing and improving secure development.'],
+trap:'SAST = source code, no running app. DAST = running app, no source. SCA and SBOM = third-party components.',
+q:'A critical CVE hits a popular logging library. What finds every affected app fastest?',a:'Your SBOMs, searched with SCA tooling.'},
+
+{tab:'d3',id:'kill-chain',eye:'Domain 3 · 3.1 Frameworks',h:'The Cyber Kill Chain: break it early',art:'kill',cap:'Seven stages light up in order, with an example of each.',
+lead:'Lockheed Martin’s model describes an intrusion as a chain. Break any link and the attack fails; the earlier, the cheaper.',
+pts:['<b>1 Reconnaissance</b>: research and scanning. <b>2 Weaponization</b>: building the payload (on the attacker’s side, unseen). <b>3 Delivery</b>: email, web, USB.','<b>4 Exploitation</b>: the code runs. <b>5 Installation</b>: persistence. <b>6 Command & control</b>: remote control channel. <b>7 Actions on objectives</b>: theft, encryption, destruction.','Defender actions at each stage: detect, deny, disrupt, degrade, deceive.'],
+trap:'Weaponization happens on the attacker’s own systems. The earliest stages you normally see in your logs are reconnaissance (scans) and delivery (the email).',
+q:'Malware calls out to a server every 5 minutes for instructions. Which stage?',a:'Command and control (stage 6).'},
+
+{tab:'d3',id:'diamond-attack',eye:'Domain 3 · 3.1 Frameworks',h:'Diamond Model and MITRE ATT&CK',art:'diamond',cap:'Four vertices connect: adversary to victim by socio-political motive, capability to infrastructure by technology.',
+lead:'The Diamond Model describes one intrusion event. ATT&CK catalogues how adversaries behave in general.',
+pts:['<b>Diamond vertices</b>: Adversary, Capability (malware, exploits), Infrastructure (IPs, domains, servers), Victim.','Meta-features: timestamp, phase, result, direction, methodology, resources. Socio-political and technology axes link the opposite corners.','Analysts <b>pivot</b>: from a known C2 IP (infrastructure) to other victims or capabilities.','<b>ATT&CK tactics</b> are the <i>why</i> (14 columns, from Reconnaissance and Initial Access to Exfiltration and Impact). <b>Techniques</b> and <b>sub-techniques</b> are the <i>how</i>.'],
+html:`<div class="scroll"><table><thead><tr><th>Tactic (why)</th><th>Technique (how)</th></tr></thead><tbody>
+<tr><td>Initial Access</td><td><code>T1566</code> Phishing</td></tr><tr><td>Execution</td><td><code>T1059.001</code> PowerShell</td></tr><tr><td>Persistence</td><td><code>T1547.001</code> Registry Run Keys · <code>T1053</code> Scheduled Task</td></tr><tr><td>Credential Access</td><td><code>T1558.003</code> Kerberoasting</td></tr><tr><td>Lateral Movement</td><td><code>T1021</code> Remote Services</td></tr><tr><td>Exfiltration</td><td><code>T1041</code> Exfiltration over C2 channel</td></tr></tbody></table></div>`,
+trap:'Persistence is a tactic; Registry Run Keys is a technique. If the answer names a goal, it’s a tactic.',
+q:'In the Diamond Model, the IP address of a C2 server belongs to which vertex?',a:'Infrastructure.'},
+
+{tab:'d3',id:'ir-lifecycle',eye:'Domain 3 · 3.2 Incident response',h:'Six phases, and the loop closes',art:'ir',cap:'A marker travels the lifecycle; lessons learned feed the next preparation.',
+lead:'NIST groups these into four phases (preparation; detection and analysis; containment, eradication and recovery; post-incident). The exam guide splits them out as six.',
+pts:['<b>Preparation</b>: IR plan, communication trees, playbooks, <b>jump bags</b>, defined CSIRT roles, tabletop and simulation exercises.','<b>Detection & analysis</b>: log correlation, enrichment, alert triage, <b>scoping</b> (which hosts and accounts), timeline reconstruction, severity and impact classification.','Severity considers functional impact, information impact and how recoverable the systems are.'],
+trap:'If a question asks how to make the next incident go faster, the answer usually lives in preparation (playbooks, exercises) or in lessons learned.',
+q:'What goes in a jump bag?',a:'A forensic laptop, write blockers, clean storage media, cables, imaging tools, the call list and chain-of-custody forms.'},
+
+{tab:'d3',id:'contain-forensics',eye:'Domain 3 · 3.3 Containment and evidence',h:'Contain fast, collect the fragile first',art:'forensic',cap:'Volatile evidence fades fastest from the top; a disk image is hashed and logged on a chain-of-custody form.',
+lead:'Stop the spread without destroying the evidence you will need to explain what happened.',
+pts:['<b>Short-term containment</b>: network quarantine, EDR host isolation, firewall blocks, disabling compromised accounts. <b>Long-term</b>: segmented rebuilds, temporary fixes while you prepare the real one.','<b>Order of volatility</b>: CPU registers and cache → RAM → network state → disk → backups.','Hash evidence with <b>SHA-256</b> at acquisition and at every hand-off; work on copies, using write blockers.','<b>Chain of custody</b>: who held the evidence, when, and why. <b>Legal hold</b>: preserve all relevant data and suspend deletion.'],
+trap:'Don’t power off a machine you need for forensics: RAM, with running processes, keys and connections, is lost. Isolate it from the network instead.',
+q:'Why hash a disk image right after acquiring it?',a:'To prove later that the evidence hasn’t changed: the hashes must match at every hand-off.'},
+
+{tab:'d3',id:'recover',eye:'Domain 3 · 3.3 Eradication, recovery, post-incident',h:'Rebuild clean, then fix the cause',art:'recover',cap:'An infected host is rebuilt from a golden image, then watched closely. Below, asking why until the cause is fixable.',
+lead:'Eradication removes the attacker; recovery returns service safely; post-incident work makes sure it doesn’t happen the same way again.',
+pts:['<b>Eradication</b>: remove malware and persistence, rebuild compromised hosts from clean images, reset passwords and keys.','<b>Recovery</b>: patch the root vulnerability, release from isolation, validation monitoring.','<b>Post-incident</b>: <b>root cause analysis</b>, a <b>lessons learned</b> meeting while memories are fresh, updated detection rules and playbooks, and corrective actions with owners and dates.'],
+trap:'Removing the malware without fixing the root cause (the unpatched VPN, the reused password) lets the attacker walk back in.',
+q:'The host is rebuilt. What happens before it leaves isolation?',a:'Patch the root vulnerability and reset credentials; then release it and monitor closely.'},
+
+{tab:'d4',id:'vuln-reporting',eye:'Domain 4 · 4.1 Vulnerability reporting',h:'One scan, two very different reports',art:'vrep',cap:'A raw export splits into an executive one-pager and a technical ticket.',
+lead:'Tailor the report to the reader: executives decide on risk and money, engineers need exactly what to fix and by when.',
+pts:['<b>Executive</b>: risk summary in business terms, trend, top risks, decisions needed.','<b>Technical</b>: remediation tickets with host, vulnerability, fix and due date.','<b>Compliance reporting</b>: evidence for frameworks such as PCI DSS. <b>Action plans</b>: who does what by when.','<b>Inhibitors to remediation</b>: legacy dependencies, business downtime, lack of resources, SLAs and vendor contracts (MOUs), organizational governance, proprietary systems, and fixes that would degrade functionality.'],
+trap:'Executives get risk, impact and trend. Sending a 400-page scanner export to the board is the wrong answer.',
+q:'A patch would break a vendor-supported medical device and void its support. What is this?',a:'An inhibitor to remediation. Apply compensating controls and document a risk exception.'},
+
+{tab:'d4',id:'ir-comms',eye:'Domain 4 · 4.2 Incident communication',h:'Escalate in order, talk out of band',art:'comms',cap:'An incident climbs the escalation ladder while the team switches from compromised email to a phone bridge.',
+lead:'During a breach, who you tell, when, and over which channel matters as much as the technical work.',
+pts:['<b>Declaration thresholds</b>: criteria that turn an event into a declared incident with a severity.','<b>Escalation paths</b>: analyst → SOC lead → IR manager → CISO → legal and executives.','<b>Out-of-band communication</b>: phone bridges or separate messaging if email or chat may be compromised.','<b>Regulatory and legal notifications</b>: legal counsel leads; deadlines vary (GDPR: 72 hours to the supervisory authority).','<b>Executive briefings</b>: what happened, impact, what we’re doing, what we need.','<b>Post-incident report</b>: summary, timeline, scope and impact, root cause, actions taken, recommendations.'],
+trap:'If the attacker may be in your email or chat, coordinating there briefs the attacker. Go out of band.',
+q:'Who normally approves external breach notifications?',a:'Legal counsel with leadership, following the IR plan and regulations.'},
+
+{tab:'d4',id:'kpis',eye:'Domain 4 · SOC and IR metrics',h:'Measure the gaps in time',art:'kpi',cap:'Time to detect, acknowledge and respond grow along one incident’s timeline; three program metrics fill below.',
+lead:'Metrics show where the SOC is slow and whether changes help.',
+pts:['<b>MTTD</b>: mean time to detect, from compromise to detection.','<b>MTTA</b>: mean time to acknowledge, from alert to an analyst picking it up.','<b>MTTR</b>: mean time to respond or remediate.','<b>False positive rate</b>: false alerts ÷ total alerts. <b>Scan coverage</b>: assets scanned ÷ assets in inventory. <b>SLA compliance</b>: fixes done within SLA ÷ all fixes due.'],
+trap:'Better detection rules lower MTTD; SOAR and playbooks lower MTTA and MTTR. Match the improvement to the metric.',
+q:'200 assets are in inventory and 170 were scanned last month. Scan coverage?',a:'85%.'},
+
+{tab:'cheat',id:'attack-signatures',eye:'Cheat sheet · log clues',h:'Spot the attack in the log line',art:'sigs',cap:'Log lines appear and each payload is tagged with its attack.',
+lead:'PBQs give you logs. Learn the shape of each payload and the fix that goes with it.',
+html:`<div class="scroll"><table class="stack"><thead><tr><th>Attack</th><th>Look for</th><th>Fix</th></tr></thead><tbody>
+<tr><td>SQL injection</td><td><code>' OR 1=1--</code>, <code>UNION SELECT</code>, database errors in responses</td><td>Parameterized queries, prepared statements</td></tr>
+<tr><td>XSS</td><td><code>&lt;script&gt;</code>, <code>onerror=</code>, <code>javascript:</code> in parameters</td><td>Context-aware output encoding, CSP headers</td></tr>
+<tr><td>Command injection / RCE</td><td><code>;</code> <code>|</code> <code>&amp;&amp;</code> <code>$(…)</code> then <code>whoami</code>, <code>cat /etc/passwd</code>, <code>curl</code></td><td>Allowlist input validation, avoid OS shell calls</td></tr>
+<tr><td>Path traversal</td><td><code>../../etc/passwd</code> or <code>%2e%2e%2f</code></td><td>Canonicalize paths, enforce a base directory</td></tr>
+<tr><td>SSRF</td><td>Server requests to <code>169.254.169.254</code> or internal IPs</td><td>Allowlist destinations, enforce IMDSv2</td></tr>
+<tr><td>Kerberoasting / pass-the-hash</td><td>Spike in <code>4769</code> with RC4; odd <code>4624</code> logon type 9 or 3</td><td>Strong service account passwords, gMSA, Credential Guard</td></tr>
+<tr><td>Suspicious PowerShell</td><td><code>-enc</code>, <code>-nop</code>, <code>-w hidden</code>, <code>IEX (New-Object Net.WebClient)</code></td><td>Constrained Language Mode, Script Block Logging, AMSI</td></tr></tbody></table></div>`,
+trap:'%2e%2e%2f is ../ URL-encoded. Decode a log line before you decide it is harmless.',
+q:'A form parameter contains ; cat /etc/passwd. Attack and fix?',a:'Command injection. Validate input with an allowlist and avoid calling the OS shell.'},
+
+{tab:'cheat',id:'tool-flags',eye:'Cheat sheet · commands',h:'Flags and filters to recognize',art:'ws',cap:'A Wireshark filter for SYN-only packets: everything else fades away.',
+lead:'You won’t type these on the exam, but you must recognize what each one does.',
+html:()=>code('Nmap','-sS   SYN (half-open) scan\n-sV   service and version detection\n-O    OS fingerprinting\n-sU   UDP scan\n-p-   all 65,535 ports\n--script vuln   NSE vulnerability scripts')+
+code('tcpdump','-i eth0        capture on an interface\n-nn            no DNS or port name resolution\n-r file.pcap   read a capture\n-w out.pcap    write a capture\nhost 10.0.0.5 and port 443   BPF filter')+
+code('Wireshark display filters','ip.addr == 10.0.0.5\ntcp.port == 443\nhttp.request.method == "POST"\ndns.qry.name contains "evil"\ntcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0')+
+code('Triage','Linux:   ps aux · ss -tulnp · netstat -ano · lsof · crontab -l · last\nWindows: tasklist /svc · netstat -ano · schtasks /query · Get-WinEvent'),
+trap:'-sS is a half-open SYN scan; -p- means every port, not “no ports”.',
+q:'Which tcpdump option stops it resolving host names and port names?',a:'-nn'},
+
+{tab:'exam',id:'exam-day',eye:'Exam day',h:'Flag the PBQs, bank the points',art:'exam',cap:'A 165-minute plan, and the keywords that change the answer.',
+lead:'You typically meet 3–5 performance-based questions at the very start. They are long; don’t let them eat your clock.',
+pts:['<b>Flag PBQs first</b>, answer every multiple-choice question, then return to the PBQs with 45–60 minutes left.','<b>Read the stem twice.</b> <b>FIRST</b> usually means verify, contain or identify scope. <b>BEST</b> means the root-cause fix, not a workaround. <b>MOST LIKELY</b> asks for the indicator that fits.','<b>Think like a tier-2/3 analyst</b>: never wipe or reimage before capturing volatile evidence when forensics or legal hold is implied, and contain spread first.','Prioritize vulnerabilities with severity (CVSS) <b>and</b> exploitability and exposure (EPSS, KEV, business context).'],
+trap:'“Reimage the server” is rarely the first step. Capture evidence and contain before you eradicate.',
+q:'Malware is confirmed on a file server. What do you do FIRST?',a:'Contain it (isolate the host) while preserving volatile evidence, then scope the incident.'},
+
+{tab:'quiz',id:'quiz',eye:'Practice quiz',h:'Test yourself: 28 questions',quiz:true}
+];
+
+const QZ=[
+['An internal host connects to the same external IP every 60 seconds (±1 s) with small, equal payloads. Most likely?',['Beaconing to a C2 server','DNS tunneling','A port scan','Bulk data exfiltration'],0,'Regular timing with small payloads is beaconing.'],
+['Which Pyramid of Pain indicator is hardest for an attacker to change?',['Hash values','IP addresses','Domain names','TTPs'],3,'Changing tactics, techniques and procedures means changing how they operate.'],
+['During evidence collection, which should you capture first?',['A full disk image','RAM','Offsite backups','Archived logs'],1,'Order of volatility: registers/cache, RAM, network state, disk, backups.'],
+['What does EPSS estimate?',['Severity of the flaw','Probability of exploitation in the next 30 days','Cost to remediate','Number of affected assets'],1,'EPSS predicts exploitation likelihood over 30 days.'],
+['A legacy web server cannot be patched for a remotely exploitable flaw. Best immediate action?',['Accept the risk without documentation','Deploy a WAF rule as a virtual patch','Turn off logging','Rescan weekly'],1,'A WAF is a compensating control while the real fix waits.'],
+['Web log: GET /download?file=../../../../etc/passwd. Attack?',['SQL injection','XSS','Path traversal','SSRF'],2,'../ sequences walk out of the web directory.'],
+['A spike in Event ID 4769 with RC4 encryption suggests:',['Kerberoasting','Password spraying','DNS tunneling','Golden image tampering'],0,'4769 is a service ticket request; RC4 requests en masse suggest Kerberoasting.'],
+['Command line: powershell -nop -w hidden -enc JAB…. Which controls help most?',['Disable DNS','Script Block Logging, AMSI and Constrained Language Mode','Increase password length','Turn on SMBv1'],1,'These expose and restrict malicious PowerShell.'],
+['Which scan shows the view of an outside attacker?',['Credentialed','Agent-based','Non-credentialed','Passive'],2,'Without credentials the scanner sees only what is exposed.'],
+['The four Diamond Model vertices are:',['Adversary, Capability, Infrastructure, Victim','Recon, Delivery, Exploit, C2','People, Process, Technology, Data','Confidentiality, Integrity, Availability, Safety'],0,'Adversary, capability, infrastructure and victim.'],
+['In the Cyber Kill Chain, a backdoor set to run at every logon is which stage?',['Delivery','Exploitation','Installation','Actions on objectives'],2,'Installing persistence is stage 5.'],
+['Ransomware is spreading from a workstation and legal hold is expected. What first?',['Reimage it','Power it off','Isolate it with EDR','Email all staff from the corporate account'],2,'Isolation stops the spread and keeps RAM evidence.'],
+['A sender domain of rnicrosoft.com is an example of:',['Typosquatting','DKIM failure only','Impossible travel','Pass-the-hash'],0,'A lookalike domain that swaps rn for m.'],
+['Same user signs in from Atlanta, then from Singapore 20 minutes later. Indicator?',['MFA fatigue','Impossible travel','Beaconing','Privilege escalation'],1,'The distance can’t be covered in that time.'],
+['Fastest tool to decode Base64 and XOR content during triage?',['Nessus','CyberChef','Maltego','Prowler'],1,'CyberChef chains decoding recipes.'],
+['In STRIDE, the R stands for:',['Ransomware','Repudiation','Reconnaissance','Replay'],1,'Repudiation: denying an action because no trustworthy record exists.'],
+['The average time from compromise to discovery is:',['MTTA','MTTR','MTTD','RPO'],2,'Mean time to detect.'],
+['What belongs in a vulnerability report for the board?',['Raw scanner export','Risk in business terms, trend and decisions needed','Packet captures','Every CVE number'],1,'Tailor to the audience.'],
+['The attacker may be reading corporate email during a breach. How should the IR team coordinate?',['Reply-all on the incident thread','Out-of-band channels such as a phone bridge','Post on the public website','Wait until it is over'],1,'Out-of-band communication keeps the attacker out of the loop.'],
+['An AI triage summary lists an IOC that appears in no log. What happened and what next?',['Prompt injection; block the IP','Hallucination; validate against source logs before acting','Model poisoning; retrain','Data leakage; notify regulators'],1,'Invented output is a hallucination; a human verifies.'],
+['Which tool scans container images and IaC for known vulnerabilities?',['Trivy','Nikto','Recon-ng','Angry IP Scanner'],0,'Trivy scans images, filesystems and IaC.'],
+['The main purpose of an SBOM is to:',['Encrypt source code','List third-party components and versions','Replace penetration tests','Block phishing'],1,'An inventory of what the software contains.'],
+['The risk that remains after controls are applied is:',['Inherent risk','Residual risk','Risk appetite','Control risk'],1,'Residual risk.'],
+['Buying cyber insurance is which risk treatment?',['Mitigate','Accept','Transfer','Avoid'],2,'The financial impact moves to the insurer.'],
+['A web server is seen requesting http://169.254.169.254/latest/meta-data/. Attack and fix?',['XSS; output encoding','SSRF; allowlist destinations and enforce IMDSv2','SQLi; prepared statements','CSRF; tokens'],1,'Cloud metadata access through the server is SSRF.'],
+['Which Nmap flag detects service versions?',['-sS','-sV','-O','-p-'],1,'-sV probes for versions.'],
+['Which Wireshark filter shows only SYN packets that start connections?',['tcp.port == 443','tcp.flags.syn == 1 && tcp.flags.ack == 0','ip.addr == 10.0.0.5','dns.qry.name contains "syn"'],1,'SYN set and ACK not set.'],
+['The exam opens with several PBQs. Recommended strategy?',['Finish every PBQ before moving on','Flag them, do the multiple choice, return with 45–60 minutes left','Skip them entirely','Guess quickly and never return'],1,'Bank the multiple-choice points first.']
+];
+
+/* ---------- render ---------- */
+const $=id=>document.getElementById(id);
+let cur=0,learned={},quiz={};
+try{learned=JSON.parse(localStorage.getItem('cysa-anim-learned')||'{}');quiz=JSON.parse(localStorage.getItem('cysa-anim-quiz')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('cysa-anim-learned',JSON.stringify(learned));localStorage.setItem('cysa-anim-quiz',JSON.stringify(quiz));localStorage.setItem('cysa-anim-pos',String(cur))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const quizHTML=()=>{const done=Object.keys(quiz).length,right=Object.entries(quiz).filter(([i,a])=>QZ[i][2]===a).length;
+return `<div class="score"><div><b>${right} / ${QZ.length}</b> correct · ${done} answered</div><button type="button" class="learn" id="qreset">Start over</button></div>
+<div class="quiz">${QZ.map(([q,o,c,e],i)=>{const a=quiz[i];return `<div class="qz"><p class="q">${i+1}. ${esc(q)}</p>${o.map((t,j)=>`<button type="button" class="o${a!==undefined&&j===c?' right':''}${a===j&&j!==c?' wrong':''}" data-q="${i}" data-o="${j}" ${a!==undefined?'disabled':''}>${esc(t)}</button>`).join('')}${a!==undefined?`<p class="ex">${a===c?'Correct. ':'Not quite. '}${esc(e)}</p>`:''}</div>`}).join('')}</div>`};
+
+const spread=(s,i)=>{
+ if(s.quiz)return `<section class="spread" id="sp${i}" hidden><div class="plate"><div class="stick">${SV(`${R(60,40,300,240,'ft')}${T(210,130,'28 exam-style','tf')}${T(210,160,'questions','tf')}${T(210,200,'answer, then read why','tg sm mono','style="fill:var(--prompt)"')}<circle cx="210" cy="250" r="10" class="fo blink"/>`)}<p class="cap">Answers are saved in this browser.</p></div></div><div class="leaf"><span class="eye">${s.eye}</span><h2>${s.h}</h2><div id="quizbox"></div></div></section>`;
+ const html=typeof s.html==='function'?s.html():(s.html||'');
+ return `<section class="spread" id="sp${i}" hidden aria-labelledby="h${i}">
+<div class="plate"><div class="stick"><div class="art" data-art="${s.art}"></div><p class="cap">${s.cap}</p><button type="button" class="replay">↻ Replay animation</button></div></div>
+<div class="leaf"><span class="eye">${s.eye}</span>${s.h1?`<h1 id="h${i}">${s.h1}</h1>`:`<h2 id="h${i}">${s.h}</h2>`}<p class="lead">${s.lead}</p>
+${s.pts?`<ul>${s.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}${html}
+${s.trap?`<div class="trap"><b>Exam trap</b><p>${s.trap}</p></div>`:''}
+${s.q?`<details class="check"><summary>Quick check: ${s.q}</summary><p>${s.a}</p></details>`:''}
+${s.tab!=='start'?`<div class="row"><button type="button" class="learn" data-id="${s.id}" aria-pressed="${!!learned[s.id]}">${learned[s.id]?'✓ Learned':'Mark as learned'}</button></div>`:''}
+</div></section>`};
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const drawArt=i=>{const box=document.querySelector(`#sp${i} .art`);if(!box)return;box.innerHTML=P[S[i].art]();const svg=box.querySelector('svg');if(reduce&&svg&&svg.pauseAnimations)svg.pauseAnimations()};
+const drawQuiz=()=>{const b=$('quizbox');if(b)b.innerHTML=quizHTML()};
+const counts=()=>{const n=S.filter(s=>s.tab!=='start'&&!s.quiz).length,l=S.filter(s=>learned[s.id]).length;$('prog').textContent=`${l} of ${n} spreads learned`;$('meter').style.width=(l/n*100)+'%'};
+
+const show=(i,push=true)=>{
+ cur=Math.max(0,Math.min(S.length-1,i));
+ S.forEach((s,k)=>{$('sp'+k).hidden=k!==cur});
+ if(S[cur].quiz)drawQuiz();else drawArt(cur);
+ const tab=S[cur].tab;
+ document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.tab===tab)));
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('folio').textContent=`Spread ${cur+1} of ${S.length}`;
+ if(push&&location.hash!=='#'+S[cur].id)history.replaceState(null,'','#'+S[cur].id);
+ save();
+};
+
+$('book').innerHTML=S.map(spread).join('');
+document.documentElement.classList.add('js');
+$('tabs').innerHTML=TABS.map(([t,n])=>`<a href="#${S.find(s=>s.tab===t).id}" data-tab="${t}">${n}</a>`).join('');
+counts();
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.matches('#tabs a')){e.preventDefault();show(S.findIndex(s=>s.tab===t.dataset.tab));window.scrollTo({top:0})}
+ else if(t.id==='prev'){show(cur-1);window.scrollTo({top:0})}
+ else if(t.id==='next'){show(cur+1);window.scrollTo({top:0})}
+ else if(t.classList.contains('replay'))drawArt(cur);
+ else if(t.classList.contains('learn')&&t.dataset.id){const id=t.dataset.id;learned[id]=!learned[id];if(!learned[id])delete learned[id];t.setAttribute('aria-pressed',String(!!learned[id]));t.textContent=learned[id]?'✓ Learned':'Mark as learned';counts();save()}
+ else if(t.classList.contains('o')){quiz[t.dataset.q]=+t.dataset.o;save();drawQuiz()}
+ else if(t.id==='qreset'){quiz={};save();drawQuiz()}
+ else if(t.classList.contains('copy')){const txt=t.closest('.code').querySelector('pre').textContent;navigator.clipboard?.writeText(txt).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy',1500)},()=>{t.textContent='Copy failed'})}
+});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&cur<S.length-1)show(cur+1);if(e.key==='ArrowLeft'&&cur>0)show(cur-1)});
+addEventListener('hashchange',()=>{const k=S.findIndex(s=>'#'+s.id===location.hash);if(k>=0&&k!==cur)show(k,false)});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,quiz}));
+const boot=d=>{if(d&&d.quiz)quiz=d.quiz;let k=S.findIndex(s=>'#'+s.id===location.hash);if(k<0)k=d&&Number.isInteger(d.cur)?d.cur:+(localStorage.getItem?.('cysa-anim-pos')||0)||0;show(k)};
+try{hot?.ready?hot.ready(boot):boot(hot?.data??{})}catch(e){boot({})}
+}
+</script>
+</body>
+</html>
