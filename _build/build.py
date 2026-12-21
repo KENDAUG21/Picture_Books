@@ -351,6 +351,8 @@ def main():
             print(f"  WARNING {path.name}: intro says {first} parts, outline has {len(book['parts'])}")
         print(f"  {stem}: {len(book['parts'])} parts, {topics} topics")
     print(f"built {len(made)} cert books, {len(outlines)} contents pages")
+    import animate
+    animate.main()
     if missing:
         print("books without an outline yet:", *missing, sep="\n  ")
 
