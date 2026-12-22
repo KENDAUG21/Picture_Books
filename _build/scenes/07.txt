@@ -1,0 +1,93 @@
+### The Embedded Systems and Electronics Picture Book
+= cover
+go @5 b "22.4 °C" | hl 8 y | @12 g "PWM" | hl 14 g ok ; mv @21 r n2 ; gear 440,170,8 d2 ; blink 16
+= elec
+mv 100,215>160,215>220,215>280,215>340,215>340,270>70,270>70,250 r n6 d5 ; ping 21 y ; blink 22
+mv 34,130>200,130 b n4 d2 ; seq 9 10 11 y d1.2
+= parts
+seq 0 4 8 12 16 20 y d1 ; blink 18 ; mv 328,34>456,34 g d1.6 ; mv 24,34>152,34 r d3.4 ; bar 176,100,128,6 b 1 d3
+= mcu
+mv 154,84>146,84 y d.7 ; go hl 4 y | hl 2 b | hl 6 g | hl 2 b | hl 10 r | hl 14 p
+blink 2 d.8 ; mv 101,158>101,205 g "HIGH" d2
+= gpio
+mv @1 b d3 ; mv @3 r d3 ; mv @6 y d3 ; mv @8 g d3 ; swap 4 "812|2048|3300|1120" d.9 ; draw 1 3 6 8 d1
+= buses
+go @4 b "0x76?" d1.2 | hl 7 g ok | 215,76>114,76 g "22.4" | @4 b "0x3C" d1.2 | hl 9 g ok
+mv @4.1 y n6 d2.4 ; blink 19
+= irq
+swap 2 "pressed yet? no|pressed yet? no|pressed yet? yes!" d1
+go hl 12 g d2 | @18 g "5 s" | hl 14 y d.8 | @18.1 y "2 s" | hl 16 r d2.2 | @19 r "6 s"
+hl 7 y d3
+= power
+gy 1 3 5 r d4 ; mv 50,220>450,220 b d4 ; blink 8
+= iot
+go @4 b "22.4" | hl 6 y | @10 g "22.4" | hl 11 g | 330,100>290,100 r "ON" | 160,108>114,108 r "ON" | hl 2 g ok ; mv @4 b
+= project
+seq 0 2 4 6 8 y d1.2 ; go 30,50>30,100>50,150>70,200>90,235 r "bug" d4 no
+### The Full-Stack Picture Book
+= cover
+bob 9 ; go 240,130>240,200 b "ask" | hl 3 y | 240,220>240,288 b "SQL" | hl 1 | 260,288>260,220 g "rows" | 260,200>260,130 g "page" ok
+= map
+go @8 y "shop.com?" | hl 5 y | @8r y "93.184…" | @13 b "GET" | @14 b "GET" | hl 16 y | @21 p "SELECT" | @21r p "rows" | @26 g "HTML" d1.6 ok
+blink 2 3
+= frontend
+draw 0 1 2 d1 ; pop 3,4,5,6 d1.4 ; go 220,358>290,320 r "click" | hl 6 y
+seq 10 13 16 y d1.4
+= backend
+go @5 b "ticket" | hl 6 y | @9 b | hl 14 | @13r y "auth?" | hl 10 g ok | @13 g | @17 p "INSERT" | hl 18 | 290,270>290,230 p | @20 g "201" | hl 21 g ok
+= database
+go @21 y "user_id = 1" d1.8 | hl 18 19 20 g ok ; hl 7 8 y d3 ; seq 25 26 27 28 29 b d.7
+= security
+go @13 r "SQLi" no | hl 15 r | 240,365>240,316 b "login" ok | 230,240>190,200 b ok | 190,200>290,200 y ok ; ping 11 y ; blink 20
+= frameworks
+slide 2 3 4 5 +12,0 d4 ; slide 6 7 8 9 +12,0 d4 b1.3 ; seq 13 14 15 y d1.3
+= servers
+go @2 b "push" | hl 3 y | @6 y | hl 7 | @10 g "app.js" | hl 11 g ok
+go @16 r | hl 17 | @20 r | hl 21 | @27 p | hl 28 ; mv @20.1 b d1.6 ; mv @20.2 g d1.6 b.4 ; mv @27.1 b d1.6 ; mv @27.2 g d1.6 b.4
+= together
+go @9 b | @11 g | @13 b "login" | @15 p "SELECT" | @17 p "row" | hl 26 y ok | @19 g "cookie" | @21 b "cookie" ok | hl 33 g
+= roadmap
+mv @0 b "you" d7 ; seq 2 5 8 11 14 17 20 23 y d.9 ; draw 26 ; bob 26
+### The Git and GitHub Picture Book
+= cover
+pop 1 2 3 7 8 4 5 d.6 ; go @6 r "feature" d2 | @16 b "push" | hl 13 g ok ; ping 5 y
+= model
+go hl 0 y | @12 y "app.js" | hl 3 | @12.1 b "a1b2c3" | hl 6 | @12.2 g "a1b2c3" | hl 9 g ok | @16 p "pull" | @16.1 p "pull" ok
+= daily
+mv 240,46>315,78>344,150>315,222>240,254>165,222>136,150>165,78>240,46 b d7 ; seq 1 3 5 7 9 11 y d1.17
+= branch
+draw 6 9 ; mv @6 r d3 ; ping 5 g
+slide 16 17 +0,-14 d4 ; go hl 13 | hl 14 | hl 15 | hl 16 g | hl 17 g
+= remote
+go @7 b "a1b2c3" | hl 2 y ok | @12 g "a1b2c3" | hl 5 g | @11 p "d4e5f6" | hl 2 y ok | @9 g "d4e5f6" | hl 0 g ok
+= pr
+go hl 0 | @8 b | hl 2 | @8.1 b | hl 4 y ok | @8.2 b | hl 6 r | @9 r "fix this" d1.6 | hl 11 y | @15 g "v2" | hl 13 g ok
+= undo
+go @2 r | hl 0 y ; seq 3 6 9 12 y d1.3 ; swap 17 "HEAD@{0}: reset|HEAD@{1}: commit: login page|HEAD@{2}: commit: first" d1.4
+= flow
+mv @1 b d6 ; mv @6 r d2 ; mv @11 y d6 ; mv @13 p d3 ; seq 2 3 4 5 g d1
+= ghfeat
+mv @15 y ; mv @15.1 b b.3 ; mv @15.2 g b.6 ; seq 3 5 7 9 11 13 y d1 ; gear 446,92,7 d2 ; ping 0 b
+= fix
+seq 0 3 6 9 12 r d1.4 ; seq 2 5 8 11 14 g d1.4 b.7
+### The Kali Linux Picture Book
+= cover
+mv 240,60>324,95>360,180>324,264>240,300>156,264>120,180>156,95>240,60 b d8 ; seq 1 3 5 7 9 11 y d1.33 ; ping 13 r
+= lab
+go @11 r "scan" ok | @11.1 b "GET" ok | 240,200>240,268 r no ; blink 13 ; mv @11r g n1 d3
+= basics
+seq 0 3 6 9 12 15 y d1 ; swap 2 "$ nmap -sV .20|$ whois example.com|$ dig example.com" d1.3
+= recon
+go 104,130>210,96 b "SYN 22" | hl 4 g | 210,96>104,130 g "SYN,ACK" ok | 104,140>210,140 b "SYN 80" | hl 6 g | 210,140>104,140 g "SYN,ACK" ok | 104,150>210,184 b "SYN 23" | hl 8 r | 210,184>104,150 r "RST" | 104,150>210,228 b "SYN 445" | hl 10 k d1.4
+= web
+go @7 b "price=50" | hl 2 y d1.4 | @7.1 r "price=1" | hl 5 r | 376,130>310,130 g "400" | 170,130>104,130 g ok
+seq 11 12 13 y d1.5
+= sniff
+pop 2,3 4,5 6,7 8,9 d.8 ; scan 30,80,420,120 h b ; blink 7
+= pass
+go @6 b "Summer2024!" | hl 2 y | @6.1 r "5f4d…" | hl 4 r ; go @6.1r r no
+swap 10 "123456 → no match|password → no match|qwerty → no match|Summer2024! → MATCH" d.9
+= msf
+go hl 0 | @8 b | hl 2 | @8.1 b | hl 4 y | @8.2 r | hl 6 r | 398,132>398,140 g ok ; blink 10
+= report
+lines 3 4 5 6 7 d.8 ; go @9 b "finding" | hl 10 y | @14 g "fix" | hl 15 g ok

@@ -1,0 +1,110 @@
+### The Databases Picture Book
+= cover
+go 355,230>355,200 b "SELECT" | 270,150>224,94 b | hl 1 y | @17 g "id = 7" | hl 11 g ok
+slide 1 +10,0 d4 ; blink 10
+= choose
+mv @5 r "INSERT" d1.4 ; mv @14 b d1 ; mv @14.1 g d1 b.3 ; mv @14.2 p d1 b.6 ; hl 6 y d2
+= schema
+seq 18 21 24 27 30 y d1 ; go 10,105>110,105 b "ama@x.com" no | 10,75>110,75 b "esi@x.com" ok
+hl 12 r d5
+= crud
+go hl 0 | @14 b | hl 2 y | @14.1 b | hl 4 | @14.2 b | hl 6 y | 400,74>85,100 b | hl 8 g | 150,122>160,122 g | hl 10 g | 300,122>310,122 g | hl 12 g ok
+= joins
+ping 2 g ; ping 9 g b.7
+seq 18 19 20 21 22 23 24 25 26 y d.7 ; blink 26
+= design
+go @6 r "split" | hl 7 g | hl 9 g | hl 11 g | hl 13 g ok
+mv @15 b "cust_id" d2 ; mv @15.1 y b.5 ; mv @15.2 p b1 ; blink 5
+= index
+go 40,50>200,50 r d.6 | 40,72>200,72 r d.6 | 40,94>200,94 r d.6 | 40,116>200,116 r d.6 | 40,138>200,138 r d.6 | 40,160>200,160 r d.6 ok
+go hl 10 y | @12 g "Kofi" | hl 13 y | @17.1 g "Kofi" | hl 20 g ok
+= tx
+go hl 0 y | hl 2 b | hl 4 b | @6 g | hl 7 g ok | hl 0 y | hl 2 b | hl 4 r | @6.1 r | hl 9 r no
+= admin
+mv @5 b d1 ; mv @5.1 y d1 b.4 ; mv @11 g "query" n1 d1.2
+go 380,146>380,186>330,212 p "WAL" d2 ; seq 20 21 22 23 g d1.2 ; seq 14 15 16 17 b d1.2
+= apps
+go @7 b "text" | hl 3 y | @7.1 r "42" | hl 5 r | @13 b | @13.1 r "42" | hl 9 g ok
+seq 17 18 19 20 21 g d1.3
+### The Daug International Airport Network Picture Book
+= cover
+go @2 r "in" | hl 3 | @7 r | hl 8 y | @10 b | hl 11 | @28 g "FIDS" | hl 16 g ok
+mv @15 p "HSRP" d3 ; mv @28.2 b n2 ; ping 8 r
+= mission
+go 240,24>240,64 r "Wi-Fi" no | 90,190>130,190 r no | 400,250>345,235 y no | 330,270>302,222 b no ; ping 10 g
+= arch
+go @10 r | hl 6 | @16 r | hl 14 y | @21 b | hl 17 g ok | hl 2 k | 395,82>395,104 y "failover" | hl 8 y | @16.1 y | hl 14 | @21.1 b | hl 18 g ok
+= addr
+seq 11 12 13 14 15 y d1 ; hl 2 b d3 ; hl 6 p d3 b1.5 ; swap 1 "10 . 10 . 40 . 1|10 . 10 . 40 . 117|10 . 10 . 110 . 1|10 . 10 . 150 . 31" d1.4
+= vlans
+go @8 r "tcp 554" | hl 3 y no | hl 9 r ; evap 12 d6 ; ping 3 r ; seq 16 17 18 g d1.5
+= stp
+go @8 g "VLAN 30" d1.6 ok | @10 r "VLAN 30" no ; mv @4 b n3 d2 ; blink 11
+= route
+mv @7 y "hello" n1 d1.5 ; go hl 3 g | hl 0 g | hl 3 r d1.6 | hl 5 y | hl 0 g ok
+mv @19 b "LSA" d1.6 ; mv @19.1 p d1.6 b.3 ; mv @19.2 p d1.6 b.6
+= services
+go @7 b "Discover" | hl 2 y | @9 b "unicast" | hl 5 | @11 g "Offer" | @11.1 g "Offer" ok | 84,48>156,48 b "Request" | 224,48>374,48 b | @11 g "Ack" | @11.1 g "10.10.40.100" ok
+rad 440,258,10 b ; rad 215,258,10 y
+= edge
+go @2 r "https" | hl 3 | @13 r | hl 14 g ok | 180,126>180,76>150,60>100,60 g "page" ok | @2 r "ssh" | @6 r | hl 7 r no
+mv @10r b "PAT" d2.5
+= acl
+seq 2 3 4 5 6 7 8 y d.8 ; seq 11 12 13 14 15 16 b d.9 ; blink 8
+= harden
+swap 2 "SSHv2 only · no Telnet|$ telnet core-01 → refused|$ ssh noc@core-01 → ok" d2
+go 460,200>300,200 r "2nd MAC" no ; mv 90,140>245,100 b "log" d2.5 ; seq 12 13 14 g d1.4
+= fail
+seq 0 2 4 6 8 10 12 14 y d1.1 ; blink 1 3 5 7 9 11 13 15 d3
+= status
+gx 2 6 11 d5 ; seq 0 4 8 g d1.6 ; ping 11 y
+### The DevOps and CI-CD Picture Book
+= cover
+mv @0 b "change" d8 n2 ; seq 3 5 7 9 11 13 15 1 y d1
+= culture
+mv @4 b "code" ; mv @4r g "feedback" b.8 ; seq 8 11 14 17 y d1.2 ; clock 420,204,9 d2 ; clock 420,272,9 d3
+= ci
+go hl 0 | @2 b "commit" | hl 3 y | @5.1 b | hl 6 8 10 y d1.2 | @12 g | hl 13 y | @15 g | hl 16 g ok
+clock 128,72,5 d1.5
+= qa
+go 240,230>240,216 b d.5 | hl 4 g | 240,190>240,178 b d.6 | hl 2 y | 240,120>240,110 b d.6 | hl 0 r ok
+fall 90,196,300,14 n10 g ; swap 8 "tests ✔|tests ✔ · coverage ✔|tests ✔ · coverage ✔ · lint ✔|tests ✔ · coverage ✔ · lint ✔ · scan ✔" d1.1
+= cd
+go hl 1 b d1.4 | @5 y "flip" | hl 3 g ok ; bar 20,148,330,6 y .4 d6
+seq 14 15 16 17 g d1
+= iac
+go @2 b "main.tf" | hl 3 y | @6 y "10.0.0.5" | hl 7 g ok ; seq 12 13 b d1.5 ; ping 11 k
+= gitops
+go @2 b "commit" | hl 3 y | @5 b "image:v2" | hl 6 | @9 y "pull" | hl 11 | @14 g "sync" | hl 15 g ok
+= ops
+go hl 0 r | @12 r | hl 2 | @12.1 | hl 4 y | @12.2 y | hl 6 y | @12.3 g | hl 8 g | 404,60>412,60 g | hl 10 b
+gx 16 d5 ; ping 0 r
+= devsecops
+go hl 0 | @18 b | hl 3 y | @18.1 b | hl 6 y | @18.2 b | hl 9 y | @18.3 g | hl 12 g | 396,60>404,60 g | hl 15 g ok
+go 220,30>220,40 r no ; ping 9 g
+= platform
+go @10 b | hl 2 | @10.1 b | hl 4 g | @10.2 y | hl 6 y | @10.3 y | hl 8 | @11 b "v2" | hl 12 y | @20 g | hl 14 g | @20.1 g | hl 16 y | @20.2 g | hl 18 g ok
+### The Docker and Kubernetes Picture Book
+= cover
+bob 1 2 3 5 7 9 11 13 15 ; go 60,100>123,130 b "web" | hl 13 g | 270,100>198,130 y "api" | hl 15 g
+= why
+clock 186,53,7 d6 ; seq 1 4 r d2 ; pop 12,13 14,15 16,17 d.4 ; mv 297,90>297,94>297,128 b d1 ; mv 357,90>357,128 y d1 ; mv 417,90>417,128 g d1 ; mv 70,90>70,128 r d3 ; mv 160,90>160,128 r d3
+= dockerfile
+seq 1 2 3 4 5 6 7 y d.8 ; pop 16,17 14,15 12,13 10,11 d1.2 ; mv @8 b "build"
+= vol
+go 120,100>120,124 b "row" | hl 4 g ok | hl 1 r | hl 1 g ; evap 1 2 d6
+go @13 b "db:5432" | hl 11 g ok
+= compose
+type 7 d6 ; go hl 9 g | hl 11 g | hl 13 g | hl 15 g ; mv @17.1 b ; mv @17.2 g b.5 ; mv @17 y b.2
+= arch
+go 80,14>80,54 b "apply" | hl 2 | 128,86>136,86 y | hl 5 y | hl 8 | 330,86>340,86 | hl 11 | @14 b "run pod" | @14.1 b | hl 17 27 y | hl 21 23 31 g ok
+= deploy
+go hl 0 | @2 b | hl 3 | @5.1 b | hl 6 8 10 g | hl 8 r no | hl 3 y | hl 8 g ok
+pop 13,14 15,16 17,18 d1.3 ; blink 18
+= svc
+go @5 r "/" | hl 2 y | @6 r "/" | hl 7 | @13 r | hl 14 g ok | @5 b "/api" | hl 2 y | 245,78>245,110>260,110 b | hl 10 | @13.1 b | hl 17 g ok
+blink 15 18 d3
+= config
+go @6 b "info" | hl 9 | @6.1 r "••••" | hl 10 | @6.2 g "disk" | hl 11 g ok ; ping 2 r
+= debug
+seq 0 3 6 9 12 r d1.3 ; clock 440,46,9 ; no 446,106 d3 ; blink 10

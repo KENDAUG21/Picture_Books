@@ -1,0 +1,115 @@
+### How to Build a Backend Picture Book
+= cover
+go @15 r "order" | @15.1 r "order" | @15.2 y "find" | 370,146>340,146 g "data" | 240,146>220,146 g "dish" | 130,146>94,146 g "200" ok
+gear 320,112,9 ; blink 20
+= life
+go @2 r "POST" | hl 3 y | hl 6 | hl 9 | hl 12 | @16 r | hl 17 | @19 r | hl 20 | @22 g "201 JSON" ok
+= setup
+type 3 d9 ; seq 4 5 6 7 8 9 b1 d1 ; blink 12
+= rest
+go 40,77>440,77 b "GET" ok | 40,111>440,111 g "POST" ok | 40,145>440,145 b "GET" ok | 40,179>440,179 y "PATCH" ok | 40,213>440,213 r "DELETE" ok
+= valid
+go @2 b "{title}" | hl 3 y | @6 g "clean" ok | @2 r "{hack}" | hl 3 y | @9 r "bad" no | hl 14 r
+= dblayer
+mv @5 r d1.8 ; mv @5.1 y d1.8 b.5 ; mv 90,117>150,98 g d1.8 b1 ; mv 90,149>150,104 p d1.8 b1.4
+mv @9 b n2 ; mv @9.1 g n2 ; seq 0 1 2 3 d.45
+bar 330,238,110,9 g .8 d4
+= auth
+go @5 r "pw" | hl 4 y | @12 y "hash?" | hl 11 g | @7 g "JWT" ok | 40,204>440,204 g "Bearer" ok
+= obs
+mv @2 y n2 ; mv @2.1 b n2 ; mv @7 y b.6 ; mv @7.1 b b.6
+type 12 13 ; wave 376,18,70,16 g d2.4 ; blink 10
+= test
+go @3 b "run" | hl 5 y | @7 y "query" | 374,80>330,80 g "row" | 200,82>150,82 g "pass" ok
+lines 15 16 17 18 d.6
+= ship
+go @3 r "req" | @4 r | @3 b "req" | @4.1 b | @3 g "req" | 200,80>250,100 g
+mv @21 y "hit?" d2 ; mv @21.1 p "job" d2 ; bob 5 6 7 ; gear 448,213,7 d3
+### How to Build a Frontend Picture Book
+= cover
+draw 1 0 5 ; mv @8 y n2 ; blink 9 ; seq 2 3 4 y d.8
+= html
+seq 0 2 8 10 b d1.2 ; seq 4 6 g d1.2 b.4
+= css
+slide 6 7 +0,-3 d3 ; seq 0 2 4 6 y d.8
+slide 10 +8,0 d3 ; slide 12 -8,0 d3 ; pop 15 16 17 18 19 20 d.25
+= resp
+seq 1 2 3 4 r d.6 ; seq 8 9 10 11 12 y d.5 ; seq 16 17 18 19 20 21 b d.4
+wave 34,30,72,6 r d2
+= js
+go hl 14 y | @16 r "click" | hl 17 y | @19 b "event" | hl 20 y | @22 g "state" | hl 23 g | 400,206>400,182 g "patch" ok
+blink 10
+= react
+mv @12 b "props" n2 d2.6 ; mv @14 r "onAdd" n2 d2.6
+go hl 0 y | hl 3 5 b | hl 8 10 g
+= data
+go @2 b "fetch" | hl 3 y | @5.1 r "timeout" no | @10r y "retry" | hl 3 y | @5 g "200" ok
+spin 11 d60 ; blink 14 d1 ; seq 14 16 18 20 y d1
+= routes
+go @2 b "/" | hl 3 | 150,104>175,104 b | hl 5 | 305,104>330,104 b | hl 7
+type 13 d4 ; blink 14
+= quality
+lines 2 3 4 5 6 7 d.4 ; bar 259,87,150,6 g .55 d3 ; bar 259,111,150,6 g .3 d3 ; bar 259,135,150,6 g .15 d3
+seq 2 3 4 5 6 7 b d.8
+= ship
+go @2 b "src" | hl 3 y | @6 y "bundle" | hl 7 g | @10 g "a1b2.js" | @13 g ok
+gear 241,59,7 d3 ; ping 10 b
+### How to Build an AI Picture Book
+= cover
+go 60,330>60,262 g | hl 0 g | 100,250>100,182 g | hl 3 y | 140,170>140,102 y | hl 6 r | 180,90>180,32 r | hl 9 r
+mv @12 r n2
+= ml
+go 130,75>150,75 b | @6 b "apply" | hl 7 g | hl 11 13 y | @15 p "learn" | hl 16 p ok 
+= data
+go @2 b "split" | hl 3 b | hl 5 y | 387,130>394,130 g | hl 8 g
+bar 60,156,220,8 b 1 d4 ; blink 12
+= train
+go 170,66>200,86 b | 200,120>170,146 r "loss" | 70,150>50,108>70,54 y "nudge" 
+draw 9 11 ; draw 9 b3 ; blink 13 ; gear 120,130,8 d4
+= nn
+seq 0 1 2 b d.35 ; seq 3 4 5 6 y d.35 ; seq 7 8 9 g d.4 ; ping 10 11 r
+mv @16 b n3 ; mv @18 r "error" n2
+mv 76,100>154,130>186,130>264,160>296,160>374,130 b d2.4 ; mv 76,220>154,190>186,190>264,160>296,160>374,190 g d2.4 b.6
+= llm
+go @12 b "The cat" | @12.1 y "tokens" | @12.2 p "[0.1 …]" | hl 9 y | @13 r | hl 16 g | @22 g "the" ok
+gx 16 18 20 d5 ; swap 1 "cat sat|sat on|on the" d1.6
+= api
+go @8 b "ask" | @8.1 y "key+ask" | hl 5 y | @9 g "token" | @9.1 g "token" ok
+seq 13 14 15 16 b d1 ; blink 18
+= rag
+mv @3 b ; mv @6 b b.3 ; mv @9 b b.6
+go @18 r "ask" | @21 r "[vec]" | @21.1 p "search" | 400,86>400,132>330,150 g "chunks" | hl 23 y | @26 g | hl 27 g
+= agents
+go hl 1 y | 230,70>300,120 b | hl 3 y | 378,140>390,96 r "call" | 390,96>360,236>230,250 g "rows" | hl 5 g | 120,236>80,150>120,70 g ok
+seq 9 11 13 15 b d.9 ; gear 170,130,9
+= eval
+go @3 b "case" | hl 4 y | @7 y "answer" | hl 8 g ok | @11 r "change"
+seq 15-21 g d.8 ; bar 330,104,120,8 g .87 d4
+### The App-Building Picture Book
+= cover
+go 240,62>340,96 b | hl 3 | 368,136>368,224 b | hl 5 | 340,264>270,300 b | hl 7 | 200,300>130,264 g | hl 9 g | 112,224>112,136 y | hl 11 | 140,96>200,64 y
+swap 14 "your app, version n+2|your app, version n+3" d3 ; bob 13
+= plan
+lines 2 3 4 d.6 ; seq 7 8 9 g d1 ; ok 444,75 b1 ; ok 444,93 b2 ; ok 444,111 b3 ; mv @16 g "must" ; blink 13
+= arch
+go @11 r "GET" | hl 3 y | 230,150>230,200 y "cached?" | 250,200>250,150 r "miss" | @11.1 b "SQL" | 370,128>310,128 g "rows" | 170,128>104,128 g "200" ok | @16.1 p "email" 
+gear 440,212,7 d3
+= data
+go 30,84>130,84 y "id=7" | @15 y "7" | hl 8 y | @21 g "order 91" | hl 19 g | @21.1 b "prod 3" | hl 20 b
+= api
+type 2 3 4 5 d6 ; go @11 r "POST" | hl 8 g | 250,130>230,130 g "201" ok
+seq 12 14 16 18 y d.9
+= ui
+mv @12 b "props" n2 ; mv @14 r "click" n2 ; go hl 0 y | hl 3 5 b | hl 8 10 g ; swap 18 "loading…|empty|error|success ✔" d1.4
+= auth
+go @7 r "login" | hl 4 y | @9 y "sign" | hl 5 g | @11 g "token" ok
+blink 6 ; seq 15 16 17 18 b d1
+= test
+fall 60,204,360,66 n12 g d1.4 ; fall 130,124,220,60 n5 y d2.4 ; fall 215,54,50,56 n1 r d3.4
+ok 400,265 d1.6 ; ok 340,185 d3 ; ok 262,75 d5
+= cicd
+go @2 b "commit" | hl 9 | @16 b | hl 11 | @16.1 b | hl 13 | @16.2 g ok | hl 15 g
+ping 3 4 p ; blink 6
+= deploy
+go @3 b "v2" | @9 r | @9.1 r | @10 y "logs" | hl 11 | @14 r "500s!" | hl 15 r
+bob 7 8 ; wave 162,232,146,1 g ; ping 16 r

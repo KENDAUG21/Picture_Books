@@ -1,0 +1,61 @@
+### The Security+ Picture Book
+= cover
+go @12 r "phish" no | @12.1 r "malware" no | @12.2 r "DDoS" no ; ping 5 y ; seq 0 1 2 3 b d1
+= exam
+gx 1 2 3 4 5 d6 ; gx 12 13 14 15 16 d6 b.8 ; ping 4 y ; ping 15 y b1
+= concepts
+seq 1 2 3 y d1.2 ; go hl 6 b | 360,64>360,70 b | hl 8 y | 360,104>360,110 y | hl 10 g | 360,144>360,156 g | hl 12 g ok
+= threats
+go 60,140>140,118 r d.8 | 182,118>223,110 r d.8 | 267,110>304,82 r d.8 | 356,82>386,58 r d.8 ; pop 3,4 5,6 7,8 9,10 11,12 d.7 ; seq 23 24 25 26 27 28 r d1.2
+= arch
+go @2 b "GET" | hl 3 y | @5 b | hl 6 g ok | @2 r "exploit" | hl 3 r no | @2 b "VPN" | hl 3 y | @19.2 g | hl 16 g ok
+seq 21 23 25 y d1.6
+= ops
+mv 240,60>330,96>360,180>330,264>240,300>150,264>120,180>150,96>240,60 r d8 n1 ; seq 2 4 6 8 10 12 14 y d1.14 ; go @20r r "alert" d1.6 | hl 17 y
+= program
+go hl 1 y | hl 7 y d1.4 | hl 3 b | hl 8 b d1.4 ok ; seq 10 13 16 19 g d1.2 ; swap 8 "ALE = $20,000 × 3|ALE = $60,000 per year" d2
+= plan
+seq 1 3 5 7 9 11 g d1 ; clock 440,224,12 d9 ; seq 15 16 17 18 19 y d1.8
+### The Software Architecture Picture Book
+= cover
+mv @10 b "call" d1.4 ; go 145,160>145,180 y | hl 7 | 335,160>335,180 y | hl 7 g ok ; slide 4 5 6 +0,-8 d3
+= principles
+seq 0 3 6 9 12 y d1.2 ; mv 80,280>120,266>140,300>100,310>80,280 b n3 d3 ; mv @26 g "API" d2
+= layers
+go @9 b | hl 2 | 330,195>290,205 b | hl 6 g ok | 240,205>240,330 r no ; seq 0 2 4 6 y d1.2
+= patterns
+seq 0 4 8 12 16 20 y d1.2 ; go 392,34>330,34 b d.8 ok | 392,34>456,34 b d.8 ok ; swap 2 "sort by price|sort by name|sort by date" d1.4
+= mono
+mv @6 r d.8 ; mv @6.1 r d.8 b.3 ; mv @6.2 r d.8 b.5 ; go 208,92>208,98 g d.6 | hl 9 11 g ; mv @19 b d.8 ; mv @19.1 y d.8 b.3 ; mv @19.2 g d.8 b.6 ; evap 16 d5
+= ddd
+go 250,81>202,81 b "add line" | hl 2 g ok | 250,117>216,117 r "total −5" | hl 0 r no ; mv @22 y ; mv @22.1 g b.5 ; seq 16 18 20 y d1.2
+= events
+go @2 b "OrderPaid" | hl 4 y | @6 g d.8 | hl 7 g d.8 | @6.1 g d.8 | hl 9 g d.8 | @6.2 g d.8 | hl 11 g ok ; seq 15 16 17 b d1.4 ; seq 20 21 22 y d1.4
+= quality
+slide 0 1 +0,-6 d3 ; slide 12 13 +0,-6 d3 b1.5 ; seq 2 4 6 8 10 14 16 y d1 ; swap 20 "caching: speed ↑ freshness ↓|replicas: uptime ↑ cost ↑" d2
+= debt
+go hl 0 g | @8 b | hl 2 y | @8.1 b | hl 4 g ok | @8.2 g | hl 6 g ; draw 10 ; mv @10 r d5 n1 ; mv @12 g d5 n1 ; seq 16 17 18 19 20 21 22 r d1.1
+= adr
+lines 1 2 3 4 5 6 7 8 d.7 ; go hl 11 y | 360,92>360,98 b d.5 | hl 13 y | 360,124>360,130 b d.5 | hl 15 y | 360,156>360,162 b d.5 | hl 17 y
+### The SSH and SIEM Picture Book
+= cover
+mv @4 k "x9$k" ; go @6 y "login" | hl 8 y | @11 r "alert" | hl 12 r ; ping 12 r
+= ssh
+go @4 b "SSH-2.0" d1.2 | @6 y "key share" d1.2 | @6.1 y d1.2 | @8 p "host key" d1.2 ok | @10 g "signed" d1.2 ok | hl 14 b | hl 16 y | hl 18 g
+= keys
+go @10 y "nonce 8f3a" d1.4 | hl 3 r d1.4 | @12 g "signature" d1.4 | hl 8 g ok ; blink 3
+= harden
+go 240,16>240,56 r "root" no | 30,240>90,220 r no | 450,250>372,215 r no | 420,60>300,140 r no | 60,60>200,175 g "you" d2 | hl 8 g ok
+seq 0 2 4 6 b d1
+= tunnel
+go @5 b "ssh -J" | hl 2 y ok | @10 b | hl 8 g ok | @5 r "10.0.0.9?" | hl 2 r no ; seq 13 14 15 y d1.6
+= siem
+mv @8 b n4 d1 ; mv 94,43>124,70 y d1 ; mv 94,133>124,106 r d1 b.4 ; mv @12 b n2 ; mv @16 b n2 ; go @20 y | hl 21 r | @23 r | hl 24 g ok
+= collect
+type 1 2 d3 ; mv @3 y n2 ; lines 6 7 8 9 d.9 ; clock 446,236,8
+= rules
+pop 0 1 2 3 4 5 6 7 8 d.45 ; go @13 r d3 | hl 14 r d2 ; seq 17 18 19 20 y d1.4
+= build
+mv @6 b "log" ; mv @6.1 y b.4 ; mv @6.2 r "failed" b.8 ; mv @10 g n2 ; seq 0 2 4 y d1.2 ; gear 235,138,8 d2
+= soc
+go hl 0 r | @10 b | hl 2 y | @10.1 b | hl 4 y | @10.2 r | hl 6 r | @10.3 g | hl 8 g ok ; seq 13 14 15 16 b d1.6

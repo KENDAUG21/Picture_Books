@@ -1,0 +1,36 @@
+### Auth Systems and Security Picture Book
+= cover
+go 95,85>178,85 r "guest" no | 95,85>178,85 b "Ama" ok | 210,64>276,100 b "Ama" ok | 210,64>360,176 b "Ama" no
+blink 15 17
+= pw
+go 330,58>440,58 r "leaked" ; no 440,58 d2.2
+fall 330,116,110,56 n9 r d0.7
+clock 432,216,13 g d5 ; bar 34,250,392,7 g d6
+swap 11 "same password + new salt = new hash"
+= session
+go @4 b ok | hl 5 6 g
+mv 262,85>444,85 p d2.6 ; blink 8
+scan 260,70,186,30 h y d3 ; blink 17 b0.6
+= jwt
+seq 0 3 6 b d1.2
+go hl 13 g | hl 14 g | hl 15 g | hl 16 g | 60,212>438,212 g "claims trusted" ok
+blink 18
+= oauth
+go @7 b "challenge" | hl 2 y | @9 g "code" | @11 p "code+verifier" | @13r y "token" | 404,90>370,60 g ok
+= mfa
+mv @8 g ; go 235,208>250,208 r "phish" no | 235,52>250,52 r "phish" no
+ping 12 g ; go @16 g "signed" ok
+seq 7 5 3 1 d1
+= authz
+go 76,70>130,70 b "Ama" | 220,70>260,44 g "read" ok | 220,70>260,76 g "write" ok | 220,70>260,108 r "delete" no
+seq 13 14 15
+= attacks
+go 40,96>225,96 r "<script>" no | 265,96>450,96 r "POST" no | 40,182>225,182 r "' OR 1=1" no | 265,182>450,182 r "iframe" no
+= secrets
+mv @2 y "key" ; mv @5 y "key" b0.7
+go 240,120>240,152 r "git push" no
+mv @13 g n2 ; mv @13.1 g n2 ; spin 11 d9
+= watch
+fall 200,40,22,120 n5 bg d2 ; mv @7 b n3
+swap 10 "49 failures for one account|50 failures → ALERT" ; blink 13 ; ping 9 r
+lines 16-20 b0.4

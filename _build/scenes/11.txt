@@ -1,0 +1,80 @@
+### The System Design Picture Book
+= cover
+go @6 b "img" ok | @6.1 r "GET" | hl 4 y | @7 r | hl 8 | @12 y | hl 13 g ok | @24.1 p "job" | hl 20 y | @24 p | hl 22 g ok ; mv @12.2 b d1.6
+= frame
+seq 0 3 6 9 12 y d1.2 ; pop 0,1,2 3,4,5 6,7,8 9,10,11 12,13,14 d.8 ; clock 456,24,11 d8
+= lb
+gy 2 r d4 ; go @8 b "req 1" | hl 9 g | @8.1 b "req 2" | hl 10 g | @8.2 b "req 3" | hl 11 g | @8 b "req 4" | hl 9 g ; no 415,102 d3 ; evap 12 d3
+= cache
+go @9 b "get k" | hl 2 r no | @11 r "SELECT" d1.4 | hl 5 | @13 y "row" d1.6 | hl 2 y | @9 b "get k" d1 | hl 2 g ok | @9r g "hit!" d.8 ok
+= dbscale
+go 90,14>90,44 r "write" | hl 1 y | @5 g "log" | hl 7 g | 270,53>300,53 b "read" | @5 g | hl 9 g | 270,85>300,85 b "read"
+mv 390,32>433,57>440,82>433,107>390,132>347,107>340,82>347,57>390,32 p d6 ; ping 14 16 18 y d2
+= queue
+mv @2 r "job" n3 ; mv @5 b d1.2 ; mv @5.1 y d1.2 b.4 ; mv @5.2 g d1.2 b.8 ; swap 4 "queue: ▮▮▮▮▮▯▯|queue: ▮▮▮▮▮▮▮|queue: ▮▮▮▯▯▯▯|queue: ▮▮▯▯▯▯▯" d1.2 ; go @10 r "poison" d1.6 | hl 11 r d2
+= apis
+go @4 g "GET" d.7 | hl 6 g ok | @4 g "GET" d.7 | hl 6 g ok | @4 r "GET" d.7 | hl 8 r no ; swap 2 "10 tokens|6 tokens|2 tokens|0 tokens" d1 ; seq 15 16 17 b d1.4
+= rel
+go @3 b | hl 1 y | @16 b "GET" | hl 6 g ok | hl 4 r d1.4 no | @3 b | hl 1 y | @16.1 b "GET" | hl 12 g ok ; mv 392,90>392,180 p "sync" d2
+= obs
+gx 10 12 14 16 d5 ; ping 16 r ; wave 34,86,112,10 b ; seq 0 3 6 y d1.6
+= case
+go @3 b "/aZ3k9Q" d1.2 | hl 1 y | @3.1 b | hl 4 | @6 y "get" | hl 7 r no | @6.1 p "get" | hl 10 g ok | 220,60>190,60 g | 110,60>84,60 g "301" ok ; seq 16 17 18 19 20 21 22 y d1.3
+### The TypeScript and Node Picture Book
+= cover
+go @3 b "app.ts" | hl 4 y d1.4 | 245,130>245,146 r no | hl 7 r | @3 b "fixed" | hl 4 g ok | @8 g "app.js" | hl 9 g | @12 g "run" | hl 13 g ok
+= setup
+seq 0 2 4 6 8 10 12 y d.8 ; go hl 16 r d1.6 no | hl 19 y d1.6 | hl 22 g d1.6 ok
+= objects
+lines 2 3 4 5 d.7 ; go @6 b "extends" | hl 9 10 11 g ok ; ping 11 g
+= generics
+go @2 b "[3, 5, 8]" | hl 3 y | @6 g "3" | hl 7 g ok ; swap 5 "T = number|T = string|T = User" d2 ; swap 1 "number[]|string[]|User[]" d2 ; swap 8 "number|string|User" d2
+= narrow
+go @3 b "circle" | hl 4 g ok | 240,90>240,116 b "square" | hl 6 g ok | 240,90>390,116 b "rect" | hl 8 g ok | 390,160>390,174 r | hl 10 r no
+= modules
+go @9 b "User" | hl 3 y | @9.1 b "Repo" | hl 6 g ok ; seq 12 13 b d1.6 ; seq 17 18 y d1.4
+= async
+go hl 0 b | @9 y "readFile" | hl 6 y d1.6 | 310,115>350,115 y "done" | hl 13 | hl 10 r | @16.1 r "promise" | hl 0 r ok | 350,100>330,85>140,85 y "callback" | hl 0 b ok
+clock 298,42,7 d1
+= zod
+go @3 y "{age:'x'}" | hl 5 y | 245,110>245,128 r no | @3 g "{age: 31}" | hl 5 y | @8 g "User" | hl 10 g ok
+= api
+go @12 b "POST" | hl 2 y ok | 200,62>210,62 b | hl 5 | 300,62>310,62 b | hl 8 | 380,62>390,62 b | hl 10 g | 435,48>435,34>50,34>50,46 g "201 typed" d1.8 ok ; seq 15 16 y d1.6
+= tooling
+seq 0 2 4 6 y d1 ; pop 11,12 13,14 15,16 17,18 19,20 d.7 ; gx 11 13 15 17 19 d6
+### The Web Picture Book
+= cover
+go @9 b "bones" | hl 10 y | @12 b | hl 18 b | @9.1 p "skin" | hl 10 y | @12 p | hl 20 22 y | @9.2 r "muscles" | hl 10 y | @12 r | hl 24 r ok
+pop 18,19 20,21 22,23 24,25 d.7
+= web
+go 120,84>190,36 y "where?" d.8 | hl 4 y | @6 b "GET /" d1.4 | @8 g "HTML" d1.4 ok | hl 11 y | hl 13 y | hl 15 y ; seq 19 20 21 b d1.4
+= skeleton
+seq 3 4 5 6 y d1 ; pop 11,12 14,15,16,17 19,20,21,22,24,25,26,27,28,29 31,32,33,34 d.8
+go @13.1 b | hl 16 y | @23.2 b | hl 28 y | @30 b | hl 31 g ok
+= semantic
+seq 1 3 7 12 14 16 5 y d1 ; blink 20 22 24 d2
+= media
+go hl 3 b | 44,124>44,144 b d.8 | hl 6 y | hl 10 g ok ; go @19 g "alt" | hl 20 g ok ; bob 16 17 ; pop 23,24 25,26 d1
+= forms
+type 4 7 d4 ; blink 8 ; go hl 6 r no | hl 6 g ok | hl 12 y | @20 g "POST" d1.4 | hl 21 g ok ; mv @14 b n1 d2
+= cascade
+seq 3 4 5 y d1.2 ; go hl 12 | hl 17 y | hl 22 g d1.6 ok ; ping 22 g
+= box
+seq 8 5 3 0 y d1.2 ; mv @11 b d2 ; mv @11r r d2 ; swap 17 "+ padding 40 = 240 wide|+ border 4 = 244 wide 😬" d2
+= flex
+slide 12 13 14 +40,0 d4 ; slide 18 +0,-3 d2 ; slide 22 23 -20,0 d4 ; mv @5 b "main" d3 ; mv @8 r d2 ; gx 34 d4
+= grid
+pop 1,2 3,4 5,6 7,8 d.8 ; pop 14 17 18 19 20 d.5 ; draw 9 ; hl 3 y d3
+= responsive
+go hl 1 b | @7 b "600px" | hl 8 y | @14 b "1000px" | hl 15 g ok | hl 23 y | @35 k "dark" | hl 29 k ; pop 2 3 4 5 d.5 ; pop 9 10 11 12 d.5 ; pop 16 17 18 19 20 d.5
+= jsbasics
+go 85,120>85,108 r "x = 2" no | 235,120>235,108 g "x = 2" ok | @11 r no ; seq 13 16 19 22 25 y d.9 ; type 30 33 d5
+= arrays
+go hl 1 2 3 4 y | @10 b | hl 11 y | 84,68>84,84 r no | @13 b | hl 14 15 16 g | @17 b | hl 18 y | @20 b "5, 3, 2" | @22 b | hl 23 g ok
+seq 27 29 31 p d1.4
+= dom
+go @3 b "select" d1.2 | hl 7 y | 330,250>330,220 r "click" | @18r r | @11.1r r | hl 7 y ok ; mv @21 r ; seq 25 26 g d1.6 ; ping 19 r
+= async
+go @4 b "fetch" d1.4 | hl 9 y d2 | @6 g "JSON" d1.4 | @13 g | hl 14 g ok | @4 b "fetch" d1.4 | hl 9 y | @13.1 r "500" | hl 16 r no ; clock 140,180,8 d2 ; type 21 22 d6
+= together
+type 7 d3 ; go hl 6 b | hl 8 y | hl 10 g d1.2 ok | 150,146>244,146 b | hl 12 r | hl 27 y | @29 p "save()" | hl 30 g ok ; swap 19 "2 left|3 left|2 left|1 left" d1.8 ; seq 33 34 35 36 y d1.8

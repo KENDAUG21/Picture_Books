@@ -1,0 +1,86 @@
+### The Cloud Computing Picture Book
+= cover
+mv @3 b "API" ; go 240,130>100,170 r "VM" | hl 4 r | 240,130>240,170 b "bucket" | hl 7 b | 240,130>380,170 p "VPC" | hl 10 p
+bob 0 1
+= models
+seq 1 3 5 7 y d2 ; evap 9 10 11 14 15 16 d2 b.2 ; hl 8 13 18 23 28 r d4 ; hl 29 30 31 24 25 26 g d4
+= compute
+mv @12 b n2 ; pop 16 17 18 19 20 d.9 ; bar 372,232,80,9 r .9 d4.5 ; seq 0 4 8 d1.5
+= store
+go 40,48>140,48 b "PUT" ok | 190,48>290,48 y "block" ok | 340,48>440,48 g "share" ok
+mv 84,211>190,211>296,211>399,211 r "photo" d6 ; seq 17 19 21 23 y d1.5
+= vpc
+go 240,38>240,78 r "GET" | 205,78>79,148 r | hl 8 | 79,172>79,218 b | hl 18 y | 79,242>79,286 b "SQL" | hl 26 g
+go 440,40>440,270 r "hacker" no d1.6 ; mv 114,230>159,172 p "update" d2.4
+= iam
+go @8 b "assume" | hl 2 | @8.1 y | hl 4 g | 385,40>385,62 g ok
+go hl 13 | hl 14 r | hl 15 g | hl 16 g ; no 446,282 d3
+= managed
+go @7 r "/" | hl 2 | @7.1 b "POST" | hl 5 y | @8 b | hl 9 r | @11 g "save" ok | @11.1 y "job" ok
+= iac
+go @2 b "main.tf" | hl 3 y | @5 y "+2 ~1 -0" | hl 6 | 320,40>320,58 g ok | @8 g "merge" | hl 9 g
+gear 425,81,6 d3 ; seq 13 14 15 b
+= cost
+gy 0 2 4 6 d6 ; lines 11 12 13 14 15 16 d.7 ; hl 18 r
+= wa
+seq 2 4 6 8 10 12 y d1 ; ping 0 b d3
+### The Computer Hardware Picture Book
+= cover
+mv @20 b n2 d1 ; mv @20r g d1 b.5 ; mv @20.1 y "load" d2.4 ; mv @20.2 p d1.4
+gear 440,206,9 d1.5 ; ping 2 r ; hl 14 y
+= big
+go @10 b "key 2" | hl 13 | @11r y "FETCH" | hl 6 r | hl 8 r | @11 g "STORE" | hl 13 g | @10.1 g "4" ok
+seq 17 18 19 b d1.4
+= cpu
+blink 2 d.7 ; blink 7 d.9 ; blink 12 d1.1 ; blink 17 d.8
+mv 93,140>93,162 y d.8 ; mv 189,140>189,162 y d.9 ; mv 285,140>285,162 y d1 ; mv 381,140>381,162 y d.7 ; mv 140,246>140,200>93,140 b "RAM" d3
+= mem
+go hl 0 r | 240,80>240,97 y "miss" | hl 2 | 240,130>240,148 y "miss" | hl 4 | 240,180>240,197 y "miss" | hl 6 g | 240,197>240,40 g "found" ok
+mv 420,40>468,322 p d8
+= storage
+slide 4 -8,14 d.9 ; ping 3 k d1 ; bar 34,60,112,6 r .15 d3 ; bar 184,62,112,6 y .35 d3 ; bar 334,62,112,6 g 1 d3
+mv 90,78>122,110>90,142>58,110>90,78 r d1.2 ; blink 9 10 11 d.6 ; blink 16 17 18 d.3
+= board
+seq 3 6 11 13 15 17 19 21 23 y d1
+mv 164,110>190,110 b d.8 ; mv 114,172>114,212 g d1 ; mv 265,260>200,253 p d1.4 ; mv 330,280>310,280 r d1
+= gpu
+seq 2 3 4 5 r d.8
+pop 8-17 18-27 28-37 d.5 ; blink 8-17 d.7 ; blink 18-27 d.7 b.2 ; blink 28-37 d.7 b.4 ; hl 38 g d1
+= power
+mv @2 y "AC" ; mv @6 g "12V" ; mv @6.1 g b.4 ; mv @6.2 g b.8 d1.6
+mv @13 b n3 d3 ; go 90,150>200,205>300,205>400,150 r "heat" d3 ; gear 55,220,9 d1 ; gear 425,220,9 d1
+= io
+mv 34,68>225,68 b n4 d1.6 ; mv 259,68>450,68 g n8 d1.6 ; mv 34,124>225,124 r n1 d3 ; mv 259,124>450,124 p n5 d1.6 ; mv 34,180>225,180 y n5 d1.6 ; rad 440,157,7 b
+= build
+seq 0 2 4 6 8 11 13 15 17 g d.9 ; seq 21 22 23 24 25 r d1.3
+### The Cryptography Picture Book
+= cover
+slide 2 +0,-6 d3 ; ok 382,72 d3.4 ; draw 9 ; ping 13 g ; seq 0 4 8 11 y d1.4
+= hash
+go @2 b "hello" | hl 3 y | @5 g "2cf24d…" ok | @11 r "hellp" | hl 12 | @14 r "7c5a9e…" ok
+gear 278,53,6 d2 ; blink 17
+= sym
+go @6 b "hello" | @6.1 y "key" | @6.2 p "nonce" | hl 7 y | @10 k "x9$k…" | @10.1 g "tag" ok
+swap 12 "8f3a c1…|e07b 9d…|5c22 a4…" d1.2
+= asym
+go @4 b "hi" | hl 5 y | @8 k "#%!?" | hl 9 g | 446,84>446,120 g "hi" ok
+go @19 p "sign" | hl 20 | @22 p "sig" | hl 23 g ok
+= kex
+go 70,82>70,130 y "g" | hl 2 | @8 b "A = g^a" | @10 r "B = g^b" | hl 12 14 g
+go 240,290>240,205 p "eavesdrop" no
+ping 0 y
+= tls
+go @4 b "Hello+key" | @6 g "cert+key" | hl 12 | hl 15 | hl 18 g | @8 k "GET (enc)" ok
+mv @14 g d1 ; mv @17 g d1
+= random
+swap 2 "0.4821 … then 0.4821 again" d1.6 ; no 218,46 d3
+swap 6 "9f c2 07 e1 5b …|3a 88 d4 6f 12 …|e5 0b 71 aa c9 …" d.8
+go hl 9 | hl 11 | hl 13 | hl 15 g | hl 17 r ; mv @19 y d.9
+= pw
+go @4 b "hunter2" | @4.1 y "salt" | hl 5 r d2 | @8 g "$argon2" ok
+bar 188,102,114,8 r 1 d5 ; fall 330,146,110,26 n8 r d.6
+= mistakes
+seq 0 2 4 6 8 10 12 r d1 ; blink 1 3 5 7 9 11 13 d2
+= apply
+go @7 k "x9$k" | hl 2 y | @7.1 k "x9$k" | hl 5 g | 396,95>310,95 k "#p2!" | 170,95>84,95 k "#p2!" ok
+seq 10 11 12 13 b d1.3
