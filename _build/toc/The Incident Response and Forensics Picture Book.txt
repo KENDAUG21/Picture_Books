@@ -1,0 +1,86 @@
+title: Master incident response and digital forensics
+intro: Eight parts that take you from the first alert to the final report: preparing, triaging, containing, collecting, analysing disk, memory and logs, building a timeline and improving afterwards.
+how: Follow the FIN-PC-07 case through the chapters, then repeat each step on a free training image.
+
+## Foundations | Process and preparation | cycle
+why: In a crisis you fall back on what you practised.
+- The response cycle :: prepare, detect, contain, eradicate, recover, learn
+- Frameworks :: NIST SP 800-61 r3 with CSF 2.0, SANS PICERL
+- Playbooks :: ransomware, account takeover, data leak, lost device
+- Roles :: incident lead, technical lead, communications, legal
+- Logging readiness :: what you collect, how long you keep it, clock sync
+check: Name who can approve taking a critical server offline at 3 a.m.
+lab: Run a one-hour tabletop exercise with friends or colleagues.
+
+## Foundations | Triage and severity | triage
+why: Good triage saves the team from noise and from missing the real thing.
+- True and false positives :: context, baselines, parent processes
+- Severity levels :: impact, spread, urgency
+- Decoding :: Base64, CyberChef, safe handling
+- Reputation checks :: hash first, never private files
+- Case notes :: UTC times, actions, names
+check: Triage ten sample alerts and defend each decision.
+lab: Install Sysmon in a VM and explain five of its events.
+
+## Core | Containment | contain
+why: Minutes matter, and so does the evidence.
+- Host isolation :: EDR, VLAN, cable
+- Identity containment :: disable, reset, revoke sessions, check MFA and rules
+- Network blocks :: IP, domain, DNS sinkhole
+- Cloud containment :: snapshots, security groups, access keys
+- Choosing the moment :: act now or watch
+check: Contain a stolen cloud account completely, naming every place to look.
+lab: Isolate a lab VM while keeping remote collection working.
+
+## Core | Evidence handling | volatile, image
+why: Evidence you can't defend is only a rumour.
+- Order of volatility :: RFC 3227
+- Live response :: processes, connections, users
+- Memory capture :: WinPmem, AVML, snapshots
+- Imaging and write blockers :: raw and E01
+- Hashing and chain of custody :: prove nothing changed
+check: Explain to a judge why your copy can be trusted.
+lab: Image a USB stick, hash it, delete a file, image again and compare.
+
+## Core | Host forensics | artifacts
+why: Operating systems record far more than users expect.
+- Execution :: Prefetch, Amcache, 4688, Sysmon
+- Sign-ins :: 4624, 4625, 4672 and logon types
+- Persistence :: Run keys, services, tasks, WMI, cron, systemd
+- File activity :: MFT, USN journal, LNK, shellbags
+- Linux traces :: journald, auth logs, shell history, SSH keys
+check: For "did it run?", give three artifacts and the limits of each.
+lab: Work through an Autopsy case using a public training image.
+
+## Advanced | Memory and malware basics | memory
+why: Fileless attacks leave their best evidence in RAM.
+- Volatility 3 :: pstree, cmdline, netscan, malfind
+- Injection and hollowing :: what they look like
+- YARA :: describe malware in rules
+- Safe analysis :: isolated VMs, snapshots, sandboxes
+- Static and dynamic analysis :: strings, imports, behaviour
+check: Find the malicious process in a practice image and prove it three ways.
+lab: Complete two MemLabs challenges.
+
+## Advanced | Timelines and scoping | timeline
+why: The story, not the single clue, tells you when you're finished.
+- Super-timelines :: Plaso, Timesketch
+- Time zones and clock drift :: UTC always
+- MITRE ATT&CK :: a shared language for behaviour
+- Pivoting :: from one clue to every affected machine
+- Pyramid of Pain :: detections that last
+check: Build a 20-line timeline from three log sources and point out the gaps.
+lab: Write a Sigma rule for "Office starts PowerShell" and test it in your SIEM.
+
+## Mastery | Recovery, reporting and improvement | report
+why: The report is what the organisation remembers and pays for.
+- Safe recovery :: rebuild, restore, stage, monitor
+- Executive and technical reports :: one story, different readers
+- Legal and regulatory duties :: know who decides and by when
+- Metrics :: time to detect, contain and recover
+- Blameless reviews :: actions with owners and dates
+check: Present an incident to a non-technical person in three minutes.
+lab: Write a full report for the FIN-PC-07 case.
+
+capstone: Simulate a phishing-to-file-share attack in your own isolated lab, then respond to it as if it were real: triage, contain, image, analyse, build a timeline and deliver a report with one page for leaders.
+next: The CySA+ Picture Book; The Wireshark Picture Book; The SSH and SIEM Picture Book; The Active Directory and PowerShell Picture Book; The CISSP Picture Book

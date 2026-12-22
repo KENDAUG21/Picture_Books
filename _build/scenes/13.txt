@@ -1,0 +1,25 @@
+### The Wireshark Picture Book
+= cover
+go 130,60>185,60 b "GET" d.9 | 295,60>350,60 b "GET" d.9 | 350,60>295,60 g "200" d.9 | 185,60>130,60 g "200" d.9 ok ; mv 240,90>240,150 r d1.1 n2
+lines 16 18 20 22 24 d.6 ; seq 15 17 19 21 23 y d1.1
+= capture
+go 129,94>180,120 b "frame" | 300,120>351,94 b "frame" ok | 351,94>300,120 g "reply" | 180,120>129,94 g "reply" ok ; mv 240,180>240,246 r "copy" d1.4 ; ping 9 r ; hl 16 y d3
+= panes
+seq 2 4 6 r d1.2 ; seq 10 12 14 16 y d1.4 ; seq 20 21 22 23 y d1.4 ; lines 11 13 15 17 d.5 ; hl 25 g d3
+= filters
+mv 112,67>150,67 b n4 d1.6 ; mv 280,67>318,67 r n2 d1.6 ; mv 391,104>391,150 r n2 d1.4 ; mv 318,180>250,180 g d2 ; swap 13 "tcp.flags.reset==1|ip.addr==10.0.0.5|http.response.code>=400" d2 ; seq 21 22 23 24 y d1.6
+= tcp
+go @6 b "SYN" | @7 g "SYN,ACK" | @8 b "ACK" ok | @9 y "517 B" | @10 g "ack 518" ok | @11 r "FIN" ; hl 18 y d3
+= lookup
+go 120,152>350,74 g "Discover" | 350,74>120,152 g "Offer" | 120,152>350,74 g "Request" | 350,74>120,152 g "ACK" ok | 120,170>350,170 y "who has .1?" | 350,170>120,170 y "MAC" ok | 120,188>350,266 p "A?" | 350,266>120,188 p "203.0.113.10" ok
+seq 17 18 19 20 y d2.6
+= tls
+go 126,45>354,45 y "ClientHello" hl 4 | 354,45>126,45 g "ServerHello" hl 6 | 354,45>126,45 k "????" hl 8 | 126,45>354,45 k "????" hl 10 ok ; seq 14 15 g d1.6 ; seq 18 19 r d1.6
+= slow
+go 116,45>364,45 g "1" d.8 ok | 116,45>240,45 r "2" d.8 no | 116,45>364,45 g "3,4,5" d.9 | 364,45>116,45 y "ack 2 ×3" d1.1 | 116,45>364,45 b "2 again" d1 ok
+seq 6 8 10 12 y d1.7 ; gx 18 19 20 d5 ; seq 23 24 r d2.4
+= hunt
+go 88,60>160,60 r d.6 no | 88,82>160,82 r d.6 ok | 88,82>160,100 r d.6 ok | 88,88>169,124 r d.6 no ; mv 262,110>448,110 r "60s" d3 n3 ; rad 280,110,8 r d3
+go 94,300>94,268 r "I'm router" | 156,300>156,268 r "I'm victim" | 94,268>94,300 y "data" | 156,300>156,268 y "data" no ; seq 28 30 32 r d1
+= tshark
+mv 126,60>186,60 b n4 d1.4 ; mv 296,60>356,60 g n2 d1.4 ; mv 388,90>388,140 g d1.4 ; type 13 14 15 16 b.4 d5 ; ping 15 r b3 ; swap 5 "-T fields|-z conv,ip|-w out.pcapng" d1.8

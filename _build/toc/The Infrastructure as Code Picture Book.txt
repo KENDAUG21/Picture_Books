@@ -1,0 +1,86 @@
+title: Master Infrastructure as Code: Terraform, Ansible and the team around them
+intro: Eight parts that go from your first free container to a reviewed, tested, drift-checked platform. Terraform builds it, Ansible configures it and Git remembers why.
+how: Use local Docker containers until the state chapter. Then move to a cloud account with a budget alert and destroy everything after each session.
+
+## Foundations | Why infrastructure as code | why
+why: The habit matters more than the tool.
+- Declarative and imperative :: results or steps
+- Idempotence :: safe to run again
+- Snowflakes and immutable servers :: repair or replace
+- The tool map :: Terraform, OpenTofu, Ansible, Bicep, CloudFormation, Pulumi, Packer
+- Git as the source of truth :: history, review, undo
+check: Explain idempotence using a light switch.
+lab: Write down every manual step of your last server build. That is your first backlog.
+
+## Foundations | The Terraform workflow | workflow
+why: These four commands are most of your day.
+- init, plan, apply, destroy :: what each one touches
+- Reading a plan :: create, change, replace, destroy
+- Providers and the lock file :: versions you can trust
+- Saved plans :: run exactly what was reviewed
+- What never goes in Git :: state, `.terraform/`, plans
+check: Look at a plan and say in one sentence what will happen to users.
+lab: Run nginx in Docker with Terraform, change its port and destroy it.
+
+## Core | The HCL language | hcl
+why: Fluent reading makes review possible.
+- Resources and data sources :: own or look up
+- Variables, locals, outputs :: types and validation
+- References and the graph :: how order is decided
+- for_each, count, dynamic blocks :: and why for_each is safer
+- Lifecycle :: prevent_destroy, create_before_destroy, ignore_changes
+check: Convert a `count` list to `for_each` without destroying anything.
+lab: Build a VPC with two public and two private subnets.
+
+## Core | State | state
+why: Most Terraform disasters are state disasters.
+- What state is :: links from code to real things
+- Remote backends :: encryption, versioning, locking
+- moved, import, removed :: change without rebuilding
+- Splitting state :: a smaller blast radius
+- Secrets in state :: who can read it?
+check: Recover from a deleted local state file.
+lab: Create a bucket by hand, import it, and reach a plan with no changes.
+
+## Core | Modules and environments | modules
+why: Reuse is where the time comes back.
+- Module structure :: inputs, outputs, README
+- Versioning :: tags and constraints
+- Registry modules :: read before you use
+- Environments :: folders or workspaces
+check: Launch a new environment by adding fewer than 20 lines.
+lab: Turn your VPC into a module and use it for dev and prod.
+
+## Core | Ansible | ansible, playbooks
+why: Servers still need software, users and settings.
+- Inventory :: groups, variables, dynamic inventory
+- Modules and ad-hoc commands :: and when not to use shell
+- Playbooks and handlers :: order, notify, check mode
+- Templates and variables :: Jinja2, precedence
+- Roles and collections :: Galaxy, structure
+- Windows and network devices :: WinRM, Cisco modules
+check: Configure a fresh server from nothing with one command, twice, with changed=0 the second time.
+lab: Harden SSH and install nginx on two VMs with a role.
+
+## Advanced | Teams, pipelines and secrets | pipeline
+why: One person's laptop is not a process.
+- Plan on pull request, apply on merge :: with approval
+- OIDC :: short-lived cloud credentials
+- Secret stores :: Vault, cloud managers, Ansible Vault
+- Policy as code :: Trivy, Checkov, OPA
+- Golden images :: Packer with Ansible
+check: Show that no permanent cloud key exists anywhere in your pipeline.
+lab: Build the GitHub Actions pipeline from the chapter.
+
+## Mastery | Drift, testing, cost and recovery | drift
+why: Day two lasts for years.
+- Drift detection :: nightly plans, exit codes
+- Tests :: terraform test, Molecule, ephemeral environments
+- Cost control :: tags, Infracost, automatic clean-up
+- Disaster recovery :: rebuild and restore, timed
+- Upgrades :: providers, modules, state moves
+check: Rebuild your platform in an empty account and state the time it took.
+lab: Open a port by hand, catch it with a nightly plan and close it from code.
+
+capstone: Build a small shop (network, two web servers, load balancer, private database) with Terraform, configure it with Ansible, deploy through reviewed pull requests, detect drift nightly, then destroy and rebuild it in front of a friend.
+next: The DevOps and CI-CD Picture Book; The AWS CloudOps (SysOps) Picture Book; The Azure Administrator AZ-104 Picture Book; The RHCSA Picture Book; The Docker and Kubernetes Picture Book

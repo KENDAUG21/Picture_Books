@@ -1,0 +1,21 @@
+### The Infrastructure as Code Picture Book
+= cover
+go 188,72>188,116 b "main.tf" | 130,176>130,218 b "apply" ok ; go 292,72>292,116 r "site.yml" b1 | 350,176>350,218 r "configure" ok ; pop 13,14,15 16,17,18 19,20,21 22,23,24 b1 d.6 ; swap 18 "nginx 1.26|nginx 1.28" d2
+= why
+swap 11 "v1.18|v1.20|broken" d1.6 ; blink 14 ; mv 310,80>310,120 g d1.4 ; mv 360,80>360,120 g d1.4 ; mv 410,80>410,120 g d1.4 ; seq 32 33 34 35 36 r d1.3 ; seq 39 40 41 42 43 g d1.3
+= workflow
+go 112,51>134,51 b d.8 | 230,51>252,51 p d.8 | 348,51>370,51 y "yes" d1.2 ok ; type 16 17 18 19 20 b.3 d5 ; ping 19 r b3 ; seq 23 24 25 y d2.4
+= hcl
+seq 7 9 11 y d1.8 ; seq 1 3 4 y d1.8 ; go 116,224>132,224 g "t3.micro" | 232,224>248,224 y "tags" | 348,224>364,224 p "ip" ok ; swap 3 "  instance_type = 't3.micro'" d3 ; hl 28 b d3
+= state
+go 116,175>190,175 g "lock" ok | 116,251>190,251 r "lock?" no | hl 21 r ; go 136,50>180,50 p | 300,50>344,50 y | hl 6 g ; seq 18 19 20 g d1.8 ; blink 21 22 ; hl 25 r d3
+= modules
+mv 195,80>124,130 b "v1.5" d1.8 ; mv 240,80>240,130 b "v1.5" d1.8 b.9 ; mv 285,80>356,130 b "v1.4" d1.8 b1.8 ; seq 17 18 19 20 21 y d1.2 ; seq 24 25 26 27 28 g d1.4 ; swap 5 "2 × t3.micro" d2.4
+= ansible
+go 197,76>106,140 b "nginx?" | 106,140>197,76 y "changed" ok ; go 203,76>203,140 b "nginx?" b.8 | 203,140>203,76 g "ok" ok ; go 293,76>293,140 b "postgres?" b1.6 | 293,140>293,76 g "ok" ok ; swap 5 "ok" d4 ; type 22 23 b1 d5 ; hl 24 g d3
+= playbooks
+go hl 2 g | hl 4 y | @14 y "changed!" | hl 8 r d1.4 ; mv 320,66>320,90 g "8080" d2 ; mv 420,66>420,90 b "443" d2 b1 ; seq 28 29 30 31 b d1.4 ; hl 6 g d4 b1
+= pipeline
+go 112,51>134,51 b | 230,51>252,51 b ok | 348,51>370,51 y "+2 ~1 -0" d1.6 | 417,78>417,120 g "yes" ok ; mv 306,145>370,145 y "key 1h" d2.2 ; seq 25 26 27 28 r d1.5 ; seq 31 32 33 34 g d1.5 ; hl 35 r d3
+= drift
+go 404,120>404,80 r "open 22" | 344,52>300,52 r "22?!" | 136,52>180,52 p "443" | 240,80>240,120 y "exit 2" no | hl 15 r ; swap 5 "ports 443, 22|ports 443, 22|port 443" d2 ; seq 21 22 23 y d1.6 ; seq 27 28 29 30 g d1.4 ; clock 160,145,14 d3

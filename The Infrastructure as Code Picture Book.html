@@ -1,0 +1,1361 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Infrastructure as Code Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz ol li{display:list-item;border:0;border-radius:0;padding:0;background:none}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Text files in Git flow through Terraform to build cloud servers, and through Ansible to configure them">
+      <rect x="176" y="16" width="128" height="56" rx="6" class="k fv"/>
+      <text x="240" y="40.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Git</text>
+      <text x="240" y="56.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">main.tf · site.yml</text>
+      <rect x="60" y="116" width="140" height="60" rx="6" class="k fc"/>
+      <text x="130" y="142.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Terraform</text>
+      <text x="130" y="158.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">builds the house</text>
+      <rect x="280" y="116" width="140" height="60" rx="6" class="k fr"/>
+      <text x="350" y="142.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ansible</text>
+      <text x="350" y="158.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">furnishes it</text>
+      <path d="M188.0 72.0L188.0 113.0M191.8 106.0L188.0 113.0M184.2 106.0L188.0 113.0" class="k nf flow"/>
+      <path d="M292.0 72.0L292.0 113.0M295.8 106.0L292.0 113.0M288.2 106.0L292.0 113.0" class="k nf flow"/>
+      <rect x="16" y="218" width="448" height="116" rx="6" class="k s1"/>
+      <text x="28" y="239" class="lbl">Cloud</text>
+      <rect x="34" y="260" width="96" height="54" rx="6" class="k fg"/>
+      <text x="82" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Network</text>
+      <text x="82" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">10.0.0.0/16</text>
+      <rect x="146" y="260" width="90" height="54" rx="6" class="k fg"/>
+      <text x="191" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web-1</text>
+      <text x="191" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">nginx</text>
+      <rect x="252" y="260" width="90" height="54" rx="6" class="k fg"/>
+      <text x="297" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web-2</text>
+      <text x="297" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">nginx</text>
+      <rect x="358" y="260" width="90" height="54" rx="6" class="k fm"/>
+      <text x="403" y="283.5" text-anchor="middle" class="lbl" style="fill:#152430">Database</text>
+      <text x="403" y="299.5" text-anchor="middle" class="sm" style="fill:#152430">private</text>
+      <path d="M130 176V218" class="k nf"/>
+      <path d="M350 176V218" class="k nf"/>
+      <text x="240" y="360" text-anchor="middle" class="sm">destroy it on Friday, rebuild it on Monday, exactly the same</text>
+    </svg>
+    <div class="caption">PLATE 0 — The whole data centre is a folder of text files. Change the text and the building changes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Infrastructure as Code with Terraform and Ansible</h1>
+    <p class="lede">Nine chapters on describing servers, networks and settings in text, so that you can review them, repeat them and rebuild them. Terraform creates the infrastructure. Ansible configures what runs on it.</p>
+    <p>This joins up the AWS, Azure, Linux and DevOps books in your library: everything you learned to click or type once, you now write down <b>once</b> and run many times.</p>
+    <h3>Set up the lab</h3>
+    <dl class="terms"><dt>Terraform or OpenTofu</dt><dd>one program file; OpenTofu is the open-source fork with nearly identical commands</dd><dt>Ansible</dt><dd><code>pipx install --include-deps ansible</code> on Linux, macOS or WSL</dd><dt>Practice targets</dt><dd>Docker containers or two small VMs cost nothing</dd><dt>Cloud account</dt><dd>set a <b>budget alert</b> first, and destroy your lab after every session</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"If it isn't in Git, it doesn't exist."</p></div>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master Infrastructure as Code: Terraform, Ansible and the team around them</h2>
+<p class="lede">Eight parts that go from your first free container to a reviewed, tested, drift-checked platform. Terraform builds it, Ansible configures it and Git remembers why.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Use local Docker containers until the state chapter. Then move to a cloud account with a budget alert and destroy everything after each session.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Part 7</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 8</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 40 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Why infrastructure as code</h3>
+<p class="why">The habit matters more than the tool.</p>
+<div class="inbook">In this book <a href="#why" data-goto="why">Ch 1 &middot; Why Code?</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Declarative and imperative</b> &mdash; results or steps</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Idempotence</b> &mdash; safe to run again</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Snowflakes and immutable servers</b> &mdash; repair or replace</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>The tool map</b> &mdash; Terraform, OpenTofu, Ansible, Bicep, CloudFormation, Pulumi, Packer</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Git as the source of truth</b> &mdash; history, review, undo</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain idempotence using a light switch.</p>
+<p class="lab"><b>Hands-on</b>Write down every manual step of your last server build. That is your first backlog.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>The Terraform workflow</h3>
+<p class="why">These four commands are most of your day.</p>
+<div class="inbook">In this book <a href="#workflow" data-goto="workflow">Ch 2 &middot; The Workflow</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>init, plan, apply, destroy</b> &mdash; what each one touches</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Reading a plan</b> &mdash; create, change, replace, destroy</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Providers and the lock file</b> &mdash; versions you can trust</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Saved plans</b> &mdash; run exactly what was reviewed</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>What never goes in Git</b> &mdash; state, <code>.terraform/</code>, plans</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Look at a plan and say in one sentence what will happen to users.</p>
+<p class="lab"><b>Hands-on</b>Run nginx in Docker with Terraform, change its port and destroy it.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>The HCL language</h3>
+<p class="why">Fluent reading makes review possible.</p>
+<div class="inbook">In this book <a href="#hcl" data-goto="hcl">Ch 3 &middot; Reading HCL</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Resources and data sources</b> &mdash; own or look up</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Variables, locals, outputs</b> &mdash; types and validation</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>References and the graph</b> &mdash; how order is decided</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>for_each, count, dynamic blocks</b> &mdash; and why for_each is safer</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Lifecycle</b> &mdash; prevent_destroy, create_before_destroy, ignore_changes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Convert a <code>count</code> list to <code>for_each</code> without destroying anything.</p>
+<p class="lab"><b>Hands-on</b>Build a VPC with two public and two private subnets.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>State</h3>
+<p class="why">Most Terraform disasters are state disasters.</p>
+<div class="inbook">In this book <a href="#state" data-goto="state">Ch 4 &middot; State</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>What state is</b> &mdash; links from code to real things</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Remote backends</b> &mdash; encryption, versioning, locking</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>moved, import, removed</b> &mdash; change without rebuilding</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Splitting state</b> &mdash; a smaller blast radius</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Secrets in state</b> &mdash; who can read it?</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Recover from a deleted local state file.</p>
+<p class="lab"><b>Hands-on</b>Create a bucket by hand, import it, and reach a plan with no changes.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Modules and environments</h3>
+<p class="why">Reuse is where the time comes back.</p>
+<div class="inbook">In this book <a href="#modules" data-goto="modules">Ch 5 &middot; Modules</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Module structure</b> &mdash; inputs, outputs, README</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Versioning</b> &mdash; tags and constraints</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Registry modules</b> &mdash; read before you use</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Environments</b> &mdash; folders or workspaces</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Launch a new environment by adding fewer than 20 lines.</p>
+<p class="lab"><b>Hands-on</b>Turn your VPC into a module and use it for dev and prod.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>Ansible</h3>
+<p class="why">Servers still need software, users and settings.</p>
+<div class="inbook">In this book <a href="#ansible" data-goto="ansible">Ch 6 &middot; Ansible Basics</a><a href="#playbooks" data-goto="playbooks">Ch 7 &middot; Playbooks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Inventory</b> &mdash; groups, variables, dynamic inventory</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Modules and ad-hoc commands</b> &mdash; and when not to use shell</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Playbooks and handlers</b> &mdash; order, notify, check mode</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Templates and variables</b> &mdash; Jinja2, precedence</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Roles and collections</b> &mdash; Galaxy, structure</span></label></li>
+<li><label><input type="checkbox" data-k="6.6"><span><b>Windows and network devices</b> &mdash; WinRM, Cisco modules</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Configure a fresh server from nothing with one command, twice, with changed=0 the second time.</p>
+<p class="lab"><b>Hands-on</b>Harden SSH and install nginx on two VMs with a role.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Teams, pipelines and secrets</h3>
+<p class="why">One person's laptop is not a process.</p>
+<div class="inbook">In this book <a href="#pipeline" data-goto="pipeline">Ch 8 &middot; Pipelines &amp; Secrets</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Plan on pull request, apply on merge</b> &mdash; with approval</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>OIDC</b> &mdash; short-lived cloud credentials</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Secret stores</b> &mdash; Vault, cloud managers, Ansible Vault</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Policy as code</b> &mdash; Trivy, Checkov, OPA</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Golden images</b> &mdash; Packer with Ansible</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show that no permanent cloud key exists anywhere in your pipeline.</p>
+<p class="lab"><b>Hands-on</b>Build the GitHub Actions pipeline from the chapter.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Drift, testing, cost and recovery</h3>
+<p class="why">Day two lasts for years.</p>
+<div class="inbook">In this book <a href="#drift" data-goto="drift">Ch 9 &middot; Drift, Tests &amp; Cost</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Drift detection</b> &mdash; nightly plans, exit codes</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Tests</b> &mdash; terraform test, Molecule, ephemeral environments</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Cost control</b> &mdash; tags, Infracost, automatic clean-up</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Disaster recovery</b> &mdash; rebuild and restore, timed</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Upgrades</b> &mdash; providers, modules, state moves</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Rebuild your platform in an empty account and state the time it took.</p>
+<p class="lab"><b>Hands-on</b>Open a port by hand, catch it with a nightly plan and close it from code.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a small shop (network, two web servers, load balancer, private database) with Terraform, configure it with Ansible, deploy through reviewed pull requests, detect drift nightly, then destroy and rebuild it in front of a friend.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20DevOps%20and%20CI-CD%20Picture%20Book.html">The DevOps and CI-CD Picture Book</a></li><li><a href="The%20AWS%20CloudOps%20(SysOps)%20Picture%20Book.html">The AWS CloudOps (SysOps) Picture Book</a></li><li><a href="The%20Azure%20Administrator%20AZ-104%20Picture%20Book.html">The Azure Administrator AZ-104 Picture Book</a></li><li><a href="The%20RHCSA%20Picture%20Book.html">The RHCSA Picture Book</a></li><li><a href="The%20Docker%20and%20Kubernetes%20Picture%20Book.html">The Docker and Kubernetes Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- WHY CODE? -->
+<section class="spread" id="why" data-name="Why Code?">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three servers built by hand drift apart, while three servers built from one file stay identical">
+      <text x="120" y="26" text-anchor="middle" class="lbl">By hand</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">From code</text>
+      <rect x="60" y="40" width="120" height="40" rx="6" class="k s1"/>
+      <text x="120" y="64.5" text-anchor="middle" class="sm">notes.docx</text>
+      <rect x="300" y="40" width="120" height="40" rx="6" class="k fv"/>
+      <text x="360" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">main.tf</text>
+      <rect x="16" y="120" width="64" height="60" rx="6" class="k fm"/>
+      <text x="48" y="146.5" text-anchor="middle" class="lbl" style="fill:#152430">web1</text>
+      <text x="48" y="162.5" text-anchor="middle" class="sm" style="fill:#152430">v1.24</text>
+      <rect x="88" y="120" width="64" height="60" rx="6" class="k fr"/>
+      <text x="120" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="120" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.18</text>
+      <rect x="160" y="120" width="64" height="60" rx="6" class="k s1"/>
+      <text x="192" y="146.5" text-anchor="middle" class="lbl">web3</text>
+      <text x="192" y="162.5" text-anchor="middle" class="sm">???</text>
+      <rect x="256" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="288" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web1</text>
+      <text x="288" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <rect x="328" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="360" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="360" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <rect x="400" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="432" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web3</text>
+      <text x="432" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <path d="M70.0 80.0L70.0 117.0M73.8 110.0L70.0 117.0M66.2 110.0L70.0 117.0" class="k nf dash"/>
+      <path d="M120.0 80.0L120.0 117.0M123.8 110.0L120.0 117.0M116.2 110.0L120.0 117.0" class="k nf dash"/>
+      <path d="M170.0 80.0L170.0 117.0M173.8 110.0L170.0 117.0M166.2 110.0L170.0 117.0" class="k nf dash"/>
+      <path d="M310.0 80.0L310.0 117.0M313.8 110.0L310.0 117.0M306.2 110.0L310.0 117.0" class="k nf flow"/>
+      <path d="M360.0 80.0L360.0 117.0M363.8 110.0L360.0 117.0M356.2 110.0L360.0 117.0" class="k nf flow"/>
+      <path d="M410.0 80.0L410.0 117.0M413.8 110.0L410.0 117.0M406.2 110.0L410.0 117.0" class="k nf flow"/>
+      <rect x="16" y="210" width="218" height="152" rx="6" class="k s2"/>
+      <text x="28" y="231" class="lbl">Snowflakes</text>
+      <text x="28" y="249" class="sm">nobody remembers why</text>
+      <text x="28" y="267" class="sm">can't be rebuilt</text>
+      <text x="28" y="285" class="sm">fear of touching it</text>
+      <text x="28" y="303" class="sm">"works on web1"</text>
+      <text x="28" y="321" class="sm">one person knows</text>
+      <rect x="246" y="210" width="218" height="152" rx="6" class="k s3"/>
+      <text x="258" y="231" class="lbl">Cattle, not pets</text>
+      <text x="258" y="249" class="sm">reviewed in Git</text>
+      <text x="258" y="267" class="sm">rebuilt in minutes</text>
+      <text x="258" y="285" class="sm">dev = test = prod</text>
+      <text x="258" y="303" class="sm">undo with git revert</text>
+      <text x="258" y="321" class="sm">everyone can read it</text>
+    </svg>
+    <div class="caption">PLATE 1 — Three servers, one recipe. The left side is what happens without the recipe.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The idea</div>
+    <h2>Describe the result, not the steps</h2>
+    <p>There are two ways to give instructions:</p>
+    <dl class="terms"><dt>Imperative</dt><dd>"create a server, then open port 443, then…" Run it twice and you may get two servers</dd><dt>Declarative</dt><dd>"there should be one server with port 443 open." Run it ten times and there is still one</dd></dl>
+    <p>Terraform is declarative. Ansible runs its tasks in order, but each good task describes a <b>result</b>.</p>
+    <h3>The word to know: idempotent</h3>
+    <p>Running it again changes nothing if everything is already right. That makes it safe to run every day, and running every day is what keeps servers the same.</p>
+    <h3>Who does what?</h3>
+    <div class="tbl"><table><tr><th>Tool</th><th>Best at</th><th>Written in</th></tr><tr><td>Terraform / OpenTofu</td><td>creating cloud resources, any provider</td><td>HCL</td></tr><tr><td>Ansible</td><td>configuring systems, over SSH</td><td>YAML</td></tr><tr><td>CloudFormation / Bicep</td><td>AWS only / Azure only</td><td>YAML or JSON / Bicep</td></tr><tr><td>Pulumi</td><td>the same job in a normal language</td><td>Python, TypeScript…</td></tr><tr><td>Packer</td><td>baking ready-made machine images</td><td>HCL</td></tr></table></div>
+    <div class="trap"><b>Watch out</b><p>Code written once and never run again goes stale. The value comes from <strong>always</strong> making the change in code, even at 2 a.m.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"We don't fix servers. We fix the code and replace the server."</p></div>
+  </div>
+</section>
+
+<!-- THE WORKFLOW -->
+<section class="spread" id="workflow" data-name="The Workflow">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The four Terraform commands in order, with a plan output showing one to add, one to change and none to destroy">
+      <rect x="16" y="24" width="96" height="54" rx="6" class="k s1"/>
+      <text x="64" y="47.5" text-anchor="middle" class="lbl">Write</text>
+      <text x="64" y="63.5" text-anchor="middle" class="sm">main.tf</text>
+      <rect x="134" y="24" width="96" height="54" rx="6" class="k fv"/>
+      <text x="182" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">init</text>
+      <text x="182" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">get providers</text>
+      <rect x="252" y="24" width="96" height="54" rx="6" class="k fm"/>
+      <text x="300" y="47.5" text-anchor="middle" class="lbl" style="fill:#152430">plan</text>
+      <text x="300" y="63.5" text-anchor="middle" class="sm" style="fill:#152430">show changes</text>
+      <rect x="370" y="24" width="94" height="54" rx="6" class="k fg"/>
+      <text x="417" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">apply</text>
+      <text x="417" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">make it so</text>
+      <path d="M112.0 51.0L131.0 51.0M124.0 47.2L131.0 51.0M124.0 54.8L131.0 51.0" class="k nf flow"/>
+      <path d="M230.0 51.0L249.0 51.0M242.0 47.2L249.0 51.0M242.0 54.8L249.0 51.0" class="k nf flow"/>
+      <path d="M348.0 51.0L367.0 51.0M360.0 47.2L367.0 51.0M360.0 54.8L367.0 51.0" class="k nf flow"/>
+      <rect x="16" y="104" width="448" height="146" rx="6" class="k fi"/>
+      <text x="28" y="125" class="lbl" style="fill:var(--leaf)">$ terraform plan</text>
+      <text x="28" y="143" xml:space="preserve" class="sm" style="fill:var(--leaf)">+ aws_instance.web        will be created</text>
+      <text x="28" y="161" xml:space="preserve" class="sm" style="fill:var(--leaf)">~ aws_security_group.web  will be updated in-place</text>
+      <text x="28" y="179" xml:space="preserve" class="sm" style="fill:var(--leaf)">-/+ aws_db_instance.main  must be replaced  !!</text>
+      <text x="28" y="197" class="sm" style="fill:var(--leaf)">Plan: 2 to add, 1 to change, 1 to destroy.</text>
+      <rect x="16" y="264" width="448" height="100" rx="6" class="k s2"/>
+      <text x="28" y="285" class="lbl">Read the symbols</text>
+      <text x="28" y="303" xml:space="preserve" class="sm">+  create        ~  change in place</text>
+      <text x="28" y="321" xml:space="preserve" class="sm">-  destroy       -/+  destroy, then create again</text>
+      <text x="28" y="339" class="sm">see -/+ on a database? Stop and think</text>
+    </svg>
+    <div class="caption">PLATE 2 — Plan is the most important word in Terraform. Read it as if it were a contract.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The daily loop</div>
+    <h2>init, plan, apply, destroy</h2>
+<pre><span class="p">$</span> terraform init                    <span class="c"># download providers, connect to state</span>
+<span class="p">$</span> terraform fmt -recursive          <span class="c"># tidy the layout</span>
+<span class="p">$</span> terraform validate                <span class="c"># is it valid?</span>
+<span class="p">$</span> terraform plan -out=tfplan        <span class="c"># what WOULD change?</span>
+<span class="p">$</span> terraform apply tfplan            <span class="c"># do exactly that plan</span>
+<span class="p">$</span> terraform destroy                 <span class="c"># remove everything it made</span></pre>
+    <h3>A first project that costs nothing</h3>
+<pre>terraform {
+  required_providers {
+    docker = { source = "kreuzwerker/docker", version = "~&gt; 3.0" }
+  }
+}
+provider "docker" {}
+resource "docker_image" "web" { name = "nginx:stable" }
+resource "docker_container" "web" {
+  name  = "web"
+  image = docker_image.web.image_id
+  ports {
+    internal = 80
+    external = 8080
+  }
+}</pre>
+    <p>Run <code>init</code> and <code>apply</code>, then open <code>localhost:8080</code>. Change the port, plan again, and see what Terraform decides to do.</p>
+    <h3>Why save the plan?</h3>
+    <p><code>-out=tfplan</code> guarantees that what you reviewed is what runs. Without it, <code>apply</code> makes a new plan that may differ.</p>
+    <div class="trap"><b>Watch out</b><p>Commit <code>.terraform.lock.hcl</code> (it pins provider versions), but <strong>never</strong> commit <code>.terraform/</code>, <code>*.tfstate</code> or saved plans. They can contain secrets.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Two to add, one to destroy. What exactly is it destroying?"</p></div>
+  </div>
+</section>
+
+<!-- READING HCL -->
+<section class="spread" id="hcl" data-name="Reading HCL">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A resource block labelled with type, name and argument, plus variables, locals and outputs around it">
+      <rect x="16" y="16" width="290" height="150" rx="6" class="k fi"/>
+      <text x="28" y="37" class="lbl" style="fill:var(--leaf)">resource "aws_instance" "web" {</text>
+      <text x="28" y="55" xml:space="preserve" class="sm" style="fill:var(--leaf)">ami           = data.aws_ami.al.id</text>
+      <text x="28" y="73" class="sm" style="fill:var(--leaf)">instance_type = var.size</text>
+      <text x="28" y="91" xml:space="preserve" class="sm" style="fill:var(--leaf)">subnet_id     = aws_subnet.a.id</text>
+      <text x="28" y="109" xml:space="preserve" class="sm" style="fill:var(--leaf)">tags          = local.tags</text>
+      <text x="28" y="127" class="sm" style="fill:var(--leaf)">}</text>
+      <rect x="330" y="20" width="134" height="40" rx="6" class="k fm"/>
+      <text x="397" y="44.5" text-anchor="middle" class="sm" style="fill:#152430">type + name</text>
+      <rect x="330" y="70" width="134" height="40" rx="6" class="k fg"/>
+      <text x="397" y="94.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">from a variable</text>
+      <rect x="330" y="120" width="134" height="40" rx="6" class="k fv"/>
+      <text x="397" y="144.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">from a resource</text>
+      <rect x="16" y="196" width="100" height="56" rx="6" class="k fg"/>
+      <text x="66" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">variable</text>
+      <text x="66" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">goes in</text>
+      <rect x="132" y="196" width="100" height="56" rx="6" class="k fm"/>
+      <text x="182" y="220.5" text-anchor="middle" class="lbl" style="fill:#152430">locals</text>
+      <text x="182" y="236.5" text-anchor="middle" class="sm" style="fill:#152430">worked out</text>
+      <rect x="248" y="196" width="100" height="56" rx="6" class="k fc"/>
+      <text x="298" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">resource</text>
+      <text x="298" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">gets built</text>
+      <rect x="364" y="196" width="100" height="56" rx="6" class="k fv"/>
+      <text x="414" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">output</text>
+      <text x="414" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">comes out</text>
+      <path d="M116.0 224.0L129.0 224.0M122.0 220.2L129.0 224.0M122.0 227.8L129.0 224.0" class="k nf flow"/>
+      <path d="M232.0 224.0L245.0 224.0M238.0 220.2L245.0 224.0M238.0 227.8L245.0 224.0" class="k nf flow"/>
+      <path d="M348.0 224.0L361.0 224.0M354.0 220.2L361.0 224.0M354.0 227.8L361.0 224.0" class="k nf flow"/>
+      <rect x="16" y="276" width="448" height="88" rx="6" class="k s2"/>
+      <text x="28" y="297" class="lbl">No order needed</text>
+      <text x="28" y="315" class="sm">the web server mentions the subnet, so Terraform</text>
+      <text x="28" y="333" class="sm">builds the subnet first. Mentions make the order.</text>
+    </svg>
+    <div class="caption">PLATE 3 — Blocks, arguments and references. Three ideas cover most of the language.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · The language</div>
+    <h2>Enough HCL to read anyone's code</h2>
+<pre>variable "size" {
+  type        = string
+  default     = "t3.micro"
+  description = "Instance size"
+}
+locals {
+  tags = { project = "shop", env = terraform.workspace }
+}
+data "aws_ami" "al" {
+  most_recent = true
+  owners      = ["amazon"]
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023*-x86_64"]
+  }
+}
+output "ip" { value = aws_instance.web.public_ip }</pre>
+    <dl class="terms"><dt>resource</dt><dd>something Terraform creates and <b>owns</b></dd><dt>data</dt><dd>something it only looks up</dd><dt>variable</dt><dd>input; set with <code>-var</code>, a <code>.tfvars</code> file or <code>TF_VAR_size</code></dd><dt>output</dt><dd>a value to show or pass on</dd></dl>
+    <h3>Many copies</h3>
+<pre>resource "aws_iam_user" "team" {
+  for_each = toset(["ama", "kofi", "esi"])
+  name     = each.key
+}</pre>
+    <p>Prefer <b>for_each</b> to <code>count</code>. With <code>count</code>, removing the first item renumbers all the rest, and Terraform may destroy and rebuild things you didn't touch.</p>
+    <h3>Protect what matters</h3>
+<pre>lifecycle {
+  prevent_destroy = true
+}</pre>
+    <div class="trap"><b>Watch out</b><p><code>sensitive = true</code> hides a value on the screen, but it is still <strong>stored in the state file</strong> in plain text. Protect the state.</p></div>
+  </div>
+</section>
+
+<!-- STATE -->
+<section class="spread" id="state" data-name="State">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Terraform comparing code, state and real cloud, with a shared, locked state for two teammates">
+      <rect x="16" y="20" width="120" height="60" rx="6" class="k fv"/>
+      <text x="76" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Code</text>
+      <text x="76" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">what I want</text>
+      <rect x="180" y="20" width="120" height="60" rx="6" class="k fm"/>
+      <text x="240" y="46.5" text-anchor="middle" class="lbl" style="fill:#152430">State</text>
+      <text x="240" y="62.5" text-anchor="middle" class="sm" style="fill:#152430">what I built</text>
+      <rect x="344" y="20" width="120" height="60" rx="6" class="k fc"/>
+      <text x="404" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Cloud</text>
+      <text x="404" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">what exists</text>
+      <path d="M136.0 50.0L177.0 50.0M170.0 46.2L177.0 50.0M170.0 53.8L177.0 50.0" class="k nf "/>
+      <path d="M300.0 50.0L341.0 50.0M334.0 46.2L341.0 50.0M334.0 53.8L341.0 50.0" class="k nf "/>
+      <text x="240" y="112" text-anchor="middle" class="lbl">plan = the difference between the three</text>
+      <rect x="16" y="150" width="100" height="50" rx="6" class="k s1"/>
+      <text x="66" y="179.5" text-anchor="middle" class="sm">Ama: apply</text>
+      <rect x="16" y="226" width="100" height="50" rx="6" class="k s1"/>
+      <text x="66" y="255.5" text-anchor="middle" class="sm">Kofi: apply</text>
+      <rect x="190" y="142" width="274" height="142" rx="6" class="k s3"/>
+      <text x="202" y="163" class="lbl">Remote state (S3)</text>
+      <text x="202" y="181" class="sm">encrypted</text>
+      <text x="202" y="199" class="sm">versioned: you can go back</text>
+      <text x="202" y="217" class="sm">locked: one at a time</text>
+      <rect x="350" y="230" width="100" height="40" rx="6" class="k fr"/>
+      <text x="400" y="254.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">LOCKED</text>
+      <path d="M116.0 175.0L187.0 175.0M180.0 171.2L187.0 175.0M180.0 178.8L187.0 175.0" class="k nf flow"/>
+      <path d="M116.0 251.0L187.0 251.0M180.0 247.2L187.0 251.0M180.0 254.8L187.0 251.0" class="k nf dash"/>
+      <rect x="16" y="306" width="448" height="56" rx="6" class="k fr"/>
+      <text x="240" y="330.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">State can hold passwords</text>
+      <text x="240" y="346.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">never in Git, never in email, few people can read it</text>
+    </svg>
+    <div class="caption">PLATE 4 — State is Terraform's memory. Lose it and Terraform forgets what it built.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · The part that bites</div>
+    <h2>State: Terraform's memory</h2>
+    <p>Terraform keeps a file that links each block of code to a real thing: <code>aws_instance.web</code> = <code>i-0ab12…</code>. Every plan compares <b>code</b>, <b>state</b> and <b>reality</b>.</p>
+    <h3>Move it off your laptop on day one</h3>
+<pre>terraform {
+  backend "s3" {
+    bucket       = "corp-tfstate"
+    key          = "shop/prod/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}</pre>
+    <p><code>use_lockfile</code> (Terraform 1.10 and later) locks inside S3. Older projects use a DynamoDB table. On Azure use the <code>azurerm</code> backend, which locks by itself. Turn on <b>bucket versioning</b> too.</p>
+    <h3>Careful surgery</h3>
+<pre><span class="p">$</span> terraform state list
+<span class="p">$</span> terraform state show aws_instance.web
+<span class="p">$</span> terraform plan -refresh-only        <span class="c"># what changed outside Terraform?</span></pre>
+    <dl class="terms"><dt>Rename</dt><dd>write a <code>moved { from = … to = … }</code> block, or Terraform will destroy and rebuild</dd><dt>Adopt</dt><dd>an <code>import { to = … id = "…" }</code> block brings in something made by hand</dd><dt>Forget</dt><dd>a <code>removed</code> block stops managing it without deleting it</dd></dl>
+    <h3>Keep the blast radius small</h3>
+    <p>Use separate state for network, database and application, and for dev and prod. A mistake can only break what is in its own state.</p>
+    <div class="trap"><b>Watch out</b><p>Never edit the state file by hand, and don't run <code>force-unlock</code> until you're <strong>sure</strong> nobody is applying.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Remote, encrypted, versioned, locked, and split by environment."</p></div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="spread" id="modules" data-name="Modules">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One network module used three times with different inputs for dev, test and production">
+      <rect x="160" y="16" width="160" height="64" rx="6" class="k fv"/>
+      <text x="240" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">module: web-app</text>
+      <text x="240" y="60.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">network + servers + db</text>
+      <rect x="16" y="130" width="130" height="60" rx="6" class="k s1"/>
+      <text x="81" y="156.5" text-anchor="middle" class="lbl">dev</text>
+      <text x="81" y="172.5" text-anchor="middle" class="sm">1 × t3.micro</text>
+      <rect x="175" y="130" width="130" height="60" rx="6" class="k fm"/>
+      <text x="240" y="156.5" text-anchor="middle" class="lbl" style="fill:#152430">test</text>
+      <text x="240" y="172.5" text-anchor="middle" class="sm" style="fill:#152430">2 × t3.small</text>
+      <rect x="334" y="130" width="130" height="60" rx="6" class="k fg"/>
+      <text x="399" y="156.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">prod</text>
+      <text x="399" y="172.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">4 × m7i.large</text>
+      <path d="M194.6 80.0L126.0 128.3M134.0 127.4L126.0 128.3M129.6 121.1L126.0 128.3" class="k nf flow"/>
+      <path d="M240.0 80.0L240.0 127.0M243.8 120.0L240.0 127.0M236.2 120.0L240.0 127.0" class="k nf flow"/>
+      <path d="M285.4 80.0L354.0 128.3M350.4 121.1L354.0 128.3M346.0 127.4L354.0 128.3" class="k nf flow"/>
+      <rect x="16" y="218" width="218" height="148" rx="6" class="k fpa"/>
+      <text x="28" y="239" class="lbl">Folder layout</text>
+      <text x="28" y="257" class="sm">modules/web-app/</text>
+      <text x="28" y="275" class="sm">main.tf</text>
+      <text x="28" y="293" class="sm">variables.tf</text>
+      <text x="28" y="311" class="sm">outputs.tf</text>
+      <text x="28" y="329" xml:space="preserve" class="sm">envs/dev  envs/prod</text>
+      <rect x="246" y="218" width="218" height="148" rx="6" class="k s2"/>
+      <text x="258" y="239" class="lbl">A good module</text>
+      <text x="258" y="257" class="sm">does one job</text>
+      <text x="258" y="275" class="sm">few inputs, clear names</text>
+      <text x="258" y="293" class="sm">safe defaults</text>
+      <text x="258" y="311" class="sm">has a version number</text>
+      <text x="258" y="329" class="sm">has a README</text>
+    </svg>
+    <div class="caption">PLATE 5 — Write the pattern once. Give each environment its own numbers.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Reuse</div>
+    <h2>Modules: functions for infrastructure</h2>
+    <p>A <b>module</b> is a folder of <code>.tf</code> files with inputs and outputs. Your main folder is a module too, called the root module.</p>
+<pre>module "shop" {
+  source  = "git::https://github.com/corp/tf-web-app.git?ref=v1.4.0"
+
+  env       = "prod"
+  instances = 4
+  size      = "m7i.large"
+  subnets   = module.network.private_subnets
+}
+
+output "url" { value = module.shop.url }</pre>
+    <h3>Environments: folders or workspaces?</h3>
+    <dl class="terms"><dt>Folders</dt><dd><code>envs/dev</code>, <code>envs/prod</code>, each with its own state and credentials. Clear and safe, so start here</dd><dt>Workspaces</dt><dd>the same code with several states. Good for short-lived copies, but it's easy to be in the wrong one</dd></dl>
+    <h3>Use other people's modules wisely</h3>
+    <p>The <b>Terraform Registry</b> has well-tested modules such as <code>terraform-aws-modules/vpc/aws</code>. Pin the version and read what it creates before you apply.</p>
+    <dl class="terms"><dt><code>~&gt; 5.1</code></dt><dd>5.1 or later, but below 6.0</dd><dt><code>= 5.1.2</code></dt><dd>exactly this one</dd><dt>Major version</dt><dd>may break you; read the upgrade notes</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Don't wrap a single resource in a module "to be tidy". You get all of the complexity and none of the reuse. Wait until you've written the same thing twice.</p></div>
+    <div class="mem"><b>Remember</b>Module = function. Variables = arguments. Outputs = return value.</div>
+  </div>
+</section>
+
+<!-- ANSIBLE BASICS -->
+<section class="spread" id="ansible" data-name="Ansible Basics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A control node connecting over SSH to web and database groups with nothing installed on them">
+      <rect x="176" y="16" width="128" height="60" rx="6" class="k fr"/>
+      <text x="240" y="42.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Control node</text>
+      <text x="240" y="58.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">your laptop</text>
+      <rect x="16" y="140" width="100" height="56" rx="6" class="k fg"/>
+      <text x="66" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web1</text>
+      <text x="66" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">changed</text>
+      <rect x="130" y="140" width="100" height="56" rx="6" class="k fg"/>
+      <text x="180" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="180" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ok</text>
+      <rect x="282" y="140" width="100" height="56" rx="6" class="k fc"/>
+      <text x="332" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">db1</text>
+      <text x="332" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ok</text>
+      <text x="40" y="124" text-anchor="middle" class="sm">[web]</text>
+      <text x="332" y="124" text-anchor="middle" class="sm">[db]</text>
+      <path d="M197.2 76.0L108.4 138.3M116.3 137.4L108.4 138.3M111.9 131.1L108.4 138.3" class="k nf flow"/>
+      <path d="M203.0 76.0L203.0 137.0M206.8 130.0L203.0 137.0M199.2 130.0L203.0 137.0" class="k nf flow"/>
+      <path d="M293.0 76.0L293.0 137.0M296.8 130.0L293.0 137.0M289.2 130.0L293.0 137.0" class="k nf flow"/>
+      <rect x="396" y="140" width="68" height="56" rx="6" class="k s1"/>
+      <text x="430" y="164.5" text-anchor="middle" class="lbl">SSH</text>
+      <text x="430" y="180.5" text-anchor="middle" class="sm">no agent</text>
+      <rect x="16" y="220" width="448" height="74" rx="6" class="k fi"/>
+      <text x="28" y="241" class="lbl" style="fill:var(--leaf)">PLAY RECAP</text>
+      <text x="28" y="259" xml:space="preserve" class="sm" style="fill:var(--leaf)">web1 : ok=6  changed=2  unreachable=0  failed=0</text>
+      <text x="28" y="277" xml:space="preserve" class="sm" style="fill:var(--leaf)">web2 : ok=6  changed=0  unreachable=0  failed=0</text>
+      <rect x="16" y="306" width="448" height="62" rx="6" class="k s3"/>
+      <text x="28" y="327" class="lbl">The goal: run it again and see changed=0</text>
+      <text x="28" y="345" class="sm">that proves every server already matches the code</text>
+    </svg>
+    <div class="caption">PLATE 6 — Nothing to install on the servers. If you can SSH to it, Ansible can manage it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Configuring servers</div>
+    <h2>Inventory, modules and ad-hoc commands</h2>
+    <p>Ansible connects over <b>SSH</b> (or WinRM for Windows), copies over a small module, runs it, reads the result and cleans up. The target only needs Python.</p>
+    <h3>The inventory: who?</h3>
+<pre><span class="c"># inventory.ini</span>
+[web]
+web1 ansible_host=10.0.1.11
+web2 ansible_host=10.0.1.12
+
+[db]
+db1 ansible_host=10.0.2.21
+
+[all:vars]
+ansible_user=ama</pre>
+    <h3>One-line jobs</h3>
+<pre><span class="p">$</span> ansible all -i inventory.ini -m ping
+<span class="p">$</span> ansible web -i inventory.ini -b -m package -a "name=nginx state=present"
+<span class="p">$</span> ansible all -i inventory.ini -a "uptime"
+<span class="p">$</span> ansible-doc ansible.builtin.copy         <span class="c"># help, offline</span></pre>
+    <p><code>-b</code> means become root through sudo.</p>
+    <dl class="terms"><dt>ok</dt><dd>already right, nothing done</dd><dt>changed</dt><dd>it was wrong, and is now fixed</dd><dt>unreachable</dt><dd>SSH failed: name, key or firewall</dd><dt>failed</dt><dd>the task ran and went wrong</dd></dl>
+    <h3>Use the right module</h3>
+    <p><code>package</code>, <code>service</code>, <code>copy</code>, <code>template</code>, <code>user</code>, <code>lineinfile</code> and <code>file</code> check first and change only what's needed. <code>shell</code> and <code>command</code> run every time, so give them <code>creates:</code> or <code>changed_when:</code>.</p>
+    <div class="trap"><b>Watch out</b><p>Ansible <code>ping</code> isn't a network ping. It tests SSH login <strong>and</strong> Python, so it can fail while a normal ping works.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Changed equals zero on the second run, so the playbook is idempotent."</p></div>
+  </div>
+</section>
+
+<!-- PLAYBOOKS -->
+<section class="spread" id="playbooks" data-name="Playbooks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Tasks running top to bottom on two servers, with a changed template notifying a handler to reload nginx">
+      <rect x="16" y="20" width="200" height="40" rx="6" class="k fr"/>
+      <text x="116" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">site.yml</text>
+      <rect x="16" y="76" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="100.5" text-anchor="middle" class="sm">1 install nginx</text>
+      <rect x="16" y="126" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="150.5" text-anchor="middle" class="sm">2 copy template</text>
+      <rect x="16" y="176" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="200.5" text-anchor="middle" class="sm">3 start service</text>
+      <rect x="16" y="246" width="200" height="46" rx="6" class="k fm"/>
+      <text x="116" y="265.5" text-anchor="middle" class="lbl" style="fill:#152430">handler: reload</text>
+      <text x="116" y="281.5" text-anchor="middle" class="sm" style="fill:#152430">only if changed</text>
+      <path d="M116.0 60.0L116.0 73.0M119.8 66.0L116.0 73.0M112.2 66.0L116.0 73.0" class="k nf "/>
+      <path d="M116.0 116.0L116.0 123.0M119.8 116.0L116.0 123.0M112.2 116.0L116.0 123.0" class="k nf "/>
+      <path d="M116.0 166.0L116.0 173.0M119.8 166.0L116.0 173.0M112.2 166.0L116.0 173.0" class="k nf "/>
+      <path d="M216 146H240V268H222" class="k nf lm dash"/>
+      <rect x="276" y="20" width="188" height="46" rx="6" class="k fv"/>
+      <text x="370" y="39.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">nginx.conf.j2</text>
+      <text x="370" y="55.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port {{ http_port }}</text>
+      <rect x="276" y="90" width="88" height="46" rx="6" class="k fg"/>
+      <text x="320" y="109.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">dev</text>
+      <text x="320" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">8080</text>
+      <rect x="376" y="90" width="88" height="46" rx="6" class="k fc"/>
+      <text x="420" y="109.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">prod</text>
+      <text x="420" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">443</text>
+      <path d="M320.0 66.0L320.0 87.0M323.8 80.0L320.0 87.0M316.2 80.0L320.0 87.0" class="k nf flow"/>
+      <path d="M420.0 66.0L420.0 87.0M423.8 80.0L420.0 87.0M416.2 80.0L420.0 87.0" class="k nf flow"/>
+      <rect x="276" y="160" width="188" height="132" rx="6" class="k fpa"/>
+      <text x="288" y="181" class="lbl">roles/web/</text>
+      <text x="288" y="199" class="sm">tasks/main.yml</text>
+      <text x="288" y="217" class="sm">handlers/main.yml</text>
+      <text x="288" y="235" class="sm">templates/</text>
+      <text x="288" y="253" class="sm">defaults/main.yml</text>
+      <rect x="16" y="318" width="448" height="44" rx="6" class="k s2"/>
+      <text x="240" y="344.5" text-anchor="middle" class="lbl">one template, many servers, no copy and paste</text>
+    </svg>
+    <div class="caption">PLATE 7 — The config changed, so the handler reloads nginx, once, at the end.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Real automation</div>
+    <h2>Playbooks, templates, handlers, roles</h2>
+<pre>- name: Web servers
+  hosts: web
+  become: true
+  vars:
+    http_port: 80
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Write the config
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/conf.d/shop.conf
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Start it now and at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded</pre>
+<pre><span class="p">$</span> ansible-playbook -i inventory.ini site.yml --check --diff
+<span class="p">$</span> ansible-playbook -i inventory.ini site.yml --limit web1
+<span class="p">$</span> ansible-playbook -i inventory.ini site.yml</pre>
+    <p><code>--check --diff</code> is Ansible's version of a plan. Try one server with <code>--limit</code>, then do the rest.</p>
+    <dl class="terms"><dt>Variables</dt><dd><code>group_vars/web.yml</code>, <code>host_vars/web1.yml</code>; <code>-e</code> on the command line beats them all</dd><dt>Facts</dt><dd><code>ansible_facts['distribution']</code> and others: details found on each host</dd><dt>Loop / when</dt><dd><code>loop: "{{ users }}"</code>, <code>when: ansible_facts['os_family'] == "RedHat"</code></dd><dt>Role</dt><dd>a reusable folder; start one with <code>ansible-galaxy role init web</code></dd><dt>serial</dt><dd><code>serial: 1</code> updates one server at a time, so the site stays up</dd></dl>
+    <div class="trap"><b>Watch out</b><p>YAML cares about spaces. Never use tabs, and put quotes around a value that starts with <code>{{</code>.</p></div>
+  </div>
+</section>
+
+<!-- PIPELINES & SECRETS -->
+<section class="spread" id="pipeline" data-name="Pipelines &amp; Secrets">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A pull request running checks and a plan, a person approving, then apply, with short-lived credentials">
+      <rect x="16" y="24" width="96" height="54" rx="6" class="k fv"/>
+      <text x="64" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Pull request</text>
+      <text x="64" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">change</text>
+      <rect x="134" y="24" width="96" height="54" rx="6" class="k fc"/>
+      <text x="182" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Checks</text>
+      <text x="182" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">fmt, scan</text>
+      <rect x="252" y="24" width="96" height="54" rx="6" class="k fm"/>
+      <text x="300" y="47.5" text-anchor="middle" class="lbl" style="fill:#152430">Plan</text>
+      <text x="300" y="63.5" text-anchor="middle" class="sm" style="fill:#152430">as a comment</text>
+      <rect x="370" y="24" width="94" height="54" rx="6" class="k fg"/>
+      <text x="417" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Approve</text>
+      <text x="417" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">a person</text>
+      <path d="M112.0 51.0L131.0 51.0M124.0 47.2L131.0 51.0M124.0 54.8L131.0 51.0" class="k nf flow"/>
+      <path d="M230.0 51.0L249.0 51.0M242.0 47.2L249.0 51.0M242.0 54.8L249.0 51.0" class="k nf flow"/>
+      <path d="M348.0 51.0L367.0 51.0M360.0 47.2L367.0 51.0M360.0 54.8L367.0 51.0" class="k nf flow"/>
+      <rect x="370" y="120" width="94" height="50" rx="6" class="k fr"/>
+      <text x="417" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Apply</text>
+      <text x="417" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">on merge</text>
+      <path d="M417.0 78.0L417.0 117.0M420.8 110.0L417.0 117.0M413.2 110.0L417.0 117.0" class="k nf flow"/>
+      <rect x="176" y="120" width="130" height="50" rx="6" class="k s3"/>
+      <text x="241" y="141.5" text-anchor="middle" class="lbl">OIDC</text>
+      <text x="241" y="157.5" text-anchor="middle" class="sm">1-hour access</text>
+      <path d="M306.0 145.0L367.0 145.0M360.0 141.2L367.0 145.0M360.0 148.8L367.0 145.0" class="k nf flow"/>
+      <rect x="16" y="196" width="218" height="126" rx="6" class="k s2"/>
+      <text x="28" y="217" class="lbl">Not here</text>
+      <text x="28" y="235" class="sm">main.tf</text>
+      <text x="28" y="253" class="sm">terraform.tfvars in Git</text>
+      <text x="28" y="271" class="sm">plain CI variables</text>
+      <text x="28" y="289" class="sm">a chat message</text>
+      <rect x="246" y="196" width="218" height="126" rx="6" class="k s3"/>
+      <text x="258" y="217" class="lbl">Here</text>
+      <text x="258" y="235" class="sm">Vault, Secrets Manager</text>
+      <text x="258" y="253" class="sm">Azure Key Vault</text>
+      <text x="258" y="271" class="sm">Ansible Vault</text>
+      <text x="258" y="289" class="sm">environment at run time</text>
+      <rect x="16" y="334" width="448" height="36" rx="6" class="k fpa"/>
+      <text x="240" y="356.5" text-anchor="middle" class="sm">nobody applies from a laptop</text>
+    </svg>
+    <div class="caption">PLATE 8 — The robot has the keys, for an hour, and only after a person says yes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Working as a team</div>
+    <h2>Pull requests for servers</h2>
+<pre>name: terraform
+on:
+  pull_request:
+permissions:
+  id-token: write        <span class="c"># sign in with OIDC</span>
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/tf-plan
+          aws-region: eu-west-2
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate
+      - run: terraform plan -input=false</pre>
+    <p>A second job applies after merge, using a role with more rights and a <b>protected environment</b> that needs approval. Action versions move on, so check for the current ones.</p>
+    <h3>No long-lived cloud keys</h3>
+    <p>With <b>OIDC</b>, the pipeline proves who it is and gets credentials that expire. There is no access key to leak.</p>
+    <h3>Check before you build</h3>
+    <dl class="terms"><dt>tflint</dt><dd>mistakes and bad habits</dd><dt>Trivy, Checkov</dt><dd>open buckets, wide firewall rules, missing encryption</dd><dt>Infracost</dt><dd>what will this cost per month?</dd><dt>ansible-lint</dt><dd>the same idea for playbooks</dd></dl>
+    <h3>Ansible secrets</h3>
+<pre><span class="p">$</span> ansible-vault encrypt group_vars/prod/vault.yml
+<span class="p">$</span> ansible-playbook site.yml --ask-vault-pass</pre>
+    <div class="trap"><b>Watch out</b><p>A secret pushed to Git is <strong>public from that moment</strong>, even if you delete it in the next commit. Change the secret first, then clean the history.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Plan on the pull request, apply on merge, and nobody holds a permanent key."</p></div>
+  </div>
+</section>
+
+<!-- DRIFT, TESTS & COST -->
+<section class="spread" id="drift" data-name="Drift, Tests &amp; Cost">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Someone opens a port by hand, the nightly plan notices the difference, and the code puts it back">
+      <rect x="16" y="24" width="120" height="56" rx="6" class="k fv"/>
+      <text x="76" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Code says</text>
+      <text x="76" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 443</text>
+      <rect x="344" y="24" width="120" height="56" rx="6" class="k fg"/>
+      <text x="404" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Cloud has</text>
+      <text x="404" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 443</text>
+      <rect x="344" y="120" width="120" height="50" rx="6" class="k fr"/>
+      <text x="404" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Someone</text>
+      <text x="404" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">adds port 22</text>
+      <path d="M404.0 120.0L404.0 83.0M400.2 90.0L404.0 83.0M407.8 90.0L404.0 83.0" class="k nf lr"/>
+      <rect x="180" y="24" width="120" height="56" rx="6" class="k fm"/>
+      <text x="240" y="48.5" text-anchor="middle" class="lbl" style="fill:#152430">Nightly plan</text>
+      <text x="240" y="64.5" text-anchor="middle" class="sm" style="fill:#152430">compare</text>
+      <path d="M136.0 52.0L177.0 52.0M170.0 48.2L177.0 52.0M170.0 55.8L177.0 52.0" class="k nf flow"/>
+      <path d="M344.0 52.0L303.0 52.0M310.0 55.8L303.0 52.0M310.0 48.2L303.0 52.0" class="k nf flow"/>
+      <rect x="180" y="120" width="120" height="50" rx="6" class="k fc"/>
+      <text x="240" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Alert</text>
+      <text x="240" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">drift found</text>
+      <path d="M240.0 80.0L240.0 117.0M243.8 110.0L240.0 117.0M236.2 110.0L240.0 117.0" class="k nf flow"/>
+      <rect x="16" y="194" width="218" height="128" rx="6" class="k s1"/>
+      <text x="28" y="215" class="lbl">Test pyramid</text>
+      <text x="28" y="233" xml:space="preserve" class="sm">many   fmt, validate, lint</text>
+      <text x="28" y="251" xml:space="preserve" class="sm">some   plan checks</text>
+      <text x="28" y="269" xml:space="preserve" class="sm">few    build it, test,</text>
+      <text x="28" y="287" class="sm">destroy it</text>
+      <rect x="246" y="194" width="218" height="128" rx="6" class="k s3"/>
+      <text x="258" y="215" class="lbl">Cost habits</text>
+      <text x="258" y="233" class="sm">tag everything</text>
+      <text x="258" y="251" class="sm">budget alerts</text>
+      <text x="258" y="269" class="sm">destroy labs nightly</text>
+      <text x="258" y="287" class="sm">right-size monthly</text>
+      <rect x="16" y="334" width="448" height="36" rx="6" class="k s2"/>
+      <text x="240" y="356.5" text-anchor="middle" class="sm">fix the code or fix the cloud, but never leave them different</text>
+    </svg>
+    <div class="caption">PLATE 9 — Somebody always clicks. A nightly plan means you find out in the morning, not in a year.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Keeping it true</div>
+    <h2>Drift, testing and cost</h2>
+    <p><b>Drift</b> is when reality no longer matches the code: a quick fix in the console, an automatic change, a forgotten test.</p>
+    <h3>Find it every night</h3>
+<pre><span class="p">$</span> terraform plan -detailed-exitcode -input=false
+<span class="c"># 0 = no changes   1 = error   2 = there are changes</span></pre>
+    <p>On exit code 2, send a message. Then decide: <b>put it back</b> by applying, or <b>accept it</b> by updating the code.</p>
+    <h3>Test at three levels</h3>
+    <ol><li>Every save: <code>fmt</code>, <code>validate</code>, <code>tflint</code>.</li><li>Every pull request: read the plan, scan it, run <code>terraform test</code>.</li><li>Before a release: build a real copy, check it responds, destroy it.</li></ol>
+<pre><span class="c"># tests/web.tftest.hcl</span>
+run "only_https_is_open" {
+  command = plan
+  assert {
+    condition     = aws_vpc_security_group_ingress_rule.web.from_port == 443
+    error_message = "Only 443 should be open."
+  }
+}</pre>
+    <p>For Ansible roles, <b>Molecule</b> builds a container, runs the role twice and fails if the second run changes anything.</p>
+    <h3>Prove you can rebuild</h3>
+    <p>Once a quarter, build the whole thing in an empty account and time it. That is your honest disaster recovery number. Remember that code rebuilds <b>servers</b>. Data comes from <b>backups</b>.</p>
+    <div class="trap"><b>Watch out</b><p>If something legitimately changes by itself, such as an autoscaler's server count, tell Terraform with <code>ignore_changes</code>. Otherwise every plan will fight it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Our nightly plan is clean, so the repository is the documentation."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight reviews before you type apply</h2>
+    <p>Imagine each one is a pull request waiting for your approval.</p>
+    <ul class="quiz">
+<li><div class="q">The plan shows -/+ next to your production database. What does it mean?</div><ol><li>Only its tags change</li><li>Nothing happens until next month</li><li>It will be destroyed and created again</li><li>It will be resized with no downtime</li></ol><details><summary>Show answer</summary><p><b>C.</b> Replacement destroys the data on it. Find which argument forces replacement, and don't approve until you understand it.</p></details></li>
+<li><div class="q">You run a playbook twice and the second run reports changed=0. What have you shown?</div><ol><li>The handlers are missing</li><li>It is idempotent and the servers already match</li><li>The playbook is broken</li><li>SSH failed</li></ol><details><summary>Show answer</summary><p><b>B.</b> No changes on the second run is exactly what you want.</p></details></li>
+<li><div class="q">Two teammates run apply at the same moment. What protects you?</div><ol><li>Fast typing</li><li>Workspaces</li><li>State locking in a remote backend</li><li>A larger instance</li></ol><details><summary>Show answer</summary><p><b>C.</b> The lock lets one finish before the other starts, so the state isn't damaged.</p></details></li>
+<li><div class="q">A database password is marked sensitive = true. Where can it still be read?</div><ol><li>In the provider lock file</li><li>In the state file</li><li>Only in the plan output</li><li>Nowhere</li></ol><details><summary>Show answer</summary><p><b>B.</b> It is hidden on screen, but stored in state. Encrypt the state, limit access, or use a secrets manager.</p></details></li>
+<li><div class="q">You rename aws_instance.web to aws_instance.shop in code. How do you avoid a rebuild?</div><ol><li>Add a moved block</li><li>Use count</li><li>Run destroy first</li><li>Edit the state file by hand</li></ol><details><summary>Show answer</summary><p><b>A.</b> A moved block tells Terraform it is the same server under a new name.</p></details></li>
+<li><div class="q">Which Ansible task is most likely to report "changed" every time?</div><ol><li>shell: echo done &gt;&gt; /tmp/log</li><li>service: name=nginx state=started</li><li>package: name=nginx state=present</li><li>user: name=ama state=present</li></ol><details><summary>Show answer</summary><p><b>A.</b> Shell can't know whether the work was already done. Use a real module, or add creates: or changed_when:.</p></details></li>
+<li><div class="q">A cloud key was committed to a public repository five minutes ago. What comes first?</div><ol><li>Email the team</li><li>Delete the commit</li><li>Revoke the key</li><li>Make the repository private</li></ol><details><summary>Show answer</summary><p><b>C.</b> Bots find keys in minutes. Make the key useless first, then clean up and check the logs for use.</p></details></li>
+<li><div class="q">terraform plan -detailed-exitcode returns 2 in the nightly job. What happened?</div><ol><li>Reality or code differs, so there are changes to look at</li><li>No changes were found</li><li>The state is locked</li><li>An error in the code</li></ol><details><summary>Show answer</summary><p><b>A.</b> 0 means no changes, 1 means an error and 2 means there are changes. In a nightly run with no new code, that is drift.</p></details></li>
+    </ul>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+<!-- pb-anim:start -->
+<script>window.PB_SCENES={"cover":[{"op":"go","steps":[{"path":{"pts":[[188.0,72.0],[188.0,116.0]]},"c":"b","t":"main.tf"},{"path":{"pts":[[130.0,176.0],[130.0,218.0]]},"c":"b","t":"apply","end":true}]},{"op":"go","steps":[{"path":{"pts":[[292.0,72.0],[292.0,116.0]]},"c":"r","t":"site.yml","b":1.0},{"path":{"pts":[[350.0,176.0],[350.0,218.0]]},"c":"r","t":"configure","end":true}]},{"op":"pop","b":1.0,"d":0.6,"sets":[[13,14,15],[16,17,18],[19,20,21],[22,23,24]]},{"op":"swap","d":2.0,"list":["nginx 1.26","nginx 1.28"],"ids":[18]}],"why":[{"op":"swap","d":1.6,"list":["v1.18","v1.20","broken"],"ids":[11]},{"op":"blink","ids":[14]},{"op":"mv","path":{"pts":[[310.0,80.0],[310.0,120.0]]},"c":"g","d":1.4},{"op":"mv","path":{"pts":[[360.0,80.0],[360.0,120.0]]},"c":"g","d":1.4},{"op":"mv","path":{"pts":[[410.0,80.0],[410.0,120.0]]},"c":"g","d":1.4},{"op":"seq","c":"r","d":1.3,"ids":[32,33,34,35,36]},{"op":"seq","c":"g","d":1.3,"ids":[39,40,41,42,43]}],"workflow":[{"op":"go","steps":[{"path":{"pts":[[112.0,51.0],[134.0,51.0]]},"c":"b","d":0.8},{"path":{"pts":[[230.0,51.0],[252.0,51.0]]},"c":"p","d":0.8},{"path":{"pts":[[348.0,51.0],[370.0,51.0]]},"c":"y","t":"yes","d":1.2,"end":true}]},{"op":"type","b":0.3,"d":5.0,"ids":[16,17,18,19,20]},{"op":"ping","c":"r","b":3.0,"ids":[19]},{"op":"seq","c":"y","d":2.4,"ids":[23,24,25]}],"hcl":[{"op":"seq","c":"y","d":1.8,"ids":[7,9,11]},{"op":"seq","c":"y","d":1.8,"ids":[1,3,4]},{"op":"go","steps":[{"path":{"pts":[[116.0,224.0],[132.0,224.0]]},"c":"g","t":"t3.micro"},{"path":{"pts":[[232.0,224.0],[248.0,224.0]]},"c":"y","t":"tags"},{"path":{"pts":[[348.0,224.0],[364.0,224.0]]},"c":"p","t":"ip","end":true}]},{"op":"swap","d":3.0,"list":["  instance_type = 't3.micro'"],"ids":[3]},{"op":"hl","c":"b","d":3.0,"ids":[28]}],"state":[{"op":"go","steps":[{"path":{"pts":[[116.0,175.0],[190.0,175.0]]},"c":"g","t":"lock","end":true},{"path":{"pts":[[116.0,251.0],[190.0,251.0]]},"c":"r","t":"lock?","end":false},{"hl":[21],"c":"r"}]},{"op":"go","steps":[{"path":{"pts":[[136.0,50.0],[180.0,50.0]]},"c":"p"},{"path":{"pts":[[300.0,50.0],[344.0,50.0]]},"c":"y"},{"hl":[6],"c":"g"}]},{"op":"seq","c":"g","d":1.8,"ids":[18,19,20]},{"op":"blink","ids":[21,22]},{"op":"hl","c":"r","d":3.0,"ids":[25]}],"modules":[{"op":"mv","path":{"pts":[[195.0,80.0],[124.0,130.0]]},"c":"b","t":"v1.5","d":1.8},{"op":"mv","path":{"pts":[[240.0,80.0],[240.0,130.0]]},"c":"b","t":"v1.5","d":1.8,"b":0.9},{"op":"mv","path":{"pts":[[285.0,80.0],[356.0,130.0]]},"c":"b","t":"v1.4","d":1.8,"b":1.8},{"op":"seq","c":"y","d":1.2,"ids":[17,18,19,20,21]},{"op":"seq","c":"g","d":1.4,"ids":[24,25,26,27,28]},{"op":"swap","d":2.4,"list":["2 × t3.micro"],"ids":[5]}],"ansible":[{"op":"go","steps":[{"path":{"pts":[[197.0,76.0],[106.0,140.0]]},"c":"b","t":"nginx?"},{"path":{"pts":[[106.0,140.0],[197.0,76.0]]},"c":"y","t":"changed","end":true}]},{"op":"go","steps":[{"path":{"pts":[[203.0,76.0],[203.0,140.0]]},"c":"b","t":"nginx?","b":0.8},{"path":{"pts":[[203.0,140.0],[203.0,76.0]]},"c":"g","t":"ok","end":true}]},{"op":"go","steps":[{"path":{"pts":[[293.0,76.0],[293.0,140.0]]},"c":"b","t":"postgres?","b":1.6},{"path":{"pts":[[293.0,140.0],[293.0,76.0]]},"c":"g","t":"ok","end":true}]},{"op":"swap","d":4.0,"list":["ok"],"ids":[5]},{"op":"type","b":1.0,"d":5.0,"ids":[22,23]},{"op":"hl","c":"g","d":3.0,"ids":[24]}],"playbooks":[{"op":"go","steps":[{"hl":[2],"c":"g"},{"hl":[4],"c":"y"},{"path":{"el":14},"c":"y","t":"changed!"},{"hl":[8],"c":"r","d":1.4}]},{"op":"mv","path":{"pts":[[320.0,66.0],[320.0,90.0]]},"c":"g","t":"8080","d":2.0},{"op":"mv","path":{"pts":[[420.0,66.0],[420.0,90.0]]},"c":"b","t":"443","d":2.0,"b":1.0},{"op":"seq","c":"b","d":1.4,"ids":[28,29,30,31]},{"op":"hl","c":"g","d":4.0,"b":1.0,"ids":[6]}],"pipeline":[{"op":"go","steps":[{"path":{"pts":[[112.0,51.0],[134.0,51.0]]},"c":"b"},{"path":{"pts":[[230.0,51.0],[252.0,51.0]]},"c":"b","end":true},{"path":{"pts":[[348.0,51.0],[370.0,51.0]]},"c":"y","t":"+2 ~1 -0","d":1.6},{"path":{"pts":[[417.0,78.0],[417.0,120.0]]},"c":"g","t":"yes","end":true}]},{"op":"mv","path":{"pts":[[306.0,145.0],[370.0,145.0]]},"c":"y","t":"key 1h","d":2.2},{"op":"seq","c":"r","d":1.5,"ids":[25,26,27,28]},{"op":"seq","c":"g","d":1.5,"ids":[31,32,33,34]},{"op":"hl","c":"r","d":3.0,"ids":[35]}],"drift":[{"op":"go","steps":[{"path":{"pts":[[404.0,120.0],[404.0,80.0]]},"c":"r","t":"open 22"},{"path":{"pts":[[344.0,52.0],[300.0,52.0]]},"c":"r","t":"22?!"},{"path":{"pts":[[136.0,52.0],[180.0,52.0]]},"c":"p","t":"443"},{"path":{"pts":[[240.0,80.0],[240.0,120.0]]},"c":"y","t":"exit 2","end":false},{"hl":[15],"c":"r"}]},{"op":"swap","d":2.0,"list":["ports 443, 22","ports 443, 22","port 443"],"ids":[5]},{"op":"seq","c":"y","d":1.6,"ids":[21,22,23]},{"op":"seq","c":"g","d":1.4,"ids":[27,28,29,30]},{"op":"clock","r":14.0,"at":[160.0,145.0],"d":3.0}]};</script>
+<style>
+.pb-replay{align-self:flex-start;font:600 12px var(--mono,monospace);color:var(--muted);background:transparent;border:1.5px solid var(--rule);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pb-replay:hover{color:var(--ink);border-color:var(--ink)}
+.pb-replay:focus-visible,#pb-motion:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.pb-still .flow,.pb-still .spread.on .leaf{animation:none!important}
+.pb-x{pointer-events:none}
+.plate svg .pb-x text{font:600 10.5px var(--mono,monospace);text-anchor:middle;stroke:none}
+</style>
+<script>
+(function(){
+  if(!window.Element||!Element.prototype.animate)return;
+  var SCENES=window.PB_SCENES||{}, KEY='pb-motion', NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, on=!reduce;
+  try{var v=localStorage.getItem(KEY);if(v==='off')on=false;if(v==='on')on=true;}catch(e){}
+  var COL={b:'var(--cobalt,#2F5BEA)',r:'var(--coral,#E25A3A)',g:'var(--mint,#2FA383)',y:'var(--marigold,#F0A630)',p:'var(--plum,#7A4FC9)',k:'var(--ink,#152430)'};
+  var POP='cubic-bezier(.3,1.6,.5,1)', EASE='cubic-bezier(.2,.8,.2,1)';
+  var live=[],timers=[],undo=[];
+
+  function stopAll(){
+    live.forEach(function(a){try{a.cancel()}catch(e){}});live=[];
+    timers.forEach(clearInterval);timers=[];
+    undo.forEach(function(f){f()});undo=[];
+    [].forEach.call(document.querySelectorAll('.pb-x'),function(d){d.remove()});
+  }
+  function run(el,frames,opts){var a=el.animate(frames,opts);live.push(a);return a;}
+  function every(ms,f){timers.push(setInterval(f,ms));}
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function layer(svg){return mk('g',{'class':'pb-x'},svg);}
+
+  function parts(svg){
+    return [].filter.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,use,image'),function(el){
+      return !el.closest('defs,marker,clipPath,mask,pattern,symbol,.pb-x');
+    });
+  }
+  function toRoot(svg,el){
+    try{return svg.getScreenCTM().inverse().multiply(el.getScreenCTM())}catch(e){return svg.createSVGMatrix()}
+  }
+  function box(svg,el){
+    var b=el.getBBox(),m=toRoot(svg,el);
+    return {x:m.a*b.x+m.e,y:m.d*b.y+m.f,w:m.a*b.width,h:m.d*b.height};
+  }
+  function geom(el){
+    var t=el.tagName,g=function(a){return el.getAttribute(a)||0};
+    if(t==='path')return g('d');
+    if(t==='line')return 'M'+g('x1')+' '+g('y1')+'L'+g('x2')+' '+g('y2');
+    var p=(el.getAttribute('points')||'').trim();return p?'M'+p:'M0 0';
+  }
+  /* a route is "x y x y ..." (own coordinates), {el:n,rev:bool} or {d:path} */
+  function route(svg,E,p){
+    var d,m=null,rev=false,sub=null;
+    if(p.pts)d='M'+p.pts.map(function(q){return q[0]+' '+q[1]}).join('L');
+    else if(p.d)d=p.d;
+    else{d=geom(E[p.el]);m=toRoot(svg,E[p.el]);rev=p.rev;
+      sub=d.match(/[Mm][^Mm]*/g);if(sub&&sub.length>1&&d.indexOf('m')<0)d=sub[p.sub||0]||sub[0];}
+    var path=mk('path',{d:d}),len=0,out=[],n,i,q;
+    try{len=path.getTotalLength()}catch(e){}
+    n=Math.max(2,Math.min(40,Math.ceil(len/9)));
+    for(i=0;i<=n;i++){q=path.getPointAtLength(len*i/n);out.push(m?{x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f}:{x:q.x,y:q.y});}
+    if(rev)out.reverse();
+    out.len=len;return out;
+  }
+  function packet(L,c,label){
+    var g=mk('g',{},L);
+    if(label){
+      var w=label.length*6.4+14;
+      var r=mk('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);r.style.fill=COL[c];r.style.stroke='var(--ink)';r.style.strokeWidth='1.5';
+      var t=mk('text',{y:3.8},g);t.textContent=label;t.style.fill=c==='y'?'#152430':'var(--leaf,#fff)';
+    }else{
+      var o=mk('circle',{r:6},g);o.style.fill=COL[c];o.style.stroke='var(--ink)';o.style.strokeWidth='1.5';
+    }
+    return g;
+  }
+  function badge(L,x,y,good){
+    var p=mk('g',{transform:'translate('+x+' '+y+')'},L),g=mk('g',{},p);
+    var c=mk('circle',{r:10},g);c.style.fill=good?COL.g:COL.r;c.style.stroke='var(--ink)';c.style.strokeWidth='1.5';
+    var k=mk('path',{d:good?'M-4.5 .5L-1 4L5 -4':'M-4 -4L4 4M4 -4L-4 4'},g);
+    k.style.fill='none';k.style.stroke='#fff';k.style.strokeWidth='2.6';k.style.strokeLinecap='round';
+    return g;
+  }
+  function outline(svg,L,el,c){
+    var b=box(svg,el),o;
+    if(el.tagName==='circle')o=mk('circle',{cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2+2.5},L);
+    else{var pad=el.tagName==='text'?4:1.5;o=mk('rect',{x:b.x-pad,y:b.y-pad,width:b.w+2*pad,height:b.h+2*pad,rx:6},L);}
+    o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='4';return o;
+  }
+  /* visible only between a and b (fractions of the period) */
+  function win(a,b,extra){
+    var s=.004,f=[{opacity:0,offset:0}];
+    a=Math.max(s,a);b=Math.min(1-2*s,b);
+    f.push({opacity:0,offset:a-s/2});
+    f.push(Object.assign({opacity:1,offset:a},extra&&extra[0]));
+    f.push(Object.assign({opacity:1,offset:b},extra&&extra[1]));
+    f.push({opacity:0,offset:b+s},{opacity:0,offset:1});return f;
+  }
+
+  var OPS={
+    mv:function(o,svg,E,L){
+      var pts=route(svg,E,o.path),d=(o.d||Math.max(1.4,pts.len/85))*1000,n=o.n||1;
+      for(var i=0;i<n;i++){
+        var g=packet(L,o.c||'r',o.t),k=pts.map(function(p,j){var z=j===0||j===pts.length-1;return {transform:'translate('+p.x+'px,'+p.y+'px)',opacity:z?0:1};});
+        g.style.opacity=0;
+        run(g,k,{duration:d,delay:(o.b||0)*1000+i*d/n,iterations:Infinity});
+      }
+    },
+    go:function(o,svg,E,L){
+      var at=0,P=[];
+      o.steps.forEach(function(s){
+        var pts=s.path?route(svg,E,s.path):null,dur=s.d||(pts?Math.max(.9,Math.min(2.2,pts.len/130)):1.1);
+        P.push({s:s,pts:pts,a:at,b:at+dur});at+=dur+(s.end!==undefined?.75:.12);
+      });
+      var T=at+(o.rest===undefined?.7:o.rest),opt={duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity};
+      P.forEach(function(q){
+        var s=q.s,a=q.a/T,b=q.b/T;
+        (s.hl||[]).forEach(function(i){var u=outline(svg,L,E[i],s.c||'y');u.style.opacity=0;run(u,win(a,(q.b+(s.end!==undefined?.6:.1))/T),opt);});
+        if(!q.pts)return;
+        var g=packet(L,s.c||'r',s.t),n=q.pts.length-1,f=[],e=.003;
+        a=Math.max(.004,a);
+        f.push({opacity:0,offset:0},{opacity:0,offset:a-e});
+        q.pts.forEach(function(p,j){f.push({opacity:1,offset:a+(b-a)*j/n,transform:'translate('+p.x+'px,'+p.y+'px)'});});
+        f.push({opacity:0,offset:Math.min(.998,b+e)},{opacity:0,offset:1});
+        g.style.opacity=0;run(g,f,opt);
+        if(s.end!==undefined){
+          var z=q.pts[n],k=badge(L,z.x,z.y,s.end);k.style.opacity=0;
+          var t0=b,t1=Math.min(.996,(q.b+.68)/T),mid=Math.min(t1-.001,t0+.16/T);
+          run(k,[{opacity:0,offset:0},{opacity:0,transform:'scale(.3)',offset:t0},{opacity:1,transform:'scale(1.25)',offset:mid},{opacity:1,transform:'scale(1)',offset:t1},{opacity:0,transform:'scale(1)',offset:Math.min(.999,t1+.002)},{opacity:0,offset:1}],opt);
+        }
+      });
+    },
+    seq:function(o,svg,E,L){
+      var n=o.ids.length,st=o.d||1.1,T=n*st+.01;
+      o.ids.forEach(function(i,k){var u=outline(svg,L,E[i],o.c||'y');u.style.opacity=0;run(u,win(k/n,(k+.94)/n),{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity});});
+    },
+    hl:function(o,svg,E,L){o.ids.forEach(function(i){var u=outline(svg,L,E[i],o.c||'y');run(u,[{opacity:0},{opacity:1},{opacity:0}],{duration:(o.d||1.8)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',fill:'backwards'});});},
+    ping:function(o,svg,E,L){
+      o.ids.forEach(function(i,k){var b=box(svg,E[i]);ring(L,b.x+b.w/2,b.y+b.h/2,Math.max(9,Math.min(26,Math.min(b.w,b.h)/2)),o.c||'r',(o.b||0)+k*.3,o.d||1.8);});
+    },
+    rad:function(o,svg,E,L){for(var i=0;i<3;i++)ring(L,o.at[0],o.at[1],o.r||12,o.c||'b',(o.b||0)+i*(o.d||2.4)/3,o.d||2.4);},
+    blink:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:1},{opacity:.2},{opacity:1}],{duration:(o.d||1.3)*1000,delay:(o.b||0)*1000+k*150,iterations:Infinity,easing:'ease-in-out'});});},
+    evap:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.7},{opacity:.12,offset:.85},{opacity:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity});});},
+    spin:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{transform:about(E[i],'rotate(0deg)')},{transform:about(E[i],'rotate(360deg)')}],{duration:(o.d||4)*1000,iterations:Infinity,composite:'add'});});},
+    bob:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{transform:'translateY(0px)'},{transform:'translateY(-5px)'},{transform:'translateY(0px)'}],{duration:(o.d||2.2)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',composite:'add'});});},
+    slide:function(o,svg,E){
+      var m='translate('+o.by[0]+'px,'+o.by[1]+'px)',z='translate(0px,0px)';
+      o.ids.forEach(function(i){run(E[i],[{transform:z,offset:0},{transform:z,offset:.2,easing:'ease-in-out'},{transform:m,offset:.42},{transform:m,offset:.75,easing:'ease-in-out'},{transform:z,offset:.97},{transform:z,offset:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity,composite:'add'});});
+    },
+    pop:function(o,svg,E){var k=0;o.sets.forEach(function(set){set.forEach(function(i){run(E[i],[{opacity:0,transform:about(E[i],'scale(.4)')},{opacity:1,transform:about(E[i],'scale(1)')}],{duration:550,delay:((o.b||0)+k*(o.d||.35))*1000,easing:POP,fill:'backwards',composite:'add'});});k++;});},
+    lines:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:0},{opacity:1}],{duration:450,delay:((o.b||0)+k*(o.d||.45))*1000,fill:'backwards',easing:'ease-out'});});},
+    draw:function(o,svg,E){o.ids.forEach(function(i,k){
+      var l=0;try{l=E[i].getTotalLength()}catch(e){}if(!l)return;
+      run(E[i],[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0}],{duration:1400,delay:((o.b||0)+k*(o.d||.4))*1000,fill:'backwards',easing:'ease-in-out'});});},
+    gx:function(o,svg,E){grow(o,E,'left','scaleX');},
+    gy:function(o,svg,E){grow(o,E,'bottom','scaleY');},
+    scan:function(o,svg,E,L){
+      var r=o.at,h=o.dir==='h',s=mk('rect',{x:r[0],y:r[1],width:h?3:r[2],height:h?r[3]:3,rx:1.5},L);
+      s.style.fill=COL[o.c||'b'];
+      var m=h?'translateX('+(r[2]-3)+'px)':'translateY('+(r[3]-3)+'px)';
+      run(s,[{transform:'none',opacity:.9},{transform:m,opacity:.9},{transform:'none',opacity:.9}],{duration:(o.d||3.6)*1000,iterations:Infinity,easing:'ease-in-out'});
+    },
+    bar:function(o,svg,E,L){
+      var r=o.at,t=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L),f=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L);
+      t.style.fill='var(--paper)';t.style.stroke='var(--ink)';t.style.strokeWidth='1.5';f.style.fill=COL[o.c||'b'];fb(f,'left');
+      var to='scaleX('+(o.to===undefined?1:o.to)+')';
+      run(f,[{transform:'scaleX(0)',offset:0},{transform:to,offset:.75,easing:'linear'},{transform:to,offset:.94},{transform:'scaleX(0)',offset:1}],{duration:(o.d||3)*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards',easing:'linear'});
+    },
+    gear:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke=COL[o.c||'k'];c.style.strokeWidth='5';c.style.strokeDasharray=(2*Math.PI*r/16)+' '+(2*Math.PI*r/16);
+      var q=mk('circle',{r:r*.62},g);q.style.fill='var(--leaf)';q.style.stroke=COL[o.c||'k'];q.style.strokeWidth='2.5';
+      run(c,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||5)*1000,iterations:Infinity});
+    },
+    clock:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke='var(--ink)';c.style.strokeWidth='2';
+      [[r*.72,1],[r*.45,12]].forEach(function(h){var l=mk('path',{d:'M0 0V'+(-h[0])},g);l.style.stroke=COL[o.c||'r'];l.style.strokeWidth='2.2';l.style.strokeLinecap='round';l.style.fill='none';
+        run(l,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||3)*1000*h[1],iterations:Infinity});});
+    },
+    fall:function(o,svg,E,L){
+      var r=o.at,n=o.n||6;
+      for(var i=0;i<n;i++){
+        var c=mk('circle',{cx:r[0]+(i*.618%1)*r[2],cy:r[1],r:4.5},L);c.style.fill=COL[(o.c||'by')[i%(o.c||'by').length]];c.style.stroke='var(--ink)';c.style.strokeWidth='1.2';c.style.opacity=0;
+        run(c,[{transform:'translateY(0px)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:'translateY('+r[3]+'px)',opacity:0}],{duration:(o.d||2.4)*1000,delay:i*(o.d||2.4)*1000/n,iterations:Infinity,easing:'ease-in'});
+      }
+    },
+    wave:function(o,svg,E,L){
+      var r=o.at,p='',i,w=r[2],a=r[3]/2,cy=r[1]+a,step=6;
+      for(i=0;i<=w;i+=step){var y=o.dir==='sq'?((Math.floor(i/(w/6))%2)?-a:a):Math.sin(i/w*Math.PI*4)*a;p+=(i?'L':'M')+(r[0]+i)+' '+(cy+y).toFixed(1);}
+      var e=mk('path',{d:p},L);e.style.fill='none';e.style.stroke=COL[o.c||'r'];e.style.strokeWidth='2.5';
+      var l=e.getTotalLength();
+      run(e,[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0,offset:.7},{strokeDasharray:l+' '+l,strokeDashoffset:-l}],{duration:(o.d||3)*1000,iterations:Infinity});
+    },
+    ok:function(o,svg,E,L){stamp(L,o,true);},
+    no:function(o,svg,E,L){stamp(L,o,false);},
+    swap:function(o,svg,E){
+      var el=E[o.ids[0]],old=el.innerHTML,i=0,list=[el.textContent].concat(o.list);
+      undo.push(function(){el.innerHTML=old});
+      every((o.d||1.6)*1000,function(){i=(i+1)%list.length;if(i===0)el.innerHTML=old;else el.textContent=list[i];
+        run(el,[{opacity:.1},{opacity:1}],{duration:220});});
+    },
+    type:function(o,svg,E){
+      var jobs=o.ids.map(function(i){var el=E[i],h=el.innerHTML,s=el.textContent;undo.push(function(){el.innerHTML=h});return {el:el,h:h,s:s};});
+      jobs.forEach(function(j){j.el.textContent='';});
+      var k=0,c=-Math.round((o.b||0)*30),hold=0;
+      every(33,function(){
+        if(hold>0){if(--hold===0){k=0;c=0;jobs.forEach(function(j){j.el.textContent='';});}return;}
+        if(++c<1)return;
+        var j=jobs[k];
+        if(c>=j.s.length){j.el.innerHTML=j.h;k++;c=-6;if(k>=jobs.length){k=0;c=0;hold=Math.round((o.d||6)*30);}}
+        else j.el.textContent=j.s.slice(0,c)+'\u258c';
+      });
+    }
+  };
+  /* turn or scale a book part about its own middle (or an edge), on top of any transform it already has */
+  function about(el,t,side){
+    var b=el.getBBox(),x=b.x+(side==='left'?0:b.width/2),y=b.y+(side==='bottom'?b.height:b.height/2);
+    return 'translate('+x+'px,'+y+'px) '+t+' translate('+-x+'px,'+-y+'px)';
+  }
+  function fb(el,origin){el.style.transformBox='fill-box';el.style.transformOrigin=origin||'center';}
+  function grow(o,E,side,fn){
+    o.ids.forEach(function(i,k){var z=about(E[i],fn+'(0)',side),u=about(E[i],fn+'(1)',side);
+      run(E[i],[{transform:z,offset:0,easing:EASE},{transform:u,offset:.3},{transform:u,offset:.96},{transform:z,offset:1}],{duration:(o.d||5)*1000,delay:((o.b||0)+k*.25)*1000,iterations:Infinity,fill:'backwards',composite:'add'});});
+  }
+  function ring(L,x,y,r,c,b,d){
+    var g=mk('g',{transform:'translate('+x+' '+y+')'},L),o=mk('circle',{r:r},g);o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='3';o.style.opacity=0;
+    run(o,[{opacity:.85,transform:'scale(.6)'},{opacity:0,transform:'scale(2.2)'}],{duration:d*1000,delay:b*1000,iterations:Infinity,easing:'ease-out'});
+  }
+  function stamp(L,o,good){
+    var g=badge(L,o.at[0],o.at[1],good),T=(o.d||3.2);
+    run(g,[{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1.25)',offset:.08},{opacity:1,transform:'scale(1)',offset:.13},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)',offset:1}],{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards'});
+  }
+
+  function play(spread){
+    stopAll();
+    if(!on||!spread||spread.id==='contents')return;
+    var ops=SCENES[spread.id],svg=spread.querySelector('.plate svg');
+    if(!ops||!svg)return;
+    var E=parts(svg),L=layer(svg);
+    ops.forEach(function(o){try{OPS[o.op](o,svg,E,L)}catch(e){if(window.console)console.error('scene',spread.id,o.op,e)}});
+  }
+
+  [].forEach.call(document.querySelectorAll('.spread .plate'),function(pl){
+    if(!pl.querySelector('svg')||!SCENES[pl.closest('.spread').id])return;
+    var b=document.createElement('button');
+    b.type='button';b.className='pb-replay';b.textContent='\u21bb Replay animation';
+    b.onclick=function(){if(!on)setMotion(true);else play(pl.closest('.spread'))};
+    pl.appendChild(b);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.id='pb-motion';
+  var next=document.getElementById('next');
+  if(next&&next.parentNode)next.parentNode.insertBefore(btn,next);
+  function label(){btn.textContent=on?'\u23f8 Motion on':'\u25b6 Motion off';btn.setAttribute('aria-pressed',on?'true':'false');document.documentElement.classList.toggle('pb-still',!on);}
+  function setMotion(v){on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}label();if(on)play(document.querySelector('.spread.on'));else stopAll();}
+  btn.onclick=function(){setMotion(!on)};
+  label();
+  var obs=new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.target.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))play(m.target);
+  });});
+  [].forEach.call(document.querySelectorAll('.spread'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});
+  play(document.querySelector('.spread.on'));
+})();
+</script>
+<!-- pb-anim:end -->
+</body></html>

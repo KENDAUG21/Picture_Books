@@ -1,0 +1,683 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Text files in Git flow through Terraform to build cloud servers, and through Ansible to configure them">
+      <rect x="176" y="16" width="128" height="56" rx="6" class="k fv"/>
+      <text x="240" y="40.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Git</text>
+      <text x="240" y="56.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">main.tf · site.yml</text>
+      <rect x="60" y="116" width="140" height="60" rx="6" class="k fc"/>
+      <text x="130" y="142.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Terraform</text>
+      <text x="130" y="158.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">builds the house</text>
+      <rect x="280" y="116" width="140" height="60" rx="6" class="k fr"/>
+      <text x="350" y="142.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ansible</text>
+      <text x="350" y="158.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">furnishes it</text>
+      <path d="M188.0 72.0L188.0 113.0M191.8 106.0L188.0 113.0M184.2 106.0L188.0 113.0" class="k nf flow"/>
+      <path d="M292.0 72.0L292.0 113.0M295.8 106.0L292.0 113.0M288.2 106.0L292.0 113.0" class="k nf flow"/>
+      <rect x="16" y="218" width="448" height="116" rx="6" class="k s1"/>
+      <text x="28" y="239" class="lbl">Cloud</text>
+      <rect x="34" y="260" width="96" height="54" rx="6" class="k fg"/>
+      <text x="82" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Network</text>
+      <text x="82" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">10.0.0.0/16</text>
+      <rect x="146" y="260" width="90" height="54" rx="6" class="k fg"/>
+      <text x="191" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web-1</text>
+      <text x="191" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">nginx</text>
+      <rect x="252" y="260" width="90" height="54" rx="6" class="k fg"/>
+      <text x="297" y="283.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web-2</text>
+      <text x="297" y="299.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">nginx</text>
+      <rect x="358" y="260" width="90" height="54" rx="6" class="k fm"/>
+      <text x="403" y="283.5" text-anchor="middle" class="lbl" style="fill:#152430">Database</text>
+      <text x="403" y="299.5" text-anchor="middle" class="sm" style="fill:#152430">private</text>
+      <path d="M130 176V218" class="k nf"/>
+      <path d="M350 176V218" class="k nf"/>
+      <text x="240" y="360" text-anchor="middle" class="sm">destroy it on Friday, rebuild it on Monday, exactly the same</text>
+    </svg>
+    <div class="caption">PLATE 0 — The whole data centre is a folder of text files. Change the text and the building changes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with code</div>
+    <h1>Infrastructure as Code with Terraform and Ansible</h1>
+    <p class="lede">Nine chapters on describing servers, networks and settings in text, so that you can review them, repeat them and rebuild them. Terraform creates the infrastructure. Ansible configures what runs on it.</p>
+    <p>This joins up the AWS, Azure, Linux and DevOps books in your library: everything you learned to click or type once, you now write down <b>once</b> and run many times.</p>
+    <h3>Set up the lab</h3>
+    <dl class="terms"><dt>Terraform or OpenTofu</dt><dd>one program file; OpenTofu is the open-source fork with nearly identical commands</dd><dt>Ansible</dt><dd><code>pipx install --include-deps ansible</code> on Linux, macOS or WSL</dd><dt>Practice targets</dt><dd>Docker containers or two small VMs cost nothing</dd><dt>Cloud account</dt><dd>set a <b>budget alert</b> first, and destroy your lab after every session</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"If it isn't in Git, it doesn't exist."</p></div>
+  </div>
+</section>
+
+<!-- WHY CODE? -->
+<section class="spread" id="why" data-name="Why Code?">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three servers built by hand drift apart, while three servers built from one file stay identical">
+      <text x="120" y="26" text-anchor="middle" class="lbl">By hand</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">From code</text>
+      <rect x="60" y="40" width="120" height="40" rx="6" class="k s1"/>
+      <text x="120" y="64.5" text-anchor="middle" class="sm">notes.docx</text>
+      <rect x="300" y="40" width="120" height="40" rx="6" class="k fv"/>
+      <text x="360" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">main.tf</text>
+      <rect x="16" y="120" width="64" height="60" rx="6" class="k fm"/>
+      <text x="48" y="146.5" text-anchor="middle" class="lbl" style="fill:#152430">web1</text>
+      <text x="48" y="162.5" text-anchor="middle" class="sm" style="fill:#152430">v1.24</text>
+      <rect x="88" y="120" width="64" height="60" rx="6" class="k fr"/>
+      <text x="120" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="120" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.18</text>
+      <rect x="160" y="120" width="64" height="60" rx="6" class="k s1"/>
+      <text x="192" y="146.5" text-anchor="middle" class="lbl">web3</text>
+      <text x="192" y="162.5" text-anchor="middle" class="sm">???</text>
+      <rect x="256" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="288" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web1</text>
+      <text x="288" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <rect x="328" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="360" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="360" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <rect x="400" y="120" width="64" height="60" rx="6" class="k fg"/>
+      <text x="432" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web3</text>
+      <text x="432" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">v1.28</text>
+      <path d="M70.0 80.0L70.0 117.0M73.8 110.0L70.0 117.0M66.2 110.0L70.0 117.0" class="k nf dash"/>
+      <path d="M120.0 80.0L120.0 117.0M123.8 110.0L120.0 117.0M116.2 110.0L120.0 117.0" class="k nf dash"/>
+      <path d="M170.0 80.0L170.0 117.0M173.8 110.0L170.0 117.0M166.2 110.0L170.0 117.0" class="k nf dash"/>
+      <path d="M310.0 80.0L310.0 117.0M313.8 110.0L310.0 117.0M306.2 110.0L310.0 117.0" class="k nf flow"/>
+      <path d="M360.0 80.0L360.0 117.0M363.8 110.0L360.0 117.0M356.2 110.0L360.0 117.0" class="k nf flow"/>
+      <path d="M410.0 80.0L410.0 117.0M413.8 110.0L410.0 117.0M406.2 110.0L410.0 117.0" class="k nf flow"/>
+      <rect x="16" y="210" width="218" height="152" rx="6" class="k s2"/>
+      <text x="28" y="231" class="lbl">Snowflakes</text>
+      <text x="28" y="249" class="sm">nobody remembers why</text>
+      <text x="28" y="267" class="sm">can't be rebuilt</text>
+      <text x="28" y="285" class="sm">fear of touching it</text>
+      <text x="28" y="303" class="sm">"works on web1"</text>
+      <text x="28" y="321" class="sm">one person knows</text>
+      <rect x="246" y="210" width="218" height="152" rx="6" class="k s3"/>
+      <text x="258" y="231" class="lbl">Cattle, not pets</text>
+      <text x="258" y="249" class="sm">reviewed in Git</text>
+      <text x="258" y="267" class="sm">rebuilt in minutes</text>
+      <text x="258" y="285" class="sm">dev = test = prod</text>
+      <text x="258" y="303" class="sm">undo with git revert</text>
+      <text x="258" y="321" class="sm">everyone can read it</text>
+    </svg>
+    <div class="caption">PLATE 1 — Three servers, one recipe. The left side is what happens without the recipe.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The idea</div>
+    <h2>Describe the result, not the steps</h2>
+    <p>There are two ways to give instructions:</p>
+    <dl class="terms"><dt>Imperative</dt><dd>"create a server, then open port 443, then…" Run it twice and you may get two servers</dd><dt>Declarative</dt><dd>"there should be one server with port 443 open." Run it ten times and there is still one</dd></dl>
+    <p>Terraform is declarative. Ansible runs its tasks in order, but each good task describes a <b>result</b>.</p>
+    <h3>The word to know: idempotent</h3>
+    <p>Running it again changes nothing if everything is already right. That makes it safe to run every day, and running every day is what keeps servers the same.</p>
+    <h3>Who does what?</h3>
+    <div class="tbl"><table><tr><th>Tool</th><th>Best at</th><th>Written in</th></tr><tr><td>Terraform / OpenTofu</td><td>creating cloud resources, any provider</td><td>HCL</td></tr><tr><td>Ansible</td><td>configuring systems, over SSH</td><td>YAML</td></tr><tr><td>CloudFormation / Bicep</td><td>AWS only / Azure only</td><td>YAML or JSON / Bicep</td></tr><tr><td>Pulumi</td><td>the same job in a normal language</td><td>Python, TypeScript…</td></tr><tr><td>Packer</td><td>baking ready-made machine images</td><td>HCL</td></tr></table></div>
+    <div class="trap"><b>Watch out</b><p>Code written once and never run again goes stale. The value comes from <strong>always</strong> making the change in code, even at 2 a.m.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"We don't fix servers. We fix the code and replace the server."</p></div>
+  </div>
+</section>
+
+<!-- THE WORKFLOW -->
+<section class="spread" id="workflow" data-name="The Workflow">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The four Terraform commands in order, with a plan output showing one to add, one to change and none to destroy">
+      <rect x="16" y="24" width="96" height="54" rx="6" class="k s1"/>
+      <text x="64" y="47.5" text-anchor="middle" class="lbl">Write</text>
+      <text x="64" y="63.5" text-anchor="middle" class="sm">main.tf</text>
+      <rect x="134" y="24" width="96" height="54" rx="6" class="k fv"/>
+      <text x="182" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">init</text>
+      <text x="182" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">get providers</text>
+      <rect x="252" y="24" width="96" height="54" rx="6" class="k fm"/>
+      <text x="300" y="47.5" text-anchor="middle" class="lbl" style="fill:#152430">plan</text>
+      <text x="300" y="63.5" text-anchor="middle" class="sm" style="fill:#152430">show changes</text>
+      <rect x="370" y="24" width="94" height="54" rx="6" class="k fg"/>
+      <text x="417" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">apply</text>
+      <text x="417" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">make it so</text>
+      <path d="M112.0 51.0L131.0 51.0M124.0 47.2L131.0 51.0M124.0 54.8L131.0 51.0" class="k nf flow"/>
+      <path d="M230.0 51.0L249.0 51.0M242.0 47.2L249.0 51.0M242.0 54.8L249.0 51.0" class="k nf flow"/>
+      <path d="M348.0 51.0L367.0 51.0M360.0 47.2L367.0 51.0M360.0 54.8L367.0 51.0" class="k nf flow"/>
+      <rect x="16" y="104" width="448" height="146" rx="6" class="k fi"/>
+      <text x="28" y="125" class="lbl" style="fill:var(--leaf)">$ terraform plan</text>
+      <text x="28" y="143" xml:space="preserve" class="sm" style="fill:var(--leaf)">+ aws_instance.web        will be created</text>
+      <text x="28" y="161" xml:space="preserve" class="sm" style="fill:var(--leaf)">~ aws_security_group.web  will be updated in-place</text>
+      <text x="28" y="179" xml:space="preserve" class="sm" style="fill:var(--leaf)">-/+ aws_db_instance.main  must be replaced  !!</text>
+      <text x="28" y="197" class="sm" style="fill:var(--leaf)">Plan: 2 to add, 1 to change, 1 to destroy.</text>
+      <rect x="16" y="264" width="448" height="100" rx="6" class="k s2"/>
+      <text x="28" y="285" class="lbl">Read the symbols</text>
+      <text x="28" y="303" xml:space="preserve" class="sm">+  create        ~  change in place</text>
+      <text x="28" y="321" xml:space="preserve" class="sm">-  destroy       -/+  destroy, then create again</text>
+      <text x="28" y="339" class="sm">see -/+ on a database? Stop and think</text>
+    </svg>
+    <div class="caption">PLATE 2 — Plan is the most important word in Terraform. Read it as if it were a contract.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The daily loop</div>
+    <h2>init, plan, apply, destroy</h2>
+<pre><span class="p">$</span> terraform init                    <span class="c"># download providers, connect to state</span>
+<span class="p">$</span> terraform fmt -recursive          <span class="c"># tidy the layout</span>
+<span class="p">$</span> terraform validate                <span class="c"># is it valid?</span>
+<span class="p">$</span> terraform plan -out=tfplan        <span class="c"># what WOULD change?</span>
+<span class="p">$</span> terraform apply tfplan            <span class="c"># do exactly that plan</span>
+<span class="p">$</span> terraform destroy                 <span class="c"># remove everything it made</span></pre>
+    <h3>A first project that costs nothing</h3>
+<pre>terraform {
+  required_providers {
+    docker = { source = "kreuzwerker/docker", version = "~&gt; 3.0" }
+  }
+}
+provider "docker" {}
+resource "docker_image" "web" { name = "nginx:stable" }
+resource "docker_container" "web" {
+  name  = "web"
+  image = docker_image.web.image_id
+  ports {
+    internal = 80
+    external = 8080
+  }
+}</pre>
+    <p>Run <code>init</code> and <code>apply</code>, then open <code>localhost:8080</code>. Change the port, plan again, and see what Terraform decides to do.</p>
+    <h3>Why save the plan?</h3>
+    <p><code>-out=tfplan</code> guarantees that what you reviewed is what runs. Without it, <code>apply</code> makes a new plan that may differ.</p>
+    <div class="trap"><b>Watch out</b><p>Commit <code>.terraform.lock.hcl</code> (it pins provider versions), but <strong>never</strong> commit <code>.terraform/</code>, <code>*.tfstate</code> or saved plans. They can contain secrets.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Two to add, one to destroy. What exactly is it destroying?"</p></div>
+  </div>
+</section>
+
+<!-- READING HCL -->
+<section class="spread" id="hcl" data-name="Reading HCL">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A resource block labelled with type, name and argument, plus variables, locals and outputs around it">
+      <rect x="16" y="16" width="290" height="150" rx="6" class="k fi"/>
+      <text x="28" y="37" class="lbl" style="fill:var(--leaf)">resource "aws_instance" "web" {</text>
+      <text x="28" y="55" xml:space="preserve" class="sm" style="fill:var(--leaf)">ami           = data.aws_ami.al.id</text>
+      <text x="28" y="73" class="sm" style="fill:var(--leaf)">instance_type = var.size</text>
+      <text x="28" y="91" xml:space="preserve" class="sm" style="fill:var(--leaf)">subnet_id     = aws_subnet.a.id</text>
+      <text x="28" y="109" xml:space="preserve" class="sm" style="fill:var(--leaf)">tags          = local.tags</text>
+      <text x="28" y="127" class="sm" style="fill:var(--leaf)">}</text>
+      <rect x="330" y="20" width="134" height="40" rx="6" class="k fm"/>
+      <text x="397" y="44.5" text-anchor="middle" class="sm" style="fill:#152430">type + name</text>
+      <rect x="330" y="70" width="134" height="40" rx="6" class="k fg"/>
+      <text x="397" y="94.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">from a variable</text>
+      <rect x="330" y="120" width="134" height="40" rx="6" class="k fv"/>
+      <text x="397" y="144.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">from a resource</text>
+      <rect x="16" y="196" width="100" height="56" rx="6" class="k fg"/>
+      <text x="66" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">variable</text>
+      <text x="66" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">goes in</text>
+      <rect x="132" y="196" width="100" height="56" rx="6" class="k fm"/>
+      <text x="182" y="220.5" text-anchor="middle" class="lbl" style="fill:#152430">locals</text>
+      <text x="182" y="236.5" text-anchor="middle" class="sm" style="fill:#152430">worked out</text>
+      <rect x="248" y="196" width="100" height="56" rx="6" class="k fc"/>
+      <text x="298" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">resource</text>
+      <text x="298" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">gets built</text>
+      <rect x="364" y="196" width="100" height="56" rx="6" class="k fv"/>
+      <text x="414" y="220.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">output</text>
+      <text x="414" y="236.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">comes out</text>
+      <path d="M116.0 224.0L129.0 224.0M122.0 220.2L129.0 224.0M122.0 227.8L129.0 224.0" class="k nf flow"/>
+      <path d="M232.0 224.0L245.0 224.0M238.0 220.2L245.0 224.0M238.0 227.8L245.0 224.0" class="k nf flow"/>
+      <path d="M348.0 224.0L361.0 224.0M354.0 220.2L361.0 224.0M354.0 227.8L361.0 224.0" class="k nf flow"/>
+      <rect x="16" y="276" width="448" height="88" rx="6" class="k s2"/>
+      <text x="28" y="297" class="lbl">No order needed</text>
+      <text x="28" y="315" class="sm">the web server mentions the subnet, so Terraform</text>
+      <text x="28" y="333" class="sm">builds the subnet first. Mentions make the order.</text>
+    </svg>
+    <div class="caption">PLATE 3 — Blocks, arguments and references. Three ideas cover most of the language.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · The language</div>
+    <h2>Enough HCL to read anyone's code</h2>
+<pre>variable "size" {
+  type        = string
+  default     = "t3.micro"
+  description = "Instance size"
+}
+locals {
+  tags = { project = "shop", env = terraform.workspace }
+}
+data "aws_ami" "al" {
+  most_recent = true
+  owners      = ["amazon"]
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023*-x86_64"]
+  }
+}
+output "ip" { value = aws_instance.web.public_ip }</pre>
+    <dl class="terms"><dt>resource</dt><dd>something Terraform creates and <b>owns</b></dd><dt>data</dt><dd>something it only looks up</dd><dt>variable</dt><dd>input; set with <code>-var</code>, a <code>.tfvars</code> file or <code>TF_VAR_size</code></dd><dt>output</dt><dd>a value to show or pass on</dd></dl>
+    <h3>Many copies</h3>
+<pre>resource "aws_iam_user" "team" {
+  for_each = toset(["ama", "kofi", "esi"])
+  name     = each.key
+}</pre>
+    <p>Prefer <b>for_each</b> to <code>count</code>. With <code>count</code>, removing the first item renumbers all the rest, and Terraform may destroy and rebuild things you didn't touch.</p>
+    <h3>Protect what matters</h3>
+<pre>lifecycle {
+  prevent_destroy = true
+}</pre>
+    <div class="trap"><b>Watch out</b><p><code>sensitive = true</code> hides a value on the screen, but it is still <strong>stored in the state file</strong> in plain text. Protect the state.</p></div>
+  </div>
+</section>
+
+<!-- STATE -->
+<section class="spread" id="state" data-name="State">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Terraform comparing code, state and real cloud, with a shared, locked state for two teammates">
+      <rect x="16" y="20" width="120" height="60" rx="6" class="k fv"/>
+      <text x="76" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Code</text>
+      <text x="76" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">what I want</text>
+      <rect x="180" y="20" width="120" height="60" rx="6" class="k fm"/>
+      <text x="240" y="46.5" text-anchor="middle" class="lbl" style="fill:#152430">State</text>
+      <text x="240" y="62.5" text-anchor="middle" class="sm" style="fill:#152430">what I built</text>
+      <rect x="344" y="20" width="120" height="60" rx="6" class="k fc"/>
+      <text x="404" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Cloud</text>
+      <text x="404" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">what exists</text>
+      <path d="M136.0 50.0L177.0 50.0M170.0 46.2L177.0 50.0M170.0 53.8L177.0 50.0" class="k nf "/>
+      <path d="M300.0 50.0L341.0 50.0M334.0 46.2L341.0 50.0M334.0 53.8L341.0 50.0" class="k nf "/>
+      <text x="240" y="112" text-anchor="middle" class="lbl">plan = the difference between the three</text>
+      <rect x="16" y="150" width="100" height="50" rx="6" class="k s1"/>
+      <text x="66" y="179.5" text-anchor="middle" class="sm">Ama: apply</text>
+      <rect x="16" y="226" width="100" height="50" rx="6" class="k s1"/>
+      <text x="66" y="255.5" text-anchor="middle" class="sm">Kofi: apply</text>
+      <rect x="190" y="142" width="274" height="142" rx="6" class="k s3"/>
+      <text x="202" y="163" class="lbl">Remote state (S3)</text>
+      <text x="202" y="181" class="sm">encrypted</text>
+      <text x="202" y="199" class="sm">versioned: you can go back</text>
+      <text x="202" y="217" class="sm">locked: one at a time</text>
+      <rect x="350" y="230" width="100" height="40" rx="6" class="k fr"/>
+      <text x="400" y="254.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">LOCKED</text>
+      <path d="M116.0 175.0L187.0 175.0M180.0 171.2L187.0 175.0M180.0 178.8L187.0 175.0" class="k nf flow"/>
+      <path d="M116.0 251.0L187.0 251.0M180.0 247.2L187.0 251.0M180.0 254.8L187.0 251.0" class="k nf dash"/>
+      <rect x="16" y="306" width="448" height="56" rx="6" class="k fr"/>
+      <text x="240" y="330.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">State can hold passwords</text>
+      <text x="240" y="346.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">never in Git, never in email, few people can read it</text>
+    </svg>
+    <div class="caption">PLATE 4 — State is Terraform's memory. Lose it and Terraform forgets what it built.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · The part that bites</div>
+    <h2>State: Terraform's memory</h2>
+    <p>Terraform keeps a file that links each block of code to a real thing: <code>aws_instance.web</code> = <code>i-0ab12…</code>. Every plan compares <b>code</b>, <b>state</b> and <b>reality</b>.</p>
+    <h3>Move it off your laptop on day one</h3>
+<pre>terraform {
+  backend "s3" {
+    bucket       = "corp-tfstate"
+    key          = "shop/prod/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}</pre>
+    <p><code>use_lockfile</code> (Terraform 1.10 and later) locks inside S3. Older projects use a DynamoDB table. On Azure use the <code>azurerm</code> backend, which locks by itself. Turn on <b>bucket versioning</b> too.</p>
+    <h3>Careful surgery</h3>
+<pre><span class="p">$</span> terraform state list
+<span class="p">$</span> terraform state show aws_instance.web
+<span class="p">$</span> terraform plan -refresh-only        <span class="c"># what changed outside Terraform?</span></pre>
+    <dl class="terms"><dt>Rename</dt><dd>write a <code>moved { from = … to = … }</code> block, or Terraform will destroy and rebuild</dd><dt>Adopt</dt><dd>an <code>import { to = … id = "…" }</code> block brings in something made by hand</dd><dt>Forget</dt><dd>a <code>removed</code> block stops managing it without deleting it</dd></dl>
+    <h3>Keep the blast radius small</h3>
+    <p>Use separate state for network, database and application, and for dev and prod. A mistake can only break what is in its own state.</p>
+    <div class="trap"><b>Watch out</b><p>Never edit the state file by hand, and don't run <code>force-unlock</code> until you're <strong>sure</strong> nobody is applying.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Remote, encrypted, versioned, locked, and split by environment."</p></div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="spread" id="modules" data-name="Modules">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One network module used three times with different inputs for dev, test and production">
+      <rect x="160" y="16" width="160" height="64" rx="6" class="k fv"/>
+      <text x="240" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">module: web-app</text>
+      <text x="240" y="60.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">network + servers + db</text>
+      <rect x="16" y="130" width="130" height="60" rx="6" class="k s1"/>
+      <text x="81" y="156.5" text-anchor="middle" class="lbl">dev</text>
+      <text x="81" y="172.5" text-anchor="middle" class="sm">1 × t3.micro</text>
+      <rect x="175" y="130" width="130" height="60" rx="6" class="k fm"/>
+      <text x="240" y="156.5" text-anchor="middle" class="lbl" style="fill:#152430">test</text>
+      <text x="240" y="172.5" text-anchor="middle" class="sm" style="fill:#152430">2 × t3.small</text>
+      <rect x="334" y="130" width="130" height="60" rx="6" class="k fg"/>
+      <text x="399" y="156.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">prod</text>
+      <text x="399" y="172.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">4 × m7i.large</text>
+      <path d="M194.6 80.0L126.0 128.3M134.0 127.4L126.0 128.3M129.6 121.1L126.0 128.3" class="k nf flow"/>
+      <path d="M240.0 80.0L240.0 127.0M243.8 120.0L240.0 127.0M236.2 120.0L240.0 127.0" class="k nf flow"/>
+      <path d="M285.4 80.0L354.0 128.3M350.4 121.1L354.0 128.3M346.0 127.4L354.0 128.3" class="k nf flow"/>
+      <rect x="16" y="218" width="218" height="148" rx="6" class="k fpa"/>
+      <text x="28" y="239" class="lbl">Folder layout</text>
+      <text x="28" y="257" class="sm">modules/web-app/</text>
+      <text x="28" y="275" class="sm">main.tf</text>
+      <text x="28" y="293" class="sm">variables.tf</text>
+      <text x="28" y="311" class="sm">outputs.tf</text>
+      <text x="28" y="329" xml:space="preserve" class="sm">envs/dev  envs/prod</text>
+      <rect x="246" y="218" width="218" height="148" rx="6" class="k s2"/>
+      <text x="258" y="239" class="lbl">A good module</text>
+      <text x="258" y="257" class="sm">does one job</text>
+      <text x="258" y="275" class="sm">few inputs, clear names</text>
+      <text x="258" y="293" class="sm">safe defaults</text>
+      <text x="258" y="311" class="sm">has a version number</text>
+      <text x="258" y="329" class="sm">has a README</text>
+    </svg>
+    <div class="caption">PLATE 5 — Write the pattern once. Give each environment its own numbers.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Reuse</div>
+    <h2>Modules: functions for infrastructure</h2>
+    <p>A <b>module</b> is a folder of <code>.tf</code> files with inputs and outputs. Your main folder is a module too, called the root module.</p>
+<pre>module "shop" {
+  source  = "git::https://github.com/corp/tf-web-app.git?ref=v1.4.0"
+
+  env       = "prod"
+  instances = 4
+  size      = "m7i.large"
+  subnets   = module.network.private_subnets
+}
+
+output "url" { value = module.shop.url }</pre>
+    <h3>Environments: folders or workspaces?</h3>
+    <dl class="terms"><dt>Folders</dt><dd><code>envs/dev</code>, <code>envs/prod</code>, each with its own state and credentials. Clear and safe, so start here</dd><dt>Workspaces</dt><dd>the same code with several states. Good for short-lived copies, but it's easy to be in the wrong one</dd></dl>
+    <h3>Use other people's modules wisely</h3>
+    <p>The <b>Terraform Registry</b> has well-tested modules such as <code>terraform-aws-modules/vpc/aws</code>. Pin the version and read what it creates before you apply.</p>
+    <dl class="terms"><dt><code>~&gt; 5.1</code></dt><dd>5.1 or later, but below 6.0</dd><dt><code>= 5.1.2</code></dt><dd>exactly this one</dd><dt>Major version</dt><dd>may break you; read the upgrade notes</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Don't wrap a single resource in a module "to be tidy". You get all of the complexity and none of the reuse. Wait until you've written the same thing twice.</p></div>
+    <div class="mem"><b>Remember</b>Module = function. Variables = arguments. Outputs = return value.</div>
+  </div>
+</section>
+
+<!-- ANSIBLE BASICS -->
+<section class="spread" id="ansible" data-name="Ansible Basics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A control node connecting over SSH to web and database groups with nothing installed on them">
+      <rect x="176" y="16" width="128" height="60" rx="6" class="k fr"/>
+      <text x="240" y="42.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Control node</text>
+      <text x="240" y="58.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">your laptop</text>
+      <rect x="16" y="140" width="100" height="56" rx="6" class="k fg"/>
+      <text x="66" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web1</text>
+      <text x="66" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">changed</text>
+      <rect x="130" y="140" width="100" height="56" rx="6" class="k fg"/>
+      <text x="180" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">web2</text>
+      <text x="180" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ok</text>
+      <rect x="282" y="140" width="100" height="56" rx="6" class="k fc"/>
+      <text x="332" y="164.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">db1</text>
+      <text x="332" y="180.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ok</text>
+      <text x="40" y="124" text-anchor="middle" class="sm">[web]</text>
+      <text x="332" y="124" text-anchor="middle" class="sm">[db]</text>
+      <path d="M197.2 76.0L108.4 138.3M116.3 137.4L108.4 138.3M111.9 131.1L108.4 138.3" class="k nf flow"/>
+      <path d="M203.0 76.0L203.0 137.0M206.8 130.0L203.0 137.0M199.2 130.0L203.0 137.0" class="k nf flow"/>
+      <path d="M293.0 76.0L293.0 137.0M296.8 130.0L293.0 137.0M289.2 130.0L293.0 137.0" class="k nf flow"/>
+      <rect x="396" y="140" width="68" height="56" rx="6" class="k s1"/>
+      <text x="430" y="164.5" text-anchor="middle" class="lbl">SSH</text>
+      <text x="430" y="180.5" text-anchor="middle" class="sm">no agent</text>
+      <rect x="16" y="220" width="448" height="74" rx="6" class="k fi"/>
+      <text x="28" y="241" class="lbl" style="fill:var(--leaf)">PLAY RECAP</text>
+      <text x="28" y="259" xml:space="preserve" class="sm" style="fill:var(--leaf)">web1 : ok=6  changed=2  unreachable=0  failed=0</text>
+      <text x="28" y="277" xml:space="preserve" class="sm" style="fill:var(--leaf)">web2 : ok=6  changed=0  unreachable=0  failed=0</text>
+      <rect x="16" y="306" width="448" height="62" rx="6" class="k s3"/>
+      <text x="28" y="327" class="lbl">The goal: run it again and see changed=0</text>
+      <text x="28" y="345" class="sm">that proves every server already matches the code</text>
+    </svg>
+    <div class="caption">PLATE 6 — Nothing to install on the servers. If you can SSH to it, Ansible can manage it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Configuring servers</div>
+    <h2>Inventory, modules and ad-hoc commands</h2>
+    <p>Ansible connects over <b>SSH</b> (or WinRM for Windows), copies over a small module, runs it, reads the result and cleans up. The target only needs Python.</p>
+    <h3>The inventory: who?</h3>
+<pre><span class="c"># inventory.ini</span>
+[web]
+web1 ansible_host=10.0.1.11
+web2 ansible_host=10.0.1.12
+
+[db]
+db1 ansible_host=10.0.2.21
+
+[all:vars]
+ansible_user=ama</pre>
+    <h3>One-line jobs</h3>
+<pre><span class="p">$</span> ansible all -i inventory.ini -m ping
+<span class="p">$</span> ansible web -i inventory.ini -b -m package -a "name=nginx state=present"
+<span class="p">$</span> ansible all -i inventory.ini -a "uptime"
+<span class="p">$</span> ansible-doc ansible.builtin.copy         <span class="c"># help, offline</span></pre>
+    <p><code>-b</code> means become root through sudo.</p>
+    <dl class="terms"><dt>ok</dt><dd>already right, nothing done</dd><dt>changed</dt><dd>it was wrong, and is now fixed</dd><dt>unreachable</dt><dd>SSH failed: name, key or firewall</dd><dt>failed</dt><dd>the task ran and went wrong</dd></dl>
+    <h3>Use the right module</h3>
+    <p><code>package</code>, <code>service</code>, <code>copy</code>, <code>template</code>, <code>user</code>, <code>lineinfile</code> and <code>file</code> check first and change only what's needed. <code>shell</code> and <code>command</code> run every time, so give them <code>creates:</code> or <code>changed_when:</code>.</p>
+    <div class="trap"><b>Watch out</b><p>Ansible <code>ping</code> isn't a network ping. It tests SSH login <strong>and</strong> Python, so it can fail while a normal ping works.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Changed equals zero on the second run, so the playbook is idempotent."</p></div>
+  </div>
+</section>
+
+<!-- PLAYBOOKS -->
+<section class="spread" id="playbooks" data-name="Playbooks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Tasks running top to bottom on two servers, with a changed template notifying a handler to reload nginx">
+      <rect x="16" y="20" width="200" height="40" rx="6" class="k fr"/>
+      <text x="116" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">site.yml</text>
+      <rect x="16" y="76" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="100.5" text-anchor="middle" class="sm">1 install nginx</text>
+      <rect x="16" y="126" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="150.5" text-anchor="middle" class="sm">2 copy template</text>
+      <rect x="16" y="176" width="200" height="40" rx="6" class="k s1"/>
+      <text x="116" y="200.5" text-anchor="middle" class="sm">3 start service</text>
+      <rect x="16" y="246" width="200" height="46" rx="6" class="k fm"/>
+      <text x="116" y="265.5" text-anchor="middle" class="lbl" style="fill:#152430">handler: reload</text>
+      <text x="116" y="281.5" text-anchor="middle" class="sm" style="fill:#152430">only if changed</text>
+      <path d="M116.0 60.0L116.0 73.0M119.8 66.0L116.0 73.0M112.2 66.0L116.0 73.0" class="k nf "/>
+      <path d="M116.0 116.0L116.0 123.0M119.8 116.0L116.0 123.0M112.2 116.0L116.0 123.0" class="k nf "/>
+      <path d="M116.0 166.0L116.0 173.0M119.8 166.0L116.0 173.0M112.2 166.0L116.0 173.0" class="k nf "/>
+      <path d="M216 146H240V268H222" class="k nf lm dash"/>
+      <rect x="276" y="20" width="188" height="46" rx="6" class="k fv"/>
+      <text x="370" y="39.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">nginx.conf.j2</text>
+      <text x="370" y="55.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port {{ http_port }}</text>
+      <rect x="276" y="90" width="88" height="46" rx="6" class="k fg"/>
+      <text x="320" y="109.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">dev</text>
+      <text x="320" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">8080</text>
+      <rect x="376" y="90" width="88" height="46" rx="6" class="k fc"/>
+      <text x="420" y="109.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">prod</text>
+      <text x="420" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">443</text>
+      <path d="M320.0 66.0L320.0 87.0M323.8 80.0L320.0 87.0M316.2 80.0L320.0 87.0" class="k nf flow"/>
+      <path d="M420.0 66.0L420.0 87.0M423.8 80.0L420.0 87.0M416.2 80.0L420.0 87.0" class="k nf flow"/>
+      <rect x="276" y="160" width="188" height="132" rx="6" class="k fpa"/>
+      <text x="288" y="181" class="lbl">roles/web/</text>
+      <text x="288" y="199" class="sm">tasks/main.yml</text>
+      <text x="288" y="217" class="sm">handlers/main.yml</text>
+      <text x="288" y="235" class="sm">templates/</text>
+      <text x="288" y="253" class="sm">defaults/main.yml</text>
+      <rect x="16" y="318" width="448" height="44" rx="6" class="k s2"/>
+      <text x="240" y="344.5" text-anchor="middle" class="lbl">one template, many servers, no copy and paste</text>
+    </svg>
+    <div class="caption">PLATE 7 — The config changed, so the handler reloads nginx, once, at the end.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Real automation</div>
+    <h2>Playbooks, templates, handlers, roles</h2>
+<pre>- name: Web servers
+  hosts: web
+  become: true
+  vars:
+    http_port: 80
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Write the config
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/conf.d/shop.conf
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Start it now and at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded</pre>
+<pre><span class="p">$</span> ansible-playbook -i inventory.ini site.yml --check --diff
+<span class="p">$</span> ansible-playbook -i inventory.ini site.yml --limit web1
+<span class="p">$</span> ansible-playbook -i inventory.ini site.yml</pre>
+    <p><code>--check --diff</code> is Ansible's version of a plan. Try one server with <code>--limit</code>, then do the rest.</p>
+    <dl class="terms"><dt>Variables</dt><dd><code>group_vars/web.yml</code>, <code>host_vars/web1.yml</code>; <code>-e</code> on the command line beats them all</dd><dt>Facts</dt><dd><code>ansible_facts['distribution']</code> and others: details found on each host</dd><dt>Loop / when</dt><dd><code>loop: "{{ users }}"</code>, <code>when: ansible_facts['os_family'] == "RedHat"</code></dd><dt>Role</dt><dd>a reusable folder; start one with <code>ansible-galaxy role init web</code></dd><dt>serial</dt><dd><code>serial: 1</code> updates one server at a time, so the site stays up</dd></dl>
+    <div class="trap"><b>Watch out</b><p>YAML cares about spaces. Never use tabs, and put quotes around a value that starts with <code>{{</code>.</p></div>
+  </div>
+</section>
+
+<!-- PIPELINES & SECRETS -->
+<section class="spread" id="pipeline" data-name="Pipelines &amp; Secrets">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A pull request running checks and a plan, a person approving, then apply, with short-lived credentials">
+      <rect x="16" y="24" width="96" height="54" rx="6" class="k fv"/>
+      <text x="64" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Pull request</text>
+      <text x="64" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">change</text>
+      <rect x="134" y="24" width="96" height="54" rx="6" class="k fc"/>
+      <text x="182" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Checks</text>
+      <text x="182" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">fmt, scan</text>
+      <rect x="252" y="24" width="96" height="54" rx="6" class="k fm"/>
+      <text x="300" y="47.5" text-anchor="middle" class="lbl" style="fill:#152430">Plan</text>
+      <text x="300" y="63.5" text-anchor="middle" class="sm" style="fill:#152430">as a comment</text>
+      <rect x="370" y="24" width="94" height="54" rx="6" class="k fg"/>
+      <text x="417" y="47.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Approve</text>
+      <text x="417" y="63.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">a person</text>
+      <path d="M112.0 51.0L131.0 51.0M124.0 47.2L131.0 51.0M124.0 54.8L131.0 51.0" class="k nf flow"/>
+      <path d="M230.0 51.0L249.0 51.0M242.0 47.2L249.0 51.0M242.0 54.8L249.0 51.0" class="k nf flow"/>
+      <path d="M348.0 51.0L367.0 51.0M360.0 47.2L367.0 51.0M360.0 54.8L367.0 51.0" class="k nf flow"/>
+      <rect x="370" y="120" width="94" height="50" rx="6" class="k fr"/>
+      <text x="417" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Apply</text>
+      <text x="417" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">on merge</text>
+      <path d="M417.0 78.0L417.0 117.0M420.8 110.0L417.0 117.0M413.2 110.0L417.0 117.0" class="k nf flow"/>
+      <rect x="176" y="120" width="130" height="50" rx="6" class="k s3"/>
+      <text x="241" y="141.5" text-anchor="middle" class="lbl">OIDC</text>
+      <text x="241" y="157.5" text-anchor="middle" class="sm">1-hour access</text>
+      <path d="M306.0 145.0L367.0 145.0M360.0 141.2L367.0 145.0M360.0 148.8L367.0 145.0" class="k nf flow"/>
+      <rect x="16" y="196" width="218" height="126" rx="6" class="k s2"/>
+      <text x="28" y="217" class="lbl">Not here</text>
+      <text x="28" y="235" class="sm">main.tf</text>
+      <text x="28" y="253" class="sm">terraform.tfvars in Git</text>
+      <text x="28" y="271" class="sm">plain CI variables</text>
+      <text x="28" y="289" class="sm">a chat message</text>
+      <rect x="246" y="196" width="218" height="126" rx="6" class="k s3"/>
+      <text x="258" y="217" class="lbl">Here</text>
+      <text x="258" y="235" class="sm">Vault, Secrets Manager</text>
+      <text x="258" y="253" class="sm">Azure Key Vault</text>
+      <text x="258" y="271" class="sm">Ansible Vault</text>
+      <text x="258" y="289" class="sm">environment at run time</text>
+      <rect x="16" y="334" width="448" height="36" rx="6" class="k fpa"/>
+      <text x="240" y="356.5" text-anchor="middle" class="sm">nobody applies from a laptop</text>
+    </svg>
+    <div class="caption">PLATE 8 — The robot has the keys, for an hour, and only after a person says yes.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Working as a team</div>
+    <h2>Pull requests for servers</h2>
+<pre>name: terraform
+on:
+  pull_request:
+permissions:
+  id-token: write        <span class="c"># sign in with OIDC</span>
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/tf-plan
+          aws-region: eu-west-2
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate
+      - run: terraform plan -input=false</pre>
+    <p>A second job applies after merge, using a role with more rights and a <b>protected environment</b> that needs approval. Action versions move on, so check for the current ones.</p>
+    <h3>No long-lived cloud keys</h3>
+    <p>With <b>OIDC</b>, the pipeline proves who it is and gets credentials that expire. There is no access key to leak.</p>
+    <h3>Check before you build</h3>
+    <dl class="terms"><dt>tflint</dt><dd>mistakes and bad habits</dd><dt>Trivy, Checkov</dt><dd>open buckets, wide firewall rules, missing encryption</dd><dt>Infracost</dt><dd>what will this cost per month?</dd><dt>ansible-lint</dt><dd>the same idea for playbooks</dd></dl>
+    <h3>Ansible secrets</h3>
+<pre><span class="p">$</span> ansible-vault encrypt group_vars/prod/vault.yml
+<span class="p">$</span> ansible-playbook site.yml --ask-vault-pass</pre>
+    <div class="trap"><b>Watch out</b><p>A secret pushed to Git is <strong>public from that moment</strong>, even if you delete it in the next commit. Change the secret first, then clean the history.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Plan on the pull request, apply on merge, and nobody holds a permanent key."</p></div>
+  </div>
+</section>
+
+<!-- DRIFT, TESTS & COST -->
+<section class="spread" id="drift" data-name="Drift, Tests &amp; Cost">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Someone opens a port by hand, the nightly plan notices the difference, and the code puts it back">
+      <rect x="16" y="24" width="120" height="56" rx="6" class="k fv"/>
+      <text x="76" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Code says</text>
+      <text x="76" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 443</text>
+      <rect x="344" y="24" width="120" height="56" rx="6" class="k fg"/>
+      <text x="404" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Cloud has</text>
+      <text x="404" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 443</text>
+      <rect x="344" y="120" width="120" height="50" rx="6" class="k fr"/>
+      <text x="404" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Someone</text>
+      <text x="404" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">adds port 22</text>
+      <path d="M404.0 120.0L404.0 83.0M400.2 90.0L404.0 83.0M407.8 90.0L404.0 83.0" class="k nf lr"/>
+      <rect x="180" y="24" width="120" height="56" rx="6" class="k fm"/>
+      <text x="240" y="48.5" text-anchor="middle" class="lbl" style="fill:#152430">Nightly plan</text>
+      <text x="240" y="64.5" text-anchor="middle" class="sm" style="fill:#152430">compare</text>
+      <path d="M136.0 52.0L177.0 52.0M170.0 48.2L177.0 52.0M170.0 55.8L177.0 52.0" class="k nf flow"/>
+      <path d="M344.0 52.0L303.0 52.0M310.0 55.8L303.0 52.0M310.0 48.2L303.0 52.0" class="k nf flow"/>
+      <rect x="180" y="120" width="120" height="50" rx="6" class="k fc"/>
+      <text x="240" y="141.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Alert</text>
+      <text x="240" y="157.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">drift found</text>
+      <path d="M240.0 80.0L240.0 117.0M243.8 110.0L240.0 117.0M236.2 110.0L240.0 117.0" class="k nf flow"/>
+      <rect x="16" y="194" width="218" height="128" rx="6" class="k s1"/>
+      <text x="28" y="215" class="lbl">Test pyramid</text>
+      <text x="28" y="233" xml:space="preserve" class="sm">many   fmt, validate, lint</text>
+      <text x="28" y="251" xml:space="preserve" class="sm">some   plan checks</text>
+      <text x="28" y="269" xml:space="preserve" class="sm">few    build it, test,</text>
+      <text x="28" y="287" class="sm">destroy it</text>
+      <rect x="246" y="194" width="218" height="128" rx="6" class="k s3"/>
+      <text x="258" y="215" class="lbl">Cost habits</text>
+      <text x="258" y="233" class="sm">tag everything</text>
+      <text x="258" y="251" class="sm">budget alerts</text>
+      <text x="258" y="269" class="sm">destroy labs nightly</text>
+      <text x="258" y="287" class="sm">right-size monthly</text>
+      <rect x="16" y="334" width="448" height="36" rx="6" class="k s2"/>
+      <text x="240" y="356.5" text-anchor="middle" class="sm">fix the code or fix the cloud, but never leave them different</text>
+    </svg>
+    <div class="caption">PLATE 9 — Somebody always clicks. A nightly plan means you find out in the morning, not in a year.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Keeping it true</div>
+    <h2>Drift, testing and cost</h2>
+    <p><b>Drift</b> is when reality no longer matches the code: a quick fix in the console, an automatic change, a forgotten test.</p>
+    <h3>Find it every night</h3>
+<pre><span class="p">$</span> terraform plan -detailed-exitcode -input=false
+<span class="c"># 0 = no changes   1 = error   2 = there are changes</span></pre>
+    <p>On exit code 2, send a message. Then decide: <b>put it back</b> by applying, or <b>accept it</b> by updating the code.</p>
+    <h3>Test at three levels</h3>
+    <ol><li>Every save: <code>fmt</code>, <code>validate</code>, <code>tflint</code>.</li><li>Every pull request: read the plan, scan it, run <code>terraform test</code>.</li><li>Before a release: build a real copy, check it responds, destroy it.</li></ol>
+<pre><span class="c"># tests/web.tftest.hcl</span>
+run "only_https_is_open" {
+  command = plan
+  assert {
+    condition     = aws_vpc_security_group_ingress_rule.web.from_port == 443
+    error_message = "Only 443 should be open."
+  }
+}</pre>
+    <p>For Ansible roles, <b>Molecule</b> builds a container, runs the role twice and fails if the second run changes anything.</p>
+    <h3>Prove you can rebuild</h3>
+    <p>Once a quarter, build the whole thing in an empty account and time it. That is your honest disaster recovery number. Remember that code rebuilds <b>servers</b>. Data comes from <b>backups</b>.</p>
+    <div class="trap"><b>Watch out</b><p>If something legitimately changes by itself, such as an autoscaler's server count, tell Terraform with <code>ignore_changes</code>. Otherwise every plan will fight it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Our nightly plan is clean, so the repository is the documentation."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight reviews before you type apply</h2>
+    <p>Imagine each one is a pull request waiting for your approval.</p>
+    <ul class="quiz">
+<li><div class="q">The plan shows -/+ next to your production database. What does it mean?</div><ol><li>Only its tags change</li><li>Nothing happens until next month</li><li>It will be destroyed and created again</li><li>It will be resized with no downtime</li></ol><details><summary>Show answer</summary><p><b>C.</b> Replacement destroys the data on it. Find which argument forces replacement, and don't approve until you understand it.</p></details></li>
+<li><div class="q">You run a playbook twice and the second run reports changed=0. What have you shown?</div><ol><li>The handlers are missing</li><li>It is idempotent and the servers already match</li><li>The playbook is broken</li><li>SSH failed</li></ol><details><summary>Show answer</summary><p><b>B.</b> No changes on the second run is exactly what you want.</p></details></li>
+<li><div class="q">Two teammates run apply at the same moment. What protects you?</div><ol><li>Fast typing</li><li>Workspaces</li><li>State locking in a remote backend</li><li>A larger instance</li></ol><details><summary>Show answer</summary><p><b>C.</b> The lock lets one finish before the other starts, so the state isn't damaged.</p></details></li>
+<li><div class="q">A database password is marked sensitive = true. Where can it still be read?</div><ol><li>In the provider lock file</li><li>In the state file</li><li>Only in the plan output</li><li>Nowhere</li></ol><details><summary>Show answer</summary><p><b>B.</b> It is hidden on screen, but stored in state. Encrypt the state, limit access, or use a secrets manager.</p></details></li>
+<li><div class="q">You rename aws_instance.web to aws_instance.shop in code. How do you avoid a rebuild?</div><ol><li>Add a moved block</li><li>Use count</li><li>Run destroy first</li><li>Edit the state file by hand</li></ol><details><summary>Show answer</summary><p><b>A.</b> A moved block tells Terraform it is the same server under a new name.</p></details></li>
+<li><div class="q">Which Ansible task is most likely to report "changed" every time?</div><ol><li>shell: echo done &gt;&gt; /tmp/log</li><li>service: name=nginx state=started</li><li>package: name=nginx state=present</li><li>user: name=ama state=present</li></ol><details><summary>Show answer</summary><p><b>A.</b> Shell can't know whether the work was already done. Use a real module, or add creates: or changed_when:.</p></details></li>
+<li><div class="q">A cloud key was committed to a public repository five minutes ago. What comes first?</div><ol><li>Email the team</li><li>Delete the commit</li><li>Revoke the key</li><li>Make the repository private</li></ol><details><summary>Show answer</summary><p><b>C.</b> Bots find keys in minutes. Make the key useless first, then clean up and check the logs for use.</p></details></li>
+<li><div class="q">terraform plan -detailed-exitcode returns 2 in the nightly job. What happened?</div><ol><li>Reality or code differs, so there are changes to look at</li><li>No changes were found</li><li>The state is locked</li><li>An error in the code</li></ol><details><summary>Show answer</summary><p><b>A.</b> 0 means no changes, 1 means an error and 2 means there are changes. In a nightly run with no new code, that is drift.</p></details></li>
+    </ul>
+  </div>
+</section>

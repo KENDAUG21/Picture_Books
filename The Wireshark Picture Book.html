@@ -1,0 +1,1164 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Wireshark Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz ol li{display:list-item;border:0;border-radius:0;padding:0;background:none}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A laptop talking to a server while a copy of every packet is sent to Wireshark, which lists them">
+      <rect x="20" y="30" width="110" height="60" rx="6" class="k fc"/>
+      <text x="75" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Your laptop</text>
+      <text x="75" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">192.168.1.20</text>
+      <rect x="185" y="30" width="110" height="60" rx="6" class="k fg"/>
+      <text x="240" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Switch</text>
+      <text x="240" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">copies traffic</text>
+      <rect x="350" y="30" width="110" height="60" rx="6" class="k fv"/>
+      <text x="405" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Web server</text>
+      <text x="405" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">203.0.113.10</text>
+      <path d="M130.0 60.0L182.0 60.0M175.0 56.2L182.0 60.0M175.0 63.8L182.0 60.0" class="k nf flow"/>
+      <path d="M295.0 60.0L347.0 60.0M340.0 56.2L347.0 60.0M340.0 63.8L347.0 60.0" class="k nf flow"/>
+      <rect x="40" y="150" width="400" height="200" rx="6" class="k fpa"/>
+      <text x="52" y="171" class="lbl">Wireshark</text>
+      <rect x="56" y="182" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="197.5" text-anchor="middle" xml:space="preserve" class="sm">No.   Time    Protocol  Info</text>
+      <rect x="56" y="208" width="368" height="22" rx="3" class="k s2"/>
+      <text x="240" y="223.5" text-anchor="middle" xml:space="preserve" class="sm">1    0.000   DNS       A shop.example ?</text>
+      <rect x="56" y="234" width="368" height="22" rx="3" class="k s3"/>
+      <text x="240" y="249.5" text-anchor="middle" xml:space="preserve" class="sm">2    0.021   TCP       SYN → 443</text>
+      <rect x="56" y="260" width="368" height="22" rx="3" class="k s3"/>
+      <text x="240" y="275.5" text-anchor="middle" xml:space="preserve" class="sm">3    0.048   TCP       SYN, ACK</text>
+      <rect x="56" y="286" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="301.5" text-anchor="middle" xml:space="preserve" class="sm">4    0.050   TLS       Client Hello</text>
+      <rect x="56" y="312" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="327.5" text-anchor="middle" xml:space="preserve" class="sm">5    0.079   TLS       Server Hello</text>
+      <path d="M240.0 90.0L240.0 147.0M243.8 140.0L240.0 147.0M236.2 140.0L240.0 147.0" class="k nf lr"/>
+    </svg>
+    <div class="caption">PLATE 0 — The network can't lie to you. Every request, answer and mistake is in the capture.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with filters</div>
+    <h1>Wireshark: Read the Network Like a Page</h1>
+    <p class="lede">Nine chapters on capturing traffic, filtering it down to the few packets that matter, and reading what they say: handshakes, lookups, encryption, slow transfers and attacks.</p>
+    <p>This is the practical partner to The Networking Picture Book and The OSI Model Picture Book. Packet analysis helps with the CCNA, Security+ and CySA+, and it settles the argument about whether "it's the network".</p>
+    <h3>What you need</h3>
+    <dl class="terms"><dt>Wireshark</dt><dd>free from wireshark.org, for Windows, macOS and Linux; it includes <code>tshark</code>, the command-line version</dd><dt>Npcap</dt><dd>the Windows capture driver, offered by the installer</dd><dt>Permission</dt><dd>capture only on networks you own or are authorised to test</dd></dl>
+    <div class="trap"><b>Watch out</b><p>A capture can contain passwords, cookies and private messages. Treat every capture file as confidential, and never upload one to a public site without cleaning it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Let's stop guessing and look at the packets."</p></div>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master packet analysis: from your first capture to finding attackers</h2>
+<p class="lede">Eight parts that start with where to listen, move through filters and everyday protocols, and finish with performance work, threat hunting and automation. Each one uses captures you can make at home.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Capture your own network as you read. Ten minutes of your own traffic teaches more than an hour of theory.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;5</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 6&ndash;7</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 8</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 41 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Getting a good capture</h3>
+<p class="why">If you listen in the wrong place, no filter can help you.</p>
+<div class="inbook">In this book <a href="#capture" data-goto="capture">Ch 1 &middot; Where to Capture</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Capture points</b> &mdash; host, SPAN port, tap, <code>tcpdump</code> on a server</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Promiscuous and monitor mode</b> &mdash; wired and Wi-Fi</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Permission and privacy</b> &mdash; written approval, and handling files as confidential</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>File formats</b> &mdash; pcap and pcapng</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Ring buffers</b> &mdash; capture for days without filling a disk</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why you can't see other people's traffic on a switch, and two ways to fix it.</p>
+<p class="lab"><b>Hands-on</b>Capture yourself opening a website, then save and reopen the file.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Moving around Wireshark</h3>
+<p class="why">Speed comes from knowing where to look.</p>
+<div class="inbook">In this book <a href="#panes" data-goto="panes">Ch 2 &middot; The Three Panes</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>List, details, bytes</b> &mdash; what each pane is for</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Time formats and columns</b> &mdash; delta time, <code>tcp.stream</code></span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Profiles and colour rules</b> &mdash; one set-up per job</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Statistics menus</b> &mdash; Conversations, Protocol Hierarchy, Endpoints</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Expert Information</b> &mdash; useful hints, not verdicts</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Name the top talker and top protocol of an unknown capture in under two minutes.</p>
+<p class="lab"><b>Hands-on</b>Build a personal profile with delta time and stream columns.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Filters</h3>
+<p class="why">Filters turn 50,000 packets into five.</p>
+<div class="inbook">In this book <a href="#filters" data-goto="filters">Ch 3 &middot; Filters</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Capture filters</b> &mdash; BPF syntax: <code>host</code>, <code>net</code>, <code>port</code>, <code>not</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Display filters</b> &mdash; fields, comparisons, <code>contains</code>, <code>matches</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Combining</b> &mdash; <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, brackets</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Excluding correctly</b> &mdash; <code>!(ip.addr == x)</code></span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Filter buttons</b> &mdash; save the ones you use daily</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write, from memory, filters for one host, new connections, failed DNS and web errors.</p>
+<p class="lab"><b>Hands-on</b>Save ten filter buttons and use each one on a real capture.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>TCP</h3>
+<p class="why">Most application traffic rides on TCP, and most faults show in its flags.</p>
+<div class="inbook">In this book <a href="#tcp" data-goto="tcp">Ch 4 &middot; TCP Conversations</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Handshake and teardown</b> &mdash; SYN, SYN-ACK, ACK, FIN, RST</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Sequence and acknowledgement numbers</b> &mdash; relative and absolute</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Window size and scaling</b> &mdash; flow control</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Follow Stream</b> &mdash; read one conversation</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Failure signatures</b> &mdash; silence, RST, ICMP unreachable</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Tell "blocked by a firewall" from "service not running" using packets only.</p>
+<p class="lab"><b>Hands-on</b>Connect to a closed port and to a filtered port and compare the captures.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/6</span></div>
+<h3>ARP, DHCP, DNS and the web</h3>
+<p class="why">These small protocols cause a surprising number of tickets.</p>
+<div class="inbook">In this book <a href="#lookup" data-goto="lookup">Ch 5 &middot; ARP, DHCP &amp; DNS</a><a href="#tls" data-goto="tls">Ch 6 &middot; HTTP &amp; TLS</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>ARP</b> &mdash; requests, replies, gratuitous ARP</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>DHCP DORA</b> &mdash; and what a missing Offer means</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>DNS</b> &mdash; queries, answers, response codes, response time</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>HTTP</b> &mdash; methods, status codes, headers</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>TLS 1.2 and 1.3</b> &mdash; handshake, SNI, alerts, key log decryption</span></label></li>
+<li><label><input type="checkbox" data-k="5.6"><span><b>QUIC</b> &mdash; HTTP/3 over UDP 443</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Describe every packet from joining Wi-Fi to the first web request.</p>
+<p class="lab"><b>Hands-on</b>Decrypt your own browser session with an SSLKEYLOGFILE.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Performance troubleshooting</h3>
+<p class="why">"It's slow" needs evidence, and packets are the best evidence there is.</p>
+<div class="inbook">In this book <a href="#slow" data-goto="slow">Ch 7 &middot; Why Is It Slow?</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Loss</b> &mdash; retransmissions, duplicate ACKs, fast retransmit</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Latency</b> &mdash; network time against server time</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Zero window</b> &mdash; when the receiver is the problem</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Graphs</b> &mdash; I/O graph, time-sequence graph, round-trip graph</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Bandwidth-delay product</b> &mdash; why window size limits speed</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Given a capture, say whether network, server or client is slow, and prove it.</p>
+<p class="lab"><b>Hands-on</b>Add delay and loss with Linux <code>tc netem</code> and watch what changes.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Security analysis</h3>
+<p class="why">Logs can be deleted on a hacked machine. The network copy is harder to erase.</p>
+<div class="inbook">In this book <a href="#hunt" data-goto="hunt">Ch 8 &middot; Hunting Attacks</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Scans and sweeps</b> &mdash; SYN, connect and UDP scans</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Beacons</b> &mdash; regular time and size</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>ARP spoofing and rogue DHCP</b> &mdash; attacks on the local network</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>DNS tunnelling and data theft</b> &mdash; long names and large uploads</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Extracting files safely</b> &mdash; isolated lab, hashes</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Write a five-line incident summary from a malicious practice capture.</p>
+<p class="lab"><b>Hands-on</b>Solve two exercises from malware-traffic-analysis.net in an isolated VM.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Automate and share</h3>
+<p class="why">Scripts let one analyst do the work of five.</p>
+<div class="inbook">In this book <a href="#tshark" data-goto="tshark">Ch 9 &middot; Command Line</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>tshark</b> &mdash; fields, statistics, scheduled captures</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>editcap, mergecap, capinfos</b> &mdash; prepare large files</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Zeek and Suricata</b> &mdash; logs and alerts from the same packets</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Clean captures</b> &mdash; remove private data before sharing</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Baselines</b> &mdash; know what normal looks like first</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Produce a daily "top talkers and failed lookups" report from the command line.</p>
+<p class="lab"><b>Hands-on</b>Write a script that captures for ten minutes and emails you a summary of your home lab.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Break your home lab in four ways (blocked port, bad DNS, packet loss, a simulated scan), capture each, and write a one-page report per fault with the filter and the packet numbers that prove it.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Networking%20Picture%20Book.html">The Networking Picture Book</a></li><li><a href="The%20OSI%20Model%20Picture%20Book.html">The OSI Model Picture Book</a></li><li><a href="The%20CCNA%20Picture%20Book.html">The CCNA Picture Book</a></li><li><a href="The%20CySA+%20Picture%20Book.html">The CySA+ Picture Book</a></li><li><a href="The%20Incident%20Response%20and%20Forensics%20Picture%20Book.html">The Incident Response and Forensics Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- WHERE TO CAPTURE -->
+<section class="spread" id="capture" data-name="Where to Capture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A switch sending a frame only to its destination, with a mirror port copying it to an analyst">
+      <rect x="20" y="40" width="110" height="54" rx="6" class="k fc"/>
+      <text x="75" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC A</text>
+      <text x="75" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 1</text>
+      <rect x="350" y="40" width="110" height="54" rx="6" class="k fc"/>
+      <text x="405" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC B</text>
+      <text x="405" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 2</text>
+      <rect x="170" y="120" width="140" height="60" rx="6" class="k fg"/>
+      <text x="240" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Switch</text>
+      <text x="240" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">knows each MAC</text>
+      <rect x="185" y="246" width="110" height="54" rx="6" class="k fr"/>
+      <text x="240" y="269.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Analyst</text>
+      <text x="240" y="285.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 24</text>
+      <path d="M128.7 94.0L177.7 118.7M173.1 112.1L177.7 118.7M169.7 118.9L177.7 118.7" class="k nf flow"/>
+      <path d="M299.6 120.0L348.6 95.3M340.6 95.1L348.6 95.3M344.1 101.9L348.6 95.3" class="k nf flow"/>
+      <path d="M240.0 180.0L240.0 243.0M243.8 236.0L240.0 243.0M236.2 236.0L240.0 243.0" class="k nf lr"/>
+      <text x="314" y="218" class="sm">SPAN: a copy</text>
+      <rect x="16" y="318" width="448" height="54" rx="6" class="k s2"/>
+      <text x="28" y="339" class="lbl">Without a mirror port you see only</text>
+      <text x="28" y="357" class="sm">your own traffic, broadcasts and flooded frames</text>
+    </svg>
+    <div class="caption">PLATE 1 — A switch is polite: it delivers only to the right port. To see other people's frames, you need a copy.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Getting the packets</div>
+    <h2>Stand in the right place</h2>
+    <p>A perfect filter can't show a packet you never captured. Decide <b>where</b> to listen first.</p>
+    <div class="tbl"><table><tr><th>Method</th><th>You see</th><th>Use it when</th></tr><tr><td>On the machine itself</td><td>its own traffic</td><td>one user, one app</td></tr><tr><td>SPAN / mirror port</td><td>copies of chosen ports or VLANs</td><td>servers, a quick look</td></tr><tr><td>Network tap</td><td>everything on one cable</td><td>evidence, busy links</td></tr><tr><td><code>tcpdump</code> on a server</td><td>that server's side</td><td>Linux, cloud hosts</td></tr></table></div>
+    <h3>Mirror a port on a Cisco switch</h3>
+<pre>SW1(config)# monitor session 1 source interface g0/1 both
+SW1(config)# monitor session 1 destination interface g0/24
+SW1# show monitor session 1</pre>
+    <h3>Capture on a remote Linux server</h3>
+<pre><span class="p">$</span> sudo tcpdump -i eth0 -s 0 -w web.pcap 'tcp port 443'
+<span class="p">$</span> scp admin@server:web.pcap .</pre>
+    <dl class="terms"><dt>Promiscuous</dt><dd>the card accepts frames meant for others, on wired networks</dd><dt>Monitor mode</dt><dd>Wi-Fi only: raw 802.11 frames; needs a supported adapter</dd><dt>Both ends</dt><dd>capture at client <b>and</b> server to prove which side lost a packet</dd></dl>
+    <div class="trap"><b>Watch out</b><p>A SPAN port can drop packets when it is overloaded. If you need proof that a packet was lost, use a tap or capture on the hosts.</p></div>
+  </div>
+</section>
+
+<!-- THE THREE PANES -->
+<section class="spread" id="panes" data-name="The Three Panes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Wireshark&#x27;s packet list, packet details and packet bytes panes with one packet&#x27;s layers unfolded">
+      <rect x="16" y="14" width="448" height="104" rx="6" class="k fpa"/>
+      <text x="28" y="35" class="lbl">1 · Packet list</text>
+      <rect x="28" y="42" width="424" height="20" rx="3" class="k s1"/>
+      <text x="240" y="56.5" text-anchor="middle" xml:space="preserve" class="sm">12   192.168.1.20 → 1.1.1.1     DNS   query</text>
+      <rect x="28" y="66" width="424" height="20" rx="3" class="k fm"/>
+      <text x="240" y="80.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:#152430">13   192.168.1.20 → 203.0.113.10 TCP  SYN</text>
+      <rect x="28" y="90" width="424" height="20" rx="3" class="k s1"/>
+      <text x="240" y="104.5" text-anchor="middle" xml:space="preserve" class="sm">14   203.0.113.10 → 192.168.1.20 TCP  SYN,ACK</text>
+      <rect x="16" y="128" width="270" height="176" rx="6" class="k fpa"/>
+      <text x="28" y="149" class="lbl">2 · Packet details</text>
+      <rect x="28" y="158" width="246" height="28" rx="3" class="k s2"/>
+      <text x="151" y="176.5" text-anchor="middle" class="sm">Frame 13: 66 bytes on wire</text>
+      <rect x="28" y="192" width="246" height="28" rx="3" class="k fg"/>
+      <text x="151" y="210.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Ethernet II · MAC → MAC</text>
+      <rect x="28" y="226" width="246" height="28" rx="3" class="k fc"/>
+      <text x="151" y="244.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">IPv4 · address → address</text>
+      <rect x="28" y="260" width="246" height="28" rx="3" class="k fv"/>
+      <text x="151" y="278.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">TCP · 51514 → 443 [SYN]</text>
+      <rect x="298" y="128" width="166" height="176" rx="6" class="k fpa"/>
+      <text x="310" y="149" class="lbl">3 · Bytes</text>
+      <text x="310" y="167" class="sm">3c 52 82 1a 9f 04</text>
+      <text x="310" y="185" class="sm">08 00 45 00 00 34</text>
+      <text x="310" y="203" class="sm">1c 46 40 00 40 06</text>
+      <text x="310" y="221" class="sm">c0 a8 01 14 cb 00</text>
+      <text x="310" y="239" class="sm">71 0a c9 3a 01 bb</text>
+      <rect x="16" y="316" width="448" height="40" rx="6" class="k s3"/>
+      <text x="240" y="340.5" text-anchor="middle" class="lbl">click a field: its bytes light up</text>
+    </svg>
+    <div class="caption">PLATE 2 — The details pane is the OSI model, unfolded. Lowest layer first, one line each.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Finding your way around</div>
+    <h2>List, details, bytes</h2>
+    <p>Click a packet in the <b>list</b>, unfold its layers in the <b>details</b>, and see the raw <b>bytes</b> of any field you select.</p>
+    <h3>Read a packet in five seconds</h3>
+    <ol><li>Who is talking? Source and destination address.</li><li>Which conversation? The pair of ports.</li><li>What kind? The protocol column and the flags.</li><li>When? The time since the previous packet.</li><li>Anything odd? Black or red rows, and the notes in [square brackets].</li></ol>
+    <p>Text in <code>[brackets]</code> is Wireshark's <b>own analysis</b>. It was never on the wire.</p>
+    <h3>Set it up once</h3>
+    <dl class="terms"><dt>Time column</dt><dd>View → Time Display Format → Seconds Since Previous Displayed Packet</dd><dt>Add a column</dt><dd>right-click any field → Apply as Column (try <code>tcp.stream</code>)</dd><dt>Names</dt><dd>leave network name resolution off, so it doesn't create DNS traffic of its own</dd><dt>Profiles</dt><dd>keep one for troubleshooting and one for security (bottom-right corner)</dd></dl>
+    <h3>Three menus that save hours</h3>
+    <dl class="terms"><dt>Conversations</dt><dd>Statistics → Conversations: who moved the most data</dd><dt>Hierarchy</dt><dd>Statistics → Protocol Hierarchy: what is on this network?</dd><dt>Expert Info</dt><dd>Analyze → Expert Information: every warning, grouped</dd></dl>
+    <div class="mem"><b>Remember</b>Colour helps you scan and doesn't prove anything. Always open the packet before you say what it means.</div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<section class="spread" id="filters" data-name="Filters">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Many packets pass through a capture filter into a file, then a display filter shows only the few that matter">
+      <rect x="16" y="30" width="96" height="74" rx="6" class="k fc"/>
+      <text x="64" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Network</text>
+      <text x="64" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">all packets</text>
+      <rect x="150" y="30" width="130" height="74" rx="6" class="k fr"/>
+      <text x="215" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Capture filter</text>
+      <text x="215" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 53</text>
+      <rect x="318" y="30" width="146" height="74" rx="6" class="k fv"/>
+      <text x="391" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">capture file</text>
+      <text x="391" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">kept on disk</text>
+      <path d="M112.0 67.0L147.0 67.0M140.0 63.2L147.0 67.0M140.0 70.8L147.0 67.0" class="k nf flow"/>
+      <path d="M280.0 67.0L315.0 67.0M308.0 63.2L315.0 67.0M308.0 70.8L315.0 67.0" class="k nf flow"/>
+      <rect x="318" y="150" width="146" height="60" rx="6" class="k fm"/>
+      <text x="391" y="176.5" text-anchor="middle" class="lbl" style="fill:#152430">Display filter</text>
+      <text x="391" y="192.5" text-anchor="middle" class="sm" style="fill:#152430">dns.flags.rcode==3</text>
+      <path d="M391.0 104.0L391.0 147.0M394.8 140.0L391.0 147.0M387.2 140.0L391.0 147.0" class="k nf flow"/>
+      <rect x="60" y="150" width="190" height="60" rx="6" class="k fg"/>
+      <text x="155" y="176.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">What you see</text>
+      <text x="155" y="192.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">3 of 48,000 packets</text>
+      <path d="M318.0 180.0L253.0 180.0M260.0 183.8L253.0 180.0M260.0 176.2L253.0 180.0" class="k nf flow"/>
+      <rect x="16" y="238" width="448" height="118" rx="6" class="k fpa"/>
+      <text x="28" y="259" class="lbl">Two languages, two jobs</text>
+      <text x="28" y="277" xml:space="preserve" class="sm">capture filter   host 10.0.0.5 and port 53</text>
+      <text x="28" y="295" xml:space="preserve" class="sm">display filter   ip.addr==10.0.0.5 &amp;&amp; dns</text>
+      <text x="28" y="313" class="sm">dropped by the first = gone for ever</text>
+      <text x="28" y="331" class="sm">hidden by the second = still in the file</text>
+    </svg>
+    <div class="caption">PLATE 3 — When in doubt, capture everything and filter afterwards. You can't un-drop a packet.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Finding the needle</div>
+    <h2>Display filters you'll use every day</h2>
+    <div class="tbl"><table><tr><th>I want</th><th>Display filter</th></tr><tr><td>one computer</td><td><code>ip.addr == 10.0.0.5</code></td></tr><tr><td>a conversation</td><td><code>ip.addr==10.0.0.5 &amp;&amp; ip.addr==10.0.0.9</code></td></tr><tr><td>a port</td><td><code>tcp.port == 443</code></td></tr><tr><td>new connections</td><td><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code></td></tr><tr><td>resets</td><td><code>tcp.flags.reset == 1</code></td></tr><tr><td>failed lookups</td><td><code>dns.flags.rcode == 3</code></td></tr><tr><td>web errors</td><td><code>http.response.code &gt;= 400</code></td></tr><tr><td>a site over TLS</td><td><code>tls.handshake.extensions_server_name contains "example"</code></td></tr><tr><td>any text</td><td><code>frame contains "password"</code></td></tr><tr><td>problems</td><td><code>tcp.analysis.flags</code></td></tr><tr><td>not this</td><td><code>!(arp || stp || mdns)</code></td></tr></table></div>
+    <h3>Build them without typing</h3>
+    <ul><li>Right-click a field → <b>Apply as Filter</b> → Selected.</li><li>Right-click a packet → <b>Follow</b> → TCP Stream, to read one conversation as text.</li><li>The filter bar turns <b>green</b> when the syntax is valid and <b>red</b> when it isn't.</li></ul>
+    <div class="trap"><b>Watch out</b><p>To exclude an address, write <code>!(ip.addr == 10.0.0.5)</code>. In older versions <code>ip.addr != 10.0.0.5</code> still matched, because every packet has <strong>two</strong> addresses and one of them was different. Version 4 fixed this, but the first form is always safe.</p></div>
+    <div class="mem"><b>Remember</b>Capture filters use tcpdump (BPF) words: <code>host</code>, <code>net</code>, <code>port</code>, <code>and</code>, <code>not</code>. Display filters use dots and double equals.</div>
+  </div>
+</section>
+
+<!-- TCP CONVERSATIONS -->
+<section class="spread" id="tcp" data-name="TCP Conversations">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A ladder diagram between client and server: SYN, SYN-ACK, ACK, data, acknowledgement and FIN">
+      <rect x="24" y="14" width="120" height="40" rx="6" class="k fc"/>
+      <text x="84" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Client</text>
+      <rect x="336" y="14" width="120" height="40" rx="6" class="k fv"/>
+      <text x="396" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Server</text>
+      <path d="M84 54V330" class="k nf dash"/>
+      <path d="M396 54V330" class="k nf dash"/>
+      <path d="M86 80L392 96M384 91L392 96L383 100" class="k nf lc"/>
+      <path d="M394 116L88 132M96 127L88 132L97 136" class="k nf lg"/>
+      <path d="M86 152L392 168M384 163L392 168L383 172" class="k nf lc"/>
+      <path d="M86 200L392 216M384 211L392 216L383 220" class="k nf lm"/>
+      <path d="M394 236L88 252M96 247L88 252L97 256" class="k nf lg"/>
+      <path d="M86 284L392 300M384 295L392 300L383 304" class="k nf lr"/>
+      <text x="240" y="80" text-anchor="middle" xml:space="preserve" class="sm">SYN  seq=0</text>
+      <text x="240" y="116" text-anchor="middle" xml:space="preserve" class="sm">SYN, ACK  seq=0 ack=1</text>
+      <text x="240" y="152" text-anchor="middle" xml:space="preserve" class="sm">ACK  ack=1</text>
+      <text x="240" y="200" text-anchor="middle" xml:space="preserve" class="sm">data: 517 bytes  seq=1</text>
+      <text x="240" y="236" text-anchor="middle" xml:space="preserve" class="sm">ACK  ack=518</text>
+      <text x="240" y="284" text-anchor="middle" class="sm">FIN: I'm finished</text>
+      <rect x="60" y="340" width="360" height="30" rx="6" class="k s2"/>
+      <text x="240" y="359.5" text-anchor="middle" class="sm">the time from SYN to SYN,ACK = one round trip</text>
+    </svg>
+    <div class="caption">PLATE 4 — Three packets to say hello, then every byte is counted and confirmed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · How connections work</div>
+    <h2>Read a TCP conversation</h2>
+    <p>Filter one conversation with <code>tcp.stream eq 0</code>, or right-click → Follow. Then read it as a dialogue.</p>
+    <ol><li><b>SYN</b>: the client asks to connect.</li><li><b>SYN, ACK</b>: the server agrees and confirms the client's number.</li><li><b>ACK</b>: connected. Now data can flow.</li></ol>
+    <dl class="terms"><dt>seq</dt><dd>the number of the first byte in this packet</dd><dt>ack</dt><dd>the next byte I expect; everything before it arrived</dd><dt>window</dt><dd>how many more bytes I can take right now</dd><dt>MSS</dt><dd>the biggest chunk per packet, often 1460 bytes</dd><dt>FIN / RST</dt><dd>a polite goodbye / a slammed door</dd></dl>
+    <p>Wireshark shows <b>relative</b> numbers starting at 0. The real ones are large and random.</p>
+    <h3>When the handshake fails</h3>
+    <div class="tbl"><table><tr><th>You see</th><th>It usually means</th></tr><tr><td>SYN, SYN, SYN, no answer</td><td>a firewall drops it, wrong IP, or host down</td></tr><tr><td>SYN, then RST</td><td>host is up, but nothing listens on that port</td></tr><tr><td>SYN, then ICMP unreachable</td><td>a router or firewall says no</td></tr><tr><td>Handshake fine, then RST</td><td>the application or a security device closed it</td></tr></table></div>
+    <div class="say"><b>Say it like a pro</b><p>"The SYN leaves and nothing comes back, so this is a routing or firewall problem and not the application."</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Capture while you open a site. Find the SYN and the SYN, ACK. The gap between them is your round-trip time.</p></div>
+  </div>
+</section>
+
+<!-- ARP, DHCP & DNS -->
+<section class="spread" id="lookup" data-name="ARP, DHCP &amp; DNS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A new laptop joins: DHCP gives it an address, ARP finds the gateway, DNS finds the web site">
+      <rect x="16" y="130" width="104" height="80" rx="6" class="k fc"/>
+      <text x="68" y="166.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Laptop</text>
+      <text x="68" y="182.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">just joined</text>
+      <rect x="350" y="20" width="114" height="70" rx="6" class="k fg"/>
+      <text x="407" y="51.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DHCP</text>
+      <text x="407" y="67.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">hands out IPs</text>
+      <rect x="350" y="135" width="114" height="70" rx="6" class="k fm"/>
+      <text x="407" y="166.5" text-anchor="middle" class="lbl" style="fill:#152430">Gateway</text>
+      <text x="407" y="182.5" text-anchor="middle" class="sm" style="fill:#152430">192.168.1.1</text>
+      <rect x="350" y="250" width="114" height="70" rx="6" class="k fv"/>
+      <text x="407" y="281.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DNS</text>
+      <text x="407" y="297.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">names to IPs</text>
+      <path d="M120.0 152.4L347.2 75.3M339.3 73.9L347.2 75.3M341.7 81.2L347.2 75.3" class="k nf flow"/>
+      <path d="M120.0 170.0L347.0 170.0M340.0 166.2L347.0 170.0M340.0 173.8L347.0 170.0" class="k nf flow"/>
+      <path d="M120.0 187.6L347.2 264.7M341.7 258.8L347.2 264.7M339.3 266.1L347.2 264.7" class="k nf flow"/>
+      <rect x="16" y="238" width="214" height="124" rx="6" class="k s1"/>
+      <text x="28" y="259" class="lbl">In this order</text>
+      <text x="28" y="277" class="sm">1 DHCP: my address</text>
+      <text x="28" y="295" class="sm">2 ARP: router's MAC</text>
+      <text x="28" y="313" class="sm">3 DNS: site's address</text>
+      <text x="28" y="331" class="sm">4 TCP: connect</text>
+    </svg>
+    <div class="caption">PLATE 5 — Four small conversations happen before a page starts to load. Any of them can break it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · The first second</div>
+    <h2>ARP, DHCP and DNS on the wire</h2>
+    <h3>DHCP: <code>dhcp</code></h3>
+    <p><b>DORA</b>: Discover, Offer, Request, Acknowledge. Discover with no Offer means there is no server on this VLAN or the relay (<code>ip helper-address</code>) is missing. The laptop then gives itself a <b>169.254</b> address.</p>
+    <h3>ARP: <code>arp</code></h3>
+    <p>"Who has 192.168.1.1? Tell 192.168.1.20." The answer is a MAC address. Endless requests with no reply mean the target is down or in another VLAN.</p>
+    <h3>DNS: <code>dns</code></h3>
+    <p>Match each query to its answer by transaction ID. Wireshark also adds the response time as <code>dns.time</code>.</p>
+    <div class="tbl"><table><tr><th>Code</th><th>Name</th><th>Meaning</th></tr><tr><td>0</td><td>NOERROR</td><td>worked (check there are answers)</td></tr><tr><td>2</td><td>SERVFAIL</td><td>the DNS server itself had trouble</td></tr><tr><td>3</td><td>NXDOMAIN</td><td>no such name</td></tr><tr><td>5</td><td>REFUSED</td><td>not allowed to ask</td></tr></table></div>
+<pre>dns.time &gt; 0.2                       <span class="c"># slow lookups</span>
+dns.flags.response==0                <span class="c"># questions only</span>
+arp.duplicate-address-detected       <span class="c"># two machines, one IP</span></pre>
+    <div class="trap"><b>Watch out</b><p>Browsers may use <strong>DNS over HTTPS</strong>. If you see web traffic and no DNS at all, the lookups may be hidden inside port 443.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"DHCP gave it an address and ARP found the gateway, but DNS says SERVFAIL. The network is fine; the DNS server isn't."</p></div>
+  </div>
+</section>
+
+<!-- HTTP & TLS -->
+<section class="spread" id="tls" data-name="HTTP &amp; TLS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A TLS 1.3 handshake: Client Hello with the site name in clear, Server Hello, then everything encrypted">
+      <rect x="16" y="20" width="110" height="50" rx="6" class="k fc"/>
+      <text x="71" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Browser</text>
+      <rect x="354" y="20" width="110" height="50" rx="6" class="k fv"/>
+      <text x="409" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Web server</text>
+      <rect x="60" y="92" width="360" height="34" rx="6" class="k s2"/>
+      <text x="240" y="113.5" text-anchor="middle" class="sm">Client Hello · SNI: shop.example (readable)</text>
+      <rect x="60" y="134" width="360" height="34" rx="6" class="k s3"/>
+      <text x="240" y="155.5" text-anchor="middle" class="sm">Server Hello · picks the cipher (readable)</text>
+      <rect x="60" y="176" width="360" height="34" rx="6" class="k fi"/>
+      <text x="240" y="197.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">certificate + finished (encrypted)</text>
+      <rect x="60" y="218" width="360" height="34" rx="6" class="k fi"/>
+      <text x="240" y="239.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">GET /basket + cookies (encrypted)</text>
+      <rect x="16" y="270" width="218" height="92" rx="6" class="k s3"/>
+      <text x="28" y="291" class="lbl">You can still see</text>
+      <text x="28" y="309" class="sm">addresses, ports, sizes</text>
+      <text x="28" y="327" class="sm">timing, site name (SNI)</text>
+      <rect x="246" y="270" width="218" height="92" rx="6" class="k s1"/>
+      <text x="258" y="291" class="lbl">You can't see</text>
+      <text x="258" y="309" class="sm">pages, passwords,</text>
+      <text x="258" y="327" class="sm">cookies, form data</text>
+    </svg>
+    <div class="caption">PLATE 6 — The envelope is readable. The letter inside is not.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Web traffic</div>
+    <h2>What you can and can't read</h2>
+    <p>Plain <b>HTTP</b> on port 80 is readable text. Follow the stream and you see the request, the headers and the page. That is why nothing private should use it.</p>
+    <p><b>HTTPS</b> is HTTP inside <b>TLS</b>. In TLS 1.3 even the certificate is encrypted. The first message still normally shows the site name in the <b>SNI</b> field. Encrypted Client Hello (ECH) hides that too, where it is in use.</p>
+<pre>http.request.method == "POST"
+tls.handshake.type == 1                 <span class="c"># Client Hello</span>
+tls.alert_message                       <span class="c"># handshake problems</span>
+quic                                    <span class="c"># HTTP/3 over UDP 443</span></pre>
+    <h3>Decrypt your OWN browser, for learning</h3>
+    <p>Browsers can write their session keys to a file. Point Wireshark at it and your own traffic opens up.</p>
+<pre><span class="p">PS&gt;</span> $env:SSLKEYLOGFILE = "$HOME\tlskeys.log"
+<span class="p">PS&gt;</span> &amp; "C:\Program Files\Mozilla Firefox\firefox.exe"</pre>
+    <p>Close Firefox fully before you run this. In Wireshark: Edit → Preferences → Protocols → TLS → <b>(Pre)-Master-Secret log filename</b>. Delete the key file when you finish.</p>
+    <dl class="terms"><dt>Unknown CA</dt><dd>the client doesn't trust the certificate's issuer</dd><dt>Handshake failure</dt><dd>no cipher or version in common</dd><dt>Expired</dt><dd>the certificate date has passed</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Having the server's private key is no longer enough to decrypt a capture. TLS 1.3 uses fresh keys every session (forward secrecy), so you need the session key log.</p></div>
+  </div>
+</section>
+
+<!-- WHY IS IT SLOW? -->
+<section class="spread" id="slow" data-name="Why Is It Slow?">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A lost segment being detected by duplicate acknowledgements and sent again, with three causes of slowness timed by bars">
+      <rect x="16" y="20" width="100" height="50" rx="6" class="k fv"/>
+      <text x="66" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Server</text>
+      <rect x="364" y="20" width="100" height="50" rx="6" class="k fc"/>
+      <text x="414" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Client</text>
+      <path d="M116.0 45.0L361.0 45.0M354.0 41.2L361.0 45.0M354.0 48.8L361.0 45.0" class="k nf flow"/>
+      <text x="240" y="84" text-anchor="middle" class="sm">segment 2 is lost, so 3, 4 and 5 each trigger "ack 2"</text>
+      <rect x="40" y="104" width="90" height="34" rx="6" class="k s3"/>
+      <text x="85" y="125.5" text-anchor="middle" class="sm">seg 1 ✓</text>
+      <rect x="144" y="104" width="90" height="34" rx="6" class="k fr"/>
+      <text x="189" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">seg 2 lost</text>
+      <rect x="248" y="104" width="90" height="34" rx="6" class="k s3"/>
+      <text x="293" y="125.5" text-anchor="middle" class="sm">seg 3,4,5 ✓</text>
+      <rect x="352" y="104" width="90" height="34" rx="6" class="k fg"/>
+      <text x="397" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">seg 2 again</text>
+      <text x="240" y="172" text-anchor="middle" class="lbl">Which part is slow?</text>
+      <text x="130" y="200" text-anchor="end" class="sm">network</text>
+      <text x="130" y="230" text-anchor="end" class="sm">server</text>
+      <text x="130" y="260" text-anchor="end" class="sm">client</text>
+      <rect x="142" y="188" width="80" height="16" rx="3" class="k fc"/>
+      <rect x="142" y="218" width="290" height="16" rx="3" class="k fr"/>
+      <rect x="142" y="248" width="45" height="16" rx="3" class="k fm"/>
+      <rect x="16" y="286" width="448" height="78" rx="6" class="k s2"/>
+      <text x="28" y="307" class="lbl">Read the gaps</text>
+      <text x="28" y="325" class="sm">long gap before SYN,ACK = network · before the first</text>
+      <text x="28" y="343" class="sm">data = server · window shrinking to 0 = receiver</text>
+    </svg>
+    <div class="caption">PLATE 7 — "The network is slow" is a guess. The gaps between packets tell you who is waiting for whom.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Performance</div>
+    <h2>Network, server or client?</h2>
+    <p>Filter one conversation, set time to <b>Seconds Since Previous Displayed Packet</b>, and look for the big gaps.</p>
+    <dl class="terms"><dt>Retransmission</dt><dd><code>tcp.analysis.retransmission</code> a packet had to be sent again: loss</dd><dt>Duplicate ACK</dt><dd><code>tcp.analysis.duplicate_ack</code> "I'm still missing one"; three in a row trigger a fast resend</dd><dt>Zero window</dt><dd><code>tcp.analysis.zero_window</code> the receiver is full: a slow application, not the network</dd><dt>Out of order</dt><dd><code>tcp.analysis.out_of_order</code> paths differ, or load balancing</dd></dl>
+    <h3>Split the time into three</h3>
+    <ol><li><b>Network</b> = SYN → SYN, ACK. That is one round trip.</li><li><b>Server</b> = request → first byte of the answer, minus one round trip.</li><li><b>Transfer</b> = first byte → last byte. Affected by loss and window size.</li></ol>
+    <h3>See it</h3>
+    <ul><li>Statistics → <b>TCP Stream Graphs</b> → Time Sequence: a smooth slope is healthy, steps are stalls</li><li>Statistics → <b>I/O Graphs</b>: add <code>tcp.analysis.retransmission</code> as a second line</li></ul>
+    <h3>How much can one connection carry?</h3>
+    <p>Speed ≤ window ÷ round trip. A 64 KB window over 100 ms gives about <b>5 Mbit/s</b>, however fast the line is.</p>
+    <div class="trap"><b>Watch out</b><p>A few retransmissions are normal. As a rule of thumb, start worrying when they pass about 1% of packets.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"The round trip is 20 ms, but the server took 1.8 seconds to answer. It's the database, not the switch."</p></div>
+  </div>
+</section>
+
+<!-- HUNTING ATTACKS -->
+<section class="spread" id="hunt" data-name="Hunting Attacks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four suspicious patterns: a port scan, a beacon, ARP spoofing and DNS tunnelling">
+      <rect x="16" y="16" width="218" height="164" rx="6" class="k fpa"/>
+      <text x="28" y="37" class="lbl">Port scan</text>
+      <rect x="28" y="54" width="60" height="40" rx="6" class="k fr"/>
+      <text x="58" y="78.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">one IP</text>
+      <rect x="160" y="46" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="60.5" text-anchor="middle" class="sm">22</text>
+      <rect x="160" y="72" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="86.5" text-anchor="middle" class="sm">80</text>
+      <rect x="160" y="98" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="112.5" text-anchor="middle" class="sm">443</text>
+      <rect x="160" y="124" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="138.5" text-anchor="middle" class="sm">3389</text>
+      <text x="125" y="168" text-anchor="middle" class="sm">many ports, few answers</text>
+      <rect x="246" y="16" width="218" height="164" rx="6" class="k fpa"/>
+      <text x="258" y="37" class="lbl">Beacon</text>
+      <path d="M262 110H448" class="k nf"/>
+      <text x="355" y="168" text-anchor="middle" class="sm">same size, every 60 s</text>
+      <rect x="16" y="192" width="218" height="172" rx="6" class="k fpa"/>
+      <text x="28" y="213" class="lbl">ARP spoofing</text>
+      <rect x="28" y="232" width="70" height="36" rx="6" class="k fc"/>
+      <text x="63" y="254.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">victim</text>
+      <rect x="152" y="232" width="70" height="36" rx="6" class="k fg"/>
+      <text x="187" y="254.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">router</text>
+      <rect x="90" y="300" width="70" height="32" rx="6" class="k fr"/>
+      <text x="125" y="320.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">attacker</text>
+      <text x="125" y="354" text-anchor="middle" class="sm">one MAC claims two IPs</text>
+      <rect x="246" y="192" width="218" height="172" rx="6" class="k fpa"/>
+      <text x="258" y="213" class="lbl">DNS tunnel</text>
+      <rect x="260" y="226" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="242.5" text-anchor="middle" class="sm">a9f3c2e17b.evil.example</text>
+      <rect x="260" y="256" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="272.5" text-anchor="middle" class="sm">7bd0e4a911.evil.example</text>
+      <rect x="260" y="286" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="302.5" text-anchor="middle" class="sm">e51c08fa3d.evil.example</text>
+      <text x="355" y="354" text-anchor="middle" class="sm">long random names</text>
+    </svg>
+    <div class="caption">PLATE 8 — Attackers have rhythms. Learn the four shapes and you'll spot them by eye.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Security</div>
+    <h2>Patterns that give attackers away</h2>
+    <div class="tbl"><table><tr><th>Suspicion</th><th>Display filter</th></tr><tr><td>SYN scan</td><td><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code>, then Conversations</td></tr><tr><td>ARP spoofing</td><td><code>arp.duplicate-address-detected</code></td></tr><tr><td>DNS tunnelling</td><td><code>dns.qry.name.len &gt; 50</code></td></tr><tr><td>Clear-text logins</td><td><code>ftp || telnet || http.authbasic</code></td></tr><tr><td>Odd downloads</td><td><code>http.request.uri matches "\\.(exe|ps1|hta)"</code></td></tr><tr><td>Rogue DHCP</td><td><code>dhcp.option.dhcp == 2</code> (more than one server offering)</td></tr></table></div>
+    <h3>Is it a beacon?</h3>
+    <ol><li>Statistics → Conversations → sort by <b>Duration</b> and packet count.</li><li>Filter that pair and check the time between packets. Is it regular?</li><li>Look at the size. Is it always the same?</li><li>Check the SNI, the domain's age and who owns the address.</li><li>Go back to the host: <b>which process</b> opened the connection?</li></ol>
+    <h3>Get the evidence out</h3>
+    <ul><li>File → <b>Export Objects</b> → HTTP pulls out transferred files</li><li>File → <b>Export Specified Packets</b> saves only the filtered ones</li><li>Hash everything you export, and note the time zone of the capture</li></ul>
+    <div class="trap"><b>Watch out</b><p>Exported files may be live malware. Open them only in an isolated lab machine, never on your own computer.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>malware-traffic-analysis.net publishes practice captures with answers. Use an isolated virtual machine.</p></div>
+  </div>
+</section>
+
+<!-- COMMAND LINE -->
+<section class="spread" id="tshark" data-name="Command Line">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A capture file flowing through tshark, sort and uniq to become a short table of top talkers">
+      <rect x="16" y="30" width="110" height="60" rx="6" class="k fv"/>
+      <text x="71" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">big.pcapng</text>
+      <text x="71" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">2 GB</text>
+      <rect x="186" y="30" width="110" height="60" rx="6" class="k fc"/>
+      <text x="241" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">tshark</text>
+      <text x="241" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">-Y filter</text>
+      <rect x="356" y="30" width="108" height="60" rx="6" class="k fg"/>
+      <text x="410" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">sort, uniq</text>
+      <text x="410" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">count</text>
+      <path d="M126.0 60.0L183.0 60.0M176.0 56.2L183.0 60.0M176.0 63.8L183.0 60.0" class="k nf flow"/>
+      <path d="M296.0 60.0L353.0 60.0M346.0 56.2L353.0 60.0M346.0 63.8L353.0 60.0" class="k nf flow"/>
+      <rect x="60" y="140" width="360" height="130" rx="6" class="k fi"/>
+      <text x="72" y="161" class="lbl" style="fill:var(--leaf)">top names looked up</text>
+      <text x="72" y="179" xml:space="preserve" class="sm" style="fill:var(--leaf)">412  updates.example</text>
+      <text x="72" y="197" xml:space="preserve" class="sm" style="fill:var(--leaf)">287  mail.example</text>
+      <text x="72" y="215" xml:space="preserve" class="sm" style="fill:var(--leaf)">143  a9f3c2.evil.example</text>
+      <text x="72" y="233" xml:space="preserve" class="sm" style="fill:var(--leaf)">12  printer.local</text>
+      <path d="M388.0 90.0L388.0 137.0M391.8 130.0L388.0 137.0M384.2 130.0L388.0 137.0" class="k nf flow"/>
+      <rect x="16" y="292" width="448" height="76" rx="6" class="k s2"/>
+      <text x="28" y="313" class="lbl">Why use the command line</text>
+      <text x="28" y="331" class="sm">servers have no screen, big files open slowly,</text>
+      <text x="28" y="349" class="sm">and scripts can repeat the same check every night</text>
+    </svg>
+    <div class="caption">PLATE 9 — Turn two gigabytes of packets into four lines you can act on.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Automation</div>
+    <h2>tshark, tcpdump and friends</h2>
+    <p><code>tshark</code> understands the <b>same display filters</b> as Wireshark. Learn the filter once and use it in both.</p>
+<pre><span class="p">$</span> tshark -D                                  <span class="c"># list interfaces</span>
+<span class="p">$</span> tshark -i 1 -f "port 53" -a duration:60 -w dns.pcapng
+<span class="p">$</span> tshark -r big.pcapng -Y "http.response.code&gt;=400"
+<span class="p">$</span> tshark -r big.pcapng -q -z conv,ip         <span class="c"># who talked to whom</span>
+<span class="p">$</span> tshark -r big.pcapng -q -z io,phs          <span class="c"># protocol hierarchy</span></pre>
+    <h3>Top DNS names in one line</h3>
+<pre><span class="p">$</span> tshark -r big.pcapng -Y "dns.flags.response==0" \
+    -T fields -e dns.qry.name | sort | uniq -c | sort -rn | head</pre>
+    <h3>Tools that come with Wireshark</h3>
+    <dl class="terms"><dt>capinfos</dt><dd>times, size and packet count of a file</dd><dt>editcap</dt><dd>cut by time or count: <code>editcap -c 100000 big.pcapng part.pcapng</code></dd><dt>mergecap</dt><dd>join files: <code>mergecap -w all.pcapng a.pcapng b.pcapng</code></dd></dl>
+    <h3>Capture for days without filling the disk</h3>
+<pre><span class="p">$</span> tshark -i eth0 -b filesize:100000 -b files:20 -w ring.pcapng</pre>
+    <p>That keeps the newest 20 files of about 100 MB each, so the evidence is already there when the 2 a.m. fault comes back.</p>
+    <div class="mem"><b>Remember</b><code>-f</code> filters while you capture. <code>-Y</code> filters what you show. <code>-r</code> reads, <code>-w</code> writes.</div>
+    <div class="say"><b>Say it like a pro</b><p>"I left a ring buffer running, so we have the packets from before it broke."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight captures to diagnose</h2>
+    <p>Each question is something you'll meet in a real capture. Decide what you'd say, then check.</p>
+    <ul class="quiz">
+<li><div class="q">A client sends SYN three times and gets nothing back. What is most likely?</div><ol><li>The web application crashed</li><li>A firewall silently drops it, or the host is unreachable</li><li>DNS returned NXDOMAIN</li><li>The TLS certificate expired</li></ol><details><summary>Show answer</summary><p><b>B.</b> No answer at all points to a drop or a path problem. A live host with a closed port would answer with RST.</p></details></li>
+<li><div class="q">You see SYN, then RST, ACK straight away. What does it tell you?</div><ol><li>The cable is faulty</li><li>The packet was lost</li><li>The host is switched off</li><li>The host is up but nothing is listening on that port</li></ol><details><summary>Show answer</summary><p><b>D.</b> A reset is an answer, so the path works. The service is stopped or on another port (or a firewall is set to reject).</p></details></li>
+<li><div class="q">Which filter shows only new connection attempts?</div><ol><li>tcp.flags.syn==1</li><li>tcp.port==80</li><li>tcp.analysis.flags</li><li>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</li></ol><details><summary>Show answer</summary><p><b>D.</b> SYN alone is the first packet. Without the ACK test you also get every SYN, ACK reply.</p></details></li>
+<li><div class="q">The receiver keeps sending "TCP Zero Window". Who is slow?</div><ol><li>The sender</li><li>The network</li><li>The application on the receiving side</li><li>The DNS server</li></ol><details><summary>Show answer</summary><p><b>C.</b> Its buffer is full because the application isn't reading the data fast enough.</p></details></li>
+<li><div class="q">You plug into a switch and see only your own traffic and broadcasts. Why?</div><ol><li>You need TLS keys</li><li>Promiscuous mode encrypts the rest</li><li>Wireshark is broken</li><li>The switch sends each frame only to its destination port</li></ol><details><summary>Show answer</summary><p><b>D.</b> That's normal switching. Use a SPAN port or a tap to get a copy of other traffic.</p></details></li>
+<li><div class="q">What can you normally still read in an HTTPS session?</div><ol><li>The cookies</li><li>The server's address and usually the site name</li><li>The page text</li><li>The password</li></ol><details><summary>Show answer</summary><p><b>B.</b> IP addresses, ports, sizes and timing are visible, and the SNI field usually shows the site name unless ECH is in use.</p></details></li>
+<li><div class="q">A laptop has the address 169.254.10.7. What would you filter for first?</div><ol><li>icmp</li><li>tls</li><li>http</li><li>dhcp</li></ol><details><summary>Show answer</summary><p><b>D.</b> It gave itself an address because DHCP failed. Check whether the Discover ever got an Offer.</p></details></li>
+<li><div class="q">One host contacts the same unknown server every 60 seconds with 312-byte packets, day and night. What is it?</div><ol><li>A port scan</li><li>A normal web session</li><li>Packet loss</li><li>A possible malware beacon that needs investigating</li></ol><details><summary>Show answer</summary><p><b>D.</b> Regular timing and size suggest a beacon. It could be a harmless update or monitoring agent, so find the process before you decide.</p></details></li>
+    </ul>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+<!-- pb-anim:start -->
+<script>window.PB_SCENES={"cover":[{"op":"go","steps":[{"path":{"pts":[[130.0,60.0],[185.0,60.0]]},"c":"b","t":"GET","d":0.9},{"path":{"pts":[[295.0,60.0],[350.0,60.0]]},"c":"b","t":"GET","d":0.9},{"path":{"pts":[[350.0,60.0],[295.0,60.0]]},"c":"g","t":"200","d":0.9},{"path":{"pts":[[185.0,60.0],[130.0,60.0]]},"c":"g","t":"200","d":0.9,"end":true}]},{"op":"mv","path":{"pts":[[240.0,90.0],[240.0,150.0]]},"c":"r","d":1.1,"n":2},{"op":"lines","d":0.6,"ids":[16,18,20,22,24]},{"op":"seq","c":"y","d":1.1,"ids":[15,17,19,21,23]}],"capture":[{"op":"go","steps":[{"path":{"pts":[[129.0,94.0],[180.0,120.0]]},"c":"b","t":"frame"},{"path":{"pts":[[300.0,120.0],[351.0,94.0]]},"c":"b","t":"frame","end":true},{"path":{"pts":[[351.0,94.0],[300.0,120.0]]},"c":"g","t":"reply"},{"path":{"pts":[[180.0,120.0],[129.0,94.0]]},"c":"g","t":"reply","end":true}]},{"op":"mv","path":{"pts":[[240.0,180.0],[240.0,246.0]]},"c":"r","t":"copy","d":1.4},{"op":"ping","c":"r","ids":[9]},{"op":"hl","c":"y","d":3.0,"ids":[16]}],"panes":[{"op":"seq","c":"r","d":1.2,"ids":[2,4,6]},{"op":"seq","c":"y","d":1.4,"ids":[10,12,14,16]},{"op":"seq","c":"y","d":1.4,"ids":[20,21,22,23]},{"op":"lines","d":0.5,"ids":[11,13,15,17]},{"op":"hl","c":"g","d":3.0,"ids":[25]}],"filters":[{"op":"mv","path":{"pts":[[112.0,67.0],[150.0,67.0]]},"c":"b","n":4,"d":1.6},{"op":"mv","path":{"pts":[[280.0,67.0],[318.0,67.0]]},"c":"r","n":2,"d":1.6},{"op":"mv","path":{"pts":[[391.0,104.0],[391.0,150.0]]},"c":"r","n":2,"d":1.4},{"op":"mv","path":{"pts":[[318.0,180.0],[250.0,180.0]]},"c":"g","d":2.0},{"op":"swap","d":2.0,"list":["tcp.flags.reset==1","ip.addr==10.0.0.5","http.response.code>=400"],"ids":[13]},{"op":"seq","c":"y","d":1.6,"ids":[21,22,23,24]}],"tcp":[{"op":"go","steps":[{"path":{"el":6},"c":"b","t":"SYN"},{"path":{"el":7},"c":"g","t":"SYN,ACK"},{"path":{"el":8},"c":"b","t":"ACK","end":true},{"path":{"el":9},"c":"y","t":"517 B"},{"path":{"el":10},"c":"g","t":"ack 518","end":true},{"path":{"el":11},"c":"r","t":"FIN"}]},{"op":"hl","c":"y","d":3.0,"ids":[18]}],"lookup":[{"op":"go","steps":[{"path":{"pts":[[120.0,152.0],[350.0,74.0]]},"c":"g","t":"Discover"},{"path":{"pts":[[350.0,74.0],[120.0,152.0]]},"c":"g","t":"Offer"},{"path":{"pts":[[120.0,152.0],[350.0,74.0]]},"c":"g","t":"Request"},{"path":{"pts":[[350.0,74.0],[120.0,152.0]]},"c":"g","t":"ACK","end":true},{"path":{"pts":[[120.0,170.0],[350.0,170.0]]},"c":"y","t":"who has .1?"},{"path":{"pts":[[350.0,170.0],[120.0,170.0]]},"c":"y","t":"MAC","end":true},{"path":{"pts":[[120.0,188.0],[350.0,266.0]]},"c":"p","t":"A?"},{"path":{"pts":[[350.0,266.0],[120.0,188.0]]},"c":"p","t":"203.0.113.10","end":true}]},{"op":"seq","c":"y","d":2.6,"ids":[17,18,19,20]}],"tls":[{"op":"go","steps":[{"path":{"pts":[[126.0,45.0],[354.0,45.0]]},"c":"y","t":"ClientHello","hl":[4]},{"path":{"pts":[[354.0,45.0],[126.0,45.0]]},"c":"g","t":"ServerHello","hl":[6]},{"path":{"pts":[[354.0,45.0],[126.0,45.0]]},"c":"k","t":"????","hl":[8]},{"path":{"pts":[[126.0,45.0],[354.0,45.0]]},"c":"k","t":"????","hl":[10],"end":true}]},{"op":"seq","c":"g","d":1.6,"ids":[14,15]},{"op":"seq","c":"r","d":1.6,"ids":[18,19]}],"slow":[{"op":"go","steps":[{"path":{"pts":[[116.0,45.0],[364.0,45.0]]},"c":"g","t":"1","d":0.8,"end":true},{"path":{"pts":[[116.0,45.0],[240.0,45.0]]},"c":"r","t":"2","d":0.8,"end":false},{"path":{"pts":[[116.0,45.0],[364.0,45.0]]},"c":"g","t":"3,4,5","d":0.9},{"path":{"pts":[[364.0,45.0],[116.0,45.0]]},"c":"y","t":"ack 2 ×3","d":1.1},{"path":{"pts":[[116.0,45.0],[364.0,45.0]]},"c":"b","t":"2 again","d":1.0,"end":true}]},{"op":"seq","c":"y","d":1.7,"ids":[6,8,10,12]},{"op":"gx","d":5.0,"ids":[18,19,20]},{"op":"seq","c":"r","d":2.4,"ids":[23,24]}],"hunt":[{"op":"go","steps":[{"path":{"pts":[[88.0,60.0],[160.0,60.0]]},"c":"r","d":0.6,"end":false},{"path":{"pts":[[88.0,82.0],[160.0,82.0]]},"c":"r","d":0.6,"end":true},{"path":{"pts":[[88.0,82.0],[160.0,100.0]]},"c":"r","d":0.6,"end":true},{"path":{"pts":[[88.0,88.0],[169.0,124.0]]},"c":"r","d":0.6,"end":false}]},{"op":"mv","path":{"pts":[[262.0,110.0],[448.0,110.0]]},"c":"r","t":"60s","d":3.0,"n":3},{"op":"rad","r":8.0,"at":[280.0,110.0],"c":"r","d":3.0},{"op":"go","steps":[{"path":{"pts":[[94.0,300.0],[94.0,268.0]]},"c":"r","t":"I'm router"},{"path":{"pts":[[156.0,300.0],[156.0,268.0]]},"c":"r","t":"I'm victim"},{"path":{"pts":[[94.0,268.0],[94.0,300.0]]},"c":"y","t":"data"},{"path":{"pts":[[156.0,300.0],[156.0,268.0]]},"c":"y","t":"data","end":false}]},{"op":"seq","c":"r","d":1.0,"ids":[28,30,32]}],"tshark":[{"op":"mv","path":{"pts":[[126.0,60.0],[186.0,60.0]]},"c":"b","n":4,"d":1.4},{"op":"mv","path":{"pts":[[296.0,60.0],[356.0,60.0]]},"c":"g","n":2,"d":1.4},{"op":"mv","path":{"pts":[[388.0,90.0],[388.0,140.0]]},"c":"g","d":1.4},{"op":"type","b":0.4,"d":5.0,"ids":[13,14,15,16]},{"op":"ping","c":"r","b":3.0,"ids":[15]},{"op":"swap","d":1.8,"list":["-T fields","-z conv,ip","-w out.pcapng"],"ids":[5]}]};</script>
+<style>
+.pb-replay{align-self:flex-start;font:600 12px var(--mono,monospace);color:var(--muted);background:transparent;border:1.5px solid var(--rule);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pb-replay:hover{color:var(--ink);border-color:var(--ink)}
+.pb-replay:focus-visible,#pb-motion:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.pb-still .flow,.pb-still .spread.on .leaf{animation:none!important}
+.pb-x{pointer-events:none}
+.plate svg .pb-x text{font:600 10.5px var(--mono,monospace);text-anchor:middle;stroke:none}
+</style>
+<script>
+(function(){
+  if(!window.Element||!Element.prototype.animate)return;
+  var SCENES=window.PB_SCENES||{}, KEY='pb-motion', NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, on=!reduce;
+  try{var v=localStorage.getItem(KEY);if(v==='off')on=false;if(v==='on')on=true;}catch(e){}
+  var COL={b:'var(--cobalt,#2F5BEA)',r:'var(--coral,#E25A3A)',g:'var(--mint,#2FA383)',y:'var(--marigold,#F0A630)',p:'var(--plum,#7A4FC9)',k:'var(--ink,#152430)'};
+  var POP='cubic-bezier(.3,1.6,.5,1)', EASE='cubic-bezier(.2,.8,.2,1)';
+  var live=[],timers=[],undo=[];
+
+  function stopAll(){
+    live.forEach(function(a){try{a.cancel()}catch(e){}});live=[];
+    timers.forEach(clearInterval);timers=[];
+    undo.forEach(function(f){f()});undo=[];
+    [].forEach.call(document.querySelectorAll('.pb-x'),function(d){d.remove()});
+  }
+  function run(el,frames,opts){var a=el.animate(frames,opts);live.push(a);return a;}
+  function every(ms,f){timers.push(setInterval(f,ms));}
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function layer(svg){return mk('g',{'class':'pb-x'},svg);}
+
+  function parts(svg){
+    return [].filter.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,use,image'),function(el){
+      return !el.closest('defs,marker,clipPath,mask,pattern,symbol,.pb-x');
+    });
+  }
+  function toRoot(svg,el){
+    try{return svg.getScreenCTM().inverse().multiply(el.getScreenCTM())}catch(e){return svg.createSVGMatrix()}
+  }
+  function box(svg,el){
+    var b=el.getBBox(),m=toRoot(svg,el);
+    return {x:m.a*b.x+m.e,y:m.d*b.y+m.f,w:m.a*b.width,h:m.d*b.height};
+  }
+  function geom(el){
+    var t=el.tagName,g=function(a){return el.getAttribute(a)||0};
+    if(t==='path')return g('d');
+    if(t==='line')return 'M'+g('x1')+' '+g('y1')+'L'+g('x2')+' '+g('y2');
+    var p=(el.getAttribute('points')||'').trim();return p?'M'+p:'M0 0';
+  }
+  /* a route is "x y x y ..." (own coordinates), {el:n,rev:bool} or {d:path} */
+  function route(svg,E,p){
+    var d,m=null,rev=false,sub=null;
+    if(p.pts)d='M'+p.pts.map(function(q){return q[0]+' '+q[1]}).join('L');
+    else if(p.d)d=p.d;
+    else{d=geom(E[p.el]);m=toRoot(svg,E[p.el]);rev=p.rev;
+      sub=d.match(/[Mm][^Mm]*/g);if(sub&&sub.length>1&&d.indexOf('m')<0)d=sub[p.sub||0]||sub[0];}
+    var path=mk('path',{d:d}),len=0,out=[],n,i,q;
+    try{len=path.getTotalLength()}catch(e){}
+    n=Math.max(2,Math.min(40,Math.ceil(len/9)));
+    for(i=0;i<=n;i++){q=path.getPointAtLength(len*i/n);out.push(m?{x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f}:{x:q.x,y:q.y});}
+    if(rev)out.reverse();
+    out.len=len;return out;
+  }
+  function packet(L,c,label){
+    var g=mk('g',{},L);
+    if(label){
+      var w=label.length*6.4+14;
+      var r=mk('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);r.style.fill=COL[c];r.style.stroke='var(--ink)';r.style.strokeWidth='1.5';
+      var t=mk('text',{y:3.8},g);t.textContent=label;t.style.fill=c==='y'?'#152430':'var(--leaf,#fff)';
+    }else{
+      var o=mk('circle',{r:6},g);o.style.fill=COL[c];o.style.stroke='var(--ink)';o.style.strokeWidth='1.5';
+    }
+    return g;
+  }
+  function badge(L,x,y,good){
+    var p=mk('g',{transform:'translate('+x+' '+y+')'},L),g=mk('g',{},p);
+    var c=mk('circle',{r:10},g);c.style.fill=good?COL.g:COL.r;c.style.stroke='var(--ink)';c.style.strokeWidth='1.5';
+    var k=mk('path',{d:good?'M-4.5 .5L-1 4L5 -4':'M-4 -4L4 4M4 -4L-4 4'},g);
+    k.style.fill='none';k.style.stroke='#fff';k.style.strokeWidth='2.6';k.style.strokeLinecap='round';
+    return g;
+  }
+  function outline(svg,L,el,c){
+    var b=box(svg,el),o;
+    if(el.tagName==='circle')o=mk('circle',{cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2+2.5},L);
+    else{var pad=el.tagName==='text'?4:1.5;o=mk('rect',{x:b.x-pad,y:b.y-pad,width:b.w+2*pad,height:b.h+2*pad,rx:6},L);}
+    o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='4';return o;
+  }
+  /* visible only between a and b (fractions of the period) */
+  function win(a,b,extra){
+    var s=.004,f=[{opacity:0,offset:0}];
+    a=Math.max(s,a);b=Math.min(1-2*s,b);
+    f.push({opacity:0,offset:a-s/2});
+    f.push(Object.assign({opacity:1,offset:a},extra&&extra[0]));
+    f.push(Object.assign({opacity:1,offset:b},extra&&extra[1]));
+    f.push({opacity:0,offset:b+s},{opacity:0,offset:1});return f;
+  }
+
+  var OPS={
+    mv:function(o,svg,E,L){
+      var pts=route(svg,E,o.path),d=(o.d||Math.max(1.4,pts.len/85))*1000,n=o.n||1;
+      for(var i=0;i<n;i++){
+        var g=packet(L,o.c||'r',o.t),k=pts.map(function(p,j){var z=j===0||j===pts.length-1;return {transform:'translate('+p.x+'px,'+p.y+'px)',opacity:z?0:1};});
+        g.style.opacity=0;
+        run(g,k,{duration:d,delay:(o.b||0)*1000+i*d/n,iterations:Infinity});
+      }
+    },
+    go:function(o,svg,E,L){
+      var at=0,P=[];
+      o.steps.forEach(function(s){
+        var pts=s.path?route(svg,E,s.path):null,dur=s.d||(pts?Math.max(.9,Math.min(2.2,pts.len/130)):1.1);
+        P.push({s:s,pts:pts,a:at,b:at+dur});at+=dur+(s.end!==undefined?.75:.12);
+      });
+      var T=at+(o.rest===undefined?.7:o.rest),opt={duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity};
+      P.forEach(function(q){
+        var s=q.s,a=q.a/T,b=q.b/T;
+        (s.hl||[]).forEach(function(i){var u=outline(svg,L,E[i],s.c||'y');u.style.opacity=0;run(u,win(a,(q.b+(s.end!==undefined?.6:.1))/T),opt);});
+        if(!q.pts)return;
+        var g=packet(L,s.c||'r',s.t),n=q.pts.length-1,f=[],e=.003;
+        a=Math.max(.004,a);
+        f.push({opacity:0,offset:0},{opacity:0,offset:a-e});
+        q.pts.forEach(function(p,j){f.push({opacity:1,offset:a+(b-a)*j/n,transform:'translate('+p.x+'px,'+p.y+'px)'});});
+        f.push({opacity:0,offset:Math.min(.998,b+e)},{opacity:0,offset:1});
+        g.style.opacity=0;run(g,f,opt);
+        if(s.end!==undefined){
+          var z=q.pts[n],k=badge(L,z.x,z.y,s.end);k.style.opacity=0;
+          var t0=b,t1=Math.min(.996,(q.b+.68)/T),mid=Math.min(t1-.001,t0+.16/T);
+          run(k,[{opacity:0,offset:0},{opacity:0,transform:'scale(.3)',offset:t0},{opacity:1,transform:'scale(1.25)',offset:mid},{opacity:1,transform:'scale(1)',offset:t1},{opacity:0,transform:'scale(1)',offset:Math.min(.999,t1+.002)},{opacity:0,offset:1}],opt);
+        }
+      });
+    },
+    seq:function(o,svg,E,L){
+      var n=o.ids.length,st=o.d||1.1,T=n*st+.01;
+      o.ids.forEach(function(i,k){var u=outline(svg,L,E[i],o.c||'y');u.style.opacity=0;run(u,win(k/n,(k+.94)/n),{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity});});
+    },
+    hl:function(o,svg,E,L){o.ids.forEach(function(i){var u=outline(svg,L,E[i],o.c||'y');run(u,[{opacity:0},{opacity:1},{opacity:0}],{duration:(o.d||1.8)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',fill:'backwards'});});},
+    ping:function(o,svg,E,L){
+      o.ids.forEach(function(i,k){var b=box(svg,E[i]);ring(L,b.x+b.w/2,b.y+b.h/2,Math.max(9,Math.min(26,Math.min(b.w,b.h)/2)),o.c||'r',(o.b||0)+k*.3,o.d||1.8);});
+    },
+    rad:function(o,svg,E,L){for(var i=0;i<3;i++)ring(L,o.at[0],o.at[1],o.r||12,o.c||'b',(o.b||0)+i*(o.d||2.4)/3,o.d||2.4);},
+    blink:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:1},{opacity:.2},{opacity:1}],{duration:(o.d||1.3)*1000,delay:(o.b||0)*1000+k*150,iterations:Infinity,easing:'ease-in-out'});});},
+    evap:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.7},{opacity:.12,offset:.85},{opacity:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity});});},
+    spin:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{transform:about(E[i],'rotate(0deg)')},{transform:about(E[i],'rotate(360deg)')}],{duration:(o.d||4)*1000,iterations:Infinity,composite:'add'});});},
+    bob:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{transform:'translateY(0px)'},{transform:'translateY(-5px)'},{transform:'translateY(0px)'}],{duration:(o.d||2.2)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',composite:'add'});});},
+    slide:function(o,svg,E){
+      var m='translate('+o.by[0]+'px,'+o.by[1]+'px)',z='translate(0px,0px)';
+      o.ids.forEach(function(i){run(E[i],[{transform:z,offset:0},{transform:z,offset:.2,easing:'ease-in-out'},{transform:m,offset:.42},{transform:m,offset:.75,easing:'ease-in-out'},{transform:z,offset:.97},{transform:z,offset:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity,composite:'add'});});
+    },
+    pop:function(o,svg,E){var k=0;o.sets.forEach(function(set){set.forEach(function(i){run(E[i],[{opacity:0,transform:about(E[i],'scale(.4)')},{opacity:1,transform:about(E[i],'scale(1)')}],{duration:550,delay:((o.b||0)+k*(o.d||.35))*1000,easing:POP,fill:'backwards',composite:'add'});});k++;});},
+    lines:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:0},{opacity:1}],{duration:450,delay:((o.b||0)+k*(o.d||.45))*1000,fill:'backwards',easing:'ease-out'});});},
+    draw:function(o,svg,E){o.ids.forEach(function(i,k){
+      var l=0;try{l=E[i].getTotalLength()}catch(e){}if(!l)return;
+      run(E[i],[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0}],{duration:1400,delay:((o.b||0)+k*(o.d||.4))*1000,fill:'backwards',easing:'ease-in-out'});});},
+    gx:function(o,svg,E){grow(o,E,'left','scaleX');},
+    gy:function(o,svg,E){grow(o,E,'bottom','scaleY');},
+    scan:function(o,svg,E,L){
+      var r=o.at,h=o.dir==='h',s=mk('rect',{x:r[0],y:r[1],width:h?3:r[2],height:h?r[3]:3,rx:1.5},L);
+      s.style.fill=COL[o.c||'b'];
+      var m=h?'translateX('+(r[2]-3)+'px)':'translateY('+(r[3]-3)+'px)';
+      run(s,[{transform:'none',opacity:.9},{transform:m,opacity:.9},{transform:'none',opacity:.9}],{duration:(o.d||3.6)*1000,iterations:Infinity,easing:'ease-in-out'});
+    },
+    bar:function(o,svg,E,L){
+      var r=o.at,t=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L),f=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L);
+      t.style.fill='var(--paper)';t.style.stroke='var(--ink)';t.style.strokeWidth='1.5';f.style.fill=COL[o.c||'b'];fb(f,'left');
+      var to='scaleX('+(o.to===undefined?1:o.to)+')';
+      run(f,[{transform:'scaleX(0)',offset:0},{transform:to,offset:.75,easing:'linear'},{transform:to,offset:.94},{transform:'scaleX(0)',offset:1}],{duration:(o.d||3)*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards',easing:'linear'});
+    },
+    gear:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke=COL[o.c||'k'];c.style.strokeWidth='5';c.style.strokeDasharray=(2*Math.PI*r/16)+' '+(2*Math.PI*r/16);
+      var q=mk('circle',{r:r*.62},g);q.style.fill='var(--leaf)';q.style.stroke=COL[o.c||'k'];q.style.strokeWidth='2.5';
+      run(c,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||5)*1000,iterations:Infinity});
+    },
+    clock:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke='var(--ink)';c.style.strokeWidth='2';
+      [[r*.72,1],[r*.45,12]].forEach(function(h){var l=mk('path',{d:'M0 0V'+(-h[0])},g);l.style.stroke=COL[o.c||'r'];l.style.strokeWidth='2.2';l.style.strokeLinecap='round';l.style.fill='none';
+        run(l,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||3)*1000*h[1],iterations:Infinity});});
+    },
+    fall:function(o,svg,E,L){
+      var r=o.at,n=o.n||6;
+      for(var i=0;i<n;i++){
+        var c=mk('circle',{cx:r[0]+(i*.618%1)*r[2],cy:r[1],r:4.5},L);c.style.fill=COL[(o.c||'by')[i%(o.c||'by').length]];c.style.stroke='var(--ink)';c.style.strokeWidth='1.2';c.style.opacity=0;
+        run(c,[{transform:'translateY(0px)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:'translateY('+r[3]+'px)',opacity:0}],{duration:(o.d||2.4)*1000,delay:i*(o.d||2.4)*1000/n,iterations:Infinity,easing:'ease-in'});
+      }
+    },
+    wave:function(o,svg,E,L){
+      var r=o.at,p='',i,w=r[2],a=r[3]/2,cy=r[1]+a,step=6;
+      for(i=0;i<=w;i+=step){var y=o.dir==='sq'?((Math.floor(i/(w/6))%2)?-a:a):Math.sin(i/w*Math.PI*4)*a;p+=(i?'L':'M')+(r[0]+i)+' '+(cy+y).toFixed(1);}
+      var e=mk('path',{d:p},L);e.style.fill='none';e.style.stroke=COL[o.c||'r'];e.style.strokeWidth='2.5';
+      var l=e.getTotalLength();
+      run(e,[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0,offset:.7},{strokeDasharray:l+' '+l,strokeDashoffset:-l}],{duration:(o.d||3)*1000,iterations:Infinity});
+    },
+    ok:function(o,svg,E,L){stamp(L,o,true);},
+    no:function(o,svg,E,L){stamp(L,o,false);},
+    swap:function(o,svg,E){
+      var el=E[o.ids[0]],old=el.innerHTML,i=0,list=[el.textContent].concat(o.list);
+      undo.push(function(){el.innerHTML=old});
+      every((o.d||1.6)*1000,function(){i=(i+1)%list.length;if(i===0)el.innerHTML=old;else el.textContent=list[i];
+        run(el,[{opacity:.1},{opacity:1}],{duration:220});});
+    },
+    type:function(o,svg,E){
+      var jobs=o.ids.map(function(i){var el=E[i],h=el.innerHTML,s=el.textContent;undo.push(function(){el.innerHTML=h});return {el:el,h:h,s:s};});
+      jobs.forEach(function(j){j.el.textContent='';});
+      var k=0,c=-Math.round((o.b||0)*30),hold=0;
+      every(33,function(){
+        if(hold>0){if(--hold===0){k=0;c=0;jobs.forEach(function(j){j.el.textContent='';});}return;}
+        if(++c<1)return;
+        var j=jobs[k];
+        if(c>=j.s.length){j.el.innerHTML=j.h;k++;c=-6;if(k>=jobs.length){k=0;c=0;hold=Math.round((o.d||6)*30);}}
+        else j.el.textContent=j.s.slice(0,c)+'\u258c';
+      });
+    }
+  };
+  /* turn or scale a book part about its own middle (or an edge), on top of any transform it already has */
+  function about(el,t,side){
+    var b=el.getBBox(),x=b.x+(side==='left'?0:b.width/2),y=b.y+(side==='bottom'?b.height:b.height/2);
+    return 'translate('+x+'px,'+y+'px) '+t+' translate('+-x+'px,'+-y+'px)';
+  }
+  function fb(el,origin){el.style.transformBox='fill-box';el.style.transformOrigin=origin||'center';}
+  function grow(o,E,side,fn){
+    o.ids.forEach(function(i,k){var z=about(E[i],fn+'(0)',side),u=about(E[i],fn+'(1)',side);
+      run(E[i],[{transform:z,offset:0,easing:EASE},{transform:u,offset:.3},{transform:u,offset:.96},{transform:z,offset:1}],{duration:(o.d||5)*1000,delay:((o.b||0)+k*.25)*1000,iterations:Infinity,fill:'backwards',composite:'add'});});
+  }
+  function ring(L,x,y,r,c,b,d){
+    var g=mk('g',{transform:'translate('+x+' '+y+')'},L),o=mk('circle',{r:r},g);o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='3';o.style.opacity=0;
+    run(o,[{opacity:.85,transform:'scale(.6)'},{opacity:0,transform:'scale(2.2)'}],{duration:d*1000,delay:b*1000,iterations:Infinity,easing:'ease-out'});
+  }
+  function stamp(L,o,good){
+    var g=badge(L,o.at[0],o.at[1],good),T=(o.d||3.2);
+    run(g,[{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1.25)',offset:.08},{opacity:1,transform:'scale(1)',offset:.13},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)',offset:1}],{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards'});
+  }
+
+  function play(spread){
+    stopAll();
+    if(!on||!spread||spread.id==='contents')return;
+    var ops=SCENES[spread.id],svg=spread.querySelector('.plate svg');
+    if(!ops||!svg)return;
+    var E=parts(svg),L=layer(svg);
+    ops.forEach(function(o){try{OPS[o.op](o,svg,E,L)}catch(e){if(window.console)console.error('scene',spread.id,o.op,e)}});
+  }
+
+  [].forEach.call(document.querySelectorAll('.spread .plate'),function(pl){
+    if(!pl.querySelector('svg')||!SCENES[pl.closest('.spread').id])return;
+    var b=document.createElement('button');
+    b.type='button';b.className='pb-replay';b.textContent='\u21bb Replay animation';
+    b.onclick=function(){if(!on)setMotion(true);else play(pl.closest('.spread'))};
+    pl.appendChild(b);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.id='pb-motion';
+  var next=document.getElementById('next');
+  if(next&&next.parentNode)next.parentNode.insertBefore(btn,next);
+  function label(){btn.textContent=on?'\u23f8 Motion on':'\u25b6 Motion off';btn.setAttribute('aria-pressed',on?'true':'false');document.documentElement.classList.toggle('pb-still',!on);}
+  function setMotion(v){on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}label();if(on)play(document.querySelector('.spread.on'));else stopAll();}
+  btn.onclick=function(){setMotion(!on)};
+  label();
+  var obs=new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.target.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))play(m.target);
+  });});
+  [].forEach.call(document.querySelectorAll('.spread'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});
+  play(document.querySelector('.spread.on'));
+})();
+</script>
+<!-- pb-anim:end -->
+</body></html>

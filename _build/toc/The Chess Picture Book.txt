@@ -1,0 +1,83 @@
+title: Master chess: from the first move to winning endgames
+intro: Eight parts that follow the way players really improve: rules, safe play, tactics, mating patterns, openings, strategy, endgames and a training routine that keeps you climbing.
+how: Keep a board beside you, real or online. Every topic should be played out with pieces and not only read.
+
+## Foundations | The board, the pieces and notation | pieces, special
+why: You can't plan until legal moves are automatic.
+- Files, ranks and squares :: name any square without counting; h1 is light
+- How each piece moves and captures :: including the pawn's diagonal capture
+- Piece values :: 1, 3, 3, 5, 9 and why they are only a guide
+- Castling, en passant, promotion :: the exact conditions for each
+- Algebraic notation :: read and write `Nbd7`, `exd5`, `O-O`, `e8=Q+`
+check: Play through a written game from start to finish without a mistake.
+lab: Do lichess.org's "Learn" and "Coordinates" exercises until you score 20 squares in 30 seconds.
+
+## Foundations | Ending the game | mate, patterns
+why: Winning positions are worth nothing if you can't finish them.
+- Check and the three answers :: capture, block, run
+- Checkmate and stalemate :: see the difference at a glance
+- The draws :: repetition, 50 moves, insufficient material
+- Basic mates :: two rooks, king and queen, king and rook
+- Common patterns :: back rank, smothered, Scholar's, support mate
+check: Mate a bare king with king and rook in under 30 moves.
+lab: Solve 50 "mate in 1" puzzles, then 50 "mate in 2".
+
+## Core | Not losing pieces | tactics
+why: Below about 1200, the player who leaves fewer pieces undefended usually wins.
+- Hanging pieces :: scan for undefended pieces on both sides
+- Counting :: attackers, defenders and the order of captures
+- The blunder check :: "what does this move stop guarding?"
+- Checks, captures, threats :: for you and then for your opponent
+check: Play five slow games in a row without losing a piece for nothing.
+lab: After each game, count the pieces you left hanging and write the number down.
+
+## Core | Tactics | tactics, patterns
+why: Tactics decide most games at every amateur level.
+- Fork :: knight, pawn, queen
+- Pin and skewer :: absolute and relative pins
+- Discovered and double check :: only the king can answer a double check
+- Removing the guard, overload, deflection :: attack the defender
+- In-between moves :: don't recapture automatically
+check: Name the tactic in 20 mixed puzzles before you solve them.
+lab: Ten puzzles a day for 30 days; repeat the ones you missed.
+
+## Core | Opening principles | opening
+why: Good habits beat memorised lines.
+- Centre, development, king safety :: the first ten moves
+- Italian Game :: plans for White after e4, Nf3, Bc4
+- Meeting 1.e4 and 1.d4 as Black :: one simple system each
+- Early traps :: Scholar's Mate and how to refute it
+check: Explain the reason for each of your first eight moves in your last game.
+lab: Play 20 games with the same opening and review only the first ten moves.
+
+## Advanced | Strategy and pawn structure | strategy
+why: Strategy tells you what to do when nothing is forced.
+- Pawn types :: passed, isolated, doubled, backward, chains
+- Weak squares and outposts :: where a knight can live
+- Open files and the seventh rank :: jobs for rooks
+- Good and bad bishops :: which colour are your pawns on?
+- When to trade :: pieces when ahead, pawns when behind
+check: Look at any middlegame for one minute and state a plan for both sides.
+lab: Annotate one master game in your own words.
+
+## Advanced | Endgames | endgame
+why: Endgames teach what each piece can really do.
+- Opposition and key squares :: king and pawn endings
+- Rule of the square :: can the king catch the pawn?
+- Lucena and Philidor :: the two rook endings to know cold
+- Active king, active rook :: activity over material
+check: Win Lucena and draw Philidor against a computer.
+lab: Spend one session a week on endgames only.
+
+## Mastery | Train, review, compete | improve
+why: Improvement comes from fixing your own repeated mistakes.
+- Slow games :: 15+10 or longer
+- Self-review before the engine :: find the turning point yourself
+- A mistakes notebook :: one lesson per game
+- Time management :: use your time on critical moves
+- Tournament basics :: touch-move, writing the moves, using a clock
+check: Show the three mistakes you make most often and how you train each.
+lab: Join a local club or an online rapid tournament and review every game.
+
+capstone: Play a 20-game series of slow games, review each one without an engine first, and write a one-page report: your most common mistake, your best opening and your rating before and after.
+next: The Data Structures and Algorithms Picture Book; How to Build an AI Picture Book; The App-Building Picture Book

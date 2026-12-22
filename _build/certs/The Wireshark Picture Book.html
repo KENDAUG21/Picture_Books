@@ -1,0 +1,485 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A laptop talking to a server while a copy of every packet is sent to Wireshark, which lists them">
+      <rect x="20" y="30" width="110" height="60" rx="6" class="k fc"/>
+      <text x="75" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Your laptop</text>
+      <text x="75" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">192.168.1.20</text>
+      <rect x="185" y="30" width="110" height="60" rx="6" class="k fg"/>
+      <text x="240" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Switch</text>
+      <text x="240" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">copies traffic</text>
+      <rect x="350" y="30" width="110" height="60" rx="6" class="k fv"/>
+      <text x="405" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Web server</text>
+      <text x="405" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">203.0.113.10</text>
+      <path d="M130.0 60.0L182.0 60.0M175.0 56.2L182.0 60.0M175.0 63.8L182.0 60.0" class="k nf flow"/>
+      <path d="M295.0 60.0L347.0 60.0M340.0 56.2L347.0 60.0M340.0 63.8L347.0 60.0" class="k nf flow"/>
+      <rect x="40" y="150" width="400" height="200" rx="6" class="k fpa"/>
+      <text x="52" y="171" class="lbl">Wireshark</text>
+      <rect x="56" y="182" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="197.5" text-anchor="middle" xml:space="preserve" class="sm">No.   Time    Protocol  Info</text>
+      <rect x="56" y="208" width="368" height="22" rx="3" class="k s2"/>
+      <text x="240" y="223.5" text-anchor="middle" xml:space="preserve" class="sm">1    0.000   DNS       A shop.example ?</text>
+      <rect x="56" y="234" width="368" height="22" rx="3" class="k s3"/>
+      <text x="240" y="249.5" text-anchor="middle" xml:space="preserve" class="sm">2    0.021   TCP       SYN → 443</text>
+      <rect x="56" y="260" width="368" height="22" rx="3" class="k s3"/>
+      <text x="240" y="275.5" text-anchor="middle" xml:space="preserve" class="sm">3    0.048   TCP       SYN, ACK</text>
+      <rect x="56" y="286" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="301.5" text-anchor="middle" xml:space="preserve" class="sm">4    0.050   TLS       Client Hello</text>
+      <rect x="56" y="312" width="368" height="22" rx="3" class="k s1"/>
+      <text x="240" y="327.5" text-anchor="middle" xml:space="preserve" class="sm">5    0.079   TLS       Server Hello</text>
+      <path d="M240.0 90.0L240.0 147.0M243.8 140.0L240.0 147.0M236.2 140.0L240.0 147.0" class="k nf lr"/>
+    </svg>
+    <div class="caption">PLATE 0 — The network can't lie to you. Every request, answer and mistake is in the capture.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with filters</div>
+    <h1>Wireshark: Read the Network Like a Page</h1>
+    <p class="lede">Nine chapters on capturing traffic, filtering it down to the few packets that matter, and reading what they say: handshakes, lookups, encryption, slow transfers and attacks.</p>
+    <p>This is the practical partner to The Networking Picture Book and The OSI Model Picture Book. Packet analysis helps with the CCNA, Security+ and CySA+, and it settles the argument about whether "it's the network".</p>
+    <h3>What you need</h3>
+    <dl class="terms"><dt>Wireshark</dt><dd>free from wireshark.org, for Windows, macOS and Linux; it includes <code>tshark</code>, the command-line version</dd><dt>Npcap</dt><dd>the Windows capture driver, offered by the installer</dd><dt>Permission</dt><dd>capture only on networks you own or are authorised to test</dd></dl>
+    <div class="trap"><b>Watch out</b><p>A capture can contain passwords, cookies and private messages. Treat every capture file as confidential, and never upload one to a public site without cleaning it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Let's stop guessing and look at the packets."</p></div>
+  </div>
+</section>
+
+<!-- WHERE TO CAPTURE -->
+<section class="spread" id="capture" data-name="Where to Capture">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A switch sending a frame only to its destination, with a mirror port copying it to an analyst">
+      <rect x="20" y="40" width="110" height="54" rx="6" class="k fc"/>
+      <text x="75" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC A</text>
+      <text x="75" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 1</text>
+      <rect x="350" y="40" width="110" height="54" rx="6" class="k fc"/>
+      <text x="405" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC B</text>
+      <text x="405" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 2</text>
+      <rect x="170" y="120" width="140" height="60" rx="6" class="k fg"/>
+      <text x="240" y="146.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Switch</text>
+      <text x="240" y="162.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">knows each MAC</text>
+      <rect x="185" y="246" width="110" height="54" rx="6" class="k fr"/>
+      <text x="240" y="269.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Analyst</text>
+      <text x="240" y="285.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 24</text>
+      <path d="M128.7 94.0L177.7 118.7M173.1 112.1L177.7 118.7M169.7 118.9L177.7 118.7" class="k nf flow"/>
+      <path d="M299.6 120.0L348.6 95.3M340.6 95.1L348.6 95.3M344.1 101.9L348.6 95.3" class="k nf flow"/>
+      <path d="M240.0 180.0L240.0 243.0M243.8 236.0L240.0 243.0M236.2 236.0L240.0 243.0" class="k nf lr"/>
+      <text x="314" y="218" class="sm">SPAN: a copy</text>
+      <rect x="16" y="318" width="448" height="54" rx="6" class="k s2"/>
+      <text x="28" y="339" class="lbl">Without a mirror port you see only</text>
+      <text x="28" y="357" class="sm">your own traffic, broadcasts and flooded frames</text>
+    </svg>
+    <div class="caption">PLATE 1 — A switch is polite: it delivers only to the right port. To see other people's frames, you need a copy.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · Getting the packets</div>
+    <h2>Stand in the right place</h2>
+    <p>A perfect filter can't show a packet you never captured. Decide <b>where</b> to listen first.</p>
+    <div class="tbl"><table><tr><th>Method</th><th>You see</th><th>Use it when</th></tr><tr><td>On the machine itself</td><td>its own traffic</td><td>one user, one app</td></tr><tr><td>SPAN / mirror port</td><td>copies of chosen ports or VLANs</td><td>servers, a quick look</td></tr><tr><td>Network tap</td><td>everything on one cable</td><td>evidence, busy links</td></tr><tr><td><code>tcpdump</code> on a server</td><td>that server's side</td><td>Linux, cloud hosts</td></tr></table></div>
+    <h3>Mirror a port on a Cisco switch</h3>
+<pre>SW1(config)# monitor session 1 source interface g0/1 both
+SW1(config)# monitor session 1 destination interface g0/24
+SW1# show monitor session 1</pre>
+    <h3>Capture on a remote Linux server</h3>
+<pre><span class="p">$</span> sudo tcpdump -i eth0 -s 0 -w web.pcap 'tcp port 443'
+<span class="p">$</span> scp admin@server:web.pcap .</pre>
+    <dl class="terms"><dt>Promiscuous</dt><dd>the card accepts frames meant for others, on wired networks</dd><dt>Monitor mode</dt><dd>Wi-Fi only: raw 802.11 frames; needs a supported adapter</dd><dt>Both ends</dt><dd>capture at client <b>and</b> server to prove which side lost a packet</dd></dl>
+    <div class="trap"><b>Watch out</b><p>A SPAN port can drop packets when it is overloaded. If you need proof that a packet was lost, use a tap or capture on the hosts.</p></div>
+  </div>
+</section>
+
+<!-- THE THREE PANES -->
+<section class="spread" id="panes" data-name="The Three Panes">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Wireshark&#x27;s packet list, packet details and packet bytes panes with one packet&#x27;s layers unfolded">
+      <rect x="16" y="14" width="448" height="104" rx="6" class="k fpa"/>
+      <text x="28" y="35" class="lbl">1 · Packet list</text>
+      <rect x="28" y="42" width="424" height="20" rx="3" class="k s1"/>
+      <text x="240" y="56.5" text-anchor="middle" xml:space="preserve" class="sm">12   192.168.1.20 → 1.1.1.1     DNS   query</text>
+      <rect x="28" y="66" width="424" height="20" rx="3" class="k fm"/>
+      <text x="240" y="80.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:#152430">13   192.168.1.20 → 203.0.113.10 TCP  SYN</text>
+      <rect x="28" y="90" width="424" height="20" rx="3" class="k s1"/>
+      <text x="240" y="104.5" text-anchor="middle" xml:space="preserve" class="sm">14   203.0.113.10 → 192.168.1.20 TCP  SYN,ACK</text>
+      <rect x="16" y="128" width="270" height="176" rx="6" class="k fpa"/>
+      <text x="28" y="149" class="lbl">2 · Packet details</text>
+      <rect x="28" y="158" width="246" height="28" rx="3" class="k s2"/>
+      <text x="151" y="176.5" text-anchor="middle" class="sm">Frame 13: 66 bytes on wire</text>
+      <rect x="28" y="192" width="246" height="28" rx="3" class="k fg"/>
+      <text x="151" y="210.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Ethernet II · MAC → MAC</text>
+      <rect x="28" y="226" width="246" height="28" rx="3" class="k fc"/>
+      <text x="151" y="244.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">IPv4 · address → address</text>
+      <rect x="28" y="260" width="246" height="28" rx="3" class="k fv"/>
+      <text x="151" y="278.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">TCP · 51514 → 443 [SYN]</text>
+      <rect x="298" y="128" width="166" height="176" rx="6" class="k fpa"/>
+      <text x="310" y="149" class="lbl">3 · Bytes</text>
+      <text x="310" y="167" class="sm">3c 52 82 1a 9f 04</text>
+      <text x="310" y="185" class="sm">08 00 45 00 00 34</text>
+      <text x="310" y="203" class="sm">1c 46 40 00 40 06</text>
+      <text x="310" y="221" class="sm">c0 a8 01 14 cb 00</text>
+      <text x="310" y="239" class="sm">71 0a c9 3a 01 bb</text>
+      <rect x="16" y="316" width="448" height="40" rx="6" class="k s3"/>
+      <text x="240" y="340.5" text-anchor="middle" class="lbl">click a field: its bytes light up</text>
+    </svg>
+    <div class="caption">PLATE 2 — The details pane is the OSI model, unfolded. Lowest layer first, one line each.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · Finding your way around</div>
+    <h2>List, details, bytes</h2>
+    <p>Click a packet in the <b>list</b>, unfold its layers in the <b>details</b>, and see the raw <b>bytes</b> of any field you select.</p>
+    <h3>Read a packet in five seconds</h3>
+    <ol><li>Who is talking? Source and destination address.</li><li>Which conversation? The pair of ports.</li><li>What kind? The protocol column and the flags.</li><li>When? The time since the previous packet.</li><li>Anything odd? Black or red rows, and the notes in [square brackets].</li></ol>
+    <p>Text in <code>[brackets]</code> is Wireshark's <b>own analysis</b>. It was never on the wire.</p>
+    <h3>Set it up once</h3>
+    <dl class="terms"><dt>Time column</dt><dd>View → Time Display Format → Seconds Since Previous Displayed Packet</dd><dt>Add a column</dt><dd>right-click any field → Apply as Column (try <code>tcp.stream</code>)</dd><dt>Names</dt><dd>leave network name resolution off, so it doesn't create DNS traffic of its own</dd><dt>Profiles</dt><dd>keep one for troubleshooting and one for security (bottom-right corner)</dd></dl>
+    <h3>Three menus that save hours</h3>
+    <dl class="terms"><dt>Conversations</dt><dd>Statistics → Conversations: who moved the most data</dd><dt>Hierarchy</dt><dd>Statistics → Protocol Hierarchy: what is on this network?</dd><dt>Expert Info</dt><dd>Analyze → Expert Information: every warning, grouped</dd></dl>
+    <div class="mem"><b>Remember</b>Colour helps you scan and doesn't prove anything. Always open the packet before you say what it means.</div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<section class="spread" id="filters" data-name="Filters">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Many packets pass through a capture filter into a file, then a display filter shows only the few that matter">
+      <rect x="16" y="30" width="96" height="74" rx="6" class="k fc"/>
+      <text x="64" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Network</text>
+      <text x="64" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">all packets</text>
+      <rect x="150" y="30" width="130" height="74" rx="6" class="k fr"/>
+      <text x="215" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Capture filter</text>
+      <text x="215" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 53</text>
+      <rect x="318" y="30" width="146" height="74" rx="6" class="k fv"/>
+      <text x="391" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">capture file</text>
+      <text x="391" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">kept on disk</text>
+      <path d="M112.0 67.0L147.0 67.0M140.0 63.2L147.0 67.0M140.0 70.8L147.0 67.0" class="k nf flow"/>
+      <path d="M280.0 67.0L315.0 67.0M308.0 63.2L315.0 67.0M308.0 70.8L315.0 67.0" class="k nf flow"/>
+      <rect x="318" y="150" width="146" height="60" rx="6" class="k fm"/>
+      <text x="391" y="176.5" text-anchor="middle" class="lbl" style="fill:#152430">Display filter</text>
+      <text x="391" y="192.5" text-anchor="middle" class="sm" style="fill:#152430">dns.flags.rcode==3</text>
+      <path d="M391.0 104.0L391.0 147.0M394.8 140.0L391.0 147.0M387.2 140.0L391.0 147.0" class="k nf flow"/>
+      <rect x="60" y="150" width="190" height="60" rx="6" class="k fg"/>
+      <text x="155" y="176.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">What you see</text>
+      <text x="155" y="192.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">3 of 48,000 packets</text>
+      <path d="M318.0 180.0L253.0 180.0M260.0 183.8L253.0 180.0M260.0 176.2L253.0 180.0" class="k nf flow"/>
+      <rect x="16" y="238" width="448" height="118" rx="6" class="k fpa"/>
+      <text x="28" y="259" class="lbl">Two languages, two jobs</text>
+      <text x="28" y="277" xml:space="preserve" class="sm">capture filter   host 10.0.0.5 and port 53</text>
+      <text x="28" y="295" xml:space="preserve" class="sm">display filter   ip.addr==10.0.0.5 &amp;&amp; dns</text>
+      <text x="28" y="313" class="sm">dropped by the first = gone for ever</text>
+      <text x="28" y="331" class="sm">hidden by the second = still in the file</text>
+    </svg>
+    <div class="caption">PLATE 3 — When in doubt, capture everything and filter afterwards. You can't un-drop a packet.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Finding the needle</div>
+    <h2>Display filters you'll use every day</h2>
+    <div class="tbl"><table><tr><th>I want</th><th>Display filter</th></tr><tr><td>one computer</td><td><code>ip.addr == 10.0.0.5</code></td></tr><tr><td>a conversation</td><td><code>ip.addr==10.0.0.5 &amp;&amp; ip.addr==10.0.0.9</code></td></tr><tr><td>a port</td><td><code>tcp.port == 443</code></td></tr><tr><td>new connections</td><td><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code></td></tr><tr><td>resets</td><td><code>tcp.flags.reset == 1</code></td></tr><tr><td>failed lookups</td><td><code>dns.flags.rcode == 3</code></td></tr><tr><td>web errors</td><td><code>http.response.code &gt;= 400</code></td></tr><tr><td>a site over TLS</td><td><code>tls.handshake.extensions_server_name contains "example"</code></td></tr><tr><td>any text</td><td><code>frame contains "password"</code></td></tr><tr><td>problems</td><td><code>tcp.analysis.flags</code></td></tr><tr><td>not this</td><td><code>!(arp || stp || mdns)</code></td></tr></table></div>
+    <h3>Build them without typing</h3>
+    <ul><li>Right-click a field → <b>Apply as Filter</b> → Selected.</li><li>Right-click a packet → <b>Follow</b> → TCP Stream, to read one conversation as text.</li><li>The filter bar turns <b>green</b> when the syntax is valid and <b>red</b> when it isn't.</li></ul>
+    <div class="trap"><b>Watch out</b><p>To exclude an address, write <code>!(ip.addr == 10.0.0.5)</code>. In older versions <code>ip.addr != 10.0.0.5</code> still matched, because every packet has <strong>two</strong> addresses and one of them was different. Version 4 fixed this, but the first form is always safe.</p></div>
+    <div class="mem"><b>Remember</b>Capture filters use tcpdump (BPF) words: <code>host</code>, <code>net</code>, <code>port</code>, <code>and</code>, <code>not</code>. Display filters use dots and double equals.</div>
+  </div>
+</section>
+
+<!-- TCP CONVERSATIONS -->
+<section class="spread" id="tcp" data-name="TCP Conversations">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A ladder diagram between client and server: SYN, SYN-ACK, ACK, data, acknowledgement and FIN">
+      <rect x="24" y="14" width="120" height="40" rx="6" class="k fc"/>
+      <text x="84" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Client</text>
+      <rect x="336" y="14" width="120" height="40" rx="6" class="k fv"/>
+      <text x="396" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Server</text>
+      <path d="M84 54V330" class="k nf dash"/>
+      <path d="M396 54V330" class="k nf dash"/>
+      <path d="M86 80L392 96M384 91L392 96L383 100" class="k nf lc"/>
+      <path d="M394 116L88 132M96 127L88 132L97 136" class="k nf lg"/>
+      <path d="M86 152L392 168M384 163L392 168L383 172" class="k nf lc"/>
+      <path d="M86 200L392 216M384 211L392 216L383 220" class="k nf lm"/>
+      <path d="M394 236L88 252M96 247L88 252L97 256" class="k nf lg"/>
+      <path d="M86 284L392 300M384 295L392 300L383 304" class="k nf lr"/>
+      <text x="240" y="80" text-anchor="middle" xml:space="preserve" class="sm">SYN  seq=0</text>
+      <text x="240" y="116" text-anchor="middle" xml:space="preserve" class="sm">SYN, ACK  seq=0 ack=1</text>
+      <text x="240" y="152" text-anchor="middle" xml:space="preserve" class="sm">ACK  ack=1</text>
+      <text x="240" y="200" text-anchor="middle" xml:space="preserve" class="sm">data: 517 bytes  seq=1</text>
+      <text x="240" y="236" text-anchor="middle" xml:space="preserve" class="sm">ACK  ack=518</text>
+      <text x="240" y="284" text-anchor="middle" class="sm">FIN: I'm finished</text>
+      <rect x="60" y="340" width="360" height="30" rx="6" class="k s2"/>
+      <text x="240" y="359.5" text-anchor="middle" class="sm">the time from SYN to SYN,ACK = one round trip</text>
+    </svg>
+    <div class="caption">PLATE 4 — Three packets to say hello, then every byte is counted and confirmed.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · How connections work</div>
+    <h2>Read a TCP conversation</h2>
+    <p>Filter one conversation with <code>tcp.stream eq 0</code>, or right-click → Follow. Then read it as a dialogue.</p>
+    <ol><li><b>SYN</b>: the client asks to connect.</li><li><b>SYN, ACK</b>: the server agrees and confirms the client's number.</li><li><b>ACK</b>: connected. Now data can flow.</li></ol>
+    <dl class="terms"><dt>seq</dt><dd>the number of the first byte in this packet</dd><dt>ack</dt><dd>the next byte I expect; everything before it arrived</dd><dt>window</dt><dd>how many more bytes I can take right now</dd><dt>MSS</dt><dd>the biggest chunk per packet, often 1460 bytes</dd><dt>FIN / RST</dt><dd>a polite goodbye / a slammed door</dd></dl>
+    <p>Wireshark shows <b>relative</b> numbers starting at 0. The real ones are large and random.</p>
+    <h3>When the handshake fails</h3>
+    <div class="tbl"><table><tr><th>You see</th><th>It usually means</th></tr><tr><td>SYN, SYN, SYN, no answer</td><td>a firewall drops it, wrong IP, or host down</td></tr><tr><td>SYN, then RST</td><td>host is up, but nothing listens on that port</td></tr><tr><td>SYN, then ICMP unreachable</td><td>a router or firewall says no</td></tr><tr><td>Handshake fine, then RST</td><td>the application or a security device closed it</td></tr></table></div>
+    <div class="say"><b>Say it like a pro</b><p>"The SYN leaves and nothing comes back, so this is a routing or firewall problem and not the application."</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Capture while you open a site. Find the SYN and the SYN, ACK. The gap between them is your round-trip time.</p></div>
+  </div>
+</section>
+
+<!-- ARP, DHCP & DNS -->
+<section class="spread" id="lookup" data-name="ARP, DHCP &amp; DNS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A new laptop joins: DHCP gives it an address, ARP finds the gateway, DNS finds the web site">
+      <rect x="16" y="130" width="104" height="80" rx="6" class="k fc"/>
+      <text x="68" y="166.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Laptop</text>
+      <text x="68" y="182.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">just joined</text>
+      <rect x="350" y="20" width="114" height="70" rx="6" class="k fg"/>
+      <text x="407" y="51.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DHCP</text>
+      <text x="407" y="67.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">hands out IPs</text>
+      <rect x="350" y="135" width="114" height="70" rx="6" class="k fm"/>
+      <text x="407" y="166.5" text-anchor="middle" class="lbl" style="fill:#152430">Gateway</text>
+      <text x="407" y="182.5" text-anchor="middle" class="sm" style="fill:#152430">192.168.1.1</text>
+      <rect x="350" y="250" width="114" height="70" rx="6" class="k fv"/>
+      <text x="407" y="281.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DNS</text>
+      <text x="407" y="297.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">names to IPs</text>
+      <path d="M120.0 152.4L347.2 75.3M339.3 73.9L347.2 75.3M341.7 81.2L347.2 75.3" class="k nf flow"/>
+      <path d="M120.0 170.0L347.0 170.0M340.0 166.2L347.0 170.0M340.0 173.8L347.0 170.0" class="k nf flow"/>
+      <path d="M120.0 187.6L347.2 264.7M341.7 258.8L347.2 264.7M339.3 266.1L347.2 264.7" class="k nf flow"/>
+      <rect x="16" y="238" width="214" height="124" rx="6" class="k s1"/>
+      <text x="28" y="259" class="lbl">In this order</text>
+      <text x="28" y="277" class="sm">1 DHCP: my address</text>
+      <text x="28" y="295" class="sm">2 ARP: router's MAC</text>
+      <text x="28" y="313" class="sm">3 DNS: site's address</text>
+      <text x="28" y="331" class="sm">4 TCP: connect</text>
+    </svg>
+    <div class="caption">PLATE 5 — Four small conversations happen before a page starts to load. Any of them can break it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · The first second</div>
+    <h2>ARP, DHCP and DNS on the wire</h2>
+    <h3>DHCP: <code>dhcp</code></h3>
+    <p><b>DORA</b>: Discover, Offer, Request, Acknowledge. Discover with no Offer means there is no server on this VLAN or the relay (<code>ip helper-address</code>) is missing. The laptop then gives itself a <b>169.254</b> address.</p>
+    <h3>ARP: <code>arp</code></h3>
+    <p>"Who has 192.168.1.1? Tell 192.168.1.20." The answer is a MAC address. Endless requests with no reply mean the target is down or in another VLAN.</p>
+    <h3>DNS: <code>dns</code></h3>
+    <p>Match each query to its answer by transaction ID. Wireshark also adds the response time as <code>dns.time</code>.</p>
+    <div class="tbl"><table><tr><th>Code</th><th>Name</th><th>Meaning</th></tr><tr><td>0</td><td>NOERROR</td><td>worked (check there are answers)</td></tr><tr><td>2</td><td>SERVFAIL</td><td>the DNS server itself had trouble</td></tr><tr><td>3</td><td>NXDOMAIN</td><td>no such name</td></tr><tr><td>5</td><td>REFUSED</td><td>not allowed to ask</td></tr></table></div>
+<pre>dns.time &gt; 0.2                       <span class="c"># slow lookups</span>
+dns.flags.response==0                <span class="c"># questions only</span>
+arp.duplicate-address-detected       <span class="c"># two machines, one IP</span></pre>
+    <div class="trap"><b>Watch out</b><p>Browsers may use <strong>DNS over HTTPS</strong>. If you see web traffic and no DNS at all, the lookups may be hidden inside port 443.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"DHCP gave it an address and ARP found the gateway, but DNS says SERVFAIL. The network is fine; the DNS server isn't."</p></div>
+  </div>
+</section>
+
+<!-- HTTP & TLS -->
+<section class="spread" id="tls" data-name="HTTP &amp; TLS">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A TLS 1.3 handshake: Client Hello with the site name in clear, Server Hello, then everything encrypted">
+      <rect x="16" y="20" width="110" height="50" rx="6" class="k fc"/>
+      <text x="71" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Browser</text>
+      <rect x="354" y="20" width="110" height="50" rx="6" class="k fv"/>
+      <text x="409" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Web server</text>
+      <rect x="60" y="92" width="360" height="34" rx="6" class="k s2"/>
+      <text x="240" y="113.5" text-anchor="middle" class="sm">Client Hello · SNI: shop.example (readable)</text>
+      <rect x="60" y="134" width="360" height="34" rx="6" class="k s3"/>
+      <text x="240" y="155.5" text-anchor="middle" class="sm">Server Hello · picks the cipher (readable)</text>
+      <rect x="60" y="176" width="360" height="34" rx="6" class="k fi"/>
+      <text x="240" y="197.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">certificate + finished (encrypted)</text>
+      <rect x="60" y="218" width="360" height="34" rx="6" class="k fi"/>
+      <text x="240" y="239.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">GET /basket + cookies (encrypted)</text>
+      <rect x="16" y="270" width="218" height="92" rx="6" class="k s3"/>
+      <text x="28" y="291" class="lbl">You can still see</text>
+      <text x="28" y="309" class="sm">addresses, ports, sizes</text>
+      <text x="28" y="327" class="sm">timing, site name (SNI)</text>
+      <rect x="246" y="270" width="218" height="92" rx="6" class="k s1"/>
+      <text x="258" y="291" class="lbl">You can't see</text>
+      <text x="258" y="309" class="sm">pages, passwords,</text>
+      <text x="258" y="327" class="sm">cookies, form data</text>
+    </svg>
+    <div class="caption">PLATE 6 — The envelope is readable. The letter inside is not.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Web traffic</div>
+    <h2>What you can and can't read</h2>
+    <p>Plain <b>HTTP</b> on port 80 is readable text. Follow the stream and you see the request, the headers and the page. That is why nothing private should use it.</p>
+    <p><b>HTTPS</b> is HTTP inside <b>TLS</b>. In TLS 1.3 even the certificate is encrypted. The first message still normally shows the site name in the <b>SNI</b> field. Encrypted Client Hello (ECH) hides that too, where it is in use.</p>
+<pre>http.request.method == "POST"
+tls.handshake.type == 1                 <span class="c"># Client Hello</span>
+tls.alert_message                       <span class="c"># handshake problems</span>
+quic                                    <span class="c"># HTTP/3 over UDP 443</span></pre>
+    <h3>Decrypt your OWN browser, for learning</h3>
+    <p>Browsers can write their session keys to a file. Point Wireshark at it and your own traffic opens up.</p>
+<pre><span class="p">PS&gt;</span> $env:SSLKEYLOGFILE = "$HOME\tlskeys.log"
+<span class="p">PS&gt;</span> &amp; "C:\Program Files\Mozilla Firefox\firefox.exe"</pre>
+    <p>Close Firefox fully before you run this. In Wireshark: Edit → Preferences → Protocols → TLS → <b>(Pre)-Master-Secret log filename</b>. Delete the key file when you finish.</p>
+    <dl class="terms"><dt>Unknown CA</dt><dd>the client doesn't trust the certificate's issuer</dd><dt>Handshake failure</dt><dd>no cipher or version in common</dd><dt>Expired</dt><dd>the certificate date has passed</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Having the server's private key is no longer enough to decrypt a capture. TLS 1.3 uses fresh keys every session (forward secrecy), so you need the session key log.</p></div>
+  </div>
+</section>
+
+<!-- WHY IS IT SLOW? -->
+<section class="spread" id="slow" data-name="Why Is It Slow?">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A lost segment being detected by duplicate acknowledgements and sent again, with three causes of slowness timed by bars">
+      <rect x="16" y="20" width="100" height="50" rx="6" class="k fv"/>
+      <text x="66" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Server</text>
+      <rect x="364" y="20" width="100" height="50" rx="6" class="k fc"/>
+      <text x="414" y="49.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Client</text>
+      <path d="M116.0 45.0L361.0 45.0M354.0 41.2L361.0 45.0M354.0 48.8L361.0 45.0" class="k nf flow"/>
+      <text x="240" y="84" text-anchor="middle" class="sm">segment 2 is lost, so 3, 4 and 5 each trigger "ack 2"</text>
+      <rect x="40" y="104" width="90" height="34" rx="6" class="k s3"/>
+      <text x="85" y="125.5" text-anchor="middle" class="sm">seg 1 ✓</text>
+      <rect x="144" y="104" width="90" height="34" rx="6" class="k fr"/>
+      <text x="189" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">seg 2 lost</text>
+      <rect x="248" y="104" width="90" height="34" rx="6" class="k s3"/>
+      <text x="293" y="125.5" text-anchor="middle" class="sm">seg 3,4,5 ✓</text>
+      <rect x="352" y="104" width="90" height="34" rx="6" class="k fg"/>
+      <text x="397" y="125.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">seg 2 again</text>
+      <text x="240" y="172" text-anchor="middle" class="lbl">Which part is slow?</text>
+      <text x="130" y="200" text-anchor="end" class="sm">network</text>
+      <text x="130" y="230" text-anchor="end" class="sm">server</text>
+      <text x="130" y="260" text-anchor="end" class="sm">client</text>
+      <rect x="142" y="188" width="80" height="16" rx="3" class="k fc"/>
+      <rect x="142" y="218" width="290" height="16" rx="3" class="k fr"/>
+      <rect x="142" y="248" width="45" height="16" rx="3" class="k fm"/>
+      <rect x="16" y="286" width="448" height="78" rx="6" class="k s2"/>
+      <text x="28" y="307" class="lbl">Read the gaps</text>
+      <text x="28" y="325" class="sm">long gap before SYN,ACK = network · before the first</text>
+      <text x="28" y="343" class="sm">data = server · window shrinking to 0 = receiver</text>
+    </svg>
+    <div class="caption">PLATE 7 — "The network is slow" is a guess. The gaps between packets tell you who is waiting for whom.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Performance</div>
+    <h2>Network, server or client?</h2>
+    <p>Filter one conversation, set time to <b>Seconds Since Previous Displayed Packet</b>, and look for the big gaps.</p>
+    <dl class="terms"><dt>Retransmission</dt><dd><code>tcp.analysis.retransmission</code> a packet had to be sent again: loss</dd><dt>Duplicate ACK</dt><dd><code>tcp.analysis.duplicate_ack</code> "I'm still missing one"; three in a row trigger a fast resend</dd><dt>Zero window</dt><dd><code>tcp.analysis.zero_window</code> the receiver is full: a slow application, not the network</dd><dt>Out of order</dt><dd><code>tcp.analysis.out_of_order</code> paths differ, or load balancing</dd></dl>
+    <h3>Split the time into three</h3>
+    <ol><li><b>Network</b> = SYN → SYN, ACK. That is one round trip.</li><li><b>Server</b> = request → first byte of the answer, minus one round trip.</li><li><b>Transfer</b> = first byte → last byte. Affected by loss and window size.</li></ol>
+    <h3>See it</h3>
+    <ul><li>Statistics → <b>TCP Stream Graphs</b> → Time Sequence: a smooth slope is healthy, steps are stalls</li><li>Statistics → <b>I/O Graphs</b>: add <code>tcp.analysis.retransmission</code> as a second line</li></ul>
+    <h3>How much can one connection carry?</h3>
+    <p>Speed ≤ window ÷ round trip. A 64 KB window over 100 ms gives about <b>5 Mbit/s</b>, however fast the line is.</p>
+    <div class="trap"><b>Watch out</b><p>A few retransmissions are normal. As a rule of thumb, start worrying when they pass about 1% of packets.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"The round trip is 20 ms, but the server took 1.8 seconds to answer. It's the database, not the switch."</p></div>
+  </div>
+</section>
+
+<!-- HUNTING ATTACKS -->
+<section class="spread" id="hunt" data-name="Hunting Attacks">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four suspicious patterns: a port scan, a beacon, ARP spoofing and DNS tunnelling">
+      <rect x="16" y="16" width="218" height="164" rx="6" class="k fpa"/>
+      <text x="28" y="37" class="lbl">Port scan</text>
+      <rect x="28" y="54" width="60" height="40" rx="6" class="k fr"/>
+      <text x="58" y="78.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">one IP</text>
+      <rect x="160" y="46" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="60.5" text-anchor="middle" class="sm">22</text>
+      <rect x="160" y="72" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="86.5" text-anchor="middle" class="sm">80</text>
+      <rect x="160" y="98" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="112.5" text-anchor="middle" class="sm">443</text>
+      <rect x="160" y="124" width="62" height="20" rx="3" class="k s1"/>
+      <text x="191" y="138.5" text-anchor="middle" class="sm">3389</text>
+      <text x="125" y="168" text-anchor="middle" class="sm">many ports, few answers</text>
+      <rect x="246" y="16" width="218" height="164" rx="6" class="k fpa"/>
+      <text x="258" y="37" class="lbl">Beacon</text>
+      <path d="M262 110H448" class="k nf"/>
+      <text x="355" y="168" text-anchor="middle" class="sm">same size, every 60 s</text>
+      <rect x="16" y="192" width="218" height="172" rx="6" class="k fpa"/>
+      <text x="28" y="213" class="lbl">ARP spoofing</text>
+      <rect x="28" y="232" width="70" height="36" rx="6" class="k fc"/>
+      <text x="63" y="254.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">victim</text>
+      <rect x="152" y="232" width="70" height="36" rx="6" class="k fg"/>
+      <text x="187" y="254.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">router</text>
+      <rect x="90" y="300" width="70" height="32" rx="6" class="k fr"/>
+      <text x="125" y="320.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">attacker</text>
+      <text x="125" y="354" text-anchor="middle" class="sm">one MAC claims two IPs</text>
+      <rect x="246" y="192" width="218" height="172" rx="6" class="k fpa"/>
+      <text x="258" y="213" class="lbl">DNS tunnel</text>
+      <rect x="260" y="226" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="242.5" text-anchor="middle" class="sm">a9f3c2e17b.evil.example</text>
+      <rect x="260" y="256" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="272.5" text-anchor="middle" class="sm">7bd0e4a911.evil.example</text>
+      <rect x="260" y="286" width="190" height="24" rx="3" class="k s2"/>
+      <text x="355" y="302.5" text-anchor="middle" class="sm">e51c08fa3d.evil.example</text>
+      <text x="355" y="354" text-anchor="middle" class="sm">long random names</text>
+    </svg>
+    <div class="caption">PLATE 8 — Attackers have rhythms. Learn the four shapes and you'll spot them by eye.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Security</div>
+    <h2>Patterns that give attackers away</h2>
+    <div class="tbl"><table><tr><th>Suspicion</th><th>Display filter</th></tr><tr><td>SYN scan</td><td><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code>, then Conversations</td></tr><tr><td>ARP spoofing</td><td><code>arp.duplicate-address-detected</code></td></tr><tr><td>DNS tunnelling</td><td><code>dns.qry.name.len &gt; 50</code></td></tr><tr><td>Clear-text logins</td><td><code>ftp || telnet || http.authbasic</code></td></tr><tr><td>Odd downloads</td><td><code>http.request.uri matches "\\.(exe|ps1|hta)"</code></td></tr><tr><td>Rogue DHCP</td><td><code>dhcp.option.dhcp == 2</code> (more than one server offering)</td></tr></table></div>
+    <h3>Is it a beacon?</h3>
+    <ol><li>Statistics → Conversations → sort by <b>Duration</b> and packet count.</li><li>Filter that pair and check the time between packets. Is it regular?</li><li>Look at the size. Is it always the same?</li><li>Check the SNI, the domain's age and who owns the address.</li><li>Go back to the host: <b>which process</b> opened the connection?</li></ol>
+    <h3>Get the evidence out</h3>
+    <ul><li>File → <b>Export Objects</b> → HTTP pulls out transferred files</li><li>File → <b>Export Specified Packets</b> saves only the filtered ones</li><li>Hash everything you export, and note the time zone of the capture</li></ul>
+    <div class="trap"><b>Watch out</b><p>Exported files may be live malware. Open them only in an isolated lab machine, never on your own computer.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>malware-traffic-analysis.net publishes practice captures with answers. Use an isolated virtual machine.</p></div>
+  </div>
+</section>
+
+<!-- COMMAND LINE -->
+<section class="spread" id="tshark" data-name="Command Line">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A capture file flowing through tshark, sort and uniq to become a short table of top talkers">
+      <rect x="16" y="30" width="110" height="60" rx="6" class="k fv"/>
+      <text x="71" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">big.pcapng</text>
+      <text x="71" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">2 GB</text>
+      <rect x="186" y="30" width="110" height="60" rx="6" class="k fc"/>
+      <text x="241" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">tshark</text>
+      <text x="241" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">-Y filter</text>
+      <rect x="356" y="30" width="108" height="60" rx="6" class="k fg"/>
+      <text x="410" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">sort, uniq</text>
+      <text x="410" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">count</text>
+      <path d="M126.0 60.0L183.0 60.0M176.0 56.2L183.0 60.0M176.0 63.8L183.0 60.0" class="k nf flow"/>
+      <path d="M296.0 60.0L353.0 60.0M346.0 56.2L353.0 60.0M346.0 63.8L353.0 60.0" class="k nf flow"/>
+      <rect x="60" y="140" width="360" height="130" rx="6" class="k fi"/>
+      <text x="72" y="161" class="lbl" style="fill:var(--leaf)">top names looked up</text>
+      <text x="72" y="179" xml:space="preserve" class="sm" style="fill:var(--leaf)">412  updates.example</text>
+      <text x="72" y="197" xml:space="preserve" class="sm" style="fill:var(--leaf)">287  mail.example</text>
+      <text x="72" y="215" xml:space="preserve" class="sm" style="fill:var(--leaf)">143  a9f3c2.evil.example</text>
+      <text x="72" y="233" xml:space="preserve" class="sm" style="fill:var(--leaf)">12  printer.local</text>
+      <path d="M388.0 90.0L388.0 137.0M391.8 130.0L388.0 137.0M384.2 130.0L388.0 137.0" class="k nf flow"/>
+      <rect x="16" y="292" width="448" height="76" rx="6" class="k s2"/>
+      <text x="28" y="313" class="lbl">Why use the command line</text>
+      <text x="28" y="331" class="sm">servers have no screen, big files open slowly,</text>
+      <text x="28" y="349" class="sm">and scripts can repeat the same check every night</text>
+    </svg>
+    <div class="caption">PLATE 9 — Turn two gigabytes of packets into four lines you can act on.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Automation</div>
+    <h2>tshark, tcpdump and friends</h2>
+    <p><code>tshark</code> understands the <b>same display filters</b> as Wireshark. Learn the filter once and use it in both.</p>
+<pre><span class="p">$</span> tshark -D                                  <span class="c"># list interfaces</span>
+<span class="p">$</span> tshark -i 1 -f "port 53" -a duration:60 -w dns.pcapng
+<span class="p">$</span> tshark -r big.pcapng -Y "http.response.code&gt;=400"
+<span class="p">$</span> tshark -r big.pcapng -q -z conv,ip         <span class="c"># who talked to whom</span>
+<span class="p">$</span> tshark -r big.pcapng -q -z io,phs          <span class="c"># protocol hierarchy</span></pre>
+    <h3>Top DNS names in one line</h3>
+<pre><span class="p">$</span> tshark -r big.pcapng -Y "dns.flags.response==0" \
+    -T fields -e dns.qry.name | sort | uniq -c | sort -rn | head</pre>
+    <h3>Tools that come with Wireshark</h3>
+    <dl class="terms"><dt>capinfos</dt><dd>times, size and packet count of a file</dd><dt>editcap</dt><dd>cut by time or count: <code>editcap -c 100000 big.pcapng part.pcapng</code></dd><dt>mergecap</dt><dd>join files: <code>mergecap -w all.pcapng a.pcapng b.pcapng</code></dd></dl>
+    <h3>Capture for days without filling the disk</h3>
+<pre><span class="p">$</span> tshark -i eth0 -b filesize:100000 -b files:20 -w ring.pcapng</pre>
+    <p>That keeps the newest 20 files of about 100 MB each, so the evidence is already there when the 2 a.m. fault comes back.</p>
+    <div class="mem"><b>Remember</b><code>-f</code> filters while you capture. <code>-Y</code> filters what you show. <code>-r</code> reads, <code>-w</code> writes.</div>
+    <div class="say"><b>Say it like a pro</b><p>"I left a ring buffer running, so we have the packets from before it broke."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight captures to diagnose</h2>
+    <p>Each question is something you'll meet in a real capture. Decide what you'd say, then check.</p>
+    <ul class="quiz">
+<li><div class="q">A client sends SYN three times and gets nothing back. What is most likely?</div><ol><li>The web application crashed</li><li>A firewall silently drops it, or the host is unreachable</li><li>DNS returned NXDOMAIN</li><li>The TLS certificate expired</li></ol><details><summary>Show answer</summary><p><b>B.</b> No answer at all points to a drop or a path problem. A live host with a closed port would answer with RST.</p></details></li>
+<li><div class="q">You see SYN, then RST, ACK straight away. What does it tell you?</div><ol><li>The cable is faulty</li><li>The packet was lost</li><li>The host is switched off</li><li>The host is up but nothing is listening on that port</li></ol><details><summary>Show answer</summary><p><b>D.</b> A reset is an answer, so the path works. The service is stopped or on another port (or a firewall is set to reject).</p></details></li>
+<li><div class="q">Which filter shows only new connection attempts?</div><ol><li>tcp.flags.syn==1</li><li>tcp.port==80</li><li>tcp.analysis.flags</li><li>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</li></ol><details><summary>Show answer</summary><p><b>D.</b> SYN alone is the first packet. Without the ACK test you also get every SYN, ACK reply.</p></details></li>
+<li><div class="q">The receiver keeps sending "TCP Zero Window". Who is slow?</div><ol><li>The sender</li><li>The network</li><li>The application on the receiving side</li><li>The DNS server</li></ol><details><summary>Show answer</summary><p><b>C.</b> Its buffer is full because the application isn't reading the data fast enough.</p></details></li>
+<li><div class="q">You plug into a switch and see only your own traffic and broadcasts. Why?</div><ol><li>You need TLS keys</li><li>Promiscuous mode encrypts the rest</li><li>Wireshark is broken</li><li>The switch sends each frame only to its destination port</li></ol><details><summary>Show answer</summary><p><b>D.</b> That's normal switching. Use a SPAN port or a tap to get a copy of other traffic.</p></details></li>
+<li><div class="q">What can you normally still read in an HTTPS session?</div><ol><li>The cookies</li><li>The server's address and usually the site name</li><li>The page text</li><li>The password</li></ol><details><summary>Show answer</summary><p><b>B.</b> IP addresses, ports, sizes and timing are visible, and the SNI field usually shows the site name unless ECH is in use.</p></details></li>
+<li><div class="q">A laptop has the address 169.254.10.7. What would you filter for first?</div><ol><li>icmp</li><li>tls</li><li>http</li><li>dhcp</li></ol><details><summary>Show answer</summary><p><b>D.</b> It gave itself an address because DHCP failed. Check whether the Discover ever got an Offer.</p></details></li>
+<li><div class="q">One host contacts the same unknown server every 60 seconds with 312-byte packets, day and night. What is it?</div><ol><li>A port scan</li><li>A normal web session</li><li>Packet loss</li><li>A possible malware beacon that needs investigating</li></ol><details><summary>Show answer</summary><p><b>D.</b> Regular timing and size suggest a beacon. It could be a harmless update or monitoring agent, so find the process before you decide.</p></details></li>
+    </ul>
+  </div>
+</section>

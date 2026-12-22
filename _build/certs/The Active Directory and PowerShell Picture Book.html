@@ -1,0 +1,523 @@
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A user signing in: the PC asks a domain controller, which returns a ticket that opens files, mail and printers">
+      <circle cx="60" cy="76" r="34" class="k fv"/>
+      <text x="60" y="80.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ama</text>
+      <rect x="130" y="46" width="100" height="60" rx="6" class="k fc"/>
+      <text x="180" y="72.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Her PC</text>
+      <text x="180" y="88.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">joined</text>
+      <rect x="330" y="40" width="130" height="72" rx="6" class="k fr"/>
+      <text x="395" y="64.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Domain</text>
+      <text x="395" y="80.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">controller</text>
+      <text x="395" y="96.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">checks &amp; signs</text>
+      <path d="M94.0 76.0L127.0 76.0M120.0 72.2L127.0 76.0M120.0 79.8L127.0 76.0" class="k nf flow"/>
+      <path d="M230.0 76.0L327.0 76.0M320.0 72.2L327.0 76.0M320.0 79.8L327.0 76.0" class="k nf flow"/>
+      <rect x="176" y="166" width="128" height="44" rx="6" class="k fm"/>
+      <text x="240" y="192.5" text-anchor="middle" class="lbl" style="fill:#152430">Ticket</text>
+      <path d="M203.0 106.0L203.0 163.0M206.8 156.0L203.0 163.0M199.2 156.0L203.0 163.0" class="k nf "/>
+      <rect x="20" y="270" width="130" height="60" rx="6" class="k fg"/>
+      <text x="85" y="296.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">File share</text>
+      <text x="85" y="312.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">allowed</text>
+      <rect x="175" y="270" width="130" height="60" rx="6" class="k fg"/>
+      <text x="240" y="296.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Mail</text>
+      <text x="240" y="312.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">allowed</text>
+      <rect x="330" y="270" width="130" height="60" rx="6" class="k s1"/>
+      <text x="395" y="296.5" text-anchor="middle" class="lbl">Payroll</text>
+      <text x="395" y="312.5" text-anchor="middle" class="sm">not a member</text>
+      <path d="M209.6 210.0L128.9 268.2M136.9 267.2L128.9 268.2M132.4 261.0L128.9 268.2" class="k nf flow"/>
+      <path d="M240.0 210.0L240.0 267.0M243.8 260.0L240.0 267.0M236.2 260.0L240.0 267.0" class="k nf flow"/>
+      <path d="M270.4 210.0L351.1 268.2M347.6 261.0L351.1 268.2M343.1 267.2L351.1 268.2" class="k nf dash"/>
+      <text x="240" y="360" text-anchor="middle" class="sm">sign in once, then groups decide every door</text>
+    </svg>
+    <div class="caption">PLATE 0 — One sign-in, one ticket, many doors. That is what Active Directory is for.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Active Directory and PowerShell</h1>
+    <p class="lede">Nine chapters on how a Windows company really runs: domains, DNS, users and groups, Kerberos sign-in, Group Policy, replication, and the PowerShell that manages it all.</p>
+    <p>Your library already covers Linux in depth. This is the other half. Active Directory still sits behind a great many workplaces, often linked to Microsoft Entra ID in the cloud. It is what help desks work in, what administrators run and what attackers go after.</p>
+    <h3>Build the lab first</h3>
+    <dl class="terms"><dt>Host</dt><dd>a PC with 16 GB of memory running Hyper-V or VirtualBox</dd><dt>Server</dt><dd>Windows Server evaluation edition, free for 180 days from Microsoft</dd><dt>Client</dt><dd>a Windows 11 Enterprise evaluation VM</dd><dt>Network</dt><dd>a private virtual switch, so your lab can't disturb your home</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"Accounts live in the directory, access lives in groups, settings live in policy, and I change all three with PowerShell."</p></div>
+  </div>
+</section>
+
+<!-- DOMAINS & OUS -->
+<section class="spread" id="domain" data-name="Domains &amp; OUs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A forest containing the domain corp.example with organisational units for staff, computers and servers">
+      <rect x="16" y="14" width="448" height="352" rx="6" class="k fpa"/>
+      <text x="28" y="35" class="lbl">Forest · the security boundary</text>
+      <rect x="150" y="48" width="180" height="46" rx="6" class="k fc"/>
+      <text x="240" y="67.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">corp.example</text>
+      <text x="240" y="83.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">the domain</text>
+      <rect x="34" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="94" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Staff</text>
+      <rect x="180" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="240" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Computers</text>
+      <rect x="326" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="386" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Servers</text>
+      <path d="M201.4 94.0L133.5 134.5M141.5 134.2L133.5 134.5M137.6 127.6L133.5 134.5" class="k nf "/>
+      <path d="M240.0 94.0L240.0 133.0M243.8 126.0L240.0 133.0M236.2 126.0L240.0 133.0" class="k nf "/>
+      <path d="M278.6 94.0L346.5 134.5M342.4 127.6L346.5 134.5M338.5 134.2L346.5 134.5" class="k nf "/>
+      <rect x="34" y="216" width="120" height="34" rx="6" class="k fg"/>
+      <text x="94" y="237.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">OU Sales</text>
+      <rect x="34" y="262" width="120" height="34" rx="6" class="k fg"/>
+      <text x="94" y="283.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">OU IT</text>
+      <rect x="180" y="216" width="120" height="34" rx="6" class="k s1"/>
+      <text x="240" y="237.5" text-anchor="middle" class="sm">PC-001</text>
+      <rect x="180" y="262" width="120" height="34" rx="6" class="k s1"/>
+      <text x="240" y="283.5" text-anchor="middle" class="sm">PC-002</text>
+      <rect x="326" y="216" width="120" height="34" rx="6" class="k fv"/>
+      <text x="386" y="237.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FILE01</text>
+      <rect x="326" y="262" width="120" height="34" rx="6" class="k fv"/>
+      <text x="386" y="283.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">SQL01</text>
+      <text x="240" y="334" text-anchor="middle" class="sm">OUs decide who manages things and</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">which policies apply. They don't give access.</text>
+    </svg>
+    <div class="caption">PLATE 1 — A family tree for accounts and computers. Policy flows down the branches.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The structure</div>
+    <h2>Forests, domains and OUs</h2>
+    <p><b>Active Directory Domain Services</b> is a database of everything in the company, and the service that answers questions about it.</p>
+    <dl class="terms"><dt>Object</dt><dd>a user, computer, group or printer</dd><dt>OU</dt><dd>a folder for objects: <b>delegate</b> control and <b>link</b> policy here</dd><dt>Domain</dt><dd>a group of objects sharing one database and one name, such as corp.example</dd><dt>Tree / forest</dt><dd>domains that share a naming tree / one or more trees with a common schema</dd><dt>Trust</dt><dd>lets accounts in one domain use another; domains in a forest trust each other automatically</dd><dt>Domain controller</dt><dd>a server holding a writable copy of the database (<code>ntds.dit</code>)</dd></dl>
+    <h3>Create your first domain</h3>
+<pre><span class="p">PS&gt;</span> Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+<span class="p">PS&gt;</span> Install-ADDSForest -DomainName "corp.example"</pre>
+    <p>The server asks for a recovery (DSRM) password, restarts, and comes back as a domain controller with DNS.</p>
+<pre><span class="p">PS&gt;</span> New-ADOrganizationalUnit -Name "Staff" -Path "DC=corp,DC=example"
+<span class="p">PS&gt;</span> New-ADOrganizationalUnit -Name "Sales" -Path "OU=Staff,DC=corp,DC=example"</pre>
+    <h3>Read an address like a path</h3>
+    <p><code>CN=Ama Mensah,OU=Sales,OU=Staff,DC=corp,DC=example</code>. Read it right to left, from biggest to smallest.</p>
+    <div class="trap"><b>Watch out</b><p>The <strong>forest</strong>, not the domain, is the security boundary. An administrator of one domain can find a way to the others in its forest.</p></div>
+  </div>
+</section>
+
+<!-- DNS & FINDING A DC -->
+<section class="spread" id="dns" data-name="DNS &amp; Finding a DC">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A PC asking DNS for a domain controller&#x27;s service record, then contacting the nearest controller">
+      <rect x="16" y="130" width="110" height="70" rx="6" class="k fc"/>
+      <text x="71" y="161.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC-001</text>
+      <text x="71" y="177.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">starting up</text>
+      <rect x="185" y="20" width="130" height="70" rx="6" class="k fm"/>
+      <text x="250" y="51.5" text-anchor="middle" class="lbl" style="fill:#152430">DNS</text>
+      <text x="250" y="67.5" text-anchor="middle" class="sm" style="fill:#152430">SRV records</text>
+      <rect x="350" y="100" width="114" height="60" rx="6" class="k fg"/>
+      <text x="407" y="126.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC01</text>
+      <text x="407" y="142.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">same site</text>
+      <rect x="350" y="210" width="114" height="60" rx="6" class="k s1"/>
+      <text x="407" y="236.5" text-anchor="middle" class="lbl">DC02</text>
+      <text x="407" y="252.5" text-anchor="middle" class="sm">other city</text>
+      <path d="M126.0 131.2L190.5 91.6M182.5 92.0L190.5 91.6M186.5 98.5L190.5 91.6" class="k nf flow"/>
+      <path d="M126.0 145.0L347.0 145.0M340.0 141.2L347.0 145.0M340.0 148.8L347.0 145.0" class="k nf flow"/>
+      <path d="M126.0 177.3L347.1 226.6M341.1 221.4L347.1 226.6M339.4 228.8L347.1 226.6" class="k nf dash"/>
+      <rect x="16" y="230" width="250" height="60" rx="6" class="k fi"/>
+      <text x="28" y="251" class="lbl" style="fill:var(--leaf)">the question it asks</text>
+      <text x="28" y="269" class="sm" style="fill:var(--leaf)">_ldap._tcp.dc._msdcs.corp.example</text>
+      <rect x="16" y="306" width="448" height="62" rx="6" class="k s2"/>
+      <text x="28" y="327" class="lbl">If sign-in is slow or fails, check DNS first</text>
+      <text x="28" y="345" class="sm">domain PCs must use the DC for DNS, never 8.8.8.8</text>
+    </svg>
+    <div class="caption">PLATE 2 — A PC doesn't know where its boss is. It asks DNS, every single time.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The hidden dependency</div>
+    <h2>Active Directory runs on DNS</h2>
+    <p>Domain controllers publish <b>SRV records</b> saying "I offer sign-in here". Computers look them up to find a controller, preferring one in their own <b>site</b>, meaning their own location.</p>
+    <h3>Prove it works</h3>
+<pre><span class="p">PS&gt;</span> Resolve-DnsName _ldap._tcp.dc._msdcs.corp.example -Type SRV
+<span class="p">PS&gt;</span> nltest /dsgetdc:corp.example        <span class="c"># which DC am I using?</span>
+<span class="p">PS&gt;</span> Test-ComputerSecureChannel          <span class="c"># is my PC still trusted?</span></pre>
+    <h3>Join a PC to the domain</h3>
+<pre><span class="p">PS&gt;</span> Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 10.0.0.10
+<span class="p">PS&gt;</span> Add-Computer -DomainName corp.example -Credential CORP\joiner -Restart</pre>
+    <dl class="terms"><dt>Port 53</dt><dd>DNS</dd><dt>Port 88</dt><dd>Kerberos sign-in</dd><dt>Port 389 / 636</dt><dd>LDAP / LDAP over TLS</dd><dt>Port 445</dt><dd>SMB: file shares, SYSVOL policies</dd><dt>Port 3268</dt><dd>Global Catalog: search the whole forest</dd><dt>Port 123</dt><dd>time; Kerberos fails if clocks differ by more than <b>5 minutes</b></dd></dl>
+    <div class="trap"><b>Watch out</b><p>Adding 8.8.8.8 as a "backup" DNS server on a domain PC causes random failures. A public server knows nothing about corp.example. Put public DNS in the DC's <strong>forwarders</strong> instead.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"It's the clock or it's DNS. I check both before anything else."</p></div>
+  </div>
+</section>
+
+<!-- USERS & GROUPS -->
+<section class="spread" id="groups" data-name="Users &amp; Groups">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Users placed in a global group, which is placed in a domain local group, which holds permission on a folder">
+      <rect x="16" y="40" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Ama</text>
+      <rect x="16" y="92" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="114.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Kofi</text>
+      <rect x="16" y="144" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="166.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Esi</text>
+      <rect x="146" y="82" width="128" height="56" rx="6" class="k fg"/>
+      <text x="210" y="106.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">GG-Sales</text>
+      <text x="210" y="122.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">global group</text>
+      <rect x="314" y="82" width="150" height="56" rx="6" class="k fm"/>
+      <text x="389" y="106.5" text-anchor="middle" class="lbl" style="fill:#152430">DL-Reports-RW</text>
+      <text x="389" y="122.5" text-anchor="middle" class="sm" style="fill:#152430">domain local</text>
+      <rect x="314" y="194" width="150" height="56" rx="6" class="k fv"/>
+      <text x="389" y="218.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">\\FILE01\Reports</text>
+      <text x="389" y="234.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Modify</text>
+      <path d="M106.0 73.7L143.2 86.7M137.8 80.7L143.2 86.7M135.3 88.0L143.2 86.7" class="k nf "/>
+      <path d="M106.0 110.0L143.0 110.0M136.0 106.2L143.0 110.0M136.0 113.8L143.0 110.0" class="k nf "/>
+      <path d="M106.0 146.3L143.2 133.3M135.3 132.0L143.2 133.3M137.8 139.3L143.2 133.3" class="k nf "/>
+      <path d="M274.0 110.0L311.0 110.0M304.0 106.2L311.0 110.0M304.0 113.8L311.0 110.0" class="k nf flow"/>
+      <path d="M389.0 138.0L389.0 191.0M392.8 184.0L389.0 191.0M385.2 184.0L389.0 191.0" class="k nf flow"/>
+      <rect x="16" y="194" width="258" height="56" rx="6" class="k s1"/>
+      <text x="28" y="215" class="lbl">A → G → DL → P</text>
+      <text x="28" y="233" class="sm">accounts, global, local, permission</text>
+      <rect x="16" y="278" width="448" height="88" rx="6" class="k s2"/>
+      <text x="28" y="299" class="lbl">Why the extra step?</text>
+      <text x="28" y="317" class="sm">new starter: add to one group, done · leaver: remove</text>
+      <text x="28" y="335" class="sm">once · audit: read the group's name and you know</text>
+    </svg>
+    <div class="caption">PLATE 3 — People go in groups. Groups get permission. People never get permission directly.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Who can do what</div>
+    <h2>Users, groups and least privilege</h2>
+<pre><span class="p">PS&gt;</span> New-ADUser -Name "Ama Mensah" -SamAccountName amensah `
+      -UserPrincipalName amensah@corp.example `
+      -Path "OU=Sales,OU=Staff,DC=corp,DC=example" `
+      -AccountPassword (Read-Host -AsSecureString) -Enabled $true `
+      -ChangePasswordAtLogon $true
+<span class="p">PS&gt;</span> New-ADGroup "GG-Sales" -GroupScope Global
+<span class="p">PS&gt;</span> New-ADGroup "DL-Reports-RW" -GroupScope DomainLocal
+<span class="p">PS&gt;</span> Add-ADGroupMember "GG-Sales" amensah
+<span class="p">PS&gt;</span> Add-ADGroupMember "DL-Reports-RW" "GG-Sales"</pre>
+    <dl class="terms"><dt>Global</dt><dd>members from its own domain; describes <b>who people are</b></dd><dt>Domain local</dt><dd>used on resources in its domain; describes <b>what is allowed</b></dd><dt>Universal</dt><dd>members and use across the forest; stored in the Global Catalog</dd></dl>
+    <h3>Share and NTFS permissions</h3>
+    <p>Over the network, both apply and the <b>more restrictive</b> one wins. Common practice: give the share Change or Full Control and do the real work in NTFS. An explicit <b>Deny</b> normally beats Allow.</p>
+    <h3>Help desk favourites</h3>
+<pre><span class="p">PS&gt;</span> Search-ADAccount -LockedOut | Unlock-ADAccount
+<span class="p">PS&gt;</span> Set-ADAccountPassword amensah -Reset -NewPassword (Read-Host -AsSecureString)
+<span class="p">PS&gt;</span> Get-ADUser amensah -Properties LastLogonDate, MemberOf
+<span class="p">PS&gt;</span> Disable-ADAccount amensah              <span class="c"># leavers: disable first</span></pre>
+    <div class="trap"><b>Watch out</b><p>New group membership only takes effect at the next sign-in, when a new ticket is made. "I added you" isn't finished until the user signs out and back in.</p></div>
+    <div class="mem"><b>Remember</b>AGDLP: Accounts, Global, Domain Local, Permissions.</div>
+  </div>
+</section>
+
+<!-- KERBEROS -->
+<section class="spread" id="kerberos" data-name="Kerberos">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A client asks the key distribution centre for a ticket-granting ticket, then a service ticket, then shows it to the file server">
+      <rect x="16" y="140" width="110" height="70" rx="6" class="k fc"/>
+      <text x="71" y="179.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ama's PC</text>
+      <rect x="180" y="20" width="130" height="76" rx="6" class="k fr"/>
+      <text x="245" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">KDC</text>
+      <text x="245" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">on every DC</text>
+      <text x="245" y="78.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">AS + TGS</text>
+      <rect x="354" y="140" width="110" height="70" rx="6" class="k fg"/>
+      <text x="409" y="171.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">FILE01</text>
+      <text x="409" y="187.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">cifs service</text>
+      <path d="M123.1 140.0L186.0 97.7M178.0 98.4L186.0 97.7M182.3 104.8L186.0 97.7" class="k nf flow"/>
+      <path d="M298.3 96.0L357.5 138.3M354.0 131.1L357.5 138.3M349.6 137.3L357.5 138.3" class="k nf dash"/>
+      <path d="M126.0 175.0L351.0 175.0M344.0 171.2L351.0 175.0M344.0 178.8L351.0 175.0" class="k nf flow"/>
+      <rect x="16" y="240" width="448" height="124" rx="6" class="k fpa"/>
+      <text x="28" y="261" class="lbl">Like a theme park</text>
+      <text x="28" y="279" xml:space="preserve" class="sm">1  show ID at the gate, get a day pass (TGT)</text>
+      <text x="28" y="297" xml:space="preserve" class="sm">2  swap the pass for a ride ticket (service ticket)</text>
+      <text x="28" y="315" xml:space="preserve" class="sm">3  hand the ticket to the ride (file server)</text>
+      <text x="28" y="333" class="sm">your password is never sent across the network</text>
+    </svg>
+    <div class="caption">PLATE 4 — A day pass, then a ticket for each ride. The password stays at home.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · What happens at sign-in</div>
+    <h2>Kerberos tickets</h2>
+    <ol><li><b>AS-REQ / AS-REP</b>: the PC proves it knows the password by encrypting the time with a key made from it. The KDC returns a <b>ticket-granting ticket (TGT)</b>.</li><li><b>TGS-REQ / TGS-REP</b>: "I want FILE01." The PC shows its TGT and receives a <b>service ticket</b>.</li><li><b>AP-REQ</b>: the PC hands that ticket to FILE01. The server opens it with its own key and reads Ama's groups.</li></ol>
+    <p>FILE01 doesn't need to ask the DC about the password at all.</p>
+    <dl class="terms"><dt>TGT</dt><dd>lasts 10 hours by default, renewable for 7 days</dd><dt>SPN</dt><dd>the name of a service, such as <code>cifs/file01.corp.example</code></dd><dt>krbtgt</dt><dd>the account whose key signs every TGT: the crown jewel</dd><dt>NTLM</dt><dd>the older method; used when Kerberos can't be, for example when you connect by IP address</dd></dl>
+<pre><span class="p">PS&gt;</span> klist                     <span class="c"># show my tickets</span>
+<span class="p">PS&gt;</span> klist purge               <span class="c"># drop them, get new ones</span>
+<span class="p">PS&gt;</span> setspn -L svc-sql         <span class="c"># SPNs on a service account</span>
+<span class="p">PS&gt;</span> setspn -X                 <span class="c"># find duplicates, which break sign-in</span></pre>
+    <div class="tbl"><table><tr><th>Error</th><th>Usual cause</th></tr><tr><td>Clock skew too great</td><td>time differs by more than 5 minutes</td></tr><tr><td>Principal unknown</td><td>missing or wrong SPN, or DNS name</td></tr><tr><td>Pre-authentication failed</td><td>wrong password (event 4771)</td></tr></table></div>
+    <div class="say"><b>Say it like a pro</b><p>"I connected by IP address, so it fell back to NTLM. By name, it uses Kerberos."</p></div>
+  </div>
+</section>
+
+<!-- GROUP POLICY -->
+<section class="spread" id="gpo" data-name="Group Policy">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Policies applying in order: local, site, domain, OU, with the last one winning">
+      <rect x="30" y="30" width="90" height="50" rx="6" class="k s1"/>
+      <text x="75" y="59.5" text-anchor="middle" class="lbl">1 Local</text>
+      <rect x="140" y="30" width="90" height="50" rx="6" class="k s3"/>
+      <text x="185" y="59.5" text-anchor="middle" class="lbl">2 Site</text>
+      <rect x="250" y="30" width="90" height="50" rx="6" class="k fc"/>
+      <text x="295" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">3 Domain</text>
+      <rect x="360" y="30" width="90" height="50" rx="6" class="k fg"/>
+      <text x="405" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">4 OU</text>
+      <path d="M120.0 55.0L137.0 55.0M130.0 51.2L137.0 55.0M130.0 58.8L137.0 55.0" class="k nf flow"/>
+      <path d="M230.0 55.0L247.0 55.0M240.0 51.2L247.0 55.0M240.0 58.8L247.0 55.0" class="k nf flow"/>
+      <path d="M340.0 55.0L357.0 55.0M350.0 51.2L357.0 55.0M350.0 58.8L357.0 55.0" class="k nf flow"/>
+      <rect x="30" y="112" width="420" height="92" rx="6" class="k fpa"/>
+      <text x="42" y="133" class="lbl">Screen lock after…</text>
+      <text x="42" y="151" xml:space="preserve" class="sm">domain policy says   15 minutes</text>
+      <text x="42" y="169" xml:space="preserve" class="sm">OU Sales says         5 minutes</text>
+      <rect x="150" y="226" width="180" height="46" rx="6" class="k fm"/>
+      <text x="240" y="245.5" text-anchor="middle" class="lbl" style="fill:#152430">Result: 5 min</text>
+      <text x="240" y="261.5" text-anchor="middle" class="sm" style="fill:#152430">last writer wins</text>
+      <path d="M240.0 204.0L240.0 223.0M243.8 216.0L240.0 223.0M236.2 216.0L240.0 223.0" class="k nf flow"/>
+      <rect x="16" y="292" width="448" height="76" rx="6" class="k s2"/>
+      <text x="28" y="313" class="lbl">Refresh</text>
+      <text x="28" y="331" class="sm">at start-up and sign-in, then about every 90 minutes</text>
+      <text x="28" y="349" class="sm">(plus up to 30 random), or now: gpupdate /force</text>
+    </svg>
+    <div class="caption">PLATE 5 — Four layers, applied in order. The closest one to the user has the last word.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Settings at scale</div>
+    <h2>Group Policy: set once, apply everywhere</h2>
+    <p>A <b>Group Policy Object</b> is a bundle of settings linked to a site, domain or OU. <b>Computer</b> settings apply at start-up. <b>User</b> settings apply at sign-in.</p>
+    <dl class="terms"><dt>LSDOU</dt><dd>Local, Site, Domain, OU: the order; later wins</dd><dt>Enforced</dt><dd>this link can't be overridden lower down</dd><dt>Block inheritance</dt><dd>an OU refuses policies from above (except enforced ones)</dd><dt>Security filter</dt><dd>apply only to members of a group</dd><dt>Preferences</dt><dd>drives, printers and shortcuts; the user can change them</dd></dl>
+    <h3>Good first policies</h3>
+    <ul><li>lock the screen after 5 to 15 minutes</li><li>turn on PowerShell script block logging</li><li>turn on the firewall for every profile</li><li>manage local administrator passwords with <b>Windows LAPS</b></li><li>map drives by group membership</li></ul>
+<pre><span class="p">PS&gt;</span> New-GPO "SEC-ScreenLock" | New-GPLink -Target "OU=Staff,DC=corp,DC=example"
+<span class="p">PS&gt;</span> gpresult /h report.html           <span class="c"># what really applied, and why</span>
+<span class="p">PS&gt;</span> Invoke-GPUpdate -Computer PC-001 -RandomDelayInMinutes 0
+<span class="p">PS&gt;</span> Backup-GPO -All -Path D:\GPO-Backup</pre>
+    <h3>It didn't apply. Why?</h3>
+    <ol><li>Is the user or computer really in that OU?</li><li>Is it a <b>user</b> setting linked to an OU of <b>computers</b>?</li><li>Security filtering: Authenticated Users or the computer needs Read.</li><li>Run <code>gpresult /r</code> and read "denied" and "filtered out".</li></ol>
+    <div class="trap"><b>Watch out</b><p>Domain account password rules only count when linked at the <strong>domain</strong>. For different rules per group, use fine-grained password policies.</p></div>
+  </div>
+</section>
+
+<!-- POWERSHELL -->
+<section class="spread" id="powershell" data-name="PowerShell">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Objects moving along a pipeline: get users, filter, choose fields, export">
+      <rect x="16" y="30" width="100" height="58" rx="6" class="k fc"/>
+      <text x="66" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Get</text>
+      <text x="66" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ADUser</text>
+      <rect x="134" y="30" width="100" height="58" rx="6" class="k fm"/>
+      <text x="184" y="55.5" text-anchor="middle" class="lbl" style="fill:#152430">Where</text>
+      <text x="184" y="71.5" text-anchor="middle" class="sm" style="fill:#152430">not used</text>
+      <rect x="252" y="30" width="100" height="58" rx="6" class="k fg"/>
+      <text x="302" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Select</text>
+      <text x="302" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">2 fields</text>
+      <rect x="370" y="30" width="94" height="58" rx="6" class="k fv"/>
+      <text x="417" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Export</text>
+      <text x="417" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Csv</text>
+      <path d="M116.0 59.0L131.0 59.0M124.0 55.2L131.0 59.0M124.0 62.8L131.0 59.0" class="k nf flow"/>
+      <path d="M234.0 59.0L249.0 59.0M242.0 55.2L249.0 59.0M242.0 62.8L249.0 59.0" class="k nf flow"/>
+      <path d="M352.0 59.0L367.0 59.0M360.0 55.2L367.0 59.0M360.0 62.8L367.0 59.0" class="k nf flow"/>
+      <rect x="16" y="116" width="214" height="116" rx="6" class="k s1"/>
+      <text x="28" y="137" class="lbl">An object, not text</text>
+      <text x="28" y="155" xml:space="preserve" class="sm">Name        Kofi</text>
+      <text x="28" y="173" xml:space="preserve" class="sm">Enabled     True</text>
+      <text x="28" y="191" xml:space="preserve" class="sm">LastLogon   12 Mar</text>
+      <rect x="250" y="116" width="214" height="116" rx="6" class="k s3"/>
+      <text x="262" y="137" class="lbl">Verb-Noun</text>
+      <text x="262" y="155" xml:space="preserve" class="sm">Get  Set  New</text>
+      <text x="262" y="173" xml:space="preserve" class="sm">Remove  Test  Start</text>
+      <text x="262" y="191" xml:space="preserve" class="sm">Enable  Disable</text>
+      <rect x="16" y="254" width="448" height="108" rx="6" class="k fi"/>
+      <text x="28" y="275" class="lbl" style="fill:var(--leaf)">the three commands that teach the rest</text>
+      <text x="28" y="293" class="sm" style="fill:var(--leaf)">Get-Command *ADUser*</text>
+      <text x="28" y="311" class="sm" style="fill:var(--leaf)">Get-Help Get-ADUser -Examples</text>
+      <text x="28" y="329" class="sm" style="fill:var(--leaf)">Get-ADUser amensah -Properties *</text>
+    </svg>
+    <div class="caption">PLATE 6 — Linux pipes text. PowerShell pipes objects, so you never have to cut columns.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · The language of Windows</div>
+    <h2>PowerShell in one spread</h2>
+    <p>Every command is a <b>Verb-Noun</b>. What comes out is an <b>object</b> with properties, so the next command can use <code>.Name</code> or <code>.LastLogonDate</code> directly.</p>
+<pre><span class="p">PS&gt;</span> Get-Service | Where-Object Status -eq 'Stopped' | Sort-Object Name
+<span class="p">PS&gt;</span> Get-ChildItem C:\Logs -Recurse | Sort-Object Length -Descending |
+      Select-Object -First 10 FullName, Length</pre>
+    <h3>Accounts nobody has used for 90 days</h3>
+<pre><span class="p">PS&gt;</span> $old = (Get-Date).AddDays(-90)
+<span class="p">PS&gt;</span> Get-ADUser -Filter 'Enabled -eq $true' -Properties LastLogonDate |
+      Where-Object { $_.LastLogonDate -lt $old } |
+      Select-Object Name, LastLogonDate |
+      Export-Csv stale.csv -NoTypeInformation</pre>
+    <p>This also lists accounts that have never signed in, because their date is empty.</p>
+    <h3>The building blocks</h3>
+    <dl class="terms"><dt><code>$x = 5</code></dt><dd>a variable; <code>$_</code> is the current object in the pipeline</dd><dt><code>-eq -ne -gt -lt -like</code></dt><dd>comparisons, not <code>==</code> or <code>&gt;</code></dd><dt><code>foreach</code> / <code>if</code></dt><dd>loops and decisions, with <code>{ }</code></dd><dt><code>try / catch</code></dt><dd>handle errors; add <code>-ErrorAction Stop</code></dd><dt><code>-WhatIf</code></dt><dd><b>show</b> what would happen, change nothing</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Never run a bulk change without <code>-WhatIf</code> first. <code>Get-ADUser … | Remove-ADUser</code> works exactly as well as you fear.</p></div>
+    <div class="mem"><b>Remember</b>Stuck? <code>Get-Command</code> finds it, <code>Get-Help</code> explains it, <code>Get-Member</code> shows what came out.</div>
+    <div class="say"><b>Say it like a pro</b><p>"Get it, filter it, check it with WhatIf, then set it."</p></div>
+  </div>
+</section>
+
+<!-- AUTOMATE IT -->
+<section class="spread" id="automate" data-name="Automate It">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One script using remoting to reach four servers at once, and a CSV of new starters becoming accounts">
+      <rect x="176" y="16" width="128" height="52" rx="6" class="k fc"/>
+      <text x="240" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Your script</text>
+      <text x="240" y="54.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Invoke-Command</text>
+      <rect x="16" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="65" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FILE01</text>
+      <rect x="134" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="183" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">SQL01</text>
+      <rect x="252" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="301" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">WEB01</text>
+      <rect x="370" y="120" width="94" height="46" rx="6" class="k fr"/>
+      <text x="417" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">WEB02</text>
+      <path d="M195.0 68.0L107.4 118.5M115.4 118.3L107.4 118.5M111.6 111.7L107.4 118.5" class="k nf "/>
+      <path d="M204.0 68.0L204.0 117.0M207.8 110.0L204.0 117.0M200.2 110.0L204.0 117.0" class="k nf "/>
+      <path d="M278.0 68.0L278.0 117.0M281.8 110.0L278.0 117.0M274.2 110.0L278.0 117.0" class="k nf "/>
+      <path d="M285.6 68.0L374.1 118.5M369.9 111.7L374.1 118.5M366.1 118.4L374.1 118.5" class="k nf "/>
+      <text x="240" y="188" text-anchor="middle" class="sm">all at the same time, over WinRM (5985 / 5986)</text>
+      <rect x="16" y="220" width="120" height="70" rx="6" class="k fm"/>
+      <text x="76" y="251.5" text-anchor="middle" class="lbl" style="fill:#152430">starters.csv</text>
+      <text x="76" y="267.5" text-anchor="middle" class="sm" style="fill:#152430">25 new people</text>
+      <rect x="180" y="220" width="120" height="70" rx="6" class="k fv"/>
+      <text x="240" y="251.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">foreach</text>
+      <text x="240" y="267.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">New-ADUser</text>
+      <rect x="344" y="220" width="120" height="70" rx="6" class="k fg"/>
+      <text x="404" y="251.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">25 accounts</text>
+      <text x="404" y="267.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">in groups</text>
+      <path d="M136.0 255.0L177.0 255.0M170.0 251.2L177.0 255.0M170.0 258.8L177.0 255.0" class="k nf flow"/>
+      <path d="M300.0 255.0L341.0 255.0M334.0 251.2L341.0 255.0M334.0 258.8L341.0 255.0" class="k nf flow"/>
+      <rect x="16" y="314" width="448" height="44" rx="6" class="k s2"/>
+      <text x="240" y="340.5" text-anchor="middle" class="lbl">twice by hand is a hint, three times is a script</text>
+    </svg>
+    <div class="caption">PLATE 7 — Four servers in the time of one, and a Monday morning's typing done in seconds.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · One to many</div>
+    <h2>Remoting and real scripts</h2>
+    <h3>Run a command on many servers at once</h3>
+<pre><span class="p">PS&gt;</span> Invoke-Command -ComputerName FILE01,SQL01,WEB01,WEB02 -ScriptBlock {
+      Get-Volume -DriveLetter C | Select-Object SizeRemaining
+    }
+<span class="p">PS&gt;</span> Enter-PSSession SQL01              <span class="c"># one interactive session</span></pre>
+    <h3>Create new starters from a spreadsheet</h3>
+<pre>$pw = Read-Host "Temporary password" -AsSecureString
+Import-Csv .\starters.csv | ForEach-Object {
+  $user = @{
+    Name              = "$($_.First) $($_.Last)"
+    SamAccountName    = $_.Login
+    UserPrincipalName = "$($_.Login)@corp.example"
+    Path              = "OU=$($_.Dept),OU=Staff,DC=corp,DC=example"
+    AccountPassword   = $pw
+    Enabled           = $true
+    ChangePasswordAtLogon = $true
+  }
+  try {
+    New-ADUser @user -ErrorAction Stop
+    Add-ADGroupMember "GG-$($_.Dept)" $_.Login
+  } catch { Write-Warning "$($_.Exception.Message)" }
+}</pre>
+    <p>The <code>@user</code> form is called <b>splatting</b>: a neat way to pass many settings. In real use, give each person a different temporary password.</p>
+    <h3>Make scripts trustworthy</h3>
+    <dl class="terms"><dt>Log</dt><dd><code>Start-Transcript</code> records everything</dd><dt>Secrets</dt><dd>never in the script; use the SecretManagement module or a <b>gMSA</b></dd><dt>Schedule</dt><dd>Task Scheduler, running as a gMSA with few rights</dd><dt>Versions</dt><dd>keep scripts in Git, with pull requests</dd></dl>
+    <div class="trap"><b>Watch out</b><p><code>Set-ExecutionPolicy</code> is a seat belt, not a lock. It stops accidents, not attackers. Real control comes from least privilege, App Control and logging.</p></div>
+  </div>
+</section>
+
+<!-- REPLICATION & RECOVERY -->
+<section class="spread" id="replication" data-name="Replication &amp; Recovery">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two domain controllers copying changes to each other, five FSMO roles, and backup to protect against deletion">
+      <rect x="16" y="30" width="140" height="66" rx="6" class="k fc"/>
+      <text x="86" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC01 · Accra</text>
+      <text x="86" y="75.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">writable copy</text>
+      <rect x="324" y="30" width="140" height="66" rx="6" class="k fc"/>
+      <text x="394" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC02 · London</text>
+      <text x="394" y="75.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">writable copy</text>
+      <path d="M156.0 63.0L321.0 63.0M314.0 59.2L321.0 63.0M314.0 66.8L321.0 63.0" class="k nf flow"/>
+      <text x="240" y="100" text-anchor="middle" class="sm">changes travel both ways</text>
+      <rect x="16" y="124" width="218" height="132" rx="6" class="k s1"/>
+      <text x="28" y="145" class="lbl">Five special jobs (FSMO)</text>
+      <text x="28" y="163" class="sm">Schema master · forest</text>
+      <text x="28" y="181" class="sm">Domain naming · forest</text>
+      <text x="28" y="199" class="sm">RID master · domain</text>
+      <text x="28" y="217" class="sm">PDC emulator · domain</text>
+      <text x="28" y="235" class="sm">Infrastructure · domain</text>
+      <rect x="246" y="124" width="218" height="132" rx="6" class="k s3"/>
+      <text x="258" y="145" class="lbl">Undo a mistake</text>
+      <text x="258" y="163" class="sm">1 AD Recycle Bin</text>
+      <text x="258" y="181" class="sm">2 restore the backup</text>
+      <text x="258" y="199" class="sm">3 authoritative restore</text>
+      <text x="258" y="217" class="sm">4 forest recovery plan</text>
+      <text x="258" y="235" class="sm">practise it every year</text>
+      <rect x="16" y="278" width="448" height="40" rx="6" class="k s2"/>
+      <text x="240" y="302.5" text-anchor="middle" class="lbl">always run at least two domain controllers</text>
+      <rect x="16" y="328" width="448" height="40" rx="6" class="k fr"/>
+      <text x="240" y="352.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">replication is not a backup: it copies mistakes too</text>
+    </svg>
+    <div class="caption">PLATE 8 — Delete a user in Accra and London deletes them too, a moment later.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Keeping it alive</div>
+    <h2>Replication, FSMO roles and recovery</h2>
+    <p>Every domain controller can accept changes, and they copy them to each other. Inside a site that takes seconds. Between sites it follows a schedule, every 180 minutes by default; many companies shorten it to 15.</p>
+<pre><span class="p">PS&gt;</span> repadmin /replsummary              <span class="c"># any failures?</span>
+<span class="p">PS&gt;</span> repadmin /showrepl
+<span class="p">PS&gt;</span> dcdiag /q                          <span class="c"># only prints problems</span>
+<span class="p">PS&gt;</span> netdom query fsmo                  <span class="c"># who holds the roles?</span></pre>
+    <h3>What the five roles do</h3>
+    <dl class="terms"><dt>PDC emulator</dt><dd>main time source, newest passwords, lockouts. You notice this one first</dd><dt>RID master</dt><dd>hands out blocks of numbers for new accounts</dd><dt>Infrastructure</dt><dd>tracks names from other domains</dd><dt>Schema</dt><dd>allows changes to the database design</dd><dt>Domain naming</dt><dd>allows adding or removing domains</dd></dl>
+    <h3>Turn on the Recycle Bin today</h3>
+<pre><span class="p">PS&gt;</span> Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet `
+      -Target corp.example
+<span class="p">PS&gt;</span> Get-ADObject -Filter 'Name -like "Ama*"' -IncludeDeletedObjects | Restore-ADObject</pre>
+    <p>It can't be turned off again, and it only helps with objects deleted <b>after</b> you enable it.</p>
+    <div class="trap"><b>Watch out</b><p>Never bring back an old domain controller from a casual snapshot copy. Use a supported <strong>system state</strong> backup, and keep one copy offline where ransomware can't reach it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Two controllers keep us running. Offline backups bring us back."</p></div>
+  </div>
+</section>
+
+<!-- DEFENDING AD -->
+<section class="spread" id="secure" data-name="Defending AD">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three tiers of administration with attacks blocked from climbing between them">
+      <rect x="60" y="20" width="360" height="60" rx="6" class="k fr"/>
+      <text x="240" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Tier 0 · identity</text>
+      <text x="240" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">domain controllers, AD CS, Entra Connect</text>
+      <rect x="60" y="110" width="360" height="60" rx="6" class="k fm"/>
+      <text x="240" y="136.5" text-anchor="middle" class="lbl" style="fill:#152430">Tier 1 · servers</text>
+      <text x="240" y="152.5" text-anchor="middle" class="sm" style="fill:#152430">file, SQL and web servers</text>
+      <rect x="60" y="200" width="360" height="60" rx="6" class="k fc"/>
+      <text x="240" y="226.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Tier 2 · workstations</text>
+      <text x="240" y="242.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">everyone's PCs, email, browsing</text>
+      <path d="M30 230V56M24 66L30 56L36 66" class="k nf lr"/>
+      <path d="M450 230V146M444 156L450 146L456 156" class="k nf lr"/>
+      <rect x="16" y="284" width="448" height="84" rx="6" class="k s2"/>
+      <text x="28" y="305" class="lbl">The one rule</text>
+      <text x="28" y="323" class="sm">an admin account never signs in to a lower tier,</text>
+      <text x="28" y="341" class="sm">so a hacked PC has no powerful password to steal</text>
+    </svg>
+    <div class="caption">PLATE 9 — Attackers land at the bottom and climb. Tiers take away the ladder.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Security</div>
+    <h2>How attackers climb, and how you stop them</h2>
+    <div class="tbl"><table><tr><th>Attack</th><th>What it abuses</th><th>Your defence</th></tr><tr><td>Password spray</td><td>one weak password, many users</td><td>MFA, banned passwords, event 4625 alerts</td></tr><tr><td>Kerberoasting</td><td>weak service account passwords</td><td>gMSA, 25+ characters, AES only</td></tr><tr><td>AS-REP roasting</td><td>pre-authentication turned off</td><td>turn it back on</td></tr><tr><td>Pass the hash</td><td>the same local admin password everywhere</td><td>Windows LAPS, Credential Guard</td></tr><tr><td>DCSync</td><td>replication rights</td><td>audit who has them</td></tr><tr><td>Golden ticket</td><td>a stolen krbtgt key</td><td>protect Tier 0; reset krbtgt <b>twice</b></td></tr></table></div>
+    <h3>Your first ten hours</h3>
+    <ol><li>Count Domain Admins. Aim for a handful, each with a separate admin account.</li><li>Turn on Windows LAPS.</li><li>Put admins in <b>Protected Users</b>, after testing.</li><li>Use gMSAs for services.</li><li>Audit and then reduce NTLM, and require SMB signing.</li><li>Run <b>PingCastle</b> or <b>Purple Knight</b> on your own domain and fix the red items.</li></ol>
+    <h3>Events worth an alert</h3>
+    <dl class="terms"><dt>4625 / 4771</dt><dd>failed sign-ins</dd><dt>4728, 4732, 4756</dt><dd>someone was added to a group</dd><dt>4768 / 4769</dt><dd>Kerberos tickets; look for RC4 (0x17)</dd><dt>4662</dt><dd>directory access; can reveal DCSync</dd><dt>1102</dt><dd>the security log was cleared</dd></dl>
+<pre><span class="p">PS&gt;</span> Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name
+<span class="p">PS&gt;</span> Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties PasswordLastSet</pre>
+    <div class="trap"><b>Watch out</b><p>Domain Admins who read email and browse with that account undo every other control on this page.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Separate accounts per tier, LAPS on every machine, and nobody lives in Domain Admins."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight tickets from a Windows help desk</h2>
+    <p>Work out the cause before you open the answer.</p>
+    <ul class="quiz">
+<li><div class="q">A PC can browse the internet but says "domain not found" when joining. What do you check first?</div><ol><li>The printer driver</li><li>The user's password</li><li>The PC's DNS server setting</li><li>Group Policy</li></ol><details><summary>Show answer</summary><p><b>C.</b> It must use the domain controller for DNS to find the SRV records. A public DNS server can't answer.</p></details></li>
+<li><div class="q">You added Kofi to GG-Sales but he still can't open the folder. Why?</div><ol><li>Only Ama can use that folder</li><li>The group is corrupt</li><li>Global groups never work on folders</li><li>He must sign out and in to get a new ticket</li></ol><details><summary>Show answer</summary><p><b>D.</b> His current ticket lists his old groups. A fresh sign-in builds a new one.</p></details></li>
+<li><div class="q">The domain policy locks screens at 15 minutes; the OU policy says 5. Neither is enforced. What applies?</div><ol><li>15 minutes</li><li>5 minutes</li><li>20 minutes</li><li>Neither</li></ol><details><summary>Show answer</summary><p><b>B.</b> The order is Local, Site, Domain, OU, and the last one wins.</p></details></li>
+<li><div class="q">Kerberos sign-in fails on one PC with "clock skew too great". What is the limit by default?</div><ol><li>30 seconds</li><li>5 minutes</li><li>10 hours</li><li>1 hour</li></ol><details><summary>Show answer</summary><p><b>B.</b> Kerberos uses timestamps to stop replayed messages, so clocks must be within 5 minutes.</p></details></li>
+<li><div class="q">Where should a folder permission be given, following AGDLP?</div><ol><li>To a domain local group</li><li>To each user</li><li>To Everyone</li><li>To the global group</li></ol><details><summary>Show answer</summary><p><b>A.</b> Accounts go into global groups, those go into domain local groups, and the domain local group gets the permission.</p></details></li>
+<li><div class="q">What should you add before running a bulk Remove-ADUser?</div><ol><li>-Verbose only</li><li>-Force</li><li>-Confirm:$false</li><li>-WhatIf</li></ol><details><summary>Show answer</summary><p><b>D.</b> It shows exactly what would be deleted and changes nothing.</p></details></li>
+<li><div class="q">Someone deletes an OU by mistake and it vanishes from both domain controllers. Why didn't the second one save you?</div><ol><li>Replication copies deletions too</li><li>The RID master failed</li><li>DNS was wrong</li><li>It was switched off</li></ol><details><summary>Show answer</summary><p><b>A.</b> Two controllers protect you from hardware failure, not from mistakes. Use the Recycle Bin or a backup.</p></details></li>
+<li><div class="q">Every PC has the same local administrator password. Which attack does this help, and what fixes it?</div><ol><li>Phishing; a spam filter</li><li>DNS spoofing; DNSSEC</li><li>Pass the hash; Windows LAPS</li><li>Kerberoasting; a firewall</li></ol><details><summary>Show answer</summary><p><b>C.</b> One stolen hash would open every PC. LAPS gives each machine its own password and changes it automatically.</p></details></li>
+    </ul>
+  </div>
+</section>

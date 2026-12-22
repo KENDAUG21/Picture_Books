@@ -1,0 +1,1170 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Chess Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz ol li{display:list-item;border:0;border-radius:0;padding:0;background:none}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A chess board in the starting position while White and Black play the first moves of the Queen&#x27;s Gambit">
+      <rect x="72" y="14" width="336" height="336" class="k" style="fill:#F3E3C3"/>
+      <path d="M114 14h42v42h-42zM198 14h42v42h-42zM282 14h42v42h-42zM366 14h42v42h-42zM72 56h42v42h-42zM156 56h42v42h-42zM240 56h42v42h-42zM324 56h42v42h-42zM114 98h42v42h-42zM198 98h42v42h-42zM282 98h42v42h-42zM366 98h42v42h-42zM72 140h42v42h-42zM156 140h42v42h-42zM240 140h42v42h-42zM324 140h42v42h-42zM114 182h42v42h-42zM198 182h42v42h-42zM282 182h42v42h-42zM366 182h42v42h-42zM72 224h42v42h-42zM156 224h42v42h-42zM240 224h42v42h-42zM324 224h42v42h-42zM114 266h42v42h-42zM198 266h42v42h-42zM282 266h42v42h-42zM366 266h42v42h-42zM72 308h42v42h-42zM156 308h42v42h-42zM240 308h42v42h-42zM324 308h42v42h-42z" style="fill:#7FA0BF"/>
+      <path d="M81.3 50.4L81.3 46.7L84.1 43.9L84.1 30.8L81.3 28.0L81.3 21.5L86.0 21.5L86.0 24.3L90.7 24.3L90.7 21.5L95.3 21.5L95.3 24.3L100.0 24.3L100.0 21.5L104.7 21.5L104.7 28.0L101.9 30.8L101.9 43.9L104.7 46.7L104.7 50.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M125.2 50.4L125.2 46.7C127.1 40.1 134.5 38.3 134.5 32.7C130.8 35.5 127.1 36.4 124.3 39.2L120.5 35.5C122.4 30.8 125.2 26.1 129.9 23.3L129.9 18.7L134.5 22.4C143.9 22.4 148.5 32.7 147.6 50.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M165.3 50.4L165.3 47.6C170.9 47.6 172.8 45.7 172.8 42.9L170.0 40.1C167.2 34.5 171.9 27.1 177.0 21.5C182.1 27.1 186.8 34.5 184.0 40.1L181.2 42.9C181.2 45.7 183.1 47.6 188.7 47.6L188.7 50.4ZM177.0 21.4C174.0 21.4 174.0 16.9 177.0 16.9C180.0 16.9 180.0 21.4 177.0 21.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M208.3 50.4L208.3 46.7L211.1 42.9L204.5 27.1L212.0 35.5L212.9 23.3L219.0 34.5L225.1 23.3L226.0 35.5L233.5 27.1L226.9 42.9L229.7 46.7L229.7 50.4ZM204.5 27.4C201.5 27.4 201.5 23.0 204.5 23.0C207.5 23.0 207.5 27.4 204.5 27.4ZM212.9 23.7C209.9 23.7 209.9 19.2 212.9 19.2C215.9 19.2 215.9 23.7 212.9 23.7ZM225.1 23.7C222.1 23.7 222.1 19.2 225.1 19.2C228.1 19.2 228.1 23.7 225.1 23.7ZM233.5 27.4C230.5 27.4 230.5 23.0 233.5 23.0C236.5 23.0 236.5 27.4 233.5 27.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M250.3 50.4L250.3 46.7L253.1 42.9C243.7 36.4 249.3 28.0 256.8 30.8L259.6 32.7L259.6 26.1L255.9 26.1L255.9 22.4L259.6 22.4L259.6 18.7L262.4 18.7L262.4 22.4L266.1 22.4L266.1 26.1L262.4 26.1L262.4 32.7L265.2 30.8C272.7 28.0 278.3 36.4 268.9 42.9L271.7 46.7L271.7 50.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M291.3 50.4L291.3 47.6C296.9 47.6 298.8 45.7 298.8 42.9L296.0 40.1C293.2 34.5 297.9 27.1 303.0 21.5C308.1 27.1 312.8 34.5 310.0 40.1L307.2 42.9C307.2 45.7 309.1 47.6 314.7 47.6L314.7 50.4ZM303.0 21.4C300.0 21.4 300.0 16.9 303.0 16.9C306.0 16.9 306.0 21.4 303.0 21.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M335.2 50.4L335.2 46.7C337.1 40.1 344.5 38.3 344.5 32.7C340.8 35.5 337.1 36.4 334.3 39.2L330.5 35.5C332.4 30.8 335.2 26.1 339.9 23.3L339.9 18.7L344.5 22.4C353.9 22.4 358.5 32.7 357.6 50.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M375.3 50.4L375.3 46.7L378.1 43.9L378.1 30.8L375.3 28.0L375.3 21.5L380.0 21.5L380.0 24.3L384.7 24.3L384.7 21.5L389.3 21.5L389.3 24.3L394.0 24.3L394.0 21.5L398.7 21.5L398.7 28.0L395.9 30.8L395.9 43.9L398.7 46.7L398.7 50.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M93.0 63.5C89.3 63.5 86.9 66.3 86.9 69.5C86.9 71.9 88.1 73.7 89.7 74.7C86.5 76.1 85.1 78.4 85.1 81.2L88.8 81.2C88.3 84.9 86.0 86.8 83.2 88.7L83.2 92.4L102.8 92.4L102.8 88.7C100.0 86.8 97.7 84.9 97.2 81.2L100.9 81.2C100.9 78.4 99.5 76.1 96.3 74.7C97.9 73.7 99.1 71.9 99.1 69.5C99.1 66.3 96.7 63.5 93.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M135.0 63.5C131.3 63.5 128.9 66.3 128.9 69.5C128.9 71.9 130.1 73.7 131.7 74.7C128.5 76.1 127.1 78.4 127.1 81.2L130.8 81.2C130.3 84.9 128.0 86.8 125.2 88.7L125.2 92.4L144.8 92.4L144.8 88.7C142.0 86.8 139.7 84.9 139.2 81.2L142.9 81.2C142.9 78.4 141.5 76.1 138.3 74.7C139.9 73.7 141.1 71.9 141.1 69.5C141.1 66.3 138.7 63.5 135.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M177.0 63.5C173.3 63.5 170.9 66.3 170.9 69.5C170.9 71.9 172.1 73.7 173.7 74.7C170.5 76.1 169.1 78.4 169.1 81.2L172.8 81.2C172.3 84.9 170.0 86.8 167.2 88.7L167.2 92.4L186.8 92.4L186.8 88.7C184.0 86.8 181.7 84.9 181.2 81.2L184.9 81.2C184.9 78.4 183.5 76.1 180.3 74.7C181.9 73.7 183.1 71.9 183.1 69.5C183.1 66.3 180.7 63.5 177.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M219.0 63.5C215.3 63.5 212.9 66.3 212.9 69.5C212.9 71.9 214.1 73.7 215.7 74.7C212.5 76.1 211.1 78.4 211.1 81.2L214.8 81.2C214.3 84.9 212.0 86.8 209.2 88.7L209.2 92.4L228.8 92.4L228.8 88.7C226.0 86.8 223.7 84.9 223.2 81.2L226.9 81.2C226.9 78.4 225.5 76.1 222.3 74.7C223.9 73.7 225.1 71.9 225.1 69.5C225.1 66.3 222.7 63.5 219.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M261.0 63.5C257.3 63.5 254.9 66.3 254.9 69.5C254.9 71.9 256.1 73.7 257.7 74.7C254.5 76.1 253.1 78.4 253.1 81.2L256.8 81.2C256.3 84.9 254.0 86.8 251.2 88.7L251.2 92.4L270.8 92.4L270.8 88.7C268.0 86.8 265.7 84.9 265.2 81.2L268.9 81.2C268.9 78.4 267.5 76.1 264.3 74.7C265.9 73.7 267.1 71.9 267.1 69.5C267.1 66.3 264.7 63.5 261.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M303.0 63.5C299.3 63.5 296.9 66.3 296.9 69.5C296.9 71.9 298.1 73.7 299.7 74.7C296.5 76.1 295.1 78.4 295.1 81.2L298.8 81.2C298.3 84.9 296.0 86.8 293.2 88.7L293.2 92.4L312.8 92.4L312.8 88.7C310.0 86.8 307.7 84.9 307.2 81.2L310.9 81.2C310.9 78.4 309.5 76.1 306.3 74.7C307.9 73.7 309.1 71.9 309.1 69.5C309.1 66.3 306.7 63.5 303.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M345.0 63.5C341.3 63.5 338.9 66.3 338.9 69.5C338.9 71.9 340.1 73.7 341.7 74.7C338.5 76.1 337.1 78.4 337.1 81.2L340.8 81.2C340.3 84.9 338.0 86.8 335.2 88.7L335.2 92.4L354.8 92.4L354.8 88.7C352.0 86.8 349.7 84.9 349.2 81.2L352.9 81.2C352.9 78.4 351.5 76.1 348.3 74.7C349.9 73.7 351.1 71.9 351.1 69.5C351.1 66.3 348.7 63.5 345.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M387.0 63.5C383.3 63.5 380.9 66.3 380.9 69.5C380.9 71.9 382.1 73.7 383.7 74.7C380.5 76.1 379.1 78.4 379.1 81.2L382.8 81.2C382.3 84.9 380.0 86.8 377.2 88.7L377.2 92.4L396.8 92.4L396.8 88.7C394.0 86.8 391.7 84.9 391.2 81.2L394.9 81.2C394.9 78.4 393.5 76.1 390.3 74.7C391.9 73.7 393.1 71.9 393.1 69.5C393.1 66.3 390.7 63.5 387.0 63.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M93.0 273.5C89.3 273.5 86.9 276.3 86.9 279.5C86.9 281.9 88.1 283.7 89.7 284.7C86.5 286.1 85.1 288.4 85.1 291.2L88.8 291.2C88.3 294.9 86.0 296.8 83.2 298.7L83.2 302.4L102.8 302.4L102.8 298.7C100.0 296.8 97.7 294.9 97.2 291.2L100.9 291.2C100.9 288.4 99.5 286.1 96.3 284.7C97.9 283.7 99.1 281.9 99.1 279.5C99.1 276.3 96.7 273.5 93.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M135.0 273.5C131.3 273.5 128.9 276.3 128.9 279.5C128.9 281.9 130.1 283.7 131.7 284.7C128.5 286.1 127.1 288.4 127.1 291.2L130.8 291.2C130.3 294.9 128.0 296.8 125.2 298.7L125.2 302.4L144.8 302.4L144.8 298.7C142.0 296.8 139.7 294.9 139.2 291.2L142.9 291.2C142.9 288.4 141.5 286.1 138.3 284.7C139.9 283.7 141.1 281.9 141.1 279.5C141.1 276.3 138.7 273.5 135.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M177.0 273.5C173.3 273.5 170.9 276.3 170.9 279.5C170.9 281.9 172.1 283.7 173.7 284.7C170.5 286.1 169.1 288.4 169.1 291.2L172.8 291.2C172.3 294.9 170.0 296.8 167.2 298.7L167.2 302.4L186.8 302.4L186.8 298.7C184.0 296.8 181.7 294.9 181.2 291.2L184.9 291.2C184.9 288.4 183.5 286.1 180.3 284.7C181.9 283.7 183.1 281.9 183.1 279.5C183.1 276.3 180.7 273.5 177.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M219.0 273.5C215.3 273.5 212.9 276.3 212.9 279.5C212.9 281.9 214.1 283.7 215.7 284.7C212.5 286.1 211.1 288.4 211.1 291.2L214.8 291.2C214.3 294.9 212.0 296.8 209.2 298.7L209.2 302.4L228.8 302.4L228.8 298.7C226.0 296.8 223.7 294.9 223.2 291.2L226.9 291.2C226.9 288.4 225.5 286.1 222.3 284.7C223.9 283.7 225.1 281.9 225.1 279.5C225.1 276.3 222.7 273.5 219.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M261.0 273.5C257.3 273.5 254.9 276.3 254.9 279.5C254.9 281.9 256.1 283.7 257.7 284.7C254.5 286.1 253.1 288.4 253.1 291.2L256.8 291.2C256.3 294.9 254.0 296.8 251.2 298.7L251.2 302.4L270.8 302.4L270.8 298.7C268.0 296.8 265.7 294.9 265.2 291.2L268.9 291.2C268.9 288.4 267.5 286.1 264.3 284.7C265.9 283.7 267.1 281.9 267.1 279.5C267.1 276.3 264.7 273.5 261.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M303.0 273.5C299.3 273.5 296.9 276.3 296.9 279.5C296.9 281.9 298.1 283.7 299.7 284.7C296.5 286.1 295.1 288.4 295.1 291.2L298.8 291.2C298.3 294.9 296.0 296.8 293.2 298.7L293.2 302.4L312.8 302.4L312.8 298.7C310.0 296.8 307.7 294.9 307.2 291.2L310.9 291.2C310.9 288.4 309.5 286.1 306.3 284.7C307.9 283.7 309.1 281.9 309.1 279.5C309.1 276.3 306.7 273.5 303.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M345.0 273.5C341.3 273.5 338.9 276.3 338.9 279.5C338.9 281.9 340.1 283.7 341.7 284.7C338.5 286.1 337.1 288.4 337.1 291.2L340.8 291.2C340.3 294.9 338.0 296.8 335.2 298.7L335.2 302.4L354.8 302.4L354.8 298.7C352.0 296.8 349.7 294.9 349.2 291.2L352.9 291.2C352.9 288.4 351.5 286.1 348.3 284.7C349.9 283.7 351.1 281.9 351.1 279.5C351.1 276.3 348.7 273.5 345.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M387.0 273.5C383.3 273.5 380.9 276.3 380.9 279.5C380.9 281.9 382.1 283.7 383.7 284.7C380.5 286.1 379.1 288.4 379.1 291.2L382.8 291.2C382.3 294.9 380.0 296.8 377.2 298.7L377.2 302.4L396.8 302.4L396.8 298.7C394.0 296.8 391.7 294.9 391.2 291.2L394.9 291.2C394.9 288.4 393.5 286.1 390.3 284.7C391.9 283.7 393.1 281.9 393.1 279.5C393.1 276.3 390.7 273.5 387.0 273.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M81.3 344.4L81.3 340.7L84.1 337.9L84.1 324.8L81.3 322.0L81.3 315.5L86.0 315.5L86.0 318.3L90.7 318.3L90.7 315.5L95.3 315.5L95.3 318.3L100.0 318.3L100.0 315.5L104.7 315.5L104.7 322.0L101.9 324.8L101.9 337.9L104.7 340.7L104.7 344.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M125.2 344.4L125.2 340.7C127.1 334.1 134.5 332.3 134.5 326.7C130.8 329.5 127.1 330.4 124.3 333.2L120.5 329.5C122.4 324.8 125.2 320.1 129.9 317.3L129.9 312.7L134.5 316.4C143.9 316.4 148.5 326.7 147.6 344.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M165.3 344.4L165.3 341.6C170.9 341.6 172.8 339.7 172.8 336.9L170.0 334.1C167.2 328.5 171.9 321.1 177.0 315.5C182.1 321.1 186.8 328.5 184.0 334.1L181.2 336.9C181.2 339.7 183.1 341.6 188.7 341.6L188.7 344.4ZM177.0 315.4C174.0 315.4 174.0 310.9 177.0 310.9C180.0 310.9 180.0 315.4 177.0 315.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M208.3 344.4L208.3 340.7L211.1 336.9L204.5 321.1L212.0 329.5L212.9 317.3L219.0 328.5L225.1 317.3L226.0 329.5L233.5 321.1L226.9 336.9L229.7 340.7L229.7 344.4ZM204.5 321.4C201.5 321.4 201.5 317.0 204.5 317.0C207.5 317.0 207.5 321.4 204.5 321.4ZM212.9 317.7C209.9 317.7 209.9 313.2 212.9 313.2C215.9 313.2 215.9 317.7 212.9 317.7ZM225.1 317.7C222.1 317.7 222.1 313.2 225.1 313.2C228.1 313.2 228.1 317.7 225.1 317.7ZM233.5 321.4C230.5 321.4 230.5 317.0 233.5 317.0C236.5 317.0 236.5 321.4 233.5 321.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M250.3 344.4L250.3 340.7L253.1 336.9C243.7 330.4 249.3 322.0 256.8 324.8L259.6 326.7L259.6 320.1L255.9 320.1L255.9 316.4L259.6 316.4L259.6 312.7L262.4 312.7L262.4 316.4L266.1 316.4L266.1 320.1L262.4 320.1L262.4 326.7L265.2 324.8C272.7 322.0 278.3 330.4 268.9 336.9L271.7 340.7L271.7 344.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M291.3 344.4L291.3 341.6C296.9 341.6 298.8 339.7 298.8 336.9L296.0 334.1C293.2 328.5 297.9 321.1 303.0 315.5C308.1 321.1 312.8 328.5 310.0 334.1L307.2 336.9C307.2 339.7 309.1 341.6 314.7 341.6L314.7 344.4ZM303.0 315.4C300.0 315.4 300.0 310.9 303.0 310.9C306.0 310.9 306.0 315.4 303.0 315.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M335.2 344.4L335.2 340.7C337.1 334.1 344.5 332.3 344.5 326.7C340.8 329.5 337.1 330.4 334.3 333.2L330.5 329.5C332.4 324.8 335.2 320.1 339.9 317.3L339.9 312.7L344.5 316.4C353.9 316.4 358.5 326.7 357.6 344.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M375.3 344.4L375.3 340.7L378.1 337.9L378.1 324.8L375.3 322.0L375.3 315.5L380.0 315.5L380.0 318.3L384.7 318.3L384.7 315.5L389.3 315.5L389.3 318.3L394.0 318.3L394.0 315.5L398.7 315.5L398.7 322.0L395.9 324.8L395.9 337.9L398.7 340.7L398.7 344.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <text x="240" y="368" text-anchor="middle" xml:space="preserve" class="sm">1.d4 d5  2.c4 e6 · the Queen's Gambit Declined</text>
+    </svg>
+    <div class="caption">PLATE 0 — The most famous opening in the world, played for you. Watch the d-pawns meet, then the c-pawn offer itself.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with moving pieces</div>
+    <h1>How to Play Chess, and How to Win</h1>
+    <p class="lede">Nine chapters take you from "how does the knight move?" to forks, checkmate patterns, pawn structure and winning endgames. In every picture the pieces move, so you see the idea before you read it.</p>
+    <p>Chess rewards the same habits as troubleshooting: look at what changed, list the forcing options, check your idea before you commit, then review what went wrong.</p>
+    <h3>How to read a move</h3>
+    <dl class="terms"><dt><code>e4</code></dt><dd>a pawn goes to e4 (pawns have no letter)</dd><dt><code>Nf3</code></dt><dd>a knight goes to f3; K king, Q queen, R rook, B bishop, N knight</dd><dt><code>Bxc6</code></dt><dd>a bishop captures on c6</dd><dt><code>O-O</code></dt><dd>castle kingside; <code>O-O-O</code> is queenside</dd><dt><code>+</code> <code>#</code></dt><dd>check, checkmate</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"Control the centre, get everyone out, castle, then ask what my opponent wants."</p></div>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master chess: from the first move to winning endgames</h2>
+<p class="lede">Eight parts that follow the way players really improve: rules, safe play, tactics, mating patterns, openings, strategy, endgames and a training routine that keeps you climbing.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Keep a board beside you, real or online. Every topic should be played out with pieces and not only read.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;5</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 6&ndash;7</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 8</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 37 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>The board, the pieces and notation</h3>
+<p class="why">You can't plan until legal moves are automatic.</p>
+<div class="inbook">In this book <a href="#pieces" data-goto="pieces">Ch 1 &middot; The Pieces</a><a href="#special" data-goto="special">Ch 2 &middot; Special Moves</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Files, ranks and squares</b> &mdash; name any square without counting; h1 is light</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>How each piece moves and captures</b> &mdash; including the pawn's diagonal capture</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Piece values</b> &mdash; 1, 3, 3, 5, 9 and why they are only a guide</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Castling, en passant, promotion</b> &mdash; the exact conditions for each</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Algebraic notation</b> &mdash; read and write <code>Nbd7</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q+</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Play through a written game from start to finish without a mistake.</p>
+<p class="lab"><b>Hands-on</b>Do lichess.org's "Learn" and "Coordinates" exercises until you score 20 squares in 30 seconds.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Ending the game</h3>
+<p class="why">Winning positions are worth nothing if you can't finish them.</p>
+<div class="inbook">In this book <a href="#mate" data-goto="mate">Ch 3 &middot; Check &amp; Mate</a><a href="#patterns" data-goto="patterns">Ch 6 &middot; Mating Patterns</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>Check and the three answers</b> &mdash; capture, block, run</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Checkmate and stalemate</b> &mdash; see the difference at a glance</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>The draws</b> &mdash; repetition, 50 moves, insufficient material</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Basic mates</b> &mdash; two rooks, king and queen, king and rook</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Common patterns</b> &mdash; back rank, smothered, Scholar's, support mate</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Mate a bare king with king and rook in under 30 moves.</p>
+<p class="lab"><b>Hands-on</b>Solve 50 "mate in 1" puzzles, then 50 "mate in 2".</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Not losing pieces</h3>
+<p class="why">Below about 1200, the player who leaves fewer pieces undefended usually wins.</p>
+<div class="inbook">In this book <a href="#tactics" data-goto="tactics">Ch 5 &middot; Tactics</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Hanging pieces</b> &mdash; scan for undefended pieces on both sides</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Counting</b> &mdash; attackers, defenders and the order of captures</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>The blunder check</b> &mdash; "what does this move stop guarding?"</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Checks, captures, threats</b> &mdash; for you and then for your opponent</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Play five slow games in a row without losing a piece for nothing.</p>
+<p class="lab"><b>Hands-on</b>After each game, count the pieces you left hanging and write the number down.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Tactics</h3>
+<p class="why">Tactics decide most games at every amateur level.</p>
+<div class="inbook">In this book <a href="#tactics" data-goto="tactics">Ch 5 &middot; Tactics</a><a href="#patterns" data-goto="patterns">Ch 6 &middot; Mating Patterns</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Fork</b> &mdash; knight, pawn, queen</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Pin and skewer</b> &mdash; absolute and relative pins</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Discovered and double check</b> &mdash; only the king can answer a double check</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Removing the guard, overload, deflection</b> &mdash; attack the defender</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>In-between moves</b> &mdash; don't recapture automatically</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Name the tactic in 20 mixed puzzles before you solve them.</p>
+<p class="lab"><b>Hands-on</b>Ten puzzles a day for 30 days; repeat the ones you missed.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/4</span></div>
+<h3>Opening principles</h3>
+<p class="why">Good habits beat memorised lines.</p>
+<div class="inbook">In this book <a href="#opening" data-goto="opening">Ch 4 &middot; Openings</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Centre, development, king safety</b> &mdash; the first ten moves</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Italian Game</b> &mdash; plans for White after e4, Nf3, Bc4</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Meeting 1.e4 and 1.d4 as Black</b> &mdash; one simple system each</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Early traps</b> &mdash; Scholar's Mate and how to refute it</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain the reason for each of your first eight moves in your last game.</p>
+<p class="lab"><b>Hands-on</b>Play 20 games with the same opening and review only the first ten moves.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Strategy and pawn structure</h3>
+<p class="why">Strategy tells you what to do when nothing is forced.</p>
+<div class="inbook">In this book <a href="#strategy" data-goto="strategy">Ch 7 &middot; Pawns &amp; Plans</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Pawn types</b> &mdash; passed, isolated, doubled, backward, chains</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Weak squares and outposts</b> &mdash; where a knight can live</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Open files and the seventh rank</b> &mdash; jobs for rooks</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Good and bad bishops</b> &mdash; which colour are your pawns on?</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>When to trade</b> &mdash; pieces when ahead, pawns when behind</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Look at any middlegame for one minute and state a plan for both sides.</p>
+<p class="lab"><b>Hands-on</b>Annotate one master game in your own words.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/4</span></div>
+<h3>Endgames</h3>
+<p class="why">Endgames teach what each piece can really do.</p>
+<div class="inbook">In this book <a href="#endgame" data-goto="endgame">Ch 8 &middot; Endgames</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Opposition and key squares</b> &mdash; king and pawn endings</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Rule of the square</b> &mdash; can the king catch the pawn?</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Lucena and Philidor</b> &mdash; the two rook endings to know cold</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Active king, active rook</b> &mdash; activity over material</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Win Lucena and draw Philidor against a computer.</p>
+<p class="lab"><b>Hands-on</b>Spend one session a week on endgames only.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Train, review, compete</h3>
+<p class="why">Improvement comes from fixing your own repeated mistakes.</p>
+<div class="inbook">In this book <a href="#improve" data-goto="improve">Ch 9 &middot; Getting Better</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Slow games</b> &mdash; 15+10 or longer</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Self-review before the engine</b> &mdash; find the turning point yourself</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>A mistakes notebook</b> &mdash; one lesson per game</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Time management</b> &mdash; use your time on critical moves</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Tournament basics</b> &mdash; touch-move, writing the moves, using a clock</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Show the three mistakes you make most often and how you train each.</p>
+<p class="lab"><b>Hands-on</b>Join a local club or an online rapid tournament and review every game.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Play a 20-game series of slow games, review each one without an engine first, and write a one-page report: your most common mistake, your best opening and your rating before and after.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Data%20Structures%20and%20Algorithms%20Picture%20Book.html">The Data Structures and Algorithms Picture Book</a></li><li><a href="How%20to%20Build%20an%20AI%20Picture%20Book.html">How to Build an AI Picture Book</a></li><li><a href="The%20App-Building%20Picture%20Book.html">The App-Building Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- THE PIECES -->
+<section class="spread" id="pieces" data-name="The Pieces">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A knight on d4 with dots on the eight squares it can reach, beside a list of what each piece is worth">
+      <text x="160" y="22" text-anchor="middle" class="lbl">A knight on d4 reaches 8 squares</text>
+      <rect x="16" y="34" width="288" height="288" class="k" style="fill:#F3E3C3"/>
+      <path d="M52 34h36v36h-36zM124 34h36v36h-36zM196 34h36v36h-36zM268 34h36v36h-36zM16 70h36v36h-36zM88 70h36v36h-36zM160 70h36v36h-36zM232 70h36v36h-36zM52 106h36v36h-36zM124 106h36v36h-36zM196 106h36v36h-36zM268 106h36v36h-36zM16 142h36v36h-36zM88 142h36v36h-36zM160 142h36v36h-36zM232 142h36v36h-36zM52 178h36v36h-36zM124 178h36v36h-36zM196 178h36v36h-36zM268 178h36v36h-36zM16 214h36v36h-36zM88 214h36v36h-36zM160 214h36v36h-36zM232 214h36v36h-36zM52 250h36v36h-36zM124 250h36v36h-36zM196 250h36v36h-36zM268 250h36v36h-36zM16 286h36v36h-36zM88 286h36v36h-36zM160 286h36v36h-36zM232 286h36v36h-36z" style="fill:#7FA0BF"/>
+      <path d="M133.6 209.2L133.6 206.0C135.2 200.4 141.6 198.8 141.6 194.0C138.4 196.4 135.2 197.2 132.8 199.6L129.6 196.4C131.2 192.4 133.6 188.4 137.6 186.0L137.6 182.0L141.6 185.2C149.6 185.2 153.6 194.0 152.8 209.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <circle cx="106" cy="124" r="6" class="k fg"/>
+      <circle cx="178" cy="124" r="6" class="k fg"/>
+      <circle cx="214" cy="160" r="6" class="k fg"/>
+      <circle cx="214" cy="232" r="6" class="k fg"/>
+      <circle cx="178" cy="268" r="6" class="k fg"/>
+      <circle cx="106" cy="268" r="6" class="k fg"/>
+      <circle cx="70" cy="232" r="6" class="k fg"/>
+      <circle cx="70" cy="160" r="6" class="k fg"/>
+      <rect x="324" y="34" width="140" height="40" rx="6" class="k s1"/>
+      <text x="394" y="58.5" text-anchor="middle" class="lbl">Pawn · 1</text>
+      <rect x="324" y="82" width="140" height="40" rx="6" class="k s3"/>
+      <text x="394" y="106.5" text-anchor="middle" class="lbl">Knight · 3</text>
+      <rect x="324" y="130" width="140" height="40" rx="6" class="k s3"/>
+      <text x="394" y="154.5" text-anchor="middle" class="lbl">Bishop · 3</text>
+      <rect x="324" y="178" width="140" height="40" rx="6" class="k fm"/>
+      <text x="394" y="202.5" text-anchor="middle" class="lbl" style="fill:#152430">Rook · 5</text>
+      <rect x="324" y="226" width="140" height="40" rx="6" class="k fc"/>
+      <text x="394" y="250.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Queen · 9</text>
+      <rect x="324" y="274" width="140" height="48" rx="6" class="k fr"/>
+      <text x="394" y="294.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">King</text>
+      <text x="394" y="310.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">no price</text>
+      <text x="240" y="350" text-anchor="middle" class="sm">the h-file is on White's right, and h1 is a light square</text>
+    </svg>
+    <div class="caption">PLATE 1 — Two squares one way, one square to the side. The knight is the only piece that jumps.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The board and the pieces</div>
+    <h2>Six pieces, six ways to move</h2>
+    <p>The board has 8 <b>files</b> (a to h) and 8 <b>ranks</b> (1 to 8). White starts on ranks 1 and 2. Each queen starts on her own colour: the white queen on d1, a light square.</p>
+    <dl class="terms"><dt>Pawn</dt><dd>one step forward, or two from its first square; captures one step <b>diagonally</b> forward</dd><dt>Knight</dt><dd>an L shape, 2 + 1; jumps over anything; always lands on the opposite colour</dd><dt>Bishop</dt><dd>any distance diagonally; stays on one colour for the whole game</dd><dt>Rook</dt><dd>any distance along files and ranks; strongest on open files</dd><dt>Queen</dt><dd>rook and bishop combined</dd><dt>King</dt><dd>one step in any direction, never into check</dd></dl>
+    <h3>What the numbers are for</h3>
+    <p>The values guide trades. Two minor pieces (3 + 3) are usually better than a rook and a pawn (5 + 1), and a pair of bishops is worth a little extra. Position can outweigh all of it.</p>
+    <div class="mem"><b>Remember</b>A knight in the centre reaches 8 squares. In the corner it reaches 2. "A knight on the rim is dim."</div>
+    <div class="scen"><b class="h">Try it now</b><p>Put a knight on b1 and visit c3, d5, f6 and g8. Then find the shortest path from a1 to b2. It takes 4 moves, which shows how clumsy knights are up close.</p></div>
+  </div>
+</section>
+
+<!-- SPECIAL MOVES -->
+<section class="spread" id="special" data-name="Special Moves">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A board showing kingside castling, an en passant capture and a pawn promoting">
+      <rect x="16" y="26" width="288" height="288" class="k" style="fill:#F3E3C3"/>
+      <path d="M52 26h36v36h-36zM124 26h36v36h-36zM196 26h36v36h-36zM268 26h36v36h-36zM16 62h36v36h-36zM88 62h36v36h-36zM160 62h36v36h-36zM232 62h36v36h-36zM52 98h36v36h-36zM124 98h36v36h-36zM196 98h36v36h-36zM268 98h36v36h-36zM16 134h36v36h-36zM88 134h36v36h-36zM160 134h36v36h-36zM232 134h36v36h-36zM52 170h36v36h-36zM124 170h36v36h-36zM196 170h36v36h-36zM268 170h36v36h-36zM16 206h36v36h-36zM88 206h36v36h-36zM160 206h36v36h-36zM232 206h36v36h-36zM52 242h36v36h-36zM124 242h36v36h-36zM196 242h36v36h-36zM268 242h36v36h-36zM16 278h36v36h-36zM88 278h36v36h-36zM160 278h36v36h-36zM232 278h36v36h-36z" style="fill:#7FA0BF"/>
+      <path d="M168.8 57.2L168.8 54.0L171.2 50.8C163.2 45.2 168.0 38.0 174.4 40.4L176.8 42.0L176.8 36.4L173.6 36.4L173.6 33.2L176.8 33.2L176.8 30.0L179.2 30.0L179.2 33.2L182.4 33.2L182.4 36.4L179.2 36.4L179.2 42.0L181.6 40.4C188.0 38.0 192.8 45.2 184.8 50.8L187.2 54.0L187.2 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M70.0 68.4C66.8 68.4 64.8 70.8 64.8 73.6C64.8 75.6 65.8 77.2 67.2 78.0C64.4 79.2 63.2 81.2 63.2 83.6L66.4 83.6C66.0 86.8 64.0 88.4 61.6 90.0L61.6 93.2L78.4 93.2L78.4 90.0C76.0 88.4 74.0 86.8 73.6 83.6L76.8 83.6C76.8 81.2 75.6 79.2 72.8 78.0C74.2 77.2 75.2 75.6 75.2 73.6C75.2 70.8 73.2 68.4 70.0 68.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M142.0 140.4C138.8 140.4 136.8 142.8 136.8 145.6C136.8 147.6 137.8 149.2 139.2 150.0C136.4 151.2 135.2 153.2 135.2 155.6L138.4 155.6C138.0 158.8 136.0 160.4 133.6 162.0L133.6 165.2L150.4 165.2L150.4 162.0C148.0 160.4 146.0 158.8 145.6 155.6L148.8 155.6C148.8 153.2 147.6 151.2 144.8 150.0C146.2 149.2 147.2 147.6 147.2 145.6C147.2 142.8 145.2 140.4 142.0 140.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M178.0 140.4C174.8 140.4 172.8 142.8 172.8 145.6C172.8 147.6 173.8 149.2 175.2 150.0C172.4 151.2 171.2 153.2 171.2 155.6L174.4 155.6C174.0 158.8 172.0 160.4 169.6 162.0L169.6 165.2L186.4 165.2L186.4 162.0C184.0 160.4 182.0 158.8 181.6 155.6L184.8 155.6C184.8 153.2 183.6 151.2 180.8 150.0C182.2 149.2 183.2 147.6 183.2 145.6C183.2 142.8 181.2 140.4 178.0 140.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M168.8 309.2L168.8 306.0L171.2 302.8C163.2 297.2 168.0 290.0 174.4 292.4L176.8 294.0L176.8 288.4L173.6 288.4L173.6 285.2L176.8 285.2L176.8 282.0L179.2 282.0L179.2 285.2L182.4 285.2L182.4 288.4L179.2 288.4L179.2 294.0L181.6 292.4C188.0 290.0 192.8 297.2 184.8 302.8L187.2 306.0L187.2 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M276.0 309.2L276.0 306.0L278.4 303.6L278.4 292.4L276.0 290.0L276.0 284.4L280.0 284.4L280.0 286.8L284.0 286.8L284.0 284.4L288.0 284.4L288.0 286.8L292.0 286.8L292.0 284.4L296.0 284.4L296.0 290.0L293.6 292.4L293.6 303.6L296.0 306.0L296.0 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="316" y="26" width="150" height="74" rx="6" class="k s1"/>
+      <text x="328" y="47" class="lbl">Castle</text>
+      <text x="328" y="65" class="sm">K moves two,</text>
+      <text x="328" y="83" class="sm">rook jumps over</text>
+      <rect x="316" y="110" width="150" height="92" rx="6" class="k s2"/>
+      <text x="328" y="131" class="lbl">En passant</text>
+      <text x="328" y="149" class="sm">d7–d5 just landed</text>
+      <text x="328" y="167" class="sm">beside your pawn:</text>
+      <text x="328" y="185" class="sm">take it on d6</text>
+      <rect x="316" y="212" width="150" height="92" rx="6" class="k s3"/>
+      <text x="328" y="233" class="lbl">Promote</text>
+      <text x="328" y="251" class="sm">reach the last rank</text>
+      <text x="328" y="269" class="sm">and become a queen</text>
+      <text x="328" y="287" class="sm">(or R, B, N)</text>
+      <text x="240" y="344" text-anchor="middle" class="sm">three moves that break the normal rules</text>
+    </svg>
+    <div class="caption">PLATE 2 — Castling, en passant and promotion, one after another.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The three special moves</div>
+    <h2>Castling, en passant, promotion</h2>
+    <h3>Castling: the king's escape</h3>
+    <p>The king moves <b>two squares</b> towards a rook, and the rook lands on the other side of him. It is legal only when:</p>
+    <ul><li>neither that king nor that rook has moved</li><li>every square between them is empty</li><li>the king is not <b>in</b> check, does not pass <b>through</b> an attacked square and does not land <b>in</b> check</li></ul>
+    <h3>En passant</h3>
+    <p>If an enemy pawn uses its two-step move to land <b>right beside</b> your pawn, you may capture it as if it had moved only one. You must do it on the <b>very next move</b>, or the chance is gone.</p>
+    <h3>Promotion</h3>
+    <p>A pawn that reaches the far rank becomes a queen, rook, bishop or knight <b>immediately</b>. It does not matter what has been captured, so you can have two queens. Choosing a lesser piece (underpromotion) is rare, but a knight can give a check that a queen can't.</p>
+    <div class="trap"><b>Watch out</b><p>The rook may be attacked, or pass over an attacked square, when you castle. Only the king's path matters. On the queenside, b1 may be attacked and castling is still legal.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Castling is the only move that develops a rook and hides the king at the same time."</p></div>
+  </div>
+</section>
+
+<!-- CHECK & MATE -->
+<section class="spread" id="mate" data-name="Check &amp; Mate">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two boards: a back-rank checkmate by a rook, and a queen move that gives stalemate instead of mate">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Checkmate: White wins</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Stalemate: a draw!</text>
+      <rect x="16" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M42 40h26v26h-26zM94 40h26v26h-26zM146 40h26v26h-26zM198 40h26v26h-26zM16 66h26v26h-26zM68 66h26v26h-26zM120 66h26v26h-26zM172 66h26v26h-26zM42 92h26v26h-26zM94 92h26v26h-26zM146 92h26v26h-26zM198 92h26v26h-26zM16 118h26v26h-26zM68 118h26v26h-26zM120 118h26v26h-26zM172 118h26v26h-26zM42 144h26v26h-26zM94 144h26v26h-26zM146 144h26v26h-26zM198 144h26v26h-26zM16 170h26v26h-26zM68 170h26v26h-26zM120 170h26v26h-26zM172 170h26v26h-26zM42 196h26v26h-26zM94 196h26v26h-26zM146 196h26v26h-26zM198 196h26v26h-26zM16 222h26v26h-26zM68 222h26v26h-26zM120 222h26v26h-26zM172 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M178.4 62.5L178.4 60.2L180.1 57.9C174.3 53.9 177.8 48.7 182.4 50.4L184.1 51.6L184.1 47.5L181.8 47.5L181.8 45.2L184.1 45.2L184.1 42.9L185.9 42.9L185.9 45.2L188.2 45.2L188.2 47.5L185.9 47.5L185.9 51.6L187.6 50.4C192.2 48.7 195.7 53.9 189.9 57.9L191.6 60.2L191.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M159.0 70.6C156.7 70.6 155.2 72.4 155.2 74.4C155.2 75.8 155.9 77.0 157.0 77.6C155.0 78.4 154.1 79.9 154.1 81.6L156.4 81.6C156.1 83.9 154.7 85.1 152.9 86.2L152.9 88.5L165.1 88.5L165.1 86.2C163.3 85.1 161.9 83.9 161.6 81.6L163.9 81.6C163.9 79.9 163.0 78.4 161.0 77.6C162.1 77.0 162.8 75.8 162.8 74.4C162.8 72.4 161.3 70.6 159.0 70.6Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M185.0 70.6C182.7 70.6 181.2 72.4 181.2 74.4C181.2 75.8 181.9 77.0 183.0 77.6C181.0 78.4 180.1 79.9 180.1 81.6L182.4 81.6C182.1 83.9 180.7 85.1 178.9 86.2L178.9 88.5L191.1 88.5L191.1 86.2C189.3 85.1 187.9 83.9 187.6 81.6L189.9 81.6C189.9 79.9 189.0 78.4 187.0 77.6C188.1 77.0 188.8 75.8 188.8 74.4C188.8 72.4 187.3 70.6 185.0 70.6Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M211.0 70.6C208.7 70.6 207.2 72.4 207.2 74.4C207.2 75.8 207.9 77.0 209.0 77.6C207.0 78.4 206.1 79.9 206.1 81.6L208.4 81.6C208.1 83.9 206.7 85.1 204.9 86.2L204.9 88.5L217.1 88.5L217.1 86.2C215.3 85.1 213.9 83.9 213.6 81.6L215.9 81.6C215.9 79.9 215.0 78.4 213.0 77.6C214.1 77.0 214.8 75.8 214.8 74.4C214.8 72.4 213.3 70.6 211.0 70.6Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M159.0 200.6C156.7 200.6 155.2 202.4 155.2 204.4C155.2 205.8 155.9 207.0 157.0 207.6C155.0 208.4 154.1 209.9 154.1 211.6L156.4 211.6C156.1 213.9 154.7 215.1 152.9 216.2L152.9 218.5L165.1 218.5L165.1 216.2C163.3 215.1 161.9 213.9 161.6 211.6L163.9 211.6C163.9 209.9 163.0 208.4 161.0 207.6C162.1 207.0 162.8 205.8 162.8 204.4C162.8 202.4 161.3 200.6 159.0 200.6Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M185.0 200.6C182.7 200.6 181.2 202.4 181.2 204.4C181.2 205.8 181.9 207.0 183.0 207.6C181.0 208.4 180.1 209.9 180.1 211.6L182.4 211.6C182.1 213.9 180.7 215.1 178.9 216.2L178.9 218.5L191.1 218.5L191.1 216.2C189.3 215.1 187.9 213.9 187.6 211.6L189.9 211.6C189.9 209.9 189.0 208.4 187.0 207.6C188.1 207.0 188.8 205.8 188.8 204.4C188.8 202.4 187.3 200.6 185.0 200.6Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M211.0 200.6C208.7 200.6 207.2 202.4 207.2 204.4C207.2 205.8 207.9 207.0 209.0 207.6C207.0 208.4 206.1 209.9 206.1 211.6L208.4 211.6C208.1 213.9 206.7 215.1 204.9 216.2L204.9 218.5L217.1 218.5L217.1 216.2C215.3 215.1 213.9 213.9 213.6 211.6L215.9 211.6C215.9 209.9 215.0 208.4 213.0 207.6C214.1 207.0 214.8 205.8 214.8 204.4C214.8 202.4 213.3 200.6 211.0 200.6Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M125.8 244.5L125.8 242.2L127.5 240.5L127.5 232.4L125.8 230.7L125.8 226.6L128.7 226.6L128.7 228.4L131.6 228.4L131.6 226.6L134.4 226.6L134.4 228.4L137.3 228.4L137.3 226.6L140.2 226.6L140.2 230.7L138.5 232.4L138.5 240.5L140.2 242.2L140.2 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M178.4 244.5L178.4 242.2L180.1 239.9C174.3 235.9 177.8 230.7 182.4 232.4L184.1 233.6L184.1 229.5L181.8 229.5L181.8 227.2L184.1 227.2L184.1 224.9L185.9 224.9L185.9 227.2L188.2 227.2L188.2 229.5L185.9 229.5L185.9 233.6L187.6 232.4C192.2 230.7 195.7 235.9 189.9 239.9L191.6 242.2L191.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="256" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M282 40h26v26h-26zM334 40h26v26h-26zM386 40h26v26h-26zM438 40h26v26h-26zM256 66h26v26h-26zM308 66h26v26h-26zM360 66h26v26h-26zM412 66h26v26h-26zM282 92h26v26h-26zM334 92h26v26h-26zM386 92h26v26h-26zM438 92h26v26h-26zM256 118h26v26h-26zM308 118h26v26h-26zM360 118h26v26h-26zM412 118h26v26h-26zM282 144h26v26h-26zM334 144h26v26h-26zM386 144h26v26h-26zM438 144h26v26h-26zM256 170h26v26h-26zM308 170h26v26h-26zM360 170h26v26h-26zM412 170h26v26h-26zM282 196h26v26h-26zM334 196h26v26h-26zM386 196h26v26h-26zM438 196h26v26h-26zM256 222h26v26h-26zM308 222h26v26h-26zM360 222h26v26h-26zM412 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M262.4 62.5L262.4 60.2L264.1 57.9C258.3 53.9 261.8 48.7 266.4 50.4L268.1 51.6L268.1 47.5L265.8 47.5L265.8 45.2L268.1 45.2L268.1 42.9L269.9 42.9L269.9 45.2L272.2 45.2L272.2 47.5L269.9 47.5L269.9 51.6L271.6 50.4C276.2 48.7 279.7 53.9 273.9 57.9L275.6 60.2L275.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M314.4 218.5L314.4 216.2L316.1 213.9L312.0 204.1L316.7 209.3L317.2 201.8L321.0 208.7L324.8 201.8L325.3 209.3L330.0 204.1L325.9 213.9L327.6 216.2L327.6 218.5ZM312.0 204.3C310.2 204.3 310.2 201.5 312.0 201.5C313.9 201.5 313.9 204.3 312.0 204.3ZM317.2 202.0C315.4 202.0 315.4 199.2 317.2 199.2C319.1 199.2 319.1 202.0 317.2 202.0ZM324.8 202.0C322.9 202.0 322.9 199.2 324.8 199.2C326.6 199.2 326.6 202.0 324.8 202.0ZM330.0 204.3C328.1 204.3 328.1 201.5 330.0 201.5C331.8 201.5 331.8 204.3 330.0 204.3Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M366.4 244.5L366.4 242.2L368.1 239.9C362.3 235.9 365.8 230.7 370.4 232.4L372.1 233.6L372.1 229.5L369.8 229.5L369.8 227.2L372.1 227.2L372.1 224.9L373.9 224.9L373.9 227.2L376.2 227.2L376.2 229.5L373.9 229.5L373.9 233.6L375.6 232.4C380.2 230.7 383.7 235.9 377.9 239.9L379.6 242.2L379.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="16" y="264" width="208" height="40" rx="6" class="k fg"/>
+      <text x="120" y="288.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Re8# · no way out</text>
+      <rect x="256" y="264" width="208" height="40" rx="6" class="k fr"/>
+      <text x="360" y="288.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Qc7?? · nothing to move</text>
+      <rect x="16" y="316" width="448" height="52" rx="6" class="k fpa"/>
+      <text x="28" y="337" class="lbl">Ask before every winning move</text>
+      <text x="28" y="355" class="sm">"Is it check? If not, does my opponent still have a move?"</text>
+    </svg>
+    <div class="caption">PLATE 3 — Left: the king is attacked and trapped. Right: the king is trapped but NOT attacked, so nobody wins.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · How games end</div>
+    <h2>Check, checkmate, stalemate</h2>
+    <p><b>Check</b> means the king is attacked. You must answer it now, and there are only three ways:</p>
+    <ol><li><b>Move</b> the king to a safe square.</li><li><b>Capture</b> the attacker.</li><li><b>Block</b> the line. This doesn't work against a knight or a pawn.</li></ol>
+    <p>If none of the three works, it is <b>checkmate</b> and the game is over.</p>
+    <h3>Ways to draw</h3>
+    <dl class="terms"><dt>Stalemate</dt><dd>the side to move has no legal move and is <b>not</b> in check</dd><dt>Repetition</dt><dd>the same position for the third time, with the same side to move and the same rights</dd><dt>50 moves</dt><dd>fifty moves by each side with no capture and no pawn move</dd><dt>Material</dt><dd>neither side can possibly mate, such as king and bishop against king</dd><dt>Agreement</dt><dd>both players accept a draw</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Stalemate is how beginners throw away a won game with an extra queen. When the enemy king is alone, give check or leave him a square.</p></div>
+    <div class="mem"><b>Remember</b>CPR for a king in check: Capture, Protect (block), Run.</div>
+  </div>
+</section>
+
+<!-- OPENINGS -->
+<section class="spread" id="opening" data-name="Openings">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A board from the starting position playing the Italian Game and then castling">
+      <rect x="16" y="26" width="288" height="288" class="k" style="fill:#F3E3C3"/>
+      <path d="M52 26h36v36h-36zM124 26h36v36h-36zM196 26h36v36h-36zM268 26h36v36h-36zM16 62h36v36h-36zM88 62h36v36h-36zM160 62h36v36h-36zM232 62h36v36h-36zM52 98h36v36h-36zM124 98h36v36h-36zM196 98h36v36h-36zM268 98h36v36h-36zM16 134h36v36h-36zM88 134h36v36h-36zM160 134h36v36h-36zM232 134h36v36h-36zM52 170h36v36h-36zM124 170h36v36h-36zM196 170h36v36h-36zM268 170h36v36h-36zM16 206h36v36h-36zM88 206h36v36h-36zM160 206h36v36h-36zM232 206h36v36h-36zM52 242h36v36h-36zM124 242h36v36h-36zM196 242h36v36h-36zM268 242h36v36h-36zM16 278h36v36h-36zM88 278h36v36h-36zM160 278h36v36h-36zM232 278h36v36h-36z" style="fill:#7FA0BF"/>
+      <path d="M24.0 57.2L24.0 54.0L26.4 51.6L26.4 40.4L24.0 38.0L24.0 32.4L28.0 32.4L28.0 34.8L32.0 34.8L32.0 32.4L36.0 32.4L36.0 34.8L40.0 34.8L40.0 32.4L44.0 32.4L44.0 38.0L41.6 40.4L41.6 51.6L44.0 54.0L44.0 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M61.6 57.2L61.6 54.0C63.2 48.4 69.6 46.8 69.6 42.0C66.4 44.4 63.2 45.2 60.8 47.6L57.6 44.4C59.2 40.4 61.6 36.4 65.6 34.0L65.6 30.0L69.6 33.2C77.6 33.2 81.6 42.0 80.8 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M96.0 57.2L96.0 54.8C100.8 54.8 102.4 53.2 102.4 50.8L100.0 48.4C97.6 43.6 101.6 37.2 106.0 32.4C110.4 37.2 114.4 43.6 112.0 48.4L109.6 50.8C109.6 53.2 111.2 54.8 116.0 54.8L116.0 57.2ZM106.0 32.3C103.4 32.3 103.4 28.5 106.0 28.5C108.6 28.5 108.6 32.3 106.0 32.3Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M132.8 57.2L132.8 54.0L135.2 50.8L129.6 37.2L136.0 44.4L136.8 34.0L142.0 43.6L147.2 34.0L148.0 44.4L154.4 37.2L148.8 50.8L151.2 54.0L151.2 57.2ZM129.6 37.5C127.0 37.5 127.0 33.7 129.6 33.7C132.2 33.7 132.2 37.5 129.6 37.5ZM136.8 34.3C134.2 34.3 134.2 30.5 136.8 30.5C139.4 30.5 139.4 34.3 136.8 34.3ZM147.2 34.3C144.6 34.3 144.6 30.5 147.2 30.5C149.8 30.5 149.8 34.3 147.2 34.3ZM154.4 37.5C151.8 37.5 151.8 33.7 154.4 33.7C157.0 33.7 157.0 37.5 154.4 37.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M168.8 57.2L168.8 54.0L171.2 50.8C163.2 45.2 168.0 38.0 174.4 40.4L176.8 42.0L176.8 36.4L173.6 36.4L173.6 33.2L176.8 33.2L176.8 30.0L179.2 30.0L179.2 33.2L182.4 33.2L182.4 36.4L179.2 36.4L179.2 42.0L181.6 40.4C188.0 38.0 192.8 45.2 184.8 50.8L187.2 54.0L187.2 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M204.0 57.2L204.0 54.8C208.8 54.8 210.4 53.2 210.4 50.8L208.0 48.4C205.6 43.6 209.6 37.2 214.0 32.4C218.4 37.2 222.4 43.6 220.0 48.4L217.6 50.8C217.6 53.2 219.2 54.8 224.0 54.8L224.0 57.2ZM214.0 32.3C211.4 32.3 211.4 28.5 214.0 28.5C216.6 28.5 216.6 32.3 214.0 32.3Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M241.6 57.2L241.6 54.0C243.2 48.4 249.6 46.8 249.6 42.0C246.4 44.4 243.2 45.2 240.8 47.6L237.6 44.4C239.2 40.4 241.6 36.4 245.6 34.0L245.6 30.0L249.6 33.2C257.6 33.2 261.6 42.0 260.8 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M276.0 57.2L276.0 54.0L278.4 51.6L278.4 40.4L276.0 38.0L276.0 32.4L280.0 32.4L280.0 34.8L284.0 34.8L284.0 32.4L288.0 32.4L288.0 34.8L292.0 34.8L292.0 32.4L296.0 32.4L296.0 38.0L293.6 40.4L293.6 51.6L296.0 54.0L296.0 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M34.0 68.4C30.8 68.4 28.8 70.8 28.8 73.6C28.8 75.6 29.8 77.2 31.2 78.0C28.4 79.2 27.2 81.2 27.2 83.6L30.4 83.6C30.0 86.8 28.0 88.4 25.6 90.0L25.6 93.2L42.4 93.2L42.4 90.0C40.0 88.4 38.0 86.8 37.6 83.6L40.8 83.6C40.8 81.2 39.6 79.2 36.8 78.0C38.2 77.2 39.2 75.6 39.2 73.6C39.2 70.8 37.2 68.4 34.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M70.0 68.4C66.8 68.4 64.8 70.8 64.8 73.6C64.8 75.6 65.8 77.2 67.2 78.0C64.4 79.2 63.2 81.2 63.2 83.6L66.4 83.6C66.0 86.8 64.0 88.4 61.6 90.0L61.6 93.2L78.4 93.2L78.4 90.0C76.0 88.4 74.0 86.8 73.6 83.6L76.8 83.6C76.8 81.2 75.6 79.2 72.8 78.0C74.2 77.2 75.2 75.6 75.2 73.6C75.2 70.8 73.2 68.4 70.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M106.0 68.4C102.8 68.4 100.8 70.8 100.8 73.6C100.8 75.6 101.8 77.2 103.2 78.0C100.4 79.2 99.2 81.2 99.2 83.6L102.4 83.6C102.0 86.8 100.0 88.4 97.6 90.0L97.6 93.2L114.4 93.2L114.4 90.0C112.0 88.4 110.0 86.8 109.6 83.6L112.8 83.6C112.8 81.2 111.6 79.2 108.8 78.0C110.2 77.2 111.2 75.6 111.2 73.6C111.2 70.8 109.2 68.4 106.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M142.0 68.4C138.8 68.4 136.8 70.8 136.8 73.6C136.8 75.6 137.8 77.2 139.2 78.0C136.4 79.2 135.2 81.2 135.2 83.6L138.4 83.6C138.0 86.8 136.0 88.4 133.6 90.0L133.6 93.2L150.4 93.2L150.4 90.0C148.0 88.4 146.0 86.8 145.6 83.6L148.8 83.6C148.8 81.2 147.6 79.2 144.8 78.0C146.2 77.2 147.2 75.6 147.2 73.6C147.2 70.8 145.2 68.4 142.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M178.0 68.4C174.8 68.4 172.8 70.8 172.8 73.6C172.8 75.6 173.8 77.2 175.2 78.0C172.4 79.2 171.2 81.2 171.2 83.6L174.4 83.6C174.0 86.8 172.0 88.4 169.6 90.0L169.6 93.2L186.4 93.2L186.4 90.0C184.0 88.4 182.0 86.8 181.6 83.6L184.8 83.6C184.8 81.2 183.6 79.2 180.8 78.0C182.2 77.2 183.2 75.6 183.2 73.6C183.2 70.8 181.2 68.4 178.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M214.0 68.4C210.8 68.4 208.8 70.8 208.8 73.6C208.8 75.6 209.8 77.2 211.2 78.0C208.4 79.2 207.2 81.2 207.2 83.6L210.4 83.6C210.0 86.8 208.0 88.4 205.6 90.0L205.6 93.2L222.4 93.2L222.4 90.0C220.0 88.4 218.0 86.8 217.6 83.6L220.8 83.6C220.8 81.2 219.6 79.2 216.8 78.0C218.2 77.2 219.2 75.6 219.2 73.6C219.2 70.8 217.2 68.4 214.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M250.0 68.4C246.8 68.4 244.8 70.8 244.8 73.6C244.8 75.6 245.8 77.2 247.2 78.0C244.4 79.2 243.2 81.2 243.2 83.6L246.4 83.6C246.0 86.8 244.0 88.4 241.6 90.0L241.6 93.2L258.4 93.2L258.4 90.0C256.0 88.4 254.0 86.8 253.6 83.6L256.8 83.6C256.8 81.2 255.6 79.2 252.8 78.0C254.2 77.2 255.2 75.6 255.2 73.6C255.2 70.8 253.2 68.4 250.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M286.0 68.4C282.8 68.4 280.8 70.8 280.8 73.6C280.8 75.6 281.8 77.2 283.2 78.0C280.4 79.2 279.2 81.2 279.2 83.6L282.4 83.6C282.0 86.8 280.0 88.4 277.6 90.0L277.6 93.2L294.4 93.2L294.4 90.0C292.0 88.4 290.0 86.8 289.6 83.6L292.8 83.6C292.8 81.2 291.6 79.2 288.8 78.0C290.2 77.2 291.2 75.6 291.2 73.6C291.2 70.8 289.2 68.4 286.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M34.0 248.4C30.8 248.4 28.8 250.8 28.8 253.6C28.8 255.6 29.8 257.2 31.2 258.0C28.4 259.2 27.2 261.2 27.2 263.6L30.4 263.6C30.0 266.8 28.0 268.4 25.6 270.0L25.6 273.2L42.4 273.2L42.4 270.0C40.0 268.4 38.0 266.8 37.6 263.6L40.8 263.6C40.8 261.2 39.6 259.2 36.8 258.0C38.2 257.2 39.2 255.6 39.2 253.6C39.2 250.8 37.2 248.4 34.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M70.0 248.4C66.8 248.4 64.8 250.8 64.8 253.6C64.8 255.6 65.8 257.2 67.2 258.0C64.4 259.2 63.2 261.2 63.2 263.6L66.4 263.6C66.0 266.8 64.0 268.4 61.6 270.0L61.6 273.2L78.4 273.2L78.4 270.0C76.0 268.4 74.0 266.8 73.6 263.6L76.8 263.6C76.8 261.2 75.6 259.2 72.8 258.0C74.2 257.2 75.2 255.6 75.2 253.6C75.2 250.8 73.2 248.4 70.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M106.0 248.4C102.8 248.4 100.8 250.8 100.8 253.6C100.8 255.6 101.8 257.2 103.2 258.0C100.4 259.2 99.2 261.2 99.2 263.6L102.4 263.6C102.0 266.8 100.0 268.4 97.6 270.0L97.6 273.2L114.4 273.2L114.4 270.0C112.0 268.4 110.0 266.8 109.6 263.6L112.8 263.6C112.8 261.2 111.6 259.2 108.8 258.0C110.2 257.2 111.2 255.6 111.2 253.6C111.2 250.8 109.2 248.4 106.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M142.0 248.4C138.8 248.4 136.8 250.8 136.8 253.6C136.8 255.6 137.8 257.2 139.2 258.0C136.4 259.2 135.2 261.2 135.2 263.6L138.4 263.6C138.0 266.8 136.0 268.4 133.6 270.0L133.6 273.2L150.4 273.2L150.4 270.0C148.0 268.4 146.0 266.8 145.6 263.6L148.8 263.6C148.8 261.2 147.6 259.2 144.8 258.0C146.2 257.2 147.2 255.6 147.2 253.6C147.2 250.8 145.2 248.4 142.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M178.0 248.4C174.8 248.4 172.8 250.8 172.8 253.6C172.8 255.6 173.8 257.2 175.2 258.0C172.4 259.2 171.2 261.2 171.2 263.6L174.4 263.6C174.0 266.8 172.0 268.4 169.6 270.0L169.6 273.2L186.4 273.2L186.4 270.0C184.0 268.4 182.0 266.8 181.6 263.6L184.8 263.6C184.8 261.2 183.6 259.2 180.8 258.0C182.2 257.2 183.2 255.6 183.2 253.6C183.2 250.8 181.2 248.4 178.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M214.0 248.4C210.8 248.4 208.8 250.8 208.8 253.6C208.8 255.6 209.8 257.2 211.2 258.0C208.4 259.2 207.2 261.2 207.2 263.6L210.4 263.6C210.0 266.8 208.0 268.4 205.6 270.0L205.6 273.2L222.4 273.2L222.4 270.0C220.0 268.4 218.0 266.8 217.6 263.6L220.8 263.6C220.8 261.2 219.6 259.2 216.8 258.0C218.2 257.2 219.2 255.6 219.2 253.6C219.2 250.8 217.2 248.4 214.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M250.0 248.4C246.8 248.4 244.8 250.8 244.8 253.6C244.8 255.6 245.8 257.2 247.2 258.0C244.4 259.2 243.2 261.2 243.2 263.6L246.4 263.6C246.0 266.8 244.0 268.4 241.6 270.0L241.6 273.2L258.4 273.2L258.4 270.0C256.0 268.4 254.0 266.8 253.6 263.6L256.8 263.6C256.8 261.2 255.6 259.2 252.8 258.0C254.2 257.2 255.2 255.6 255.2 253.6C255.2 250.8 253.2 248.4 250.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M286.0 248.4C282.8 248.4 280.8 250.8 280.8 253.6C280.8 255.6 281.8 257.2 283.2 258.0C280.4 259.2 279.2 261.2 279.2 263.6L282.4 263.6C282.0 266.8 280.0 268.4 277.6 270.0L277.6 273.2L294.4 273.2L294.4 270.0C292.0 268.4 290.0 266.8 289.6 263.6L292.8 263.6C292.8 261.2 291.6 259.2 288.8 258.0C290.2 257.2 291.2 255.6 291.2 253.6C291.2 250.8 289.2 248.4 286.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M24.0 309.2L24.0 306.0L26.4 303.6L26.4 292.4L24.0 290.0L24.0 284.4L28.0 284.4L28.0 286.8L32.0 286.8L32.0 284.4L36.0 284.4L36.0 286.8L40.0 286.8L40.0 284.4L44.0 284.4L44.0 290.0L41.6 292.4L41.6 303.6L44.0 306.0L44.0 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M61.6 309.2L61.6 306.0C63.2 300.4 69.6 298.8 69.6 294.0C66.4 296.4 63.2 297.2 60.8 299.6L57.6 296.4C59.2 292.4 61.6 288.4 65.6 286.0L65.6 282.0L69.6 285.2C77.6 285.2 81.6 294.0 80.8 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M96.0 309.2L96.0 306.8C100.8 306.8 102.4 305.2 102.4 302.8L100.0 300.4C97.6 295.6 101.6 289.2 106.0 284.4C110.4 289.2 114.4 295.6 112.0 300.4L109.6 302.8C109.6 305.2 111.2 306.8 116.0 306.8L116.0 309.2ZM106.0 284.3C103.4 284.3 103.4 280.5 106.0 280.5C108.6 280.5 108.6 284.3 106.0 284.3Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M132.8 309.2L132.8 306.0L135.2 302.8L129.6 289.2L136.0 296.4L136.8 286.0L142.0 295.6L147.2 286.0L148.0 296.4L154.4 289.2L148.8 302.8L151.2 306.0L151.2 309.2ZM129.6 289.5C127.0 289.5 127.0 285.7 129.6 285.7C132.2 285.7 132.2 289.5 129.6 289.5ZM136.8 286.3C134.2 286.3 134.2 282.5 136.8 282.5C139.4 282.5 139.4 286.3 136.8 286.3ZM147.2 286.3C144.6 286.3 144.6 282.5 147.2 282.5C149.8 282.5 149.8 286.3 147.2 286.3ZM154.4 289.5C151.8 289.5 151.8 285.7 154.4 285.7C157.0 285.7 157.0 289.5 154.4 289.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M168.8 309.2L168.8 306.0L171.2 302.8C163.2 297.2 168.0 290.0 174.4 292.4L176.8 294.0L176.8 288.4L173.6 288.4L173.6 285.2L176.8 285.2L176.8 282.0L179.2 282.0L179.2 285.2L182.4 285.2L182.4 288.4L179.2 288.4L179.2 294.0L181.6 292.4C188.0 290.0 192.8 297.2 184.8 302.8L187.2 306.0L187.2 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M204.0 309.2L204.0 306.8C208.8 306.8 210.4 305.2 210.4 302.8L208.0 300.4C205.6 295.6 209.6 289.2 214.0 284.4C218.4 289.2 222.4 295.6 220.0 300.4L217.6 302.8C217.6 305.2 219.2 306.8 224.0 306.8L224.0 309.2ZM214.0 284.3C211.4 284.3 211.4 280.5 214.0 280.5C216.6 280.5 216.6 284.3 214.0 284.3Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M241.6 309.2L241.6 306.0C243.2 300.4 249.6 298.8 249.6 294.0C246.4 296.4 243.2 297.2 240.8 299.6L237.6 296.4C239.2 292.4 241.6 288.4 245.6 286.0L245.6 282.0L249.6 285.2C257.6 285.2 261.6 294.0 260.8 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M276.0 309.2L276.0 306.0L278.4 303.6L278.4 292.4L276.0 290.0L276.0 284.4L280.0 284.4L280.0 286.8L284.0 286.8L284.0 284.4L288.0 284.4L288.0 286.8L292.0 286.8L292.0 284.4L296.0 284.4L296.0 290.0L293.6 292.4L293.6 303.6L296.0 306.0L296.0 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="316" y="26" width="150" height="74" rx="6" class="k s1"/>
+      <text x="328" y="47" class="lbl">1 · Centre</text>
+      <text x="328" y="65" class="sm">a pawn on e4</text>
+      <text x="328" y="83" class="sm">or d4</text>
+      <rect x="316" y="108" width="150" height="74" rx="6" class="k s3"/>
+      <text x="328" y="129" class="lbl">2 · Develop</text>
+      <text x="328" y="147" class="sm">knights, then</text>
+      <text x="328" y="165" class="sm">bishops</text>
+      <rect x="316" y="190" width="150" height="74" rx="6" class="k s2"/>
+      <text x="328" y="211" class="lbl">3 · Castle</text>
+      <text x="328" y="229" class="sm">usually before</text>
+      <text x="328" y="247" class="sm">move 10</text>
+      <rect x="316" y="272" width="150" height="42" rx="6" class="k fpa"/>
+      <text x="328" y="293" class="lbl">4 · Connect rooks</text>
+      <text x="240" y="344" text-anchor="middle" xml:space="preserve" class="sm">1.e4 e5  2.Nf3 Nc6  3.Bc4 Bc5  4.O-O</text>
+    </svg>
+    <div class="caption">PLATE 4 — The Italian Game. Four moves in, White has a centre pawn, two active pieces and a safe king.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · The first ten moves</div>
+    <h2>Openings are principles, not memory</h2>
+    <p>You don't need to memorise twenty moves. Follow the four steps in the picture and you'll reach a playable game against almost anyone.</p>
+    <h3>What to avoid early on</h3>
+    <ul><li>moving the same piece twice without a reason</li><li>bringing the queen out, where she gets chased and you lose time</li><li>grabbing side pawns while your king is still in the centre</li><li>pushing the pawns in front of your castled king</li></ul>
+    <h3>Three openings to start with</h3>
+    <div class="tbl"><table><tr><th>You are</th><th>Play</th><th>The idea</th></tr><tr><td>White</td><td>Italian: e4, Nf3, Bc4</td><td>fast development, aims at f7</td></tr><tr><td>Black vs e4</td><td>1…e5 or Caro-Kann 1…c6</td><td>fight for the centre, solid</td></tr><tr><td>Black vs d4</td><td>QGD: d5, e6, Nf6</td><td>hold d5, then castle</td></tr></table></div>
+    <h3>The trap everyone meets: Scholar's Mate</h3>
+    <p>1.e4 e5 2.Bc4 Nc6 3.Qh5 threatens Qxf7#. Answer <b>3…g6</b>, and after 4.Qf3 play <b>4…Nf6</b>. White's queen has wasted time and you are better developed.</p>
+    <div class="trap"><b>Watch out</b><p>f7 (f2 for White) is the weakest square at the start, because only the king guards it. Check it on every early move.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"I'm not memorising lines. I'm counting developed pieces."</p></div>
+  </div>
+</section>
+
+<!-- TACTICS -->
+<section class="spread" id="tactics" data-name="Tactics">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two boards: a knight forking king and rook from c7, and a bishop pinning a knight to its king from b5">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Fork: Nc7+</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Pin: Bb5</text>
+      <rect x="16" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M42 40h26v26h-26zM94 40h26v26h-26zM146 40h26v26h-26zM198 40h26v26h-26zM16 66h26v26h-26zM68 66h26v26h-26zM120 66h26v26h-26zM172 66h26v26h-26zM42 92h26v26h-26zM94 92h26v26h-26zM146 92h26v26h-26zM198 92h26v26h-26zM16 118h26v26h-26zM68 118h26v26h-26zM120 118h26v26h-26zM172 118h26v26h-26zM42 144h26v26h-26zM94 144h26v26h-26zM146 144h26v26h-26zM198 144h26v26h-26zM16 170h26v26h-26zM68 170h26v26h-26zM120 170h26v26h-26zM172 170h26v26h-26zM42 196h26v26h-26zM94 196h26v26h-26zM146 196h26v26h-26zM198 196h26v26h-26zM16 222h26v26h-26zM68 222h26v26h-26zM120 222h26v26h-26zM172 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M21.8 62.5L21.8 60.2L23.5 58.5L23.5 50.4L21.8 48.7L21.8 44.6L24.7 44.6L24.7 46.4L27.6 46.4L27.6 44.6L30.4 44.6L30.4 46.4L33.3 46.4L33.3 44.6L36.2 44.6L36.2 48.7L34.5 50.4L34.5 58.5L36.2 60.2L36.2 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M126.4 62.5L126.4 60.2L128.1 57.9C122.3 53.9 125.8 48.7 130.4 50.4L132.1 51.6L132.1 47.5L129.8 47.5L129.8 45.2L132.1 45.2L132.1 42.9L133.9 42.9L133.9 45.2L136.2 45.2L136.2 47.5L133.9 47.5L133.9 51.6L135.6 50.4C140.2 48.7 143.7 53.9 137.9 57.9L139.6 60.2L139.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M100.9 140.5L100.9 138.2C102.1 134.2 106.7 133.0 106.7 129.6C104.4 131.3 102.1 131.9 100.4 133.6L98.0 131.3C99.2 128.4 100.9 125.5 103.8 123.8L103.8 120.9L106.7 123.2C112.5 123.2 115.4 129.6 114.8 140.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M126.4 244.5L126.4 242.2L128.1 239.9C122.3 235.9 125.8 230.7 130.4 232.4L132.1 233.6L132.1 229.5L129.8 229.5L129.8 227.2L132.1 227.2L132.1 224.9L133.9 224.9L133.9 227.2L136.2 227.2L136.2 229.5L133.9 229.5L133.9 233.6L135.6 232.4C140.2 230.7 143.7 235.9 137.9 239.9L139.6 242.2L139.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="256" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M282 40h26v26h-26zM334 40h26v26h-26zM386 40h26v26h-26zM438 40h26v26h-26zM256 66h26v26h-26zM308 66h26v26h-26zM360 66h26v26h-26zM412 66h26v26h-26zM282 92h26v26h-26zM334 92h26v26h-26zM386 92h26v26h-26zM438 92h26v26h-26zM256 118h26v26h-26zM308 118h26v26h-26zM360 118h26v26h-26zM412 118h26v26h-26zM282 144h26v26h-26zM334 144h26v26h-26zM386 144h26v26h-26zM438 144h26v26h-26zM256 170h26v26h-26zM308 170h26v26h-26zM360 170h26v26h-26zM412 170h26v26h-26zM282 196h26v26h-26zM334 196h26v26h-26zM386 196h26v26h-26zM438 196h26v26h-26zM256 222h26v26h-26zM308 222h26v26h-26zM360 222h26v26h-26zM412 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M366.4 62.5L366.4 60.2L368.1 57.9C362.3 53.9 365.8 48.7 370.4 50.4L372.1 51.6L372.1 47.5L369.8 47.5L369.8 45.2L372.1 45.2L372.1 42.9L373.9 42.9L373.9 45.2L376.2 45.2L376.2 47.5L373.9 47.5L373.9 51.6L375.6 50.4C380.2 48.7 383.7 53.9 377.9 57.9L379.6 60.2L379.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M314.9 114.5L314.9 112.2C316.1 108.2 320.7 107.0 320.7 103.6C318.4 105.3 316.1 105.9 314.4 107.6L312.0 105.3C313.2 102.4 314.9 99.5 317.8 97.8L317.8 94.9L320.7 97.2C326.5 97.2 329.4 103.6 328.8 114.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M366.4 244.5L366.4 242.2L368.1 239.9C362.3 235.9 365.8 230.7 370.4 232.4L372.1 233.6L372.1 229.5L369.8 229.5L369.8 227.2L372.1 227.2L372.1 224.9L373.9 224.9L373.9 227.2L376.2 227.2L376.2 229.5L373.9 229.5L373.9 233.6L375.6 232.4C380.2 230.7 383.7 235.9 377.9 239.9L379.6 242.2L379.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M391.8 244.5L391.8 242.8C395.2 242.8 396.4 241.6 396.4 239.9L394.7 238.2C392.9 234.7 395.8 230.1 399.0 226.6C402.2 230.1 405.1 234.7 403.3 238.2L401.6 239.9C401.6 241.6 402.8 242.8 406.2 242.8L406.2 244.5ZM399.0 226.6C397.2 226.6 397.2 223.8 399.0 223.8C400.8 223.8 400.8 226.6 399.0 226.6Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="16" y="262" width="208" height="38" rx="6" class="k fg"/>
+      <text x="120" y="285.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">king and rook at once</text>
+      <rect x="256" y="262" width="208" height="38" rx="6" class="k fc"/>
+      <text x="360" y="285.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">the knight can't move</text>
+      <rect x="16" y="312" width="448" height="58" rx="6" class="k fpa"/>
+      <text x="28" y="333" class="lbl">Two more to know</text>
+      <text x="28" y="351" class="sm">skewer: hit the big piece, win the one behind it</text>
+    </svg>
+    <div class="caption">PLATE 5 — One move, two targets. The king must run, so the rook falls.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Winning material</div>
+    <h2>Forks, pins, skewers, discoveries</h2>
+    <p>Most games between beginners are decided by <b>tactics</b>: short, forcing sequences that win material.</p>
+    <dl class="terms"><dt>Fork</dt><dd>one piece attacks two things. Knights and pawns do it best</dd><dt>Pin</dt><dd>a piece can't move because something bigger is behind it. A pin to the king is <b>absolute</b>: moving is illegal</dd><dt>Skewer</dt><dd>the bigger piece is in front and must move, exposing the one behind</dd><dt>Discovery</dt><dd>moving one piece opens an attack from another; with check it is deadly</dd><dt>Remove the guard</dt><dd>capture or chase away the defender first</dd><dt>Overload</dt><dd>one defender has two jobs; make it choose</dd></dl>
+    <h3>The thinking routine: CCT</h3>
+    <ol><li><b>Checks</b>: look at every check, even silly ones.</li><li><b>Captures</b>: look at every capture.</li><li><b>Threats</b>: look at every move that attacks something bigger.</li><li>Then do the same <b>for your opponent</b> before you touch a piece.</li></ol>
+    <div class="trap"><b>Watch out</b><p>Count attackers and defenders before you capture. If the square is defended as many times as you attack it, the first capture normally only works when you give up something of equal or lower value.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Do 10 puzzles a day on lichess.org/training. It's free. Aim for accuracy, not speed.</p></div>
+  </div>
+</section>
+
+<!-- MATING PATTERNS -->
+<section class="spread" id="patterns" data-name="Mating Patterns">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two boards: a ladder mate by two rooks and a smothered mate by a knight">
+      <text x="120" y="26" text-anchor="middle" class="lbl">Ladder mate: Rb8#</text>
+      <text x="360" y="26" text-anchor="middle" class="lbl">Smothered mate: Nf7#</text>
+      <rect x="16" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M42 40h26v26h-26zM94 40h26v26h-26zM146 40h26v26h-26zM198 40h26v26h-26zM16 66h26v26h-26zM68 66h26v26h-26zM120 66h26v26h-26zM172 66h26v26h-26zM42 92h26v26h-26zM94 92h26v26h-26zM146 92h26v26h-26zM198 92h26v26h-26zM16 118h26v26h-26zM68 118h26v26h-26zM120 118h26v26h-26zM172 118h26v26h-26zM42 144h26v26h-26zM94 144h26v26h-26zM146 144h26v26h-26zM198 144h26v26h-26zM16 170h26v26h-26zM68 170h26v26h-26zM120 170h26v26h-26zM172 170h26v26h-26zM42 196h26v26h-26zM94 196h26v26h-26zM146 196h26v26h-26zM198 196h26v26h-26zM16 222h26v26h-26zM68 222h26v26h-26zM120 222h26v26h-26zM172 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M126.4 62.5L126.4 60.2L128.1 57.9C122.3 53.9 125.8 48.7 130.4 50.4L132.1 51.6L132.1 47.5L129.8 47.5L129.8 45.2L132.1 45.2L132.1 42.9L133.9 42.9L133.9 45.2L136.2 45.2L136.2 47.5L133.9 47.5L133.9 51.6L135.6 50.4C140.2 48.7 143.7 53.9 137.9 57.9L139.6 60.2L139.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M21.8 88.5L21.8 86.2L23.5 84.5L23.5 76.4L21.8 74.7L21.8 70.6L24.7 70.6L24.7 72.4L27.6 72.4L27.6 70.6L30.4 70.6L30.4 72.4L33.3 72.4L33.3 70.6L36.2 70.6L36.2 74.7L34.5 76.4L34.5 84.5L36.2 86.2L36.2 88.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M47.8 244.5L47.8 242.2L49.5 240.5L49.5 232.4L47.8 230.7L47.8 226.6L50.7 226.6L50.7 228.4L53.6 228.4L53.6 226.6L56.4 226.6L56.4 228.4L59.3 228.4L59.3 226.6L62.2 226.6L62.2 230.7L60.5 232.4L60.5 240.5L62.2 242.2L62.2 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M126.4 244.5L126.4 242.2L128.1 239.9C122.3 235.9 125.8 230.7 130.4 232.4L132.1 233.6L132.1 229.5L129.8 229.5L129.8 227.2L132.1 227.2L132.1 224.9L133.9 224.9L133.9 227.2L136.2 227.2L136.2 229.5L133.9 229.5L133.9 233.6L135.6 232.4C140.2 230.7 143.7 235.9 137.9 239.9L139.6 242.2L139.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="256" y="40" width="208" height="208" class="k" style="fill:#F3E3C3"/>
+      <path d="M282 40h26v26h-26zM334 40h26v26h-26zM386 40h26v26h-26zM438 40h26v26h-26zM256 66h26v26h-26zM308 66h26v26h-26zM360 66h26v26h-26zM412 66h26v26h-26zM282 92h26v26h-26zM334 92h26v26h-26zM386 92h26v26h-26zM438 92h26v26h-26zM256 118h26v26h-26zM308 118h26v26h-26zM360 118h26v26h-26zM412 118h26v26h-26zM282 144h26v26h-26zM334 144h26v26h-26zM386 144h26v26h-26zM438 144h26v26h-26zM256 170h26v26h-26zM308 170h26v26h-26zM360 170h26v26h-26zM412 170h26v26h-26zM282 196h26v26h-26zM334 196h26v26h-26zM386 196h26v26h-26zM438 196h26v26h-26zM256 222h26v26h-26zM308 222h26v26h-26zM360 222h26v26h-26zM412 222h26v26h-26z" style="fill:#7FA0BF"/>
+      <path d="M417.8 62.5L417.8 60.2L419.5 58.5L419.5 50.4L417.8 48.7L417.8 44.6L420.7 44.6L420.7 46.4L423.6 46.4L423.6 44.6L426.4 44.6L426.4 46.4L429.3 46.4L429.3 44.6L432.2 44.6L432.2 48.7L430.5 50.4L430.5 58.5L432.2 60.2L432.2 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M444.4 62.5L444.4 60.2L446.1 57.9C440.3 53.9 443.8 48.7 448.4 50.4L450.1 51.6L450.1 47.5L447.8 47.5L447.8 45.2L450.1 45.2L450.1 42.9L451.9 42.9L451.9 45.2L454.2 45.2L454.2 47.5L451.9 47.5L451.9 51.6L453.6 50.4C458.2 48.7 461.7 53.9 455.9 57.9L457.6 60.2L457.6 62.5Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M425.0 70.6C422.7 70.6 421.2 72.4 421.2 74.4C421.2 75.8 421.9 77.0 423.0 77.6C421.0 78.4 420.1 79.9 420.1 81.6L422.4 81.6C422.1 83.9 420.7 85.1 418.9 86.2L418.9 88.5L431.1 88.5L431.1 86.2C429.3 85.1 427.9 83.9 427.6 81.6L429.9 81.6C429.9 79.9 429.0 78.4 427.0 77.6C428.1 77.0 428.8 75.8 428.8 74.4C428.8 72.4 427.3 70.6 425.0 70.6Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M451.0 70.6C448.7 70.6 447.2 72.4 447.2 74.4C447.2 75.8 447.9 77.0 449.0 77.6C447.0 78.4 446.1 79.9 446.1 81.6L448.4 81.6C448.1 83.9 446.7 85.1 444.9 86.2L444.9 88.5L457.1 88.5L457.1 86.2C455.3 85.1 453.9 83.9 453.6 81.6L455.9 81.6C455.9 79.9 455.0 78.4 453.0 77.6C454.1 77.0 454.8 75.8 454.8 74.4C454.8 72.4 453.3 70.6 451.0 70.6Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M366.9 140.5L366.9 138.2C368.1 134.2 372.7 133.0 372.7 129.6C370.4 131.3 368.1 131.9 366.4 133.6L364.0 131.3C365.2 128.4 366.9 125.5 369.8 123.8L369.8 120.9L372.7 123.2C378.5 123.2 381.4 129.6 380.8 140.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M418.4 244.5L418.4 242.2L420.1 239.9C414.3 235.9 417.8 230.7 422.4 232.4L424.1 233.6L424.1 229.5L421.8 229.5L421.8 227.2L424.1 227.2L424.1 224.9L425.9 224.9L425.9 227.2L428.2 227.2L428.2 229.5L425.9 229.5L425.9 233.6L427.6 232.4C432.2 230.7 435.7 235.9 429.9 239.9L431.6 242.2L431.6 244.5Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="16" y="262" width="208" height="38" rx="6" class="k fc"/>
+      <text x="120" y="285.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">one row each</text>
+      <rect x="256" y="262" width="208" height="38" rx="6" class="k fv"/>
+      <text x="360" y="285.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">boxed in by his own men</text>
+      <rect x="16" y="312" width="448" height="58" rx="6" class="k s2"/>
+      <text x="28" y="333" class="lbl">The recipe</text>
+      <text x="28" y="351" class="sm">find the king's exits, cover them all, then give check</text>
+    </svg>
+    <div class="caption">PLATE 6 — Two rooks climb like a ladder. A knight finishes a king who has no room to breathe.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Finishing the game</div>
+    <h2>Checkmate patterns worth knowing by heart</h2>
+    <p>Strong players don't calculate every mate. They <b>recognise</b> it. Learn the shapes and you'll see them coming.</p>
+    <div class="tbl"><table><tr><th>Pattern</th><th>Pieces</th><th>The picture</th></tr><tr><td>Back rank</td><td>R or Q</td><td>king stuck behind his own three pawns</td></tr><tr><td>Ladder</td><td>R+R or Q+R</td><td>each heavy piece takes one row</td></tr><tr><td>Smothered</td><td>N</td><td>king surrounded by his own pieces</td></tr><tr><td>Scholar's</td><td>Q+B</td><td>Qxf7# with the bishop on c4</td></tr><tr><td>Support</td><td>Q + anything</td><td>queen next to the king, protected</td></tr><tr><td>Arabian</td><td>R+N</td><td>rook beside a cornered king, knight guards</td></tr></table></div>
+    <h3>King and queen against king</h3>
+    <ol><li>Put your queen a <b>knight's move</b> away from the king. The box shrinks.</li><li>Copy his moves until he reaches the edge. <b>Stop</b> before you stalemate him.</li><li>Walk your own king up.</li><li>Mate next to him, with the queen protected by your king.</li></ol>
+    <div class="trap"><b>Watch out</b><p>Your own back rank has the same weakness. A quiet move like h3 (or h6 for Black) gives the king an escape square, known as "luft".</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Count his escape squares. When there are zero, a check he can't block or capture is mate."</p></div>
+  </div>
+</section>
+
+<!-- PAWNS & PLANS -->
+<section class="spread" id="strategy" data-name="Pawns &amp; Plans">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A board showing a passed pawn on a4, an isolated pawn on d4 and doubled black pawns on f6 and f7">
+      <rect x="16" y="26" width="288" height="288" class="k" style="fill:#F3E3C3"/>
+      <path d="M52 26h36v36h-36zM124 26h36v36h-36zM196 26h36v36h-36zM268 26h36v36h-36zM16 62h36v36h-36zM88 62h36v36h-36zM160 62h36v36h-36zM232 62h36v36h-36zM52 98h36v36h-36zM124 98h36v36h-36zM196 98h36v36h-36zM268 98h36v36h-36zM16 134h36v36h-36zM88 134h36v36h-36zM160 134h36v36h-36zM232 134h36v36h-36zM52 170h36v36h-36zM124 170h36v36h-36zM196 170h36v36h-36zM268 170h36v36h-36zM16 206h36v36h-36zM88 206h36v36h-36zM160 206h36v36h-36zM232 206h36v36h-36zM52 242h36v36h-36zM124 242h36v36h-36zM196 242h36v36h-36zM268 242h36v36h-36zM16 278h36v36h-36zM88 278h36v36h-36zM160 278h36v36h-36zM232 278h36v36h-36z" style="fill:#7FA0BF"/>
+      <path d="M240.8 57.2L240.8 54.0L243.2 50.8C235.2 45.2 240.0 38.0 246.4 40.4L248.8 42.0L248.8 36.4L245.6 36.4L245.6 33.2L248.8 33.2L248.8 30.0L251.2 30.0L251.2 33.2L254.4 33.2L254.4 36.4L251.2 36.4L251.2 42.0L253.6 40.4C260.0 38.0 264.8 45.2 256.8 50.8L259.2 54.0L259.2 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M214.0 68.4C210.8 68.4 208.8 70.8 208.8 73.6C208.8 75.6 209.8 77.2 211.2 78.0C208.4 79.2 207.2 81.2 207.2 83.6L210.4 83.6C210.0 86.8 208.0 88.4 205.6 90.0L205.6 93.2L222.4 93.2L222.4 90.0C220.0 88.4 218.0 86.8 217.6 83.6L220.8 83.6C220.8 81.2 219.6 79.2 216.8 78.0C218.2 77.2 219.2 75.6 219.2 73.6C219.2 70.8 217.2 68.4 214.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M286.0 68.4C282.8 68.4 280.8 70.8 280.8 73.6C280.8 75.6 281.8 77.2 283.2 78.0C280.4 79.2 279.2 81.2 279.2 83.6L282.4 83.6C282.0 86.8 280.0 88.4 277.6 90.0L277.6 93.2L294.4 93.2L294.4 90.0C292.0 88.4 290.0 86.8 289.6 83.6L292.8 83.6C292.8 81.2 291.6 79.2 288.8 78.0C290.2 77.2 291.2 75.6 291.2 73.6C291.2 70.8 289.2 68.4 286.0 68.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M178.0 104.4C174.8 104.4 172.8 106.8 172.8 109.6C172.8 111.6 173.8 113.2 175.2 114.0C172.4 115.2 171.2 117.2 171.2 119.6L174.4 119.6C174.0 122.8 172.0 124.4 169.6 126.0L169.6 129.2L186.4 129.2L186.4 126.0C184.0 124.4 182.0 122.8 181.6 119.6L184.8 119.6C184.8 117.2 183.6 115.2 180.8 114.0C182.2 113.2 183.2 111.6 183.2 109.6C183.2 106.8 181.2 104.4 178.0 104.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M214.0 104.4C210.8 104.4 208.8 106.8 208.8 109.6C208.8 111.6 209.8 113.2 211.2 114.0C208.4 115.2 207.2 117.2 207.2 119.6L210.4 119.6C210.0 122.8 208.0 124.4 205.6 126.0L205.6 129.2L222.4 129.2L222.4 126.0C220.0 124.4 218.0 122.8 217.6 119.6L220.8 119.6C220.8 117.2 219.6 115.2 216.8 114.0C218.2 113.2 219.2 111.6 219.2 109.6C219.2 106.8 217.2 104.4 214.0 104.4Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M34.0 176.4C30.8 176.4 28.8 178.8 28.8 181.6C28.8 183.6 29.8 185.2 31.2 186.0C28.4 187.2 27.2 189.2 27.2 191.6L30.4 191.6C30.0 194.8 28.0 196.4 25.6 198.0L25.6 201.2L42.4 201.2L42.4 198.0C40.0 196.4 38.0 194.8 37.6 191.6L40.8 191.6C40.8 189.2 39.6 187.2 36.8 186.0C38.2 185.2 39.2 183.6 39.2 181.6C39.2 178.8 37.2 176.4 34.0 176.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M142.0 176.4C138.8 176.4 136.8 178.8 136.8 181.6C136.8 183.6 137.8 185.2 139.2 186.0C136.4 187.2 135.2 189.2 135.2 191.6L138.4 191.6C138.0 194.8 136.0 196.4 133.6 198.0L133.6 201.2L150.4 201.2L150.4 198.0C148.0 196.4 146.0 194.8 145.6 191.6L148.8 191.6C148.8 189.2 147.6 187.2 144.8 186.0C146.2 185.2 147.2 183.6 147.2 181.6C147.2 178.8 145.2 176.4 142.0 176.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M214.0 248.4C210.8 248.4 208.8 250.8 208.8 253.6C208.8 255.6 209.8 257.2 211.2 258.0C208.4 259.2 207.2 261.2 207.2 263.6L210.4 263.6C210.0 266.8 208.0 268.4 205.6 270.0L205.6 273.2L222.4 273.2L222.4 270.0C220.0 268.4 218.0 266.8 217.6 263.6L220.8 263.6C220.8 261.2 219.6 259.2 216.8 258.0C218.2 257.2 219.2 255.6 219.2 253.6C219.2 250.8 217.2 248.4 214.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M250.0 248.4C246.8 248.4 244.8 250.8 244.8 253.6C244.8 255.6 245.8 257.2 247.2 258.0C244.4 259.2 243.2 261.2 243.2 263.6L246.4 263.6C246.0 266.8 244.0 268.4 241.6 270.0L241.6 273.2L258.4 273.2L258.4 270.0C256.0 268.4 254.0 266.8 253.6 263.6L256.8 263.6C256.8 261.2 255.6 259.2 252.8 258.0C254.2 257.2 255.2 255.6 255.2 253.6C255.2 250.8 253.2 248.4 250.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M286.0 248.4C282.8 248.4 280.8 250.8 280.8 253.6C280.8 255.6 281.8 257.2 283.2 258.0C280.4 259.2 279.2 261.2 279.2 263.6L282.4 263.6C282.0 266.8 280.0 268.4 277.6 270.0L277.6 273.2L294.4 273.2L294.4 270.0C292.0 268.4 290.0 266.8 289.6 263.6L292.8 263.6C292.8 261.2 291.6 259.2 288.8 258.0C290.2 257.2 291.2 255.6 291.2 253.6C291.2 250.8 289.2 248.4 286.0 248.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M240.8 309.2L240.8 306.0L243.2 302.8C235.2 297.2 240.0 290.0 246.4 292.4L248.8 294.0L248.8 288.4L245.6 288.4L245.6 285.2L248.8 285.2L248.8 282.0L251.2 282.0L251.2 285.2L254.4 285.2L254.4 288.4L251.2 288.4L251.2 294.0L253.6 292.4C260.0 290.0 264.8 297.2 256.8 302.8L259.2 306.0L259.2 309.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="316" y="26" width="150" height="74" rx="6" class="k s3"/>
+      <text x="328" y="47" class="lbl">Passed</text>
+      <text x="328" y="65" class="sm">a4: no pawn can</text>
+      <text x="328" y="83" class="sm">stop it</text>
+      <rect x="316" y="110" width="150" height="74" rx="6" class="k s2"/>
+      <text x="328" y="131" class="lbl">Isolated</text>
+      <text x="328" y="149" class="sm">d4: no pawn can</text>
+      <text x="328" y="167" class="sm">protect it</text>
+      <rect x="316" y="194" width="150" height="74" rx="6" class="k s1"/>
+      <text x="328" y="215" class="lbl">Doubled</text>
+      <text x="328" y="233" class="sm">f6 + f7: slow,</text>
+      <text x="328" y="251" class="sm">clumsy</text>
+      <rect x="316" y="278" width="150" height="36" rx="6" class="k fpa"/>
+      <text x="328" y="299" class="lbl">f2 g2 h2 · healthy</text>
+      <text x="240" y="344" text-anchor="middle" class="sm">pawns can't move back, so every push is a promise</text>
+    </svg>
+    <div class="caption">PLATE 7 — The a-pawn has a clear road to a8. Everything else on the board is about that fact.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · When there is no tactic</div>
+    <h2>Read the pawns, then make a plan</h2>
+    <p>Philidor called pawns "the soul of chess". They decide which files open, which squares are weak and where your pieces belong.</p>
+    <dl class="terms"><dt>Passed pawn</dt><dd>no enemy pawn in front or on the next files. Push it, with a rook <b>behind</b> it</dd><dt>Isolated pawn</dt><dd>no friendly pawn beside it. Attack it; put a knight right in front of it</dd><dt>Doubled pawns</dt><dd>two on one file. Weak in endgames, but they open a file</dd><dt>Backward pawn</dt><dd>left behind, stuck on a half-open file</dd><dt>Outpost</dt><dd>a square no enemy pawn can attack. Knights love it</dd></dl>
+    <h3>Making a plan in four questions</h3>
+    <ol><li>Whose king is safer?</li><li>Which of my pieces is doing the least? <b>Improve that one.</b></li><li>Where are the open files and weak squares?</li><li>Which trades help me? Ahead in material: trade <b>pieces</b>. Behind: trade <b>pawns</b>.</li></ol>
+    <div class="mem"><b>Remember</b>Knights like closed positions and outposts. Bishops like open diagonals. Rooks like open files and the seventh rank.</div>
+    <div class="say"><b>Say it like a pro</b><p>"When I don't know what to do, I find my worst piece and give it a better job."</p></div>
+  </div>
+</section>
+
+<!-- ENDGAMES -->
+<section class="spread" id="endgame" data-name="Endgames">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="White king on e6 in front of its pawn on e5, black king on e8, showing how the kings step aside and the pawn advances">
+      <rect x="16" y="26" width="288" height="288" class="k" style="fill:#F3E3C3"/>
+      <path d="M52 26h36v36h-36zM124 26h36v36h-36zM196 26h36v36h-36zM268 26h36v36h-36zM16 62h36v36h-36zM88 62h36v36h-36zM160 62h36v36h-36zM232 62h36v36h-36zM52 98h36v36h-36zM124 98h36v36h-36zM196 98h36v36h-36zM268 98h36v36h-36zM16 134h36v36h-36zM88 134h36v36h-36zM160 134h36v36h-36zM232 134h36v36h-36zM52 170h36v36h-36zM124 170h36v36h-36zM196 170h36v36h-36zM268 170h36v36h-36zM16 206h36v36h-36zM88 206h36v36h-36zM160 206h36v36h-36zM232 206h36v36h-36zM52 242h36v36h-36zM124 242h36v36h-36zM196 242h36v36h-36zM268 242h36v36h-36zM16 278h36v36h-36zM88 278h36v36h-36zM160 278h36v36h-36zM232 278h36v36h-36z" style="fill:#7FA0BF"/>
+      <path d="M168.8 57.2L168.8 54.0L171.2 50.8C163.2 45.2 168.0 38.0 174.4 40.4L176.8 42.0L176.8 36.4L173.6 36.4L173.6 33.2L176.8 33.2L176.8 30.0L179.2 30.0L179.2 33.2L182.4 33.2L182.4 36.4L179.2 36.4L179.2 42.0L181.6 40.4C188.0 38.0 192.8 45.2 184.8 50.8L187.2 54.0L187.2 57.2Z" style="fill:#152430;stroke:#fff;stroke-width:0.8;stroke-linejoin:round"/>
+      <path d="M168.8 129.2L168.8 126.0L171.2 122.8C163.2 117.2 168.0 110.0 174.4 112.4L176.8 114.0L176.8 108.4L173.6 108.4L173.6 105.2L176.8 105.2L176.8 102.0L179.2 102.0L179.2 105.2L182.4 105.2L182.4 108.4L179.2 108.4L179.2 114.0L181.6 112.4C188.0 110.0 192.8 117.2 184.8 122.8L187.2 126.0L187.2 129.2Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <path d="M178.0 140.4C174.8 140.4 172.8 142.8 172.8 145.6C172.8 147.6 173.8 149.2 175.2 150.0C172.4 151.2 171.2 153.2 171.2 155.6L174.4 155.6C174.0 158.8 172.0 160.4 169.6 162.0L169.6 165.2L186.4 165.2L186.4 162.0C184.0 160.4 182.0 158.8 181.6 155.6L184.8 155.6C184.8 153.2 183.6 151.2 180.8 150.0C182.2 149.2 183.2 147.6 183.2 145.6C183.2 142.8 181.2 140.4 178.0 140.4Z" style="fill:#fff;stroke:#152430;stroke-width:1.4;stroke-linejoin:round"/>
+      <rect x="316" y="26" width="150" height="92" rx="6" class="k fg"/>
+      <text x="328" y="47" class="lbl" style="fill:var(--leaf)">King first</text>
+      <text x="328" y="65" class="sm" style="fill:var(--leaf)">king ahead of the</text>
+      <text x="328" y="83" class="sm" style="fill:var(--leaf)">pawn on rank 6</text>
+      <text x="328" y="101" class="sm" style="fill:var(--leaf)">= a win</text>
+      <rect x="316" y="128" width="150" height="74" rx="6" class="k s1"/>
+      <text x="328" y="149" class="lbl">Opposition</text>
+      <text x="328" y="167" class="sm">kings face to face,</text>
+      <text x="328" y="185" class="sm">one square apart</text>
+      <rect x="316" y="212" width="150" height="92" rx="6" class="k s2"/>
+      <text x="328" y="233" class="lbl">Exception</text>
+      <text x="328" y="251" class="sm">an a- or h-pawn</text>
+      <text x="328" y="269" class="sm">is often only</text>
+      <text x="328" y="287" class="sm">a draw</text>
+      <text x="240" y="344" text-anchor="middle" xml:space="preserve" class="sm">1.Kd6 Kd8  2.e6 Ke8  3.e7 Kf7  4.Kd7 and queens</text>
+    </svg>
+    <div class="caption">PLATE 8 — The king clears the road and the pawn follows. It wins whoever is to move.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · The last phase</div>
+    <h2>Endgames: where the king fights</h2>
+    <p>When the queens are gone, the king stops hiding and becomes a strong piece. Bring him to the centre at once.</p>
+    <h3>King and pawn against king</h3>
+    <ul><li><b>Opposition</b>: the kings stand facing with one square between them. The side that does <b>not</b> have to move is in charge.</li><li><b>Key squares</b>: for a pawn on e4, reach d6, e6 or f6 with your king and you win, as long as the pawn is safe.</li><li><b>Rule of the square</b>: draw a square from the pawn to its last rank. If the enemy king can step inside it, he catches the pawn.</li></ul>
+    <h3>Rook endgames</h3>
+    <dl class="terms"><dt>Lucena</dt><dd>your king is in front of a pawn on the 7th: "build a bridge" with the rook and win</dd><dt>Philidor</dt><dd>the defender keeps a rook on the 6th rank, then checks from behind once the pawn advances: a draw</dd><dt>Active rook</dt><dd>an active rook is often worth more than an extra pawn</dd><dt>Behind it</dt><dd>put rooks behind passed pawns, yours or theirs</dd></dl>
+    <h3>Material you can win with</h3>
+    <p>Queen or rook with king: yes. Two bishops: yes. Bishop and knight: yes, but hard. A single bishop or knight: no. Two knights: you can't force it.</p>
+    <div class="trap"><b>Watch out</b><p>Don't push the pawn ahead of your king. The king goes first, the pawn second.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Set up the picture against a computer and win it as White, with White to move and then with Black to move.</p></div>
+  </div>
+</section>
+
+<!-- GETTING BETTER -->
+<section class="spread" id="improve" data-name="Getting Better">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A training loop of play, review, drill and learn, with bars showing how to split study time and a ticking clock">
+      <rect x="30" y="24" width="130" height="48" rx="6" class="k fc"/>
+      <text x="95" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Play</text>
+      <text x="95" y="60.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">15+10 games</text>
+      <rect x="320" y="24" width="130" height="48" rx="6" class="k fr"/>
+      <text x="385" y="44.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Review</text>
+      <text x="385" y="60.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">find the turn</text>
+      <rect x="320" y="124" width="130" height="48" rx="6" class="k fm"/>
+      <text x="385" y="144.5" text-anchor="middle" class="lbl" style="fill:#152430">Drill</text>
+      <text x="385" y="160.5" text-anchor="middle" class="sm" style="fill:#152430">puzzles daily</text>
+      <rect x="30" y="124" width="130" height="48" rx="6" class="k fg"/>
+      <text x="95" y="144.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Learn</text>
+      <text x="95" y="160.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">one idea</text>
+      <path d="M160.0 48.0L317.0 48.0M310.0 44.2L317.0 48.0M310.0 51.8L317.0 48.0" class="k nf flow"/>
+      <path d="M385.0 72.0L385.0 121.0M388.8 114.0L385.0 121.0M381.2 114.0L385.0 121.0" class="k nf flow"/>
+      <path d="M320.0 148.0L163.0 148.0M170.0 151.8L163.0 148.0M170.0 144.2L163.0 148.0" class="k nf flow"/>
+      <path d="M95.0 124.0L95.0 75.0M91.2 82.0L95.0 75.0M98.8 82.0L95.0 75.0" class="k nf flow"/>
+      <text x="240" y="212" text-anchor="middle" class="lbl">Where the time goes</text>
+      <text x="120" y="240" text-anchor="end" class="sm">tactics</text>
+      <text x="120" y="266" text-anchor="end" class="sm">playing</text>
+      <text x="120" y="292" text-anchor="end" class="sm">reviewing</text>
+      <text x="120" y="318" text-anchor="end" class="sm">endgames</text>
+      <text x="120" y="344" text-anchor="end" class="sm">openings</text>
+      <rect x="130" y="228" width="280" height="16" rx="3" class="k fm"/>
+      <rect x="130" y="254" width="210" height="16" rx="3" class="k fc"/>
+      <rect x="130" y="280" width="140" height="16" rx="3" class="k fr"/>
+      <rect x="130" y="306" width="105" height="16" rx="3" class="k fg"/>
+      <rect x="130" y="332" width="35" height="16" rx="3" class="k fv"/>
+    </svg>
+    <div class="caption">PLATE 9 — Play, review, drill, learn, and round again. Openings get the smallest slice.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · A training plan</div>
+    <h2>Getting better on 30 minutes a day</h2>
+    <div class="tbl"><table><tr><th>Day</th><th>30 minutes</th></tr><tr><td>Mon, Wed, Fri</td><td>10 min puzzles, then one 15+10 game (it may run over)</td></tr><tr><td>Tue, Thu</td><td>10 min puzzles, 20 min reviewing your last game</td></tr><tr><td>Sat</td><td>endgame practice against a computer</td></tr><tr><td>Sun</td><td>replay one famous game slowly, guessing each move</td></tr></table></div>
+    <h3>Review a game properly</h3>
+    <ol><li>Replay it <b>without</b> an engine. Write down where you felt lost.</li><li>Find the turning point: the move where the game changed.</li><li>Now turn on the engine and compare.</li><li>Write <b>one</b> lesson in one sentence. Look for repeats after ten games.</li></ol>
+    <h3>Ratings and clocks</h3>
+    <p>Ratings use an Elo-type formula: beat stronger players and you gain more. Online and over-the-board numbers aren't the same scale. <code>15+10</code> means 15 minutes each, plus 10 seconds for every move. Slow games teach more than blitz.</p>
+    <dl class="terms"><dt>lichess.org</dt><dd>free, open source, puzzles, studies and analysis</dd><dt>chess.com</dt><dd>the largest site, with lessons and bots</dd><dt>First books</dt><dd>Silman's Complete Endgame Course, Chernev's Logical Chess: Move by Move</dd><dt>First games</dt><dd>Morphy's "Opera Game" (1858) shows every rule in this book in 17 moves</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"I didn't lose to him. I lost to the same mistake as last week, and now it's written down."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight questions before your next game</h2>
+    <p>Set the positions up on a board, real or online. Decide first, then open the answer.</p>
+    <ul class="quiz">
+<li><div class="q">White: Kg1, Re1. Black: Kg8, pawns f7 g7 h7. White to move. What is best?</div><ol><li>Re3, preparing Rg3</li><li>Re7, attacking the pawns</li><li>Kf2, bringing the king up</li><li>Re8, checkmate</li></ol><details><summary>Show answer</summary><p><b>D.</b> The rook checks along the back rank and Black's own pawns block every exit. This is the back-rank mate.</p></details></li>
+<li><div class="q">Your king is in check from a knight. Which answer is impossible?</div><ol><li>Moving the king</li><li>Capturing the knight</li><li>Blocking the check</li><li>All three are possible</li></ol><details><summary>Show answer</summary><p><b>C.</b> Knights jump, so there is nothing to block. You can only capture the knight or move the king.</p></details></li>
+<li><div class="q">Black plays d7–d5, landing beside your pawn on e5. When can you capture en passant?</div><ol><li>Only on your very next move</li><li>Any time before the pawn moves again</li><li>Never; the pawn moved two squares</li><li>Only if it gives check</li></ol><details><summary>Show answer</summary><p><b>A.</b> En passant is available for one move only. You land on d6 and remove the pawn on d5.</p></details></li>
+<li><div class="q">Your rook on h1 is attacked, but the king on e1, f1 and g1 are all safe and nothing has moved. Can you castle kingside?</div><ol><li>Yes</li><li>Only if the rook is protected</li><li>No, unless you block first</li><li>No, the rook is attacked</li></ol><details><summary>Show answer</summary><p><b>A.</b> Only the king's starting square, path and landing square must be safe. The rook may be attacked.</p></details></li>
+<li><div class="q">You are a rook ahead with few pieces left. What should you trade?</div><ol><li>Nothing</li><li>Pawns</li><li>Pieces</li><li>Only queens</li></ol><details><summary>Show answer</summary><p><b>C.</b> When you are ahead, trade pieces and keep pawns: each trade makes your extra rook more important, and you need a pawn to promote.</p></details></li>
+<li><div class="q">Black has only a king on a8. Your king is far away and it is your move. Why is Qc7 a mistake?</div><ol><li>It is stalemate</li><li>It lets the king escape to b8</li><li>It is illegal</li><li>It loses the queen</li></ol><details><summary>Show answer</summary><p><b>A.</b> From c7 the queen covers a7, b7 and b8 but does not attack a8. Black has no legal move and is not in check: a draw.</p></details></li>
+<li><div class="q">After 1.e4 e5 2.Bc4 Nc6 3.Qh5, what does White threaten?</div><ol><li>Nothing serious</li><li>Qxf7 checkmate</li><li>Qxe5 winning the queen</li><li>Bxf7 only</li></ol><details><summary>Show answer</summary><p><b>B.</b> It is Scholar's Mate. 3…g6 stops it and attacks the queen. (Qxe5 also looks like a threat, but the knight on c6 guards e5.)</p></details></li>
+<li><div class="q">You have no checks, captures or threats. What is the best habit?</div><ol><li>Repeat moves</li><li>Push a pawn near your king</li><li>Improve your least active piece</li><li>Bring the queen out</li></ol><details><summary>Show answer</summary><p><b>C.</b> With no tactics available, find your worst piece and give it a better square.</p></details></li>
+    </ul>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+<!-- pb-anim:start -->
+<script>window.PB_SCENES={"cover":[{"op":"slide","by":[0,-84],"d":9.0,"b":0.0,"ids":[21]},{"op":"slide","by":[0,84],"d":9.0,"b":1.0,"ids":[13]},{"op":"slide","by":[0,-84],"d":9.0,"b":2.0,"ids":[20]},{"op":"slide","by":[0,42],"d":9.0,"b":3.0,"ids":[14]}],"pieces":[{"op":"go","steps":[{"path":{"pts":[[142.0,196.0],[106.0,124.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[178.0,124.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[214.0,160.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[214.0,232.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[178.0,268.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[106.0,268.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[70.0,232.0]]},"c":"g"},{"path":{"pts":[[142.0,196.0],[70.0,160.0]]},"c":"g","end":true}]},{"op":"ping","c":"g","ids":[4,5,6,7,8,9,10,11]},{"op":"seq","c":"y","d":1.3,"ids":[12,14,16,18,20,22]}],"special":[{"op":"slide","by":[72,0],"d":9.0,"b":0.0,"ids":[6]},{"op":"slide","by":[-72,0],"d":9.0,"b":0.3,"ids":[7]},{"op":"slide","by":[-36,-36],"d":9.0,"b":2.0,"ids":[5]},{"op":"evap","d":9.0,"b":2.0,"ids":[4]},{"op":"slide","by":[0,-36],"d":9.0,"b":4.0,"ids":[3]},{"op":"seq","c":"y","d":2.4,"ids":[8,12,17]}],"mate":[{"op":"slide","by":[0,-182],"d":6.0,"ids":[11]},{"op":"slide","by":[0,-130],"d":6.0,"ids":[16]},{"op":"go","steps":[{"path":{"pts":[[133.0,235.0],[133.0,53.0]]},"c":"g"}]},{"op":"ping","c":"r","ids":[4]},{"op":"ping","c":"y","ids":[15]},{"op":"hl","c":"y","d":3.0,"ids":[18]},{"op":"hl","c":"y","d":3.0,"b":1.5,"ids":[20]}],"opening":[{"op":"slide","by":[0,-72],"d":10.0,"b":0.0,"ids":[22]},{"op":"slide","by":[0,72],"d":10.0,"b":0.8,"ids":[14]},{"op":"slide","by":[-36,-72],"d":10.0,"b":1.6,"ids":[32]},{"op":"slide","by":[36,72],"d":10.0,"b":2.4,"ids":[3]},{"op":"slide","by":[-108,-108],"d":10.0,"b":3.2,"ids":[31]},{"op":"slide","by":[-108,108],"d":10.0,"b":4.0,"ids":[7]},{"op":"slide","by":[72,0],"d":10.0,"b":4.9,"ids":[30]},{"op":"slide","by":[-72,0],"d":10.0,"b":5.1,"ids":[33]},{"op":"seq","c":"y","d":2.5,"ids":[34,38,42,46]}],"tactics":[{"op":"slide","by":[-26,-52],"d":7.0,"ids":[6]},{"op":"slide","by":[-104,-104],"d":7.0,"ids":[13]},{"op":"go","steps":[{"path":{"pts":[[81.0,79.0],[133.0,53.0]]},"c":"r"},{"path":{"pts":[[81.0,79.0],[29.0,53.0]]},"c":"r","end":true}]},{"op":"go","steps":[{"path":{"pts":[[295.0,131.0],[321.0,105.0]]},"c":"b"},{"path":{"pts":[[321.0,105.0],[373.0,53.0]]},"c":"b"}]},{"op":"ping","c":"r","ids":[5]},{"op":"ping","c":"r","b":0.4,"ids":[4]},{"op":"ping","c":"y","ids":[11]}],"patterns":[{"op":"slide","by":[0,-182],"d":6.0,"ids":[6]},{"op":"slide","by":[26,-52],"d":6.0,"ids":[14]},{"op":"mv","path":{"pts":[[29.0,79.0],[211.0,79.0]]},"c":"b","d":2.6},{"op":"ping","c":"r","ids":[4]},{"op":"ping","c":"r","ids":[11]},{"op":"hl","c":"y","d":3.0,"ids":[16]},{"op":"hl","c":"y","d":3.0,"b":1.5,"ids":[18]}],"strategy":[{"op":"go","steps":[{"path":{"pts":[[34.0,188.0],[34.0,44.0]]},"c":"g","t":"run!","end":true}]},{"op":"hl","c":"r","d":2.0,"ids":[8]},{"op":"hl","c":"p","d":2.0,"b":1.0,"ids":[6,3]},{"op":"ping","c":"g","ids":[7]},{"op":"seq","c":"y","d":1.8,"ids":[13,17,21,25]}],"endgame":[{"op":"slide","by":[-36,0],"d":9.0,"b":0.0,"ids":[3]},{"op":"slide","by":[-36,0],"d":9.0,"b":1.2,"ids":[2]},{"op":"slide","by":[0,-36],"d":9.0,"b":2.4,"ids":[4]},{"op":"go","steps":[{"path":{"pts":[[178.0,152.0],[178.0,44.0]]},"c":"g","end":true}]},{"op":"seq","c":"y","d":2.0,"ids":[5,10,14]}],"improve":[{"op":"mv","path":{"pts":[[160.0,48.0],[320.0,48.0]]},"c":"b","d":1.6},{"op":"mv","path":{"pts":[[385.0,72.0],[385.0,124.0]]},"c":"r","d":1.6,"b":0.5},{"op":"mv","path":{"pts":[[320.0,148.0],[160.0,148.0]]},"c":"y","d":1.6,"b":1.0},{"op":"mv","path":{"pts":[[95.0,124.0],[95.0,72.0]]},"c":"g","d":1.6,"b":1.5},{"op":"gx","d":7.0,"ids":[22,23,24,25,26]},{"op":"clock","r":16.0,"at":[240.0,98.0],"d":3.0}]};</script>
+<style>
+.pb-replay{align-self:flex-start;font:600 12px var(--mono,monospace);color:var(--muted);background:transparent;border:1.5px solid var(--rule);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pb-replay:hover{color:var(--ink);border-color:var(--ink)}
+.pb-replay:focus-visible,#pb-motion:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.pb-still .flow,.pb-still .spread.on .leaf{animation:none!important}
+.pb-x{pointer-events:none}
+.plate svg .pb-x text{font:600 10.5px var(--mono,monospace);text-anchor:middle;stroke:none}
+</style>
+<script>
+(function(){
+  if(!window.Element||!Element.prototype.animate)return;
+  var SCENES=window.PB_SCENES||{}, KEY='pb-motion', NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, on=!reduce;
+  try{var v=localStorage.getItem(KEY);if(v==='off')on=false;if(v==='on')on=true;}catch(e){}
+  var COL={b:'var(--cobalt,#2F5BEA)',r:'var(--coral,#E25A3A)',g:'var(--mint,#2FA383)',y:'var(--marigold,#F0A630)',p:'var(--plum,#7A4FC9)',k:'var(--ink,#152430)'};
+  var POP='cubic-bezier(.3,1.6,.5,1)', EASE='cubic-bezier(.2,.8,.2,1)';
+  var live=[],timers=[],undo=[];
+
+  function stopAll(){
+    live.forEach(function(a){try{a.cancel()}catch(e){}});live=[];
+    timers.forEach(clearInterval);timers=[];
+    undo.forEach(function(f){f()});undo=[];
+    [].forEach.call(document.querySelectorAll('.pb-x'),function(d){d.remove()});
+  }
+  function run(el,frames,opts){var a=el.animate(frames,opts);live.push(a);return a;}
+  function every(ms,f){timers.push(setInterval(f,ms));}
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function layer(svg){return mk('g',{'class':'pb-x'},svg);}
+
+  function parts(svg){
+    return [].filter.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,use,image'),function(el){
+      return !el.closest('defs,marker,clipPath,mask,pattern,symbol,.pb-x');
+    });
+  }
+  function toRoot(svg,el){
+    try{return svg.getScreenCTM().inverse().multiply(el.getScreenCTM())}catch(e){return svg.createSVGMatrix()}
+  }
+  function box(svg,el){
+    var b=el.getBBox(),m=toRoot(svg,el);
+    return {x:m.a*b.x+m.e,y:m.d*b.y+m.f,w:m.a*b.width,h:m.d*b.height};
+  }
+  function geom(el){
+    var t=el.tagName,g=function(a){return el.getAttribute(a)||0};
+    if(t==='path')return g('d');
+    if(t==='line')return 'M'+g('x1')+' '+g('y1')+'L'+g('x2')+' '+g('y2');
+    var p=(el.getAttribute('points')||'').trim();return p?'M'+p:'M0 0';
+  }
+  /* a route is "x y x y ..." (own coordinates), {el:n,rev:bool} or {d:path} */
+  function route(svg,E,p){
+    var d,m=null,rev=false,sub=null;
+    if(p.pts)d='M'+p.pts.map(function(q){return q[0]+' '+q[1]}).join('L');
+    else if(p.d)d=p.d;
+    else{d=geom(E[p.el]);m=toRoot(svg,E[p.el]);rev=p.rev;
+      sub=d.match(/[Mm][^Mm]*/g);if(sub&&sub.length>1&&d.indexOf('m')<0)d=sub[p.sub||0]||sub[0];}
+    var path=mk('path',{d:d}),len=0,out=[],n,i,q;
+    try{len=path.getTotalLength()}catch(e){}
+    n=Math.max(2,Math.min(40,Math.ceil(len/9)));
+    for(i=0;i<=n;i++){q=path.getPointAtLength(len*i/n);out.push(m?{x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f}:{x:q.x,y:q.y});}
+    if(rev)out.reverse();
+    out.len=len;return out;
+  }
+  function packet(L,c,label){
+    var g=mk('g',{},L);
+    if(label){
+      var w=label.length*6.4+14;
+      var r=mk('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);r.style.fill=COL[c];r.style.stroke='var(--ink)';r.style.strokeWidth='1.5';
+      var t=mk('text',{y:3.8},g);t.textContent=label;t.style.fill=c==='y'?'#152430':'var(--leaf,#fff)';
+    }else{
+      var o=mk('circle',{r:6},g);o.style.fill=COL[c];o.style.stroke='var(--ink)';o.style.strokeWidth='1.5';
+    }
+    return g;
+  }
+  function badge(L,x,y,good){
+    var p=mk('g',{transform:'translate('+x+' '+y+')'},L),g=mk('g',{},p);
+    var c=mk('circle',{r:10},g);c.style.fill=good?COL.g:COL.r;c.style.stroke='var(--ink)';c.style.strokeWidth='1.5';
+    var k=mk('path',{d:good?'M-4.5 .5L-1 4L5 -4':'M-4 -4L4 4M4 -4L-4 4'},g);
+    k.style.fill='none';k.style.stroke='#fff';k.style.strokeWidth='2.6';k.style.strokeLinecap='round';
+    return g;
+  }
+  function outline(svg,L,el,c){
+    var b=box(svg,el),o;
+    if(el.tagName==='circle')o=mk('circle',{cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2+2.5},L);
+    else{var pad=el.tagName==='text'?4:1.5;o=mk('rect',{x:b.x-pad,y:b.y-pad,width:b.w+2*pad,height:b.h+2*pad,rx:6},L);}
+    o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='4';return o;
+  }
+  /* visible only between a and b (fractions of the period) */
+  function win(a,b,extra){
+    var s=.004,f=[{opacity:0,offset:0}];
+    a=Math.max(s,a);b=Math.min(1-2*s,b);
+    f.push({opacity:0,offset:a-s/2});
+    f.push(Object.assign({opacity:1,offset:a},extra&&extra[0]));
+    f.push(Object.assign({opacity:1,offset:b},extra&&extra[1]));
+    f.push({opacity:0,offset:b+s},{opacity:0,offset:1});return f;
+  }
+
+  var OPS={
+    mv:function(o,svg,E,L){
+      var pts=route(svg,E,o.path),d=(o.d||Math.max(1.4,pts.len/85))*1000,n=o.n||1;
+      for(var i=0;i<n;i++){
+        var g=packet(L,o.c||'r',o.t),k=pts.map(function(p,j){var z=j===0||j===pts.length-1;return {transform:'translate('+p.x+'px,'+p.y+'px)',opacity:z?0:1};});
+        g.style.opacity=0;
+        run(g,k,{duration:d,delay:(o.b||0)*1000+i*d/n,iterations:Infinity});
+      }
+    },
+    go:function(o,svg,E,L){
+      var at=0,P=[];
+      o.steps.forEach(function(s){
+        var pts=s.path?route(svg,E,s.path):null,dur=s.d||(pts?Math.max(.9,Math.min(2.2,pts.len/130)):1.1);
+        P.push({s:s,pts:pts,a:at,b:at+dur});at+=dur+(s.end!==undefined?.75:.12);
+      });
+      var T=at+(o.rest===undefined?.7:o.rest),opt={duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity};
+      P.forEach(function(q){
+        var s=q.s,a=q.a/T,b=q.b/T;
+        (s.hl||[]).forEach(function(i){var u=outline(svg,L,E[i],s.c||'y');u.style.opacity=0;run(u,win(a,(q.b+(s.end!==undefined?.6:.1))/T),opt);});
+        if(!q.pts)return;
+        var g=packet(L,s.c||'r',s.t),n=q.pts.length-1,f=[],e=.003;
+        a=Math.max(.004,a);
+        f.push({opacity:0,offset:0},{opacity:0,offset:a-e});
+        q.pts.forEach(function(p,j){f.push({opacity:1,offset:a+(b-a)*j/n,transform:'translate('+p.x+'px,'+p.y+'px)'});});
+        f.push({opacity:0,offset:Math.min(.998,b+e)},{opacity:0,offset:1});
+        g.style.opacity=0;run(g,f,opt);
+        if(s.end!==undefined){
+          var z=q.pts[n],k=badge(L,z.x,z.y,s.end);k.style.opacity=0;
+          var t0=b,t1=Math.min(.996,(q.b+.68)/T),mid=Math.min(t1-.001,t0+.16/T);
+          run(k,[{opacity:0,offset:0},{opacity:0,transform:'scale(.3)',offset:t0},{opacity:1,transform:'scale(1.25)',offset:mid},{opacity:1,transform:'scale(1)',offset:t1},{opacity:0,transform:'scale(1)',offset:Math.min(.999,t1+.002)},{opacity:0,offset:1}],opt);
+        }
+      });
+    },
+    seq:function(o,svg,E,L){
+      var n=o.ids.length,st=o.d||1.1,T=n*st+.01;
+      o.ids.forEach(function(i,k){var u=outline(svg,L,E[i],o.c||'y');u.style.opacity=0;run(u,win(k/n,(k+.94)/n),{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity});});
+    },
+    hl:function(o,svg,E,L){o.ids.forEach(function(i){var u=outline(svg,L,E[i],o.c||'y');run(u,[{opacity:0},{opacity:1},{opacity:0}],{duration:(o.d||1.8)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',fill:'backwards'});});},
+    ping:function(o,svg,E,L){
+      o.ids.forEach(function(i,k){var b=box(svg,E[i]);ring(L,b.x+b.w/2,b.y+b.h/2,Math.max(9,Math.min(26,Math.min(b.w,b.h)/2)),o.c||'r',(o.b||0)+k*.3,o.d||1.8);});
+    },
+    rad:function(o,svg,E,L){for(var i=0;i<3;i++)ring(L,o.at[0],o.at[1],o.r||12,o.c||'b',(o.b||0)+i*(o.d||2.4)/3,o.d||2.4);},
+    blink:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:1},{opacity:.2},{opacity:1}],{duration:(o.d||1.3)*1000,delay:(o.b||0)*1000+k*150,iterations:Infinity,easing:'ease-in-out'});});},
+    evap:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.7},{opacity:.12,offset:.85},{opacity:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity});});},
+    spin:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{transform:about(E[i],'rotate(0deg)')},{transform:about(E[i],'rotate(360deg)')}],{duration:(o.d||4)*1000,iterations:Infinity,composite:'add'});});},
+    bob:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{transform:'translateY(0px)'},{transform:'translateY(-5px)'},{transform:'translateY(0px)'}],{duration:(o.d||2.2)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',composite:'add'});});},
+    slide:function(o,svg,E){
+      var m='translate('+o.by[0]+'px,'+o.by[1]+'px)',z='translate(0px,0px)';
+      o.ids.forEach(function(i){run(E[i],[{transform:z,offset:0},{transform:z,offset:.2,easing:'ease-in-out'},{transform:m,offset:.42},{transform:m,offset:.75,easing:'ease-in-out'},{transform:z,offset:.97},{transform:z,offset:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity,composite:'add'});});
+    },
+    pop:function(o,svg,E){var k=0;o.sets.forEach(function(set){set.forEach(function(i){run(E[i],[{opacity:0,transform:about(E[i],'scale(.4)')},{opacity:1,transform:about(E[i],'scale(1)')}],{duration:550,delay:((o.b||0)+k*(o.d||.35))*1000,easing:POP,fill:'backwards',composite:'add'});});k++;});},
+    lines:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:0},{opacity:1}],{duration:450,delay:((o.b||0)+k*(o.d||.45))*1000,fill:'backwards',easing:'ease-out'});});},
+    draw:function(o,svg,E){o.ids.forEach(function(i,k){
+      var l=0;try{l=E[i].getTotalLength()}catch(e){}if(!l)return;
+      run(E[i],[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0}],{duration:1400,delay:((o.b||0)+k*(o.d||.4))*1000,fill:'backwards',easing:'ease-in-out'});});},
+    gx:function(o,svg,E){grow(o,E,'left','scaleX');},
+    gy:function(o,svg,E){grow(o,E,'bottom','scaleY');},
+    scan:function(o,svg,E,L){
+      var r=o.at,h=o.dir==='h',s=mk('rect',{x:r[0],y:r[1],width:h?3:r[2],height:h?r[3]:3,rx:1.5},L);
+      s.style.fill=COL[o.c||'b'];
+      var m=h?'translateX('+(r[2]-3)+'px)':'translateY('+(r[3]-3)+'px)';
+      run(s,[{transform:'none',opacity:.9},{transform:m,opacity:.9},{transform:'none',opacity:.9}],{duration:(o.d||3.6)*1000,iterations:Infinity,easing:'ease-in-out'});
+    },
+    bar:function(o,svg,E,L){
+      var r=o.at,t=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L),f=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L);
+      t.style.fill='var(--paper)';t.style.stroke='var(--ink)';t.style.strokeWidth='1.5';f.style.fill=COL[o.c||'b'];fb(f,'left');
+      var to='scaleX('+(o.to===undefined?1:o.to)+')';
+      run(f,[{transform:'scaleX(0)',offset:0},{transform:to,offset:.75,easing:'linear'},{transform:to,offset:.94},{transform:'scaleX(0)',offset:1}],{duration:(o.d||3)*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards',easing:'linear'});
+    },
+    gear:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke=COL[o.c||'k'];c.style.strokeWidth='5';c.style.strokeDasharray=(2*Math.PI*r/16)+' '+(2*Math.PI*r/16);
+      var q=mk('circle',{r:r*.62},g);q.style.fill='var(--leaf)';q.style.stroke=COL[o.c||'k'];q.style.strokeWidth='2.5';
+      run(c,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||5)*1000,iterations:Infinity});
+    },
+    clock:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke='var(--ink)';c.style.strokeWidth='2';
+      [[r*.72,1],[r*.45,12]].forEach(function(h){var l=mk('path',{d:'M0 0V'+(-h[0])},g);l.style.stroke=COL[o.c||'r'];l.style.strokeWidth='2.2';l.style.strokeLinecap='round';l.style.fill='none';
+        run(l,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||3)*1000*h[1],iterations:Infinity});});
+    },
+    fall:function(o,svg,E,L){
+      var r=o.at,n=o.n||6;
+      for(var i=0;i<n;i++){
+        var c=mk('circle',{cx:r[0]+(i*.618%1)*r[2],cy:r[1],r:4.5},L);c.style.fill=COL[(o.c||'by')[i%(o.c||'by').length]];c.style.stroke='var(--ink)';c.style.strokeWidth='1.2';c.style.opacity=0;
+        run(c,[{transform:'translateY(0px)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:'translateY('+r[3]+'px)',opacity:0}],{duration:(o.d||2.4)*1000,delay:i*(o.d||2.4)*1000/n,iterations:Infinity,easing:'ease-in'});
+      }
+    },
+    wave:function(o,svg,E,L){
+      var r=o.at,p='',i,w=r[2],a=r[3]/2,cy=r[1]+a,step=6;
+      for(i=0;i<=w;i+=step){var y=o.dir==='sq'?((Math.floor(i/(w/6))%2)?-a:a):Math.sin(i/w*Math.PI*4)*a;p+=(i?'L':'M')+(r[0]+i)+' '+(cy+y).toFixed(1);}
+      var e=mk('path',{d:p},L);e.style.fill='none';e.style.stroke=COL[o.c||'r'];e.style.strokeWidth='2.5';
+      var l=e.getTotalLength();
+      run(e,[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0,offset:.7},{strokeDasharray:l+' '+l,strokeDashoffset:-l}],{duration:(o.d||3)*1000,iterations:Infinity});
+    },
+    ok:function(o,svg,E,L){stamp(L,o,true);},
+    no:function(o,svg,E,L){stamp(L,o,false);},
+    swap:function(o,svg,E){
+      var el=E[o.ids[0]],old=el.innerHTML,i=0,list=[el.textContent].concat(o.list);
+      undo.push(function(){el.innerHTML=old});
+      every((o.d||1.6)*1000,function(){i=(i+1)%list.length;if(i===0)el.innerHTML=old;else el.textContent=list[i];
+        run(el,[{opacity:.1},{opacity:1}],{duration:220});});
+    },
+    type:function(o,svg,E){
+      var jobs=o.ids.map(function(i){var el=E[i],h=el.innerHTML,s=el.textContent;undo.push(function(){el.innerHTML=h});return {el:el,h:h,s:s};});
+      jobs.forEach(function(j){j.el.textContent='';});
+      var k=0,c=-Math.round((o.b||0)*30),hold=0;
+      every(33,function(){
+        if(hold>0){if(--hold===0){k=0;c=0;jobs.forEach(function(j){j.el.textContent='';});}return;}
+        if(++c<1)return;
+        var j=jobs[k];
+        if(c>=j.s.length){j.el.innerHTML=j.h;k++;c=-6;if(k>=jobs.length){k=0;c=0;hold=Math.round((o.d||6)*30);}}
+        else j.el.textContent=j.s.slice(0,c)+'\u258c';
+      });
+    }
+  };
+  /* turn or scale a book part about its own middle (or an edge), on top of any transform it already has */
+  function about(el,t,side){
+    var b=el.getBBox(),x=b.x+(side==='left'?0:b.width/2),y=b.y+(side==='bottom'?b.height:b.height/2);
+    return 'translate('+x+'px,'+y+'px) '+t+' translate('+-x+'px,'+-y+'px)';
+  }
+  function fb(el,origin){el.style.transformBox='fill-box';el.style.transformOrigin=origin||'center';}
+  function grow(o,E,side,fn){
+    o.ids.forEach(function(i,k){var z=about(E[i],fn+'(0)',side),u=about(E[i],fn+'(1)',side);
+      run(E[i],[{transform:z,offset:0,easing:EASE},{transform:u,offset:.3},{transform:u,offset:.96},{transform:z,offset:1}],{duration:(o.d||5)*1000,delay:((o.b||0)+k*.25)*1000,iterations:Infinity,fill:'backwards',composite:'add'});});
+  }
+  function ring(L,x,y,r,c,b,d){
+    var g=mk('g',{transform:'translate('+x+' '+y+')'},L),o=mk('circle',{r:r},g);o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='3';o.style.opacity=0;
+    run(o,[{opacity:.85,transform:'scale(.6)'},{opacity:0,transform:'scale(2.2)'}],{duration:d*1000,delay:b*1000,iterations:Infinity,easing:'ease-out'});
+  }
+  function stamp(L,o,good){
+    var g=badge(L,o.at[0],o.at[1],good),T=(o.d||3.2);
+    run(g,[{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1.25)',offset:.08},{opacity:1,transform:'scale(1)',offset:.13},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)',offset:1}],{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards'});
+  }
+
+  function play(spread){
+    stopAll();
+    if(!on||!spread||spread.id==='contents')return;
+    var ops=SCENES[spread.id],svg=spread.querySelector('.plate svg');
+    if(!ops||!svg)return;
+    var E=parts(svg),L=layer(svg);
+    ops.forEach(function(o){try{OPS[o.op](o,svg,E,L)}catch(e){if(window.console)console.error('scene',spread.id,o.op,e)}});
+  }
+
+  [].forEach.call(document.querySelectorAll('.spread .plate'),function(pl){
+    if(!pl.querySelector('svg')||!SCENES[pl.closest('.spread').id])return;
+    var b=document.createElement('button');
+    b.type='button';b.className='pb-replay';b.textContent='\u21bb Replay animation';
+    b.onclick=function(){if(!on)setMotion(true);else play(pl.closest('.spread'))};
+    pl.appendChild(b);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.id='pb-motion';
+  var next=document.getElementById('next');
+  if(next&&next.parentNode)next.parentNode.insertBefore(btn,next);
+  function label(){btn.textContent=on?'\u23f8 Motion on':'\u25b6 Motion off';btn.setAttribute('aria-pressed',on?'true':'false');document.documentElement.classList.toggle('pb-still',!on);}
+  function setMotion(v){on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}label();if(on)play(document.querySelector('.spread.on'));else stopAll();}
+  btn.onclick=function(){setMotion(!on)};
+  label();
+  var obs=new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.target.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))play(m.target);
+  });});
+  [].forEach.call(document.querySelectorAll('.spread'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});
+  play(document.querySelector('.spread.on'));
+})();
+</script>
+<!-- pb-anim:end -->
+</body></html>

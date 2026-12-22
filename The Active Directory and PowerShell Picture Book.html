@@ -1,0 +1,1217 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Active Directory and PowerShell Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz ol li{display:list-item;border:0;border-radius:0;padding:0;background:none}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A user signing in: the PC asks a domain controller, which returns a ticket that opens files, mail and printers">
+      <circle cx="60" cy="76" r="34" class="k fv"/>
+      <text x="60" y="80.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ama</text>
+      <rect x="130" y="46" width="100" height="60" rx="6" class="k fc"/>
+      <text x="180" y="72.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Her PC</text>
+      <text x="180" y="88.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">joined</text>
+      <rect x="330" y="40" width="130" height="72" rx="6" class="k fr"/>
+      <text x="395" y="64.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Domain</text>
+      <text x="395" y="80.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">controller</text>
+      <text x="395" y="96.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">checks &amp; signs</text>
+      <path d="M94.0 76.0L127.0 76.0M120.0 72.2L127.0 76.0M120.0 79.8L127.0 76.0" class="k nf flow"/>
+      <path d="M230.0 76.0L327.0 76.0M320.0 72.2L327.0 76.0M320.0 79.8L327.0 76.0" class="k nf flow"/>
+      <rect x="176" y="166" width="128" height="44" rx="6" class="k fm"/>
+      <text x="240" y="192.5" text-anchor="middle" class="lbl" style="fill:#152430">Ticket</text>
+      <path d="M203.0 106.0L203.0 163.0M206.8 156.0L203.0 163.0M199.2 156.0L203.0 163.0" class="k nf "/>
+      <rect x="20" y="270" width="130" height="60" rx="6" class="k fg"/>
+      <text x="85" y="296.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">File share</text>
+      <text x="85" y="312.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">allowed</text>
+      <rect x="175" y="270" width="130" height="60" rx="6" class="k fg"/>
+      <text x="240" y="296.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Mail</text>
+      <text x="240" y="312.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">allowed</text>
+      <rect x="330" y="270" width="130" height="60" rx="6" class="k s1"/>
+      <text x="395" y="296.5" text-anchor="middle" class="lbl">Payroll</text>
+      <text x="395" y="312.5" text-anchor="middle" class="sm">not a member</text>
+      <path d="M209.6 210.0L128.9 268.2M136.9 267.2L128.9 268.2M132.4 261.0L128.9 268.2" class="k nf flow"/>
+      <path d="M240.0 210.0L240.0 267.0M243.8 260.0L240.0 267.0M236.2 260.0L240.0 267.0" class="k nf flow"/>
+      <path d="M270.4 210.0L351.1 268.2M347.6 261.0L351.1 268.2M343.1 267.2L351.1 268.2" class="k nf dash"/>
+      <text x="240" y="360" text-anchor="middle" class="sm">sign in once, then groups decide every door</text>
+    </svg>
+    <div class="caption">PLATE 0 — One sign-in, one ticket, many doors. That is what Active Directory is for.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · with commands</div>
+    <h1>Active Directory and PowerShell</h1>
+    <p class="lede">Nine chapters on how a Windows company really runs: domains, DNS, users and groups, Kerberos sign-in, Group Policy, replication, and the PowerShell that manages it all.</p>
+    <p>Your library already covers Linux in depth. This is the other half. Active Directory still sits behind a great many workplaces, often linked to Microsoft Entra ID in the cloud. It is what help desks work in, what administrators run and what attackers go after.</p>
+    <h3>Build the lab first</h3>
+    <dl class="terms"><dt>Host</dt><dd>a PC with 16 GB of memory running Hyper-V or VirtualBox</dd><dt>Server</dt><dd>Windows Server evaluation edition, free for 180 days from Microsoft</dd><dt>Client</dt><dd>a Windows 11 Enterprise evaluation VM</dd><dt>Network</dt><dd>a private virtual switch, so your lab can't disturb your home</dd></dl>
+    <div class="say"><b>Say it like a pro</b><p>"Accounts live in the directory, access lives in groups, settings live in policy, and I change all three with PowerShell."</p></div>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master Active Directory and PowerShell: run and defend a Windows domain</h2>
+<p class="lede">Nine parts that take you from an empty lab to a two-controller domain you can manage by script, recover from backup and defend against real attacks.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Build the lab from the cover page first. Nearly every topic here is something you do, not something you read.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;6</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 7&ndash;8</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 9</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 46 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Structure and vocabulary</h3>
+<p class="why">You can't fix a tree you can't picture.</p>
+<div class="inbook">In this book <a href="#domain" data-goto="domain">Ch 1 &middot; Domains &amp; OUs</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>Forest, tree, domain, OU</b> &mdash; and which one is the security boundary</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Objects and attributes</b> &mdash; users, computers, groups, distinguished names</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Domain controllers</b> &mdash; <code>ntds.dit</code>, SYSVOL, Global Catalog</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Trusts</b> &mdash; direction, transitivity</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>AD DS and Entra ID</b> &mdash; different products, often connected</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Draw your lab's forest from memory and label every part.</p>
+<p class="lab"><b>Hands-on</b>Install Windows Server, promote it to a domain controller and create three OUs.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>DNS, time and joining</h3>
+<p class="why">Most "AD problems" are really DNS or time problems.</p>
+<div class="inbook">In this book <a href="#dns" data-goto="dns">Ch 2 &middot; DNS &amp; Finding a DC</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>SRV records</b> &mdash; how clients find a controller</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Sites and subnets</b> &mdash; how they find the nearest one</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Forwarders</b> &mdash; internet names without breaking internal ones</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Time</b> &mdash; the PDC emulator and the 5-minute rule</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Joining and leaving</b> &mdash; computer accounts and the secure channel</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain why a domain PC must not use 8.8.8.8.</p>
+<p class="lab"><b>Hands-on</b>Break DNS on a client, watch sign-in fail, then fix it.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Users, groups and permissions</h3>
+<p class="why">This is the daily work of every help desk and administrator.</p>
+<div class="inbook">In this book <a href="#groups" data-goto="groups">Ch 3 &middot; Users &amp; Groups</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>User life cycle</b> &mdash; join, move, leave</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Group scopes</b> &mdash; global, domain local, universal</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>AGDLP</b> &mdash; the pattern that keeps access readable</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Share and NTFS permissions</b> &mdash; how they combine, inheritance</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Delegation</b> &mdash; let the help desk reset passwords and nothing else</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Give one department access to one folder without giving any user a direct permission.</p>
+<p class="lab"><b>Hands-on</b>Build three departments with AGDLP and test as different users.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Sign-in with Kerberos and NTLM</h3>
+<p class="why">Understanding tickets explains both faults and attacks.</p>
+<div class="inbook">In this book <a href="#kerberos" data-goto="kerberos">Ch 4 &middot; Kerberos</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>AS, TGS, AP exchanges</b> &mdash; the three steps</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>TGT and service tickets</b> &mdash; lifetimes, <code>klist</code></span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>SPNs</b> &mdash; missing and duplicate names</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>NTLM</b> &mdash; when it is used and why to reduce it</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Delegation</b> &mdash; unconstrained, constrained, resource-based</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Describe a sign-in to a file share, packet by packet.</p>
+<p class="lab"><b>Hands-on</b>Capture a Kerberos sign-in in Wireshark on port 88.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Group Policy</h3>
+<p class="why">One setting, a thousand computers.</p>
+<div class="inbook">In this book <a href="#gpo" data-goto="gpo">Ch 5 &middot; Group Policy</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>LSDOU and precedence</b> &mdash; enforced, block inheritance</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>User and computer settings</b> &mdash; loopback processing</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Filtering</b> &mdash; security groups and WMI filters</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>Troubleshooting</b> &mdash; <code>gpresult</code>, event logs</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Security baselines</b> &mdash; start from Microsoft's</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Predict the result of four overlapping policies, then prove it with <code>gpresult</code>.</p>
+<p class="lab"><b>Hands-on</b>Deploy a screen lock, a mapped drive and Windows LAPS.</p>
+</li>
+<li class="toc-part lv-Core" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>PowerShell</h3>
+<p class="why">Clicking doesn't scale, and it leaves no record.</p>
+<div class="inbook">In this book <a href="#powershell" data-goto="powershell">Ch 6 &middot; PowerShell</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Objects and the pipeline</b> &mdash; Where, Select, Sort, Group</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Help system</b> &mdash; Get-Command, Get-Help, Get-Member</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>Variables, loops, functions</b> &mdash; parameters and validation</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Error handling</b> &mdash; try, catch, <code>-ErrorAction Stop</code></span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Safe changes</b> &mdash; <code>-WhatIf</code>, <code>-Confirm</code></span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Produce a CSV of stale accounts without looking anything up.</p>
+<p class="lab"><b>Hands-on</b>Use only PowerShell to manage your lab for one week.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Automation at scale</h3>
+<p class="why">This is what separates an administrator from a senior one.</p>
+<div class="inbook">In this book <a href="#automate" data-goto="automate">Ch 7 &middot; Automate It</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Remoting</b> &mdash; WinRM, sessions, Just Enough Administration</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Bulk work</b> &mdash; CSV import, splatting, logging</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>Secrets and service accounts</b> &mdash; SecretManagement, gMSA</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Desired state</b> &mdash; DSC, Ansible for Windows</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Scripts in Git</b> &mdash; review, versions, Pester tests</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Hand your script to a colleague who can run it safely without asking you anything.</p>
+<p class="lab"><b>Hands-on</b>Automate joiners and leavers from a CSV, with a log.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Replication, backup and recovery</h3>
+<p class="why">One day something will be deleted.</p>
+<div class="inbook">In this book <a href="#replication" data-goto="replication">Ch 8 &middot; Replication &amp; Recovery</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Multi-master replication</b> &mdash; USNs, sites, schedules</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>FSMO roles</b> &mdash; transfer and seize</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Recycle Bin and restores</b> &mdash; authoritative and non-authoritative</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Health checks</b> &mdash; <code>dcdiag</code>, <code>repadmin</code></span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Forest recovery</b> &mdash; written, printed and practised</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Restore a deleted OU with its members in under 15 minutes.</p>
+<p class="lab"><b>Hands-on</b>Add a second controller, move the roles, then delete and restore an OU.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-9">
+<div class="top"><span class="pn">Part 9</span><span class="lvn">Mastery</span><span class="cnt">0/6</span></div>
+<h3>Defend the directory</h3>
+<p class="why">Whoever controls Active Directory controls the company.</p>
+<div class="inbook">In this book <a href="#secure" data-goto="secure">Ch 9 &middot; Defending AD</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="9.1"><span><b>Tiered administration</b> &mdash; separate accounts and workstations</span></label></li>
+<li><label><input type="checkbox" data-k="9.2"><span><b>Kerberoasting, AS-REP roasting, DCSync</b> &mdash; how each works and what stops it</span></label></li>
+<li><label><input type="checkbox" data-k="9.3"><span><b>LAPS, gMSA, Protected Users</b> &mdash; remove reusable passwords</span></label></li>
+<li><label><input type="checkbox" data-k="9.4"><span><b>Monitoring</b> &mdash; the event IDs that matter</span></label></li>
+<li><label><input type="checkbox" data-k="9.5"><span><b>Certificate services</b> &mdash; common template mistakes</span></label></li>
+<li><label><input type="checkbox" data-k="9.6"><span><b>Assessment</b> &mdash; PingCastle, Purple Knight, BloodHound on your own domain</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>List every path to Domain Admin in your lab and close them.</p>
+<p class="lab"><b>Hands-on</b>Run PingCastle, fix the top five findings and compare the scores.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Build a two-site, two-controller lab with three departments, AGDLP permissions, five policies, scripted joiners and leavers, tested recovery and a before-and-after security report.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20Wireshark%20Picture%20Book.html">The Wireshark Picture Book</a></li><li><a href="The%20Incident%20Response%20and%20Forensics%20Picture%20Book.html">The Incident Response and Forensics Picture Book</a></li><li><a href="The%20Azure%20Administrator%20AZ-104%20Picture%20Book.html">The Azure Administrator AZ-104 Picture Book</a></li><li><a href="Auth%20Systems%20and%20Security%20Picture%20Book.html">Auth Systems and Security Picture Book</a></li><li><a href="The%20Security+%20Picture%20Book.html">The Security+ Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- DOMAINS & OUS -->
+<section class="spread" id="domain" data-name="Domains &amp; OUs">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A forest containing the domain corp.example with organisational units for staff, computers and servers">
+      <rect x="16" y="14" width="448" height="352" rx="6" class="k fpa"/>
+      <text x="28" y="35" class="lbl">Forest · the security boundary</text>
+      <rect x="150" y="48" width="180" height="46" rx="6" class="k fc"/>
+      <text x="240" y="67.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">corp.example</text>
+      <text x="240" y="83.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">the domain</text>
+      <rect x="34" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="94" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Staff</text>
+      <rect x="180" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="240" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Computers</text>
+      <rect x="326" y="136" width="120" height="44" rx="6" class="k fm"/>
+      <text x="386" y="162.5" text-anchor="middle" class="lbl" style="fill:#152430">OU Servers</text>
+      <path d="M201.4 94.0L133.5 134.5M141.5 134.2L133.5 134.5M137.6 127.6L133.5 134.5" class="k nf "/>
+      <path d="M240.0 94.0L240.0 133.0M243.8 126.0L240.0 133.0M236.2 126.0L240.0 133.0" class="k nf "/>
+      <path d="M278.6 94.0L346.5 134.5M342.4 127.6L346.5 134.5M338.5 134.2L346.5 134.5" class="k nf "/>
+      <rect x="34" y="216" width="120" height="34" rx="6" class="k fg"/>
+      <text x="94" y="237.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">OU Sales</text>
+      <rect x="34" y="262" width="120" height="34" rx="6" class="k fg"/>
+      <text x="94" y="283.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">OU IT</text>
+      <rect x="180" y="216" width="120" height="34" rx="6" class="k s1"/>
+      <text x="240" y="237.5" text-anchor="middle" class="sm">PC-001</text>
+      <rect x="180" y="262" width="120" height="34" rx="6" class="k s1"/>
+      <text x="240" y="283.5" text-anchor="middle" class="sm">PC-002</text>
+      <rect x="326" y="216" width="120" height="34" rx="6" class="k fv"/>
+      <text x="386" y="237.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FILE01</text>
+      <rect x="326" y="262" width="120" height="34" rx="6" class="k fv"/>
+      <text x="386" y="283.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">SQL01</text>
+      <text x="240" y="334" text-anchor="middle" class="sm">OUs decide who manages things and</text>
+      <text x="240" y="352" text-anchor="middle" class="sm">which policies apply. They don't give access.</text>
+    </svg>
+    <div class="caption">PLATE 1 — A family tree for accounts and computers. Policy flows down the branches.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The structure</div>
+    <h2>Forests, domains and OUs</h2>
+    <p><b>Active Directory Domain Services</b> is a database of everything in the company, and the service that answers questions about it.</p>
+    <dl class="terms"><dt>Object</dt><dd>a user, computer, group or printer</dd><dt>OU</dt><dd>a folder for objects: <b>delegate</b> control and <b>link</b> policy here</dd><dt>Domain</dt><dd>a group of objects sharing one database and one name, such as corp.example</dd><dt>Tree / forest</dt><dd>domains that share a naming tree / one or more trees with a common schema</dd><dt>Trust</dt><dd>lets accounts in one domain use another; domains in a forest trust each other automatically</dd><dt>Domain controller</dt><dd>a server holding a writable copy of the database (<code>ntds.dit</code>)</dd></dl>
+    <h3>Create your first domain</h3>
+<pre><span class="p">PS&gt;</span> Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+<span class="p">PS&gt;</span> Install-ADDSForest -DomainName "corp.example"</pre>
+    <p>The server asks for a recovery (DSRM) password, restarts, and comes back as a domain controller with DNS.</p>
+<pre><span class="p">PS&gt;</span> New-ADOrganizationalUnit -Name "Staff" -Path "DC=corp,DC=example"
+<span class="p">PS&gt;</span> New-ADOrganizationalUnit -Name "Sales" -Path "OU=Staff,DC=corp,DC=example"</pre>
+    <h3>Read an address like a path</h3>
+    <p><code>CN=Ama Mensah,OU=Sales,OU=Staff,DC=corp,DC=example</code>. Read it right to left, from biggest to smallest.</p>
+    <div class="trap"><b>Watch out</b><p>The <strong>forest</strong>, not the domain, is the security boundary. An administrator of one domain can find a way to the others in its forest.</p></div>
+  </div>
+</section>
+
+<!-- DNS & FINDING A DC -->
+<section class="spread" id="dns" data-name="DNS &amp; Finding a DC">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A PC asking DNS for a domain controller&#x27;s service record, then contacting the nearest controller">
+      <rect x="16" y="130" width="110" height="70" rx="6" class="k fc"/>
+      <text x="71" y="161.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">PC-001</text>
+      <text x="71" y="177.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">starting up</text>
+      <rect x="185" y="20" width="130" height="70" rx="6" class="k fm"/>
+      <text x="250" y="51.5" text-anchor="middle" class="lbl" style="fill:#152430">DNS</text>
+      <text x="250" y="67.5" text-anchor="middle" class="sm" style="fill:#152430">SRV records</text>
+      <rect x="350" y="100" width="114" height="60" rx="6" class="k fg"/>
+      <text x="407" y="126.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC01</text>
+      <text x="407" y="142.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">same site</text>
+      <rect x="350" y="210" width="114" height="60" rx="6" class="k s1"/>
+      <text x="407" y="236.5" text-anchor="middle" class="lbl">DC02</text>
+      <text x="407" y="252.5" text-anchor="middle" class="sm">other city</text>
+      <path d="M126.0 131.2L190.5 91.6M182.5 92.0L190.5 91.6M186.5 98.5L190.5 91.6" class="k nf flow"/>
+      <path d="M126.0 145.0L347.0 145.0M340.0 141.2L347.0 145.0M340.0 148.8L347.0 145.0" class="k nf flow"/>
+      <path d="M126.0 177.3L347.1 226.6M341.1 221.4L347.1 226.6M339.4 228.8L347.1 226.6" class="k nf dash"/>
+      <rect x="16" y="230" width="250" height="60" rx="6" class="k fi"/>
+      <text x="28" y="251" class="lbl" style="fill:var(--leaf)">the question it asks</text>
+      <text x="28" y="269" class="sm" style="fill:var(--leaf)">_ldap._tcp.dc._msdcs.corp.example</text>
+      <rect x="16" y="306" width="448" height="62" rx="6" class="k s2"/>
+      <text x="28" y="327" class="lbl">If sign-in is slow or fails, check DNS first</text>
+      <text x="28" y="345" class="sm">domain PCs must use the DC for DNS, never 8.8.8.8</text>
+    </svg>
+    <div class="caption">PLATE 2 — A PC doesn't know where its boss is. It asks DNS, every single time.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The hidden dependency</div>
+    <h2>Active Directory runs on DNS</h2>
+    <p>Domain controllers publish <b>SRV records</b> saying "I offer sign-in here". Computers look them up to find a controller, preferring one in their own <b>site</b>, meaning their own location.</p>
+    <h3>Prove it works</h3>
+<pre><span class="p">PS&gt;</span> Resolve-DnsName _ldap._tcp.dc._msdcs.corp.example -Type SRV
+<span class="p">PS&gt;</span> nltest /dsgetdc:corp.example        <span class="c"># which DC am I using?</span>
+<span class="p">PS&gt;</span> Test-ComputerSecureChannel          <span class="c"># is my PC still trusted?</span></pre>
+    <h3>Join a PC to the domain</h3>
+<pre><span class="p">PS&gt;</span> Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 10.0.0.10
+<span class="p">PS&gt;</span> Add-Computer -DomainName corp.example -Credential CORP\joiner -Restart</pre>
+    <dl class="terms"><dt>Port 53</dt><dd>DNS</dd><dt>Port 88</dt><dd>Kerberos sign-in</dd><dt>Port 389 / 636</dt><dd>LDAP / LDAP over TLS</dd><dt>Port 445</dt><dd>SMB: file shares, SYSVOL policies</dd><dt>Port 3268</dt><dd>Global Catalog: search the whole forest</dd><dt>Port 123</dt><dd>time; Kerberos fails if clocks differ by more than <b>5 minutes</b></dd></dl>
+    <div class="trap"><b>Watch out</b><p>Adding 8.8.8.8 as a "backup" DNS server on a domain PC causes random failures. A public server knows nothing about corp.example. Put public DNS in the DC's <strong>forwarders</strong> instead.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"It's the clock or it's DNS. I check both before anything else."</p></div>
+  </div>
+</section>
+
+<!-- USERS & GROUPS -->
+<section class="spread" id="groups" data-name="Users &amp; Groups">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Users placed in a global group, which is placed in a domain local group, which holds permission on a folder">
+      <rect x="16" y="40" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Ama</text>
+      <rect x="16" y="92" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="114.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Kofi</text>
+      <rect x="16" y="144" width="90" height="36" rx="6" class="k fc"/>
+      <text x="61" y="166.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Esi</text>
+      <rect x="146" y="82" width="128" height="56" rx="6" class="k fg"/>
+      <text x="210" y="106.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">GG-Sales</text>
+      <text x="210" y="122.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">global group</text>
+      <rect x="314" y="82" width="150" height="56" rx="6" class="k fm"/>
+      <text x="389" y="106.5" text-anchor="middle" class="lbl" style="fill:#152430">DL-Reports-RW</text>
+      <text x="389" y="122.5" text-anchor="middle" class="sm" style="fill:#152430">domain local</text>
+      <rect x="314" y="194" width="150" height="56" rx="6" class="k fv"/>
+      <text x="389" y="218.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">\\FILE01\Reports</text>
+      <text x="389" y="234.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Modify</text>
+      <path d="M106.0 73.7L143.2 86.7M137.8 80.7L143.2 86.7M135.3 88.0L143.2 86.7" class="k nf "/>
+      <path d="M106.0 110.0L143.0 110.0M136.0 106.2L143.0 110.0M136.0 113.8L143.0 110.0" class="k nf "/>
+      <path d="M106.0 146.3L143.2 133.3M135.3 132.0L143.2 133.3M137.8 139.3L143.2 133.3" class="k nf "/>
+      <path d="M274.0 110.0L311.0 110.0M304.0 106.2L311.0 110.0M304.0 113.8L311.0 110.0" class="k nf flow"/>
+      <path d="M389.0 138.0L389.0 191.0M392.8 184.0L389.0 191.0M385.2 184.0L389.0 191.0" class="k nf flow"/>
+      <rect x="16" y="194" width="258" height="56" rx="6" class="k s1"/>
+      <text x="28" y="215" class="lbl">A → G → DL → P</text>
+      <text x="28" y="233" class="sm">accounts, global, local, permission</text>
+      <rect x="16" y="278" width="448" height="88" rx="6" class="k s2"/>
+      <text x="28" y="299" class="lbl">Why the extra step?</text>
+      <text x="28" y="317" class="sm">new starter: add to one group, done · leaver: remove</text>
+      <text x="28" y="335" class="sm">once · audit: read the group's name and you know</text>
+    </svg>
+    <div class="caption">PLATE 3 — People go in groups. Groups get permission. People never get permission directly.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Who can do what</div>
+    <h2>Users, groups and least privilege</h2>
+<pre><span class="p">PS&gt;</span> New-ADUser -Name "Ama Mensah" -SamAccountName amensah `
+      -UserPrincipalName amensah@corp.example `
+      -Path "OU=Sales,OU=Staff,DC=corp,DC=example" `
+      -AccountPassword (Read-Host -AsSecureString) -Enabled $true `
+      -ChangePasswordAtLogon $true
+<span class="p">PS&gt;</span> New-ADGroup "GG-Sales" -GroupScope Global
+<span class="p">PS&gt;</span> New-ADGroup "DL-Reports-RW" -GroupScope DomainLocal
+<span class="p">PS&gt;</span> Add-ADGroupMember "GG-Sales" amensah
+<span class="p">PS&gt;</span> Add-ADGroupMember "DL-Reports-RW" "GG-Sales"</pre>
+    <dl class="terms"><dt>Global</dt><dd>members from its own domain; describes <b>who people are</b></dd><dt>Domain local</dt><dd>used on resources in its domain; describes <b>what is allowed</b></dd><dt>Universal</dt><dd>members and use across the forest; stored in the Global Catalog</dd></dl>
+    <h3>Share and NTFS permissions</h3>
+    <p>Over the network, both apply and the <b>more restrictive</b> one wins. Common practice: give the share Change or Full Control and do the real work in NTFS. An explicit <b>Deny</b> normally beats Allow.</p>
+    <h3>Help desk favourites</h3>
+<pre><span class="p">PS&gt;</span> Search-ADAccount -LockedOut | Unlock-ADAccount
+<span class="p">PS&gt;</span> Set-ADAccountPassword amensah -Reset -NewPassword (Read-Host -AsSecureString)
+<span class="p">PS&gt;</span> Get-ADUser amensah -Properties LastLogonDate, MemberOf
+<span class="p">PS&gt;</span> Disable-ADAccount amensah              <span class="c"># leavers: disable first</span></pre>
+    <div class="trap"><b>Watch out</b><p>New group membership only takes effect at the next sign-in, when a new ticket is made. "I added you" isn't finished until the user signs out and back in.</p></div>
+    <div class="mem"><b>Remember</b>AGDLP: Accounts, Global, Domain Local, Permissions.</div>
+  </div>
+</section>
+
+<!-- KERBEROS -->
+<section class="spread" id="kerberos" data-name="Kerberos">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A client asks the key distribution centre for a ticket-granting ticket, then a service ticket, then shows it to the file server">
+      <rect x="16" y="140" width="110" height="70" rx="6" class="k fc"/>
+      <text x="71" y="179.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Ama's PC</text>
+      <rect x="180" y="20" width="130" height="76" rx="6" class="k fr"/>
+      <text x="245" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">KDC</text>
+      <text x="245" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">on every DC</text>
+      <text x="245" y="78.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">AS + TGS</text>
+      <rect x="354" y="140" width="110" height="70" rx="6" class="k fg"/>
+      <text x="409" y="171.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">FILE01</text>
+      <text x="409" y="187.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">cifs service</text>
+      <path d="M123.1 140.0L186.0 97.7M178.0 98.4L186.0 97.7M182.3 104.8L186.0 97.7" class="k nf flow"/>
+      <path d="M298.3 96.0L357.5 138.3M354.0 131.1L357.5 138.3M349.6 137.3L357.5 138.3" class="k nf dash"/>
+      <path d="M126.0 175.0L351.0 175.0M344.0 171.2L351.0 175.0M344.0 178.8L351.0 175.0" class="k nf flow"/>
+      <rect x="16" y="240" width="448" height="124" rx="6" class="k fpa"/>
+      <text x="28" y="261" class="lbl">Like a theme park</text>
+      <text x="28" y="279" xml:space="preserve" class="sm">1  show ID at the gate, get a day pass (TGT)</text>
+      <text x="28" y="297" xml:space="preserve" class="sm">2  swap the pass for a ride ticket (service ticket)</text>
+      <text x="28" y="315" xml:space="preserve" class="sm">3  hand the ticket to the ride (file server)</text>
+      <text x="28" y="333" class="sm">your password is never sent across the network</text>
+    </svg>
+    <div class="caption">PLATE 4 — A day pass, then a ticket for each ride. The password stays at home.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · What happens at sign-in</div>
+    <h2>Kerberos tickets</h2>
+    <ol><li><b>AS-REQ / AS-REP</b>: the PC proves it knows the password by encrypting the time with a key made from it. The KDC returns a <b>ticket-granting ticket (TGT)</b>.</li><li><b>TGS-REQ / TGS-REP</b>: "I want FILE01." The PC shows its TGT and receives a <b>service ticket</b>.</li><li><b>AP-REQ</b>: the PC hands that ticket to FILE01. The server opens it with its own key and reads Ama's groups.</li></ol>
+    <p>FILE01 doesn't need to ask the DC about the password at all.</p>
+    <dl class="terms"><dt>TGT</dt><dd>lasts 10 hours by default, renewable for 7 days</dd><dt>SPN</dt><dd>the name of a service, such as <code>cifs/file01.corp.example</code></dd><dt>krbtgt</dt><dd>the account whose key signs every TGT: the crown jewel</dd><dt>NTLM</dt><dd>the older method; used when Kerberos can't be, for example when you connect by IP address</dd></dl>
+<pre><span class="p">PS&gt;</span> klist                     <span class="c"># show my tickets</span>
+<span class="p">PS&gt;</span> klist purge               <span class="c"># drop them, get new ones</span>
+<span class="p">PS&gt;</span> setspn -L svc-sql         <span class="c"># SPNs on a service account</span>
+<span class="p">PS&gt;</span> setspn -X                 <span class="c"># find duplicates, which break sign-in</span></pre>
+    <div class="tbl"><table><tr><th>Error</th><th>Usual cause</th></tr><tr><td>Clock skew too great</td><td>time differs by more than 5 minutes</td></tr><tr><td>Principal unknown</td><td>missing or wrong SPN, or DNS name</td></tr><tr><td>Pre-authentication failed</td><td>wrong password (event 4771)</td></tr></table></div>
+    <div class="say"><b>Say it like a pro</b><p>"I connected by IP address, so it fell back to NTLM. By name, it uses Kerberos."</p></div>
+  </div>
+</section>
+
+<!-- GROUP POLICY -->
+<section class="spread" id="gpo" data-name="Group Policy">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Policies applying in order: local, site, domain, OU, with the last one winning">
+      <rect x="30" y="30" width="90" height="50" rx="6" class="k s1"/>
+      <text x="75" y="59.5" text-anchor="middle" class="lbl">1 Local</text>
+      <rect x="140" y="30" width="90" height="50" rx="6" class="k s3"/>
+      <text x="185" y="59.5" text-anchor="middle" class="lbl">2 Site</text>
+      <rect x="250" y="30" width="90" height="50" rx="6" class="k fc"/>
+      <text x="295" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">3 Domain</text>
+      <rect x="360" y="30" width="90" height="50" rx="6" class="k fg"/>
+      <text x="405" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">4 OU</text>
+      <path d="M120.0 55.0L137.0 55.0M130.0 51.2L137.0 55.0M130.0 58.8L137.0 55.0" class="k nf flow"/>
+      <path d="M230.0 55.0L247.0 55.0M240.0 51.2L247.0 55.0M240.0 58.8L247.0 55.0" class="k nf flow"/>
+      <path d="M340.0 55.0L357.0 55.0M350.0 51.2L357.0 55.0M350.0 58.8L357.0 55.0" class="k nf flow"/>
+      <rect x="30" y="112" width="420" height="92" rx="6" class="k fpa"/>
+      <text x="42" y="133" class="lbl">Screen lock after…</text>
+      <text x="42" y="151" xml:space="preserve" class="sm">domain policy says   15 minutes</text>
+      <text x="42" y="169" xml:space="preserve" class="sm">OU Sales says         5 minutes</text>
+      <rect x="150" y="226" width="180" height="46" rx="6" class="k fm"/>
+      <text x="240" y="245.5" text-anchor="middle" class="lbl" style="fill:#152430">Result: 5 min</text>
+      <text x="240" y="261.5" text-anchor="middle" class="sm" style="fill:#152430">last writer wins</text>
+      <path d="M240.0 204.0L240.0 223.0M243.8 216.0L240.0 223.0M236.2 216.0L240.0 223.0" class="k nf flow"/>
+      <rect x="16" y="292" width="448" height="76" rx="6" class="k s2"/>
+      <text x="28" y="313" class="lbl">Refresh</text>
+      <text x="28" y="331" class="sm">at start-up and sign-in, then about every 90 minutes</text>
+      <text x="28" y="349" class="sm">(plus up to 30 random), or now: gpupdate /force</text>
+    </svg>
+    <div class="caption">PLATE 5 — Four layers, applied in order. The closest one to the user has the last word.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Settings at scale</div>
+    <h2>Group Policy: set once, apply everywhere</h2>
+    <p>A <b>Group Policy Object</b> is a bundle of settings linked to a site, domain or OU. <b>Computer</b> settings apply at start-up. <b>User</b> settings apply at sign-in.</p>
+    <dl class="terms"><dt>LSDOU</dt><dd>Local, Site, Domain, OU: the order; later wins</dd><dt>Enforced</dt><dd>this link can't be overridden lower down</dd><dt>Block inheritance</dt><dd>an OU refuses policies from above (except enforced ones)</dd><dt>Security filter</dt><dd>apply only to members of a group</dd><dt>Preferences</dt><dd>drives, printers and shortcuts; the user can change them</dd></dl>
+    <h3>Good first policies</h3>
+    <ul><li>lock the screen after 5 to 15 minutes</li><li>turn on PowerShell script block logging</li><li>turn on the firewall for every profile</li><li>manage local administrator passwords with <b>Windows LAPS</b></li><li>map drives by group membership</li></ul>
+<pre><span class="p">PS&gt;</span> New-GPO "SEC-ScreenLock" | New-GPLink -Target "OU=Staff,DC=corp,DC=example"
+<span class="p">PS&gt;</span> gpresult /h report.html           <span class="c"># what really applied, and why</span>
+<span class="p">PS&gt;</span> Invoke-GPUpdate -Computer PC-001 -RandomDelayInMinutes 0
+<span class="p">PS&gt;</span> Backup-GPO -All -Path D:\GPO-Backup</pre>
+    <h3>It didn't apply. Why?</h3>
+    <ol><li>Is the user or computer really in that OU?</li><li>Is it a <b>user</b> setting linked to an OU of <b>computers</b>?</li><li>Security filtering: Authenticated Users or the computer needs Read.</li><li>Run <code>gpresult /r</code> and read "denied" and "filtered out".</li></ol>
+    <div class="trap"><b>Watch out</b><p>Domain account password rules only count when linked at the <strong>domain</strong>. For different rules per group, use fine-grained password policies.</p></div>
+  </div>
+</section>
+
+<!-- POWERSHELL -->
+<section class="spread" id="powershell" data-name="PowerShell">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Objects moving along a pipeline: get users, filter, choose fields, export">
+      <rect x="16" y="30" width="100" height="58" rx="6" class="k fc"/>
+      <text x="66" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Get</text>
+      <text x="66" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">ADUser</text>
+      <rect x="134" y="30" width="100" height="58" rx="6" class="k fm"/>
+      <text x="184" y="55.5" text-anchor="middle" class="lbl" style="fill:#152430">Where</text>
+      <text x="184" y="71.5" text-anchor="middle" class="sm" style="fill:#152430">not used</text>
+      <rect x="252" y="30" width="100" height="58" rx="6" class="k fg"/>
+      <text x="302" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Select</text>
+      <text x="302" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">2 fields</text>
+      <rect x="370" y="30" width="94" height="58" rx="6" class="k fv"/>
+      <text x="417" y="55.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Export</text>
+      <text x="417" y="71.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Csv</text>
+      <path d="M116.0 59.0L131.0 59.0M124.0 55.2L131.0 59.0M124.0 62.8L131.0 59.0" class="k nf flow"/>
+      <path d="M234.0 59.0L249.0 59.0M242.0 55.2L249.0 59.0M242.0 62.8L249.0 59.0" class="k nf flow"/>
+      <path d="M352.0 59.0L367.0 59.0M360.0 55.2L367.0 59.0M360.0 62.8L367.0 59.0" class="k nf flow"/>
+      <rect x="16" y="116" width="214" height="116" rx="6" class="k s1"/>
+      <text x="28" y="137" class="lbl">An object, not text</text>
+      <text x="28" y="155" xml:space="preserve" class="sm">Name        Kofi</text>
+      <text x="28" y="173" xml:space="preserve" class="sm">Enabled     True</text>
+      <text x="28" y="191" xml:space="preserve" class="sm">LastLogon   12 Mar</text>
+      <rect x="250" y="116" width="214" height="116" rx="6" class="k s3"/>
+      <text x="262" y="137" class="lbl">Verb-Noun</text>
+      <text x="262" y="155" xml:space="preserve" class="sm">Get  Set  New</text>
+      <text x="262" y="173" xml:space="preserve" class="sm">Remove  Test  Start</text>
+      <text x="262" y="191" xml:space="preserve" class="sm">Enable  Disable</text>
+      <rect x="16" y="254" width="448" height="108" rx="6" class="k fi"/>
+      <text x="28" y="275" class="lbl" style="fill:var(--leaf)">the three commands that teach the rest</text>
+      <text x="28" y="293" class="sm" style="fill:var(--leaf)">Get-Command *ADUser*</text>
+      <text x="28" y="311" class="sm" style="fill:var(--leaf)">Get-Help Get-ADUser -Examples</text>
+      <text x="28" y="329" class="sm" style="fill:var(--leaf)">Get-ADUser amensah -Properties *</text>
+    </svg>
+    <div class="caption">PLATE 6 — Linux pipes text. PowerShell pipes objects, so you never have to cut columns.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · The language of Windows</div>
+    <h2>PowerShell in one spread</h2>
+    <p>Every command is a <b>Verb-Noun</b>. What comes out is an <b>object</b> with properties, so the next command can use <code>.Name</code> or <code>.LastLogonDate</code> directly.</p>
+<pre><span class="p">PS&gt;</span> Get-Service | Where-Object Status -eq 'Stopped' | Sort-Object Name
+<span class="p">PS&gt;</span> Get-ChildItem C:\Logs -Recurse | Sort-Object Length -Descending |
+      Select-Object -First 10 FullName, Length</pre>
+    <h3>Accounts nobody has used for 90 days</h3>
+<pre><span class="p">PS&gt;</span> $old = (Get-Date).AddDays(-90)
+<span class="p">PS&gt;</span> Get-ADUser -Filter 'Enabled -eq $true' -Properties LastLogonDate |
+      Where-Object { $_.LastLogonDate -lt $old } |
+      Select-Object Name, LastLogonDate |
+      Export-Csv stale.csv -NoTypeInformation</pre>
+    <p>This also lists accounts that have never signed in, because their date is empty.</p>
+    <h3>The building blocks</h3>
+    <dl class="terms"><dt><code>$x = 5</code></dt><dd>a variable; <code>$_</code> is the current object in the pipeline</dd><dt><code>-eq -ne -gt -lt -like</code></dt><dd>comparisons, not <code>==</code> or <code>&gt;</code></dd><dt><code>foreach</code> / <code>if</code></dt><dd>loops and decisions, with <code>{ }</code></dd><dt><code>try / catch</code></dt><dd>handle errors; add <code>-ErrorAction Stop</code></dd><dt><code>-WhatIf</code></dt><dd><b>show</b> what would happen, change nothing</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Never run a bulk change without <code>-WhatIf</code> first. <code>Get-ADUser … | Remove-ADUser</code> works exactly as well as you fear.</p></div>
+    <div class="mem"><b>Remember</b>Stuck? <code>Get-Command</code> finds it, <code>Get-Help</code> explains it, <code>Get-Member</code> shows what came out.</div>
+    <div class="say"><b>Say it like a pro</b><p>"Get it, filter it, check it with WhatIf, then set it."</p></div>
+  </div>
+</section>
+
+<!-- AUTOMATE IT -->
+<section class="spread" id="automate" data-name="Automate It">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="One script using remoting to reach four servers at once, and a CSV of new starters becoming accounts">
+      <rect x="176" y="16" width="128" height="52" rx="6" class="k fc"/>
+      <text x="240" y="38.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Your script</text>
+      <text x="240" y="54.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">Invoke-Command</text>
+      <rect x="16" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="65" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FILE01</text>
+      <rect x="134" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="183" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">SQL01</text>
+      <rect x="252" y="120" width="98" height="46" rx="6" class="k fg"/>
+      <text x="301" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">WEB01</text>
+      <rect x="370" y="120" width="94" height="46" rx="6" class="k fr"/>
+      <text x="417" y="147.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">WEB02</text>
+      <path d="M195.0 68.0L107.4 118.5M115.4 118.3L107.4 118.5M111.6 111.7L107.4 118.5" class="k nf "/>
+      <path d="M204.0 68.0L204.0 117.0M207.8 110.0L204.0 117.0M200.2 110.0L204.0 117.0" class="k nf "/>
+      <path d="M278.0 68.0L278.0 117.0M281.8 110.0L278.0 117.0M274.2 110.0L278.0 117.0" class="k nf "/>
+      <path d="M285.6 68.0L374.1 118.5M369.9 111.7L374.1 118.5M366.1 118.4L374.1 118.5" class="k nf "/>
+      <text x="240" y="188" text-anchor="middle" class="sm">all at the same time, over WinRM (5985 / 5986)</text>
+      <rect x="16" y="220" width="120" height="70" rx="6" class="k fm"/>
+      <text x="76" y="251.5" text-anchor="middle" class="lbl" style="fill:#152430">starters.csv</text>
+      <text x="76" y="267.5" text-anchor="middle" class="sm" style="fill:#152430">25 new people</text>
+      <rect x="180" y="220" width="120" height="70" rx="6" class="k fv"/>
+      <text x="240" y="251.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">foreach</text>
+      <text x="240" y="267.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">New-ADUser</text>
+      <rect x="344" y="220" width="120" height="70" rx="6" class="k fg"/>
+      <text x="404" y="251.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">25 accounts</text>
+      <text x="404" y="267.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">in groups</text>
+      <path d="M136.0 255.0L177.0 255.0M170.0 251.2L177.0 255.0M170.0 258.8L177.0 255.0" class="k nf flow"/>
+      <path d="M300.0 255.0L341.0 255.0M334.0 251.2L341.0 255.0M334.0 258.8L341.0 255.0" class="k nf flow"/>
+      <rect x="16" y="314" width="448" height="44" rx="6" class="k s2"/>
+      <text x="240" y="340.5" text-anchor="middle" class="lbl">twice by hand is a hint, three times is a script</text>
+    </svg>
+    <div class="caption">PLATE 7 — Four servers in the time of one, and a Monday morning's typing done in seconds.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · One to many</div>
+    <h2>Remoting and real scripts</h2>
+    <h3>Run a command on many servers at once</h3>
+<pre><span class="p">PS&gt;</span> Invoke-Command -ComputerName FILE01,SQL01,WEB01,WEB02 -ScriptBlock {
+      Get-Volume -DriveLetter C | Select-Object SizeRemaining
+    }
+<span class="p">PS&gt;</span> Enter-PSSession SQL01              <span class="c"># one interactive session</span></pre>
+    <h3>Create new starters from a spreadsheet</h3>
+<pre>$pw = Read-Host "Temporary password" -AsSecureString
+Import-Csv .\starters.csv | ForEach-Object {
+  $user = @{
+    Name              = "$($_.First) $($_.Last)"
+    SamAccountName    = $_.Login
+    UserPrincipalName = "$($_.Login)@corp.example"
+    Path              = "OU=$($_.Dept),OU=Staff,DC=corp,DC=example"
+    AccountPassword   = $pw
+    Enabled           = $true
+    ChangePasswordAtLogon = $true
+  }
+  try {
+    New-ADUser @user -ErrorAction Stop
+    Add-ADGroupMember "GG-$($_.Dept)" $_.Login
+  } catch { Write-Warning "$($_.Exception.Message)" }
+}</pre>
+    <p>The <code>@user</code> form is called <b>splatting</b>: a neat way to pass many settings. In real use, give each person a different temporary password.</p>
+    <h3>Make scripts trustworthy</h3>
+    <dl class="terms"><dt>Log</dt><dd><code>Start-Transcript</code> records everything</dd><dt>Secrets</dt><dd>never in the script; use the SecretManagement module or a <b>gMSA</b></dd><dt>Schedule</dt><dd>Task Scheduler, running as a gMSA with few rights</dd><dt>Versions</dt><dd>keep scripts in Git, with pull requests</dd></dl>
+    <div class="trap"><b>Watch out</b><p><code>Set-ExecutionPolicy</code> is a seat belt, not a lock. It stops accidents, not attackers. Real control comes from least privilege, App Control and logging.</p></div>
+  </div>
+</section>
+
+<!-- REPLICATION & RECOVERY -->
+<section class="spread" id="replication" data-name="Replication &amp; Recovery">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Two domain controllers copying changes to each other, five FSMO roles, and backup to protect against deletion">
+      <rect x="16" y="30" width="140" height="66" rx="6" class="k fc"/>
+      <text x="86" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC01 · Accra</text>
+      <text x="86" y="75.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">writable copy</text>
+      <rect x="324" y="30" width="140" height="66" rx="6" class="k fc"/>
+      <text x="394" y="59.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">DC02 · London</text>
+      <text x="394" y="75.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">writable copy</text>
+      <path d="M156.0 63.0L321.0 63.0M314.0 59.2L321.0 63.0M314.0 66.8L321.0 63.0" class="k nf flow"/>
+      <text x="240" y="100" text-anchor="middle" class="sm">changes travel both ways</text>
+      <rect x="16" y="124" width="218" height="132" rx="6" class="k s1"/>
+      <text x="28" y="145" class="lbl">Five special jobs (FSMO)</text>
+      <text x="28" y="163" class="sm">Schema master · forest</text>
+      <text x="28" y="181" class="sm">Domain naming · forest</text>
+      <text x="28" y="199" class="sm">RID master · domain</text>
+      <text x="28" y="217" class="sm">PDC emulator · domain</text>
+      <text x="28" y="235" class="sm">Infrastructure · domain</text>
+      <rect x="246" y="124" width="218" height="132" rx="6" class="k s3"/>
+      <text x="258" y="145" class="lbl">Undo a mistake</text>
+      <text x="258" y="163" class="sm">1 AD Recycle Bin</text>
+      <text x="258" y="181" class="sm">2 restore the backup</text>
+      <text x="258" y="199" class="sm">3 authoritative restore</text>
+      <text x="258" y="217" class="sm">4 forest recovery plan</text>
+      <text x="258" y="235" class="sm">practise it every year</text>
+      <rect x="16" y="278" width="448" height="40" rx="6" class="k s2"/>
+      <text x="240" y="302.5" text-anchor="middle" class="lbl">always run at least two domain controllers</text>
+      <rect x="16" y="328" width="448" height="40" rx="6" class="k fr"/>
+      <text x="240" y="352.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">replication is not a backup: it copies mistakes too</text>
+    </svg>
+    <div class="caption">PLATE 8 — Delete a user in Accra and London deletes them too, a moment later.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Keeping it alive</div>
+    <h2>Replication, FSMO roles and recovery</h2>
+    <p>Every domain controller can accept changes, and they copy them to each other. Inside a site that takes seconds. Between sites it follows a schedule, every 180 minutes by default; many companies shorten it to 15.</p>
+<pre><span class="p">PS&gt;</span> repadmin /replsummary              <span class="c"># any failures?</span>
+<span class="p">PS&gt;</span> repadmin /showrepl
+<span class="p">PS&gt;</span> dcdiag /q                          <span class="c"># only prints problems</span>
+<span class="p">PS&gt;</span> netdom query fsmo                  <span class="c"># who holds the roles?</span></pre>
+    <h3>What the five roles do</h3>
+    <dl class="terms"><dt>PDC emulator</dt><dd>main time source, newest passwords, lockouts. You notice this one first</dd><dt>RID master</dt><dd>hands out blocks of numbers for new accounts</dd><dt>Infrastructure</dt><dd>tracks names from other domains</dd><dt>Schema</dt><dd>allows changes to the database design</dd><dt>Domain naming</dt><dd>allows adding or removing domains</dd></dl>
+    <h3>Turn on the Recycle Bin today</h3>
+<pre><span class="p">PS&gt;</span> Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet `
+      -Target corp.example
+<span class="p">PS&gt;</span> Get-ADObject -Filter 'Name -like "Ama*"' -IncludeDeletedObjects | Restore-ADObject</pre>
+    <p>It can't be turned off again, and it only helps with objects deleted <b>after</b> you enable it.</p>
+    <div class="trap"><b>Watch out</b><p>Never bring back an old domain controller from a casual snapshot copy. Use a supported <strong>system state</strong> backup, and keep one copy offline where ransomware can't reach it.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Two controllers keep us running. Offline backups bring us back."</p></div>
+  </div>
+</section>
+
+<!-- DEFENDING AD -->
+<section class="spread" id="secure" data-name="Defending AD">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Three tiers of administration with attacks blocked from climbing between them">
+      <rect x="60" y="20" width="360" height="60" rx="6" class="k fr"/>
+      <text x="240" y="46.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Tier 0 · identity</text>
+      <text x="240" y="62.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">domain controllers, AD CS, Entra Connect</text>
+      <rect x="60" y="110" width="360" height="60" rx="6" class="k fm"/>
+      <text x="240" y="136.5" text-anchor="middle" class="lbl" style="fill:#152430">Tier 1 · servers</text>
+      <text x="240" y="152.5" text-anchor="middle" class="sm" style="fill:#152430">file, SQL and web servers</text>
+      <rect x="60" y="200" width="360" height="60" rx="6" class="k fc"/>
+      <text x="240" y="226.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Tier 2 · workstations</text>
+      <text x="240" y="242.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">everyone's PCs, email, browsing</text>
+      <path d="M30 230V56M24 66L30 56L36 66" class="k nf lr"/>
+      <path d="M450 230V146M444 156L450 146L456 156" class="k nf lr"/>
+      <rect x="16" y="284" width="448" height="84" rx="6" class="k s2"/>
+      <text x="28" y="305" class="lbl">The one rule</text>
+      <text x="28" y="323" class="sm">an admin account never signs in to a lower tier,</text>
+      <text x="28" y="341" class="sm">so a hacked PC has no powerful password to steal</text>
+    </svg>
+    <div class="caption">PLATE 9 — Attackers land at the bottom and climb. Tiers take away the ladder.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Security</div>
+    <h2>How attackers climb, and how you stop them</h2>
+    <div class="tbl"><table><tr><th>Attack</th><th>What it abuses</th><th>Your defence</th></tr><tr><td>Password spray</td><td>one weak password, many users</td><td>MFA, banned passwords, event 4625 alerts</td></tr><tr><td>Kerberoasting</td><td>weak service account passwords</td><td>gMSA, 25+ characters, AES only</td></tr><tr><td>AS-REP roasting</td><td>pre-authentication turned off</td><td>turn it back on</td></tr><tr><td>Pass the hash</td><td>the same local admin password everywhere</td><td>Windows LAPS, Credential Guard</td></tr><tr><td>DCSync</td><td>replication rights</td><td>audit who has them</td></tr><tr><td>Golden ticket</td><td>a stolen krbtgt key</td><td>protect Tier 0; reset krbtgt <b>twice</b></td></tr></table></div>
+    <h3>Your first ten hours</h3>
+    <ol><li>Count Domain Admins. Aim for a handful, each with a separate admin account.</li><li>Turn on Windows LAPS.</li><li>Put admins in <b>Protected Users</b>, after testing.</li><li>Use gMSAs for services.</li><li>Audit and then reduce NTLM, and require SMB signing.</li><li>Run <b>PingCastle</b> or <b>Purple Knight</b> on your own domain and fix the red items.</li></ol>
+    <h3>Events worth an alert</h3>
+    <dl class="terms"><dt>4625 / 4771</dt><dd>failed sign-ins</dd><dt>4728, 4732, 4756</dt><dd>someone was added to a group</dd><dt>4768 / 4769</dt><dd>Kerberos tickets; look for RC4 (0x17)</dd><dt>4662</dt><dd>directory access; can reveal DCSync</dd><dt>1102</dt><dd>the security log was cleared</dd></dl>
+<pre><span class="p">PS&gt;</span> Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name
+<span class="p">PS&gt;</span> Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties PasswordLastSet</pre>
+    <div class="trap"><b>Watch out</b><p>Domain Admins who read email and browse with that account undo every other control on this page.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Separate accounts per tier, LAPS on every machine, and nobody lives in Domain Admins."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight tickets from a Windows help desk</h2>
+    <p>Work out the cause before you open the answer.</p>
+    <ul class="quiz">
+<li><div class="q">A PC can browse the internet but says "domain not found" when joining. What do you check first?</div><ol><li>The printer driver</li><li>The user's password</li><li>The PC's DNS server setting</li><li>Group Policy</li></ol><details><summary>Show answer</summary><p><b>C.</b> It must use the domain controller for DNS to find the SRV records. A public DNS server can't answer.</p></details></li>
+<li><div class="q">You added Kofi to GG-Sales but he still can't open the folder. Why?</div><ol><li>Only Ama can use that folder</li><li>The group is corrupt</li><li>Global groups never work on folders</li><li>He must sign out and in to get a new ticket</li></ol><details><summary>Show answer</summary><p><b>D.</b> His current ticket lists his old groups. A fresh sign-in builds a new one.</p></details></li>
+<li><div class="q">The domain policy locks screens at 15 minutes; the OU policy says 5. Neither is enforced. What applies?</div><ol><li>15 minutes</li><li>5 minutes</li><li>20 minutes</li><li>Neither</li></ol><details><summary>Show answer</summary><p><b>B.</b> The order is Local, Site, Domain, OU, and the last one wins.</p></details></li>
+<li><div class="q">Kerberos sign-in fails on one PC with "clock skew too great". What is the limit by default?</div><ol><li>30 seconds</li><li>5 minutes</li><li>10 hours</li><li>1 hour</li></ol><details><summary>Show answer</summary><p><b>B.</b> Kerberos uses timestamps to stop replayed messages, so clocks must be within 5 minutes.</p></details></li>
+<li><div class="q">Where should a folder permission be given, following AGDLP?</div><ol><li>To a domain local group</li><li>To each user</li><li>To Everyone</li><li>To the global group</li></ol><details><summary>Show answer</summary><p><b>A.</b> Accounts go into global groups, those go into domain local groups, and the domain local group gets the permission.</p></details></li>
+<li><div class="q">What should you add before running a bulk Remove-ADUser?</div><ol><li>-Verbose only</li><li>-Force</li><li>-Confirm:$false</li><li>-WhatIf</li></ol><details><summary>Show answer</summary><p><b>D.</b> It shows exactly what would be deleted and changes nothing.</p></details></li>
+<li><div class="q">Someone deletes an OU by mistake and it vanishes from both domain controllers. Why didn't the second one save you?</div><ol><li>Replication copies deletions too</li><li>The RID master failed</li><li>DNS was wrong</li><li>It was switched off</li></ol><details><summary>Show answer</summary><p><b>A.</b> Two controllers protect you from hardware failure, not from mistakes. Use the Recycle Bin or a backup.</p></details></li>
+<li><div class="q">Every PC has the same local administrator password. Which attack does this help, and what fixes it?</div><ol><li>Phishing; a spam filter</li><li>DNS spoofing; DNSSEC</li><li>Pass the hash; Windows LAPS</li><li>Kerberoasting; a firewall</li></ol><details><summary>Show answer</summary><p><b>C.</b> One stolen hash would open every PC. LAPS gives each machine its own password and changes it automatically.</p></details></li>
+    </ul>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+<!-- pb-anim:start -->
+<script>window.PB_SCENES={"cover":[{"op":"go","steps":[{"path":{"pts":[[94.0,76.0],[130.0,76.0]]},"c":"p","t":"password"},{"path":{"pts":[[230.0,76.0],[330.0,76.0]]},"c":"b","t":"who is this?"},{"path":{"pts":[[330.0,76.0],[230.0,76.0]]},"c":"g","t":"ticket","end":true},{"path":{"pts":[[203.0,106.0],[203.0,166.0]]},"c":"y"},{"path":{"pts":[[210.0,210.0],[127.0,270.0]]},"c":"g","end":true},{"path":{"pts":[[240.0,210.0],[240.0,270.0]]},"c":"g","end":true},{"path":{"pts":[[270.0,210.0],[353.0,270.0]]},"c":"r","end":false}]},{"op":"ping","c":"y","ids":[11]},{"op":"hl","c":"r","d":3.0,"ids":[5]}],"domain":[{"op":"go","steps":[{"path":{"pts":[[201.0,94.0],[131.0,136.0]]},"c":"b","t":"policy"},{"path":{"pts":[[94.0,180.0],[94.0,216.0]]},"c":"b","end":true}]},{"op":"go","steps":[{"path":{"pts":[[240.0,94.0],[240.0,136.0]]},"c":"b","t":"policy","b":0.6},{"path":{"pts":[[240.0,180.0],[240.0,216.0]]},"c":"b","end":true}]},{"op":"go","steps":[{"path":{"pts":[[279.0,94.0],[349.0,136.0]]},"c":"b","t":"policy","b":1.2},{"path":{"pts":[[386.0,180.0],[386.0,216.0]]},"c":"b","end":true}]},{"op":"seq","c":"y","d":1.0,"ids":[14,16,18,20,22,24]},{"op":"ping","c":"b","ids":[2]}],"dns":[{"op":"go","steps":[{"path":{"pts":[[126.0,131.0],[193.0,90.0]]},"c":"y","t":"who is a DC?"},{"path":{"pts":[[193.0,90.0],[126.0,131.0]]},"c":"y","t":"DC01, DC02","end":true},{"path":{"pts":[[126.0,145.0],[350.0,145.0]]},"c":"g","t":"hello","end":true}]},{"op":"mv","path":{"pts":[[126.0,177.0],[350.0,227.0]]},"c":"r","d":4.0},{"op":"type","d":5.0,"ids":[17]},{"op":"hl","c":"y","d":3.0,"ids":[18]},{"op":"hl","c":"g","d":3.0,"ids":[6]}],"groups":[{"op":"go","steps":[{"path":{"pts":[[106.0,74.0],[146.0,88.0]]},"c":"b","t":"Ama"},{"path":{"pts":[[274.0,110.0],[314.0,110.0]]},"c":"g"},{"path":{"pts":[[389.0,138.0],[389.0,194.0]]},"c":"y","end":true}]},{"op":"go","steps":[{"path":{"pts":[[106.0,110.0],[146.0,110.0]]},"c":"b","t":"Kofi","b":1.0},{"path":{"pts":[[274.0,110.0],[314.0,110.0]]},"c":"g"},{"path":{"pts":[[389.0,138.0],[389.0,194.0]]},"c":"y","end":true}]},{"op":"go","steps":[{"path":{"pts":[[106.0,146.0],[146.0,132.0]]},"c":"b","t":"Esi","b":2.0},{"path":{"pts":[[274.0,110.0],[314.0,110.0]]},"c":"g"},{"path":{"pts":[[389.0,138.0],[389.0,194.0]]},"c":"y","end":true}]},{"op":"seq","c":"y","d":2.5,"ids":[25,26]}],"kerberos":[{"op":"go","steps":[{"path":{"pts":[[123.0,140.0],[188.0,96.0]]},"c":"b","t":"I'm Ama"},{"path":{"pts":[[188.0,96.0],[123.0,140.0]]},"c":"y","t":"TGT","end":true},{"path":{"pts":[[123.0,140.0],[188.0,96.0]]},"c":"y","t":"TGT: FILE01?"},{"path":{"pts":[[188.0,96.0],[123.0,140.0]]},"c":"g","t":"ticket","end":true},{"path":{"pts":[[126.0,175.0],[354.0,175.0]]},"c":"g","t":"ticket"},{"path":{"pts":[[354.0,175.0],[126.0,175.0]]},"c":"g","t":"welcome","end":true}]},{"op":"seq","c":"y","d":2.4,"ids":[14,15,16,17]},{"op":"ping","c":"r","ids":[2]}],"gpo":[{"op":"go","steps":[{"path":{"pts":[[120.0,55.0],[140.0,55.0]]},"c":"b","d":0.6},{"path":{"pts":[[230.0,55.0],[250.0,55.0]]},"c":"b","d":0.6},{"path":{"pts":[[340.0,55.0],[360.0,55.0]]},"c":"b","d":0.6,"end":true},{"path":{"pts":[[240.0,204.0],[240.0,226.0]]},"c":"y","t":"5 min","end":true}]},{"op":"seq","c":"y","d":1.2,"ids":[0,2,4,6]},{"op":"seq","c":"r","d":2.0,"ids":[13,14]},{"op":"bob","d":2.6,"ids":[15,16,17]},{"op":"clock","r":16.0,"at":[430.0,250.0],"d":2.5}],"powershell":[{"op":"mv","path":{"pts":[[116.0,59.0],[134.0,59.0]]},"c":"b","n":3,"d":0.9},{"op":"mv","path":{"pts":[[234.0,59.0],[252.0,59.0]]},"c":"y","n":2,"d":1.2},{"op":"mv","path":{"pts":[[352.0,59.0],[370.0,59.0]]},"c":"g","d":1.4},{"op":"go","steps":[{"hl":[0],"c":"b"},{"hl":[3],"c":"y"},{"hl":[6],"c":"g"},{"hl":[9],"c":"p"}]},{"op":"type","b":0.5,"d":5.0,"ids":[27,28,29]},{"op":"seq","c":"y","d":1.4,"ids":[17,18,19]}],"automate":[{"op":"mv","path":{"pts":[[195.0,68.0],[105.0,120.0]]},"c":"b","d":1.2},{"op":"mv","path":{"pts":[[204.0,68.0],[204.0,120.0]]},"c":"b","d":1.2},{"op":"mv","path":{"pts":[[278.0,68.0],[278.0,120.0]]},"c":"b","d":1.2},{"op":"mv","path":{"pts":[[286.0,68.0],[377.0,120.0]]},"c":"b","d":1.2},{"op":"mv","path":{"pts":[[105.0,120.0],[195.0,68.0]]},"c":"g","d":1.2,"b":0.6},{"op":"mv","path":{"pts":[[204.0,120.0],[204.0,68.0]]},"c":"g","d":1.2,"b":0.6},{"op":"mv","path":{"pts":[[278.0,120.0],[278.0,68.0]]},"c":"g","d":1.2,"b":0.6},{"op":"ping","c":"r","ids":[9]},{"op":"mv","path":{"pts":[[136.0,255.0],[180.0,255.0]]},"c":"y","t":"row","n":2,"d":1.6},{"op":"mv","path":{"pts":[[300.0,255.0],[344.0,255.0]]},"c":"g","t":"user","n":2,"d":1.6},{"op":"swap","d":1.0,"list":["1 account","9 accounts","17 accounts"],"ids":[23]}],"replication":[{"op":"mv","path":{"pts":[[156.0,63.0],[324.0,63.0]]},"c":"b","t":"new user","d":2.4},{"op":"mv","path":{"pts":[[324.0,63.0],[156.0,63.0]]},"c":"g","t":"password","d":2.4,"b":1.2},{"op":"seq","c":"y","d":1.4,"ids":[10,11,12,13,14]},{"op":"seq","c":"g","d":1.4,"ids":[17,18,19,20,21]},{"op":"hl","c":"r","d":2.4,"ids":[24]}],"secure":[{"op":"go","steps":[{"path":{"pts":[[30.0,230.0],[30.0,186.0]]},"c":"r","t":"stolen hash","end":false,"hl":[6]},{"path":{"pts":[[450.0,230.0],[450.0,186.0]]},"c":"r","t":"admin?","end":false,"hl":[3]}]},{"op":"ping","c":"r","ids":[0]},{"op":"seq","c":"g","d":1.8,"ids":[6,3,0]},{"op":"hl","c":"y","d":3.0,"ids":[11]},{"op":"blink","d":1.6,"ids":[9,10]}]};</script>
+<style>
+.pb-replay{align-self:flex-start;font:600 12px var(--mono,monospace);color:var(--muted);background:transparent;border:1.5px solid var(--rule);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pb-replay:hover{color:var(--ink);border-color:var(--ink)}
+.pb-replay:focus-visible,#pb-motion:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.pb-still .flow,.pb-still .spread.on .leaf{animation:none!important}
+.pb-x{pointer-events:none}
+.plate svg .pb-x text{font:600 10.5px var(--mono,monospace);text-anchor:middle;stroke:none}
+</style>
+<script>
+(function(){
+  if(!window.Element||!Element.prototype.animate)return;
+  var SCENES=window.PB_SCENES||{}, KEY='pb-motion', NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, on=!reduce;
+  try{var v=localStorage.getItem(KEY);if(v==='off')on=false;if(v==='on')on=true;}catch(e){}
+  var COL={b:'var(--cobalt,#2F5BEA)',r:'var(--coral,#E25A3A)',g:'var(--mint,#2FA383)',y:'var(--marigold,#F0A630)',p:'var(--plum,#7A4FC9)',k:'var(--ink,#152430)'};
+  var POP='cubic-bezier(.3,1.6,.5,1)', EASE='cubic-bezier(.2,.8,.2,1)';
+  var live=[],timers=[],undo=[];
+
+  function stopAll(){
+    live.forEach(function(a){try{a.cancel()}catch(e){}});live=[];
+    timers.forEach(clearInterval);timers=[];
+    undo.forEach(function(f){f()});undo=[];
+    [].forEach.call(document.querySelectorAll('.pb-x'),function(d){d.remove()});
+  }
+  function run(el,frames,opts){var a=el.animate(frames,opts);live.push(a);return a;}
+  function every(ms,f){timers.push(setInterval(f,ms));}
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function layer(svg){return mk('g',{'class':'pb-x'},svg);}
+
+  function parts(svg){
+    return [].filter.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,use,image'),function(el){
+      return !el.closest('defs,marker,clipPath,mask,pattern,symbol,.pb-x');
+    });
+  }
+  function toRoot(svg,el){
+    try{return svg.getScreenCTM().inverse().multiply(el.getScreenCTM())}catch(e){return svg.createSVGMatrix()}
+  }
+  function box(svg,el){
+    var b=el.getBBox(),m=toRoot(svg,el);
+    return {x:m.a*b.x+m.e,y:m.d*b.y+m.f,w:m.a*b.width,h:m.d*b.height};
+  }
+  function geom(el){
+    var t=el.tagName,g=function(a){return el.getAttribute(a)||0};
+    if(t==='path')return g('d');
+    if(t==='line')return 'M'+g('x1')+' '+g('y1')+'L'+g('x2')+' '+g('y2');
+    var p=(el.getAttribute('points')||'').trim();return p?'M'+p:'M0 0';
+  }
+  /* a route is "x y x y ..." (own coordinates), {el:n,rev:bool} or {d:path} */
+  function route(svg,E,p){
+    var d,m=null,rev=false,sub=null;
+    if(p.pts)d='M'+p.pts.map(function(q){return q[0]+' '+q[1]}).join('L');
+    else if(p.d)d=p.d;
+    else{d=geom(E[p.el]);m=toRoot(svg,E[p.el]);rev=p.rev;
+      sub=d.match(/[Mm][^Mm]*/g);if(sub&&sub.length>1&&d.indexOf('m')<0)d=sub[p.sub||0]||sub[0];}
+    var path=mk('path',{d:d}),len=0,out=[],n,i,q;
+    try{len=path.getTotalLength()}catch(e){}
+    n=Math.max(2,Math.min(40,Math.ceil(len/9)));
+    for(i=0;i<=n;i++){q=path.getPointAtLength(len*i/n);out.push(m?{x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f}:{x:q.x,y:q.y});}
+    if(rev)out.reverse();
+    out.len=len;return out;
+  }
+  function packet(L,c,label){
+    var g=mk('g',{},L);
+    if(label){
+      var w=label.length*6.4+14;
+      var r=mk('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);r.style.fill=COL[c];r.style.stroke='var(--ink)';r.style.strokeWidth='1.5';
+      var t=mk('text',{y:3.8},g);t.textContent=label;t.style.fill=c==='y'?'#152430':'var(--leaf,#fff)';
+    }else{
+      var o=mk('circle',{r:6},g);o.style.fill=COL[c];o.style.stroke='var(--ink)';o.style.strokeWidth='1.5';
+    }
+    return g;
+  }
+  function badge(L,x,y,good){
+    var p=mk('g',{transform:'translate('+x+' '+y+')'},L),g=mk('g',{},p);
+    var c=mk('circle',{r:10},g);c.style.fill=good?COL.g:COL.r;c.style.stroke='var(--ink)';c.style.strokeWidth='1.5';
+    var k=mk('path',{d:good?'M-4.5 .5L-1 4L5 -4':'M-4 -4L4 4M4 -4L-4 4'},g);
+    k.style.fill='none';k.style.stroke='#fff';k.style.strokeWidth='2.6';k.style.strokeLinecap='round';
+    return g;
+  }
+  function outline(svg,L,el,c){
+    var b=box(svg,el),o;
+    if(el.tagName==='circle')o=mk('circle',{cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2+2.5},L);
+    else{var pad=el.tagName==='text'?4:1.5;o=mk('rect',{x:b.x-pad,y:b.y-pad,width:b.w+2*pad,height:b.h+2*pad,rx:6},L);}
+    o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='4';return o;
+  }
+  /* visible only between a and b (fractions of the period) */
+  function win(a,b,extra){
+    var s=.004,f=[{opacity:0,offset:0}];
+    a=Math.max(s,a);b=Math.min(1-2*s,b);
+    f.push({opacity:0,offset:a-s/2});
+    f.push(Object.assign({opacity:1,offset:a},extra&&extra[0]));
+    f.push(Object.assign({opacity:1,offset:b},extra&&extra[1]));
+    f.push({opacity:0,offset:b+s},{opacity:0,offset:1});return f;
+  }
+
+  var OPS={
+    mv:function(o,svg,E,L){
+      var pts=route(svg,E,o.path),d=(o.d||Math.max(1.4,pts.len/85))*1000,n=o.n||1;
+      for(var i=0;i<n;i++){
+        var g=packet(L,o.c||'r',o.t),k=pts.map(function(p,j){var z=j===0||j===pts.length-1;return {transform:'translate('+p.x+'px,'+p.y+'px)',opacity:z?0:1};});
+        g.style.opacity=0;
+        run(g,k,{duration:d,delay:(o.b||0)*1000+i*d/n,iterations:Infinity});
+      }
+    },
+    go:function(o,svg,E,L){
+      var at=0,P=[];
+      o.steps.forEach(function(s){
+        var pts=s.path?route(svg,E,s.path):null,dur=s.d||(pts?Math.max(.9,Math.min(2.2,pts.len/130)):1.1);
+        P.push({s:s,pts:pts,a:at,b:at+dur});at+=dur+(s.end!==undefined?.75:.12);
+      });
+      var T=at+(o.rest===undefined?.7:o.rest),opt={duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity};
+      P.forEach(function(q){
+        var s=q.s,a=q.a/T,b=q.b/T;
+        (s.hl||[]).forEach(function(i){var u=outline(svg,L,E[i],s.c||'y');u.style.opacity=0;run(u,win(a,(q.b+(s.end!==undefined?.6:.1))/T),opt);});
+        if(!q.pts)return;
+        var g=packet(L,s.c||'r',s.t),n=q.pts.length-1,f=[],e=.003;
+        a=Math.max(.004,a);
+        f.push({opacity:0,offset:0},{opacity:0,offset:a-e});
+        q.pts.forEach(function(p,j){f.push({opacity:1,offset:a+(b-a)*j/n,transform:'translate('+p.x+'px,'+p.y+'px)'});});
+        f.push({opacity:0,offset:Math.min(.998,b+e)},{opacity:0,offset:1});
+        g.style.opacity=0;run(g,f,opt);
+        if(s.end!==undefined){
+          var z=q.pts[n],k=badge(L,z.x,z.y,s.end);k.style.opacity=0;
+          var t0=b,t1=Math.min(.996,(q.b+.68)/T),mid=Math.min(t1-.001,t0+.16/T);
+          run(k,[{opacity:0,offset:0},{opacity:0,transform:'scale(.3)',offset:t0},{opacity:1,transform:'scale(1.25)',offset:mid},{opacity:1,transform:'scale(1)',offset:t1},{opacity:0,transform:'scale(1)',offset:Math.min(.999,t1+.002)},{opacity:0,offset:1}],opt);
+        }
+      });
+    },
+    seq:function(o,svg,E,L){
+      var n=o.ids.length,st=o.d||1.1,T=n*st+.01;
+      o.ids.forEach(function(i,k){var u=outline(svg,L,E[i],o.c||'y');u.style.opacity=0;run(u,win(k/n,(k+.94)/n),{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity});});
+    },
+    hl:function(o,svg,E,L){o.ids.forEach(function(i){var u=outline(svg,L,E[i],o.c||'y');run(u,[{opacity:0},{opacity:1},{opacity:0}],{duration:(o.d||1.8)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',fill:'backwards'});});},
+    ping:function(o,svg,E,L){
+      o.ids.forEach(function(i,k){var b=box(svg,E[i]);ring(L,b.x+b.w/2,b.y+b.h/2,Math.max(9,Math.min(26,Math.min(b.w,b.h)/2)),o.c||'r',(o.b||0)+k*.3,o.d||1.8);});
+    },
+    rad:function(o,svg,E,L){for(var i=0;i<3;i++)ring(L,o.at[0],o.at[1],o.r||12,o.c||'b',(o.b||0)+i*(o.d||2.4)/3,o.d||2.4);},
+    blink:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:1},{opacity:.2},{opacity:1}],{duration:(o.d||1.3)*1000,delay:(o.b||0)*1000+k*150,iterations:Infinity,easing:'ease-in-out'});});},
+    evap:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.7},{opacity:.12,offset:.85},{opacity:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity});});},
+    spin:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{transform:about(E[i],'rotate(0deg)')},{transform:about(E[i],'rotate(360deg)')}],{duration:(o.d||4)*1000,iterations:Infinity,composite:'add'});});},
+    bob:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{transform:'translateY(0px)'},{transform:'translateY(-5px)'},{transform:'translateY(0px)'}],{duration:(o.d||2.2)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',composite:'add'});});},
+    slide:function(o,svg,E){
+      var m='translate('+o.by[0]+'px,'+o.by[1]+'px)',z='translate(0px,0px)';
+      o.ids.forEach(function(i){run(E[i],[{transform:z,offset:0},{transform:z,offset:.2,easing:'ease-in-out'},{transform:m,offset:.42},{transform:m,offset:.75,easing:'ease-in-out'},{transform:z,offset:.97},{transform:z,offset:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity,composite:'add'});});
+    },
+    pop:function(o,svg,E){var k=0;o.sets.forEach(function(set){set.forEach(function(i){run(E[i],[{opacity:0,transform:about(E[i],'scale(.4)')},{opacity:1,transform:about(E[i],'scale(1)')}],{duration:550,delay:((o.b||0)+k*(o.d||.35))*1000,easing:POP,fill:'backwards',composite:'add'});});k++;});},
+    lines:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:0},{opacity:1}],{duration:450,delay:((o.b||0)+k*(o.d||.45))*1000,fill:'backwards',easing:'ease-out'});});},
+    draw:function(o,svg,E){o.ids.forEach(function(i,k){
+      var l=0;try{l=E[i].getTotalLength()}catch(e){}if(!l)return;
+      run(E[i],[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0}],{duration:1400,delay:((o.b||0)+k*(o.d||.4))*1000,fill:'backwards',easing:'ease-in-out'});});},
+    gx:function(o,svg,E){grow(o,E,'left','scaleX');},
+    gy:function(o,svg,E){grow(o,E,'bottom','scaleY');},
+    scan:function(o,svg,E,L){
+      var r=o.at,h=o.dir==='h',s=mk('rect',{x:r[0],y:r[1],width:h?3:r[2],height:h?r[3]:3,rx:1.5},L);
+      s.style.fill=COL[o.c||'b'];
+      var m=h?'translateX('+(r[2]-3)+'px)':'translateY('+(r[3]-3)+'px)';
+      run(s,[{transform:'none',opacity:.9},{transform:m,opacity:.9},{transform:'none',opacity:.9}],{duration:(o.d||3.6)*1000,iterations:Infinity,easing:'ease-in-out'});
+    },
+    bar:function(o,svg,E,L){
+      var r=o.at,t=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L),f=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L);
+      t.style.fill='var(--paper)';t.style.stroke='var(--ink)';t.style.strokeWidth='1.5';f.style.fill=COL[o.c||'b'];fb(f,'left');
+      var to='scaleX('+(o.to===undefined?1:o.to)+')';
+      run(f,[{transform:'scaleX(0)',offset:0},{transform:to,offset:.75,easing:'linear'},{transform:to,offset:.94},{transform:'scaleX(0)',offset:1}],{duration:(o.d||3)*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards',easing:'linear'});
+    },
+    gear:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke=COL[o.c||'k'];c.style.strokeWidth='5';c.style.strokeDasharray=(2*Math.PI*r/16)+' '+(2*Math.PI*r/16);
+      var q=mk('circle',{r:r*.62},g);q.style.fill='var(--leaf)';q.style.stroke=COL[o.c||'k'];q.style.strokeWidth='2.5';
+      run(c,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||5)*1000,iterations:Infinity});
+    },
+    clock:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke='var(--ink)';c.style.strokeWidth='2';
+      [[r*.72,1],[r*.45,12]].forEach(function(h){var l=mk('path',{d:'M0 0V'+(-h[0])},g);l.style.stroke=COL[o.c||'r'];l.style.strokeWidth='2.2';l.style.strokeLinecap='round';l.style.fill='none';
+        run(l,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||3)*1000*h[1],iterations:Infinity});});
+    },
+    fall:function(o,svg,E,L){
+      var r=o.at,n=o.n||6;
+      for(var i=0;i<n;i++){
+        var c=mk('circle',{cx:r[0]+(i*.618%1)*r[2],cy:r[1],r:4.5},L);c.style.fill=COL[(o.c||'by')[i%(o.c||'by').length]];c.style.stroke='var(--ink)';c.style.strokeWidth='1.2';c.style.opacity=0;
+        run(c,[{transform:'translateY(0px)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:'translateY('+r[3]+'px)',opacity:0}],{duration:(o.d||2.4)*1000,delay:i*(o.d||2.4)*1000/n,iterations:Infinity,easing:'ease-in'});
+      }
+    },
+    wave:function(o,svg,E,L){
+      var r=o.at,p='',i,w=r[2],a=r[3]/2,cy=r[1]+a,step=6;
+      for(i=0;i<=w;i+=step){var y=o.dir==='sq'?((Math.floor(i/(w/6))%2)?-a:a):Math.sin(i/w*Math.PI*4)*a;p+=(i?'L':'M')+(r[0]+i)+' '+(cy+y).toFixed(1);}
+      var e=mk('path',{d:p},L);e.style.fill='none';e.style.stroke=COL[o.c||'r'];e.style.strokeWidth='2.5';
+      var l=e.getTotalLength();
+      run(e,[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0,offset:.7},{strokeDasharray:l+' '+l,strokeDashoffset:-l}],{duration:(o.d||3)*1000,iterations:Infinity});
+    },
+    ok:function(o,svg,E,L){stamp(L,o,true);},
+    no:function(o,svg,E,L){stamp(L,o,false);},
+    swap:function(o,svg,E){
+      var el=E[o.ids[0]],old=el.innerHTML,i=0,list=[el.textContent].concat(o.list);
+      undo.push(function(){el.innerHTML=old});
+      every((o.d||1.6)*1000,function(){i=(i+1)%list.length;if(i===0)el.innerHTML=old;else el.textContent=list[i];
+        run(el,[{opacity:.1},{opacity:1}],{duration:220});});
+    },
+    type:function(o,svg,E){
+      var jobs=o.ids.map(function(i){var el=E[i],h=el.innerHTML,s=el.textContent;undo.push(function(){el.innerHTML=h});return {el:el,h:h,s:s};});
+      jobs.forEach(function(j){j.el.textContent='';});
+      var k=0,c=-Math.round((o.b||0)*30),hold=0;
+      every(33,function(){
+        if(hold>0){if(--hold===0){k=0;c=0;jobs.forEach(function(j){j.el.textContent='';});}return;}
+        if(++c<1)return;
+        var j=jobs[k];
+        if(c>=j.s.length){j.el.innerHTML=j.h;k++;c=-6;if(k>=jobs.length){k=0;c=0;hold=Math.round((o.d||6)*30);}}
+        else j.el.textContent=j.s.slice(0,c)+'\u258c';
+      });
+    }
+  };
+  /* turn or scale a book part about its own middle (or an edge), on top of any transform it already has */
+  function about(el,t,side){
+    var b=el.getBBox(),x=b.x+(side==='left'?0:b.width/2),y=b.y+(side==='bottom'?b.height:b.height/2);
+    return 'translate('+x+'px,'+y+'px) '+t+' translate('+-x+'px,'+-y+'px)';
+  }
+  function fb(el,origin){el.style.transformBox='fill-box';el.style.transformOrigin=origin||'center';}
+  function grow(o,E,side,fn){
+    o.ids.forEach(function(i,k){var z=about(E[i],fn+'(0)',side),u=about(E[i],fn+'(1)',side);
+      run(E[i],[{transform:z,offset:0,easing:EASE},{transform:u,offset:.3},{transform:u,offset:.96},{transform:z,offset:1}],{duration:(o.d||5)*1000,delay:((o.b||0)+k*.25)*1000,iterations:Infinity,fill:'backwards',composite:'add'});});
+  }
+  function ring(L,x,y,r,c,b,d){
+    var g=mk('g',{transform:'translate('+x+' '+y+')'},L),o=mk('circle',{r:r},g);o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='3';o.style.opacity=0;
+    run(o,[{opacity:.85,transform:'scale(.6)'},{opacity:0,transform:'scale(2.2)'}],{duration:d*1000,delay:b*1000,iterations:Infinity,easing:'ease-out'});
+  }
+  function stamp(L,o,good){
+    var g=badge(L,o.at[0],o.at[1],good),T=(o.d||3.2);
+    run(g,[{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1.25)',offset:.08},{opacity:1,transform:'scale(1)',offset:.13},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)',offset:1}],{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards'});
+  }
+
+  function play(spread){
+    stopAll();
+    if(!on||!spread||spread.id==='contents')return;
+    var ops=SCENES[spread.id],svg=spread.querySelector('.plate svg');
+    if(!ops||!svg)return;
+    var E=parts(svg),L=layer(svg);
+    ops.forEach(function(o){try{OPS[o.op](o,svg,E,L)}catch(e){if(window.console)console.error('scene',spread.id,o.op,e)}});
+  }
+
+  [].forEach.call(document.querySelectorAll('.spread .plate'),function(pl){
+    if(!pl.querySelector('svg')||!SCENES[pl.closest('.spread').id])return;
+    var b=document.createElement('button');
+    b.type='button';b.className='pb-replay';b.textContent='\u21bb Replay animation';
+    b.onclick=function(){if(!on)setMotion(true);else play(pl.closest('.spread'))};
+    pl.appendChild(b);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.id='pb-motion';
+  var next=document.getElementById('next');
+  if(next&&next.parentNode)next.parentNode.insertBefore(btn,next);
+  function label(){btn.textContent=on?'\u23f8 Motion on':'\u25b6 Motion off';btn.setAttribute('aria-pressed',on?'true':'false');document.documentElement.classList.toggle('pb-still',!on);}
+  function setMotion(v){on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}label();if(on)play(document.querySelector('.spread.on'));else stopAll();}
+  btn.onclick=function(){setMotion(!on)};
+  label();
+  var obs=new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.target.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))play(m.target);
+  });});
+  [].forEach.call(document.querySelectorAll('.spread'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});
+  play(document.querySelector('.spread.on'));
+})();
+</script>
+<!-- pb-anim:end -->
+</body></html>

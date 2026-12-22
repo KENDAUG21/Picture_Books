@@ -1,0 +1,22 @@
+### The Active Directory and PowerShell Picture Book
+= cover
+go 94,76>130,76 p "password" | 230,76>330,76 b "who is this?" | 330,76>230,76 g "ticket" ok | 203,106>203,166 y | 210,210>127,270 g ok | 240,210>240,270 g ok | 270,210>353,270 r no ; ping 11 y ; hl 5 r d3
+= domain
+go 201,94>131,136 b "policy" | 94,180>94,216 b ok ; go 240,94>240,136 b "policy" b.6 | 240,180>240,216 b ok ; go 279,94>349,136 b "policy" b1.2 | 386,180>386,216 b ok ; seq 14 16 18 20 22 24 y d1 ; ping 2 b
+= dns
+go 126,131>193,90 y "who is a DC?" | 193,90>126,131 y "DC01, DC02" ok | 126,145>350,145 g "hello" ok ; mv 126,177>350,227 r d4 ; type 17 d5 ; hl 18 y d3 ; hl 6 g d3
+= groups
+go 106,74>146,88 b "Ama" | 274,110>314,110 g | 389,138>389,194 y ok ; go 106,110>146,110 b "Kofi" b1 | 274,110>314,110 g | 389,138>389,194 y ok ; go 106,146>146,132 b "Esi" b2 | 274,110>314,110 g | 389,138>389,194 y ok ; seq 25 26 y d2.5
+= kerberos
+go 123,140>188,96 b "I'm Ama" | 188,96>123,140 y "TGT" ok | 123,140>188,96 y "TGT: FILE01?" | 188,96>123,140 g "ticket" ok | 126,175>354,175 g "ticket" | 354,175>126,175 g "welcome" ok ; seq 14 15 16 17 y d2.4 ; ping 2 r
+= gpo
+go 120,55>140,55 b d.6 | 230,55>250,55 b d.6 | 340,55>360,55 b d.6 ok | 240,204>240,226 y "5 min" ok ; seq 0 2 4 6 y d1.2 ; seq 13 14 r d2 ; bob 15 16 17 d2.6 ; clock 430,250,16 d2.5
+= powershell
+mv 116,59>134,59 b n3 d.9 ; mv 234,59>252,59 y n2 d1.2 ; mv 352,59>370,59 g d1.4 ; go hl 0 b | hl 3 y | hl 6 g | hl 9 p ; type 27 28 29 b.5 d5 ; seq 17 18 19 y d1.4
+= automate
+mv 195,68>105,120 b d1.2 ; mv 204,68>204,120 b d1.2 ; mv 278,68>278,120 b d1.2 ; mv 286,68>377,120 b d1.2 ; mv 105,120>195,68 g d1.2 b.6 ; mv 204,120>204,68 g d1.2 b.6 ; mv 278,120>278,68 g d1.2 b.6 ; ping 9 r
+mv 136,255>180,255 y "row" n2 d1.6 ; mv 300,255>344,255 g "user" n2 d1.6 ; swap 23 "1 account|9 accounts|17 accounts" d1
+= replication
+mv 156,63>324,63 b "new user" d2.4 ; mv 324,63>156,63 g "password" d2.4 b1.2 ; seq 10 11 12 13 14 y d1.4 ; seq 17 18 19 20 21 g d1.4 ; hl 24 r d2.4
+= secure
+go 30,230>30,186 r "stolen hash" no hl 6 | 450,230>450,186 r "admin?" no hl 3 ; ping 0 r ; seq 6 3 0 g d1.8 ; hl 11 y d3 ; blink 9 10 d1.6

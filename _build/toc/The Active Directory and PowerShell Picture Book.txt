@@ -1,0 +1,97 @@
+title: Master Active Directory and PowerShell: run and defend a Windows domain
+intro: Nine parts that take you from an empty lab to a two-controller domain you can manage by script, recover from backup and defend against real attacks.
+how: Build the lab from the cover page first. Nearly every topic here is something you do, not something you read.
+
+## Foundations | Structure and vocabulary | domain
+why: You can't fix a tree you can't picture.
+- Forest, tree, domain, OU :: and which one is the security boundary
+- Objects and attributes :: users, computers, groups, distinguished names
+- Domain controllers :: `ntds.dit`, SYSVOL, Global Catalog
+- Trusts :: direction, transitivity
+- AD DS and Entra ID :: different products, often connected
+check: Draw your lab's forest from memory and label every part.
+lab: Install Windows Server, promote it to a domain controller and create three OUs.
+
+## Foundations | DNS, time and joining | dns
+why: Most "AD problems" are really DNS or time problems.
+- SRV records :: how clients find a controller
+- Sites and subnets :: how they find the nearest one
+- Forwarders :: internet names without breaking internal ones
+- Time :: the PDC emulator and the 5-minute rule
+- Joining and leaving :: computer accounts and the secure channel
+check: Explain why a domain PC must not use 8.8.8.8.
+lab: Break DNS on a client, watch sign-in fail, then fix it.
+
+## Core | Users, groups and permissions | groups
+why: This is the daily work of every help desk and administrator.
+- User life cycle :: join, move, leave
+- Group scopes :: global, domain local, universal
+- AGDLP :: the pattern that keeps access readable
+- Share and NTFS permissions :: how they combine, inheritance
+- Delegation :: let the help desk reset passwords and nothing else
+check: Give one department access to one folder without giving any user a direct permission.
+lab: Build three departments with AGDLP and test as different users.
+
+## Core | Sign-in with Kerberos and NTLM | kerberos
+why: Understanding tickets explains both faults and attacks.
+- AS, TGS, AP exchanges :: the three steps
+- TGT and service tickets :: lifetimes, `klist`
+- SPNs :: missing and duplicate names
+- NTLM :: when it is used and why to reduce it
+- Delegation :: unconstrained, constrained, resource-based
+check: Describe a sign-in to a file share, packet by packet.
+lab: Capture a Kerberos sign-in in Wireshark on port 88.
+
+## Core | Group Policy | gpo
+why: One setting, a thousand computers.
+- LSDOU and precedence :: enforced, block inheritance
+- User and computer settings :: loopback processing
+- Filtering :: security groups and WMI filters
+- Troubleshooting :: `gpresult`, event logs
+- Security baselines :: start from Microsoft's
+check: Predict the result of four overlapping policies, then prove it with `gpresult`.
+lab: Deploy a screen lock, a mapped drive and Windows LAPS.
+
+## Core | PowerShell | powershell
+why: Clicking doesn't scale, and it leaves no record.
+- Objects and the pipeline :: Where, Select, Sort, Group
+- Help system :: Get-Command, Get-Help, Get-Member
+- Variables, loops, functions :: parameters and validation
+- Error handling :: try, catch, `-ErrorAction Stop`
+- Safe changes :: `-WhatIf`, `-Confirm`
+check: Produce a CSV of stale accounts without looking anything up.
+lab: Use only PowerShell to manage your lab for one week.
+
+## Advanced | Automation at scale | automate
+why: This is what separates an administrator from a senior one.
+- Remoting :: WinRM, sessions, Just Enough Administration
+- Bulk work :: CSV import, splatting, logging
+- Secrets and service accounts :: SecretManagement, gMSA
+- Desired state :: DSC, Ansible for Windows
+- Scripts in Git :: review, versions, Pester tests
+check: Hand your script to a colleague who can run it safely without asking you anything.
+lab: Automate joiners and leavers from a CSV, with a log.
+
+## Advanced | Replication, backup and recovery | replication
+why: One day something will be deleted.
+- Multi-master replication :: USNs, sites, schedules
+- FSMO roles :: transfer and seize
+- Recycle Bin and restores :: authoritative and non-authoritative
+- Health checks :: `dcdiag`, `repadmin`
+- Forest recovery :: written, printed and practised
+check: Restore a deleted OU with its members in under 15 minutes.
+lab: Add a second controller, move the roles, then delete and restore an OU.
+
+## Mastery | Defend the directory | secure
+why: Whoever controls Active Directory controls the company.
+- Tiered administration :: separate accounts and workstations
+- Kerberoasting, AS-REP roasting, DCSync :: how each works and what stops it
+- LAPS, gMSA, Protected Users :: remove reusable passwords
+- Monitoring :: the event IDs that matter
+- Certificate services :: common template mistakes
+- Assessment :: PingCastle, Purple Knight, BloodHound on your own domain
+check: List every path to Domain Admin in your lab and close them.
+lab: Run PingCastle, fix the top five findings and compare the scores.
+
+capstone: Build a two-site, two-controller lab with three departments, AGDLP permissions, five policies, scripted joiners and leavers, tested recovery and a before-and-after security report.
+next: The Wireshark Picture Book; The Incident Response and Forensics Picture Book; The Azure Administrator AZ-104 Picture Book; Auth Systems and Security Picture Book; The Security+ Picture Book

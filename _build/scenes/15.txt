@@ -1,0 +1,21 @@
+### The Incident Response and Forensics Picture Book
+= cover
+go 146,56>176,56 r "02:14" | 304,56>334,56 b "case opened" ok ; seq 13 14 15 16 y d1.4 ; seq 17 19 21 23 b d1.2 ; ping 0 r ; mv 183,306>183,330 y d1.6 ; mv 298,306>298,330 g d1.6 b.6 ; hl 25 g d3
+= cycle
+go 300,66>342,84 b d.8 | 402,134>402,196 y d.8 | 342,246>300,264 r d.8 | 180,264>138,246 p d.8 | 78,196>78,134 g d.8 | 138,84>180,66 b "better" d1 ok ; go 402,196>402,134 r "new clue" d2 b2 ; seq 0 3 6 9 12 15 y d1 ; hl 26 b d3
+= triage
+go 126,60>186,60 r | hl 3 y | 296,60>354,60 y "real" | hl 6 y | 409,90>409,130 r "SEV 1" no ; mv 241,90>241,130 g d3 ; type 21 22 b.6 d5 ; seq 25 26 b d2.4 ; ping 14 r
+= contain
+go 180,58>136,58 r "data" no ; go 207,86>142,140 r no b.4 ; go 240,86>240,140 r no b.8 ; go 273,86>338,140 r no b1.2 ; mv 344,58>300,58 g "collect" d2 ; seq 22 23 24 g d1.6 ; seq 27 28 29 r d1.6 ; hl 30 y d3
+= volatile
+go hl 0 r d1.3 | hl 2 y d1.3 | hl 4 g d1.3 | hl 6 b d1.3 | hl 8 p d1.3 ; evap 1 d3 ; evap 3 d5 ; mv 456,42>456,264 k d6.5 n1 ; hl 11 y d3
+= image
+go 126,60>182,60 b "read" ok | 298,60>354,60 g "copy" ok ; go 182,60>126,60 r "write" no b1 ; seq 11 14 g d1.8 ; ok 240,118 b2 ; lines 20 21 22 23 d.8 ; gx 6 d6
+= artifacts
+type 22 23 24 25 b.4 d5 ; seq 0 5 10 15 y d2 ; seq 3 9 13 19 r d2 b1
+= memory
+draw 11 12 13 d.6 ; go hl 0 b | hl 2 b | hl 4 y | hl 6 r | 288,208>340,208 r "beacon" no ; seq 17 18 19 20 21 g d1.3 ; seq 24 25 26 27 r d1.8 ; ping 6 r
+= timeline
+go hl 17 y d1.1 | 66,180>180,180 r | hl 18 r d.8 | 180,180>294,180 r | hl 19 r d.8 | 294,180>411,180 p "180 MB" no ; pop 1,2,3,13 4,5,6,14 7,8,9,15 10,11,12,16 d.6 ; seq 27 28 b d2.4 ; hl 29 y d3
+= report
+go 116,52>132,52 b ok | 232,52>248,52 g ok | 348,52>364,52 y ok ; lines 17 18 19 20 d.8 ; gx 25 26 27 d6 ; swap 11 "day 1: quiet|day 12: quiet|day 30: close" d1.8

@@ -1,0 +1,87 @@
+title: Master packet analysis: from your first capture to finding attackers
+intro: Eight parts that start with where to listen, move through filters and everyday protocols, and finish with performance work, threat hunting and automation. Each one uses captures you can make at home.
+how: Capture your own network as you read. Ten minutes of your own traffic teaches more than an hour of theory.
+
+## Foundations | Getting a good capture | capture
+why: If you listen in the wrong place, no filter can help you.
+- Capture points :: host, SPAN port, tap, `tcpdump` on a server
+- Promiscuous and monitor mode :: wired and Wi-Fi
+- Permission and privacy :: written approval, and handling files as confidential
+- File formats :: pcap and pcapng
+- Ring buffers :: capture for days without filling a disk
+check: Explain why you can't see other people's traffic on a switch, and two ways to fix it.
+lab: Capture yourself opening a website, then save and reopen the file.
+
+## Foundations | Moving around Wireshark | panes
+why: Speed comes from knowing where to look.
+- List, details, bytes :: what each pane is for
+- Time formats and columns :: delta time, `tcp.stream`
+- Profiles and colour rules :: one set-up per job
+- Statistics menus :: Conversations, Protocol Hierarchy, Endpoints
+- Expert Information :: useful hints, not verdicts
+check: Name the top talker and top protocol of an unknown capture in under two minutes.
+lab: Build a personal profile with delta time and stream columns.
+
+## Core | Filters | filters
+why: Filters turn 50,000 packets into five.
+- Capture filters :: BPF syntax: `host`, `net`, `port`, `not`
+- Display filters :: fields, comparisons, `contains`, `matches`
+- Combining :: `&&`, `||`, `!`, brackets
+- Excluding correctly :: `!(ip.addr == x)`
+- Filter buttons :: save the ones you use daily
+check: Write, from memory, filters for one host, new connections, failed DNS and web errors.
+lab: Save ten filter buttons and use each one on a real capture.
+
+## Core | TCP | tcp
+why: Most application traffic rides on TCP, and most faults show in its flags.
+- Handshake and teardown :: SYN, SYN-ACK, ACK, FIN, RST
+- Sequence and acknowledgement numbers :: relative and absolute
+- Window size and scaling :: flow control
+- Follow Stream :: read one conversation
+- Failure signatures :: silence, RST, ICMP unreachable
+check: Tell "blocked by a firewall" from "service not running" using packets only.
+lab: Connect to a closed port and to a filtered port and compare the captures.
+
+## Core | ARP, DHCP, DNS and the web | lookup, tls
+why: These small protocols cause a surprising number of tickets.
+- ARP :: requests, replies, gratuitous ARP
+- DHCP DORA :: and what a missing Offer means
+- DNS :: queries, answers, response codes, response time
+- HTTP :: methods, status codes, headers
+- TLS 1.2 and 1.3 :: handshake, SNI, alerts, key log decryption
+- QUIC :: HTTP/3 over UDP 443
+check: Describe every packet from joining Wi-Fi to the first web request.
+lab: Decrypt your own browser session with an SSLKEYLOGFILE.
+
+## Advanced | Performance troubleshooting | slow
+why: "It's slow" needs evidence, and packets are the best evidence there is.
+- Loss :: retransmissions, duplicate ACKs, fast retransmit
+- Latency :: network time against server time
+- Zero window :: when the receiver is the problem
+- Graphs :: I/O graph, time-sequence graph, round-trip graph
+- Bandwidth-delay product :: why window size limits speed
+check: Given a capture, say whether network, server or client is slow, and prove it.
+lab: Add delay and loss with Linux `tc netem` and watch what changes.
+
+## Advanced | Security analysis | hunt
+why: Logs can be deleted on a hacked machine. The network copy is harder to erase.
+- Scans and sweeps :: SYN, connect and UDP scans
+- Beacons :: regular time and size
+- ARP spoofing and rogue DHCP :: attacks on the local network
+- DNS tunnelling and data theft :: long names and large uploads
+- Extracting files safely :: isolated lab, hashes
+check: Write a five-line incident summary from a malicious practice capture.
+lab: Solve two exercises from malware-traffic-analysis.net in an isolated VM.
+
+## Mastery | Automate and share | tshark
+why: Scripts let one analyst do the work of five.
+- tshark :: fields, statistics, scheduled captures
+- editcap, mergecap, capinfos :: prepare large files
+- Zeek and Suricata :: logs and alerts from the same packets
+- Clean captures :: remove private data before sharing
+- Baselines :: know what normal looks like first
+check: Produce a daily "top talkers and failed lookups" report from the command line.
+lab: Write a script that captures for ten minutes and emails you a summary of your home lab.
+
+capstone: Break your home lab in four ways (blocked port, bad DNS, packet loss, a simulated scan), capture each, and write a one-page report per fault with the filter and the packet numbers that prove it.
+next: The Networking Picture Book; The OSI Model Picture Book; The CCNA Picture Book; The CySA+ Picture Book; The Incident Response and Forensics Picture Book
